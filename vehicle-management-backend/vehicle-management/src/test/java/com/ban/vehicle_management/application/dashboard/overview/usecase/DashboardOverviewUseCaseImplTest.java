@@ -25,6 +25,7 @@ import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.utils.DateTimeUtils;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -120,6 +121,21 @@ class DashboardOverviewUseCaseImplTest {
                 org.mockito.Mockito.eq(Set.of(PARKING_LOT_ID)));
         assertEquals(Instant.parse("2026-06-30T17:00:00Z"), fromInstantCaptor.getValue());
         assertEquals(Instant.parse("2026-07-07T17:00:00Z"), toInstantCaptor.getValue());
+    }
+
+    @Test
+    void snapshotAndDefaultDatesUseTheConfiguredClockIndependentlyOfSelectedHistory() {
+        Instant fixed=Instant.parse("2026-11-30T03:00:00Z");
+        useCase=new DashboardOverviewUseCaseImpl(dashboardOverviewPortOut,currentAccountPortIn,
+                organizationAccessGuard,organizationPortOut,parkingLotPortOut,
+                Clock.fixed(fixed,ZoneId.of("Asia/Ho_Chi_Minh")));
+        stubPlatformScope(List.of(parkingLot(PARKING_LOT_ID,ORGANIZATION_ID,"Bãi A")));
+        stubOverviewMetrics();
+        var result=useCase.getOverview(null,null,null,null);
+        assertEquals(LocalDate.of(2026,11,30),result.toDate());
+        assertEquals(LocalDate.of(2026,11,24),result.fromDate());
+        verify(dashboardOverviewPortOut).countParkingAt(fixed,Set.of(PARKING_LOT_ID));
+        verify(dashboardOverviewPortOut).getParkingLotMetrics(Set.of(PARKING_LOT_ID),fixed);
     }
 
     @Test

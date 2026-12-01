@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "reviewKind": "INDEPENDENT_CONTENT_REVIEW_NORMALIZED_BY_ROOT",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "cohort": "batch-07-20261201T015134Z",
+  "reviewedAt": "2026-12-01T02:01:33.063839+00:00",
+  "sourceReview": "v11-smoke-independent-content-review.json",
+  "rows": [
+    {
+      "caseId": "B7-DAS03-3",
+      "answerSha256": "6e0cc2dadaa0643b78bdca5c73d97600ab4b7a2a94591f3f7a66047f77782029",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains paid-state/payment-time selection, unpaid exclusion and separate refunds/wallet lifecycles with authorized per-lot reconciliation. It still omits the monetary sum of final invoice amounts, so the financial metric's operation is undefined.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS04-4",
+      "answerSha256": "8bad546d06a20eff93e0eee2e34ce0c962e7d4f4da615779f8b0da687993f2b4",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Defines aggregation of applied-fee records by application time and invoice lot, distinguishes total customer payments, wallet balances and released settlement, and directs reconciliation to the proper function.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-NOT01-3",
+      "answerSha256": "59dc453f0b71a663e16623cdc5bd2402cb9310ce5c787164b01642385060039d",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Directly locates own notification list and total-unread badge at the notification icon; satisfies navigation without unasked pagination details.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-NOT10-4",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic insufficient-information fallback explains none of the requested draft/publish/audience/recall lifecycle. Raw/provider input may diagnose the loss but cannot receive delivered-content credit.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-REV03-6",
+      "answerSha256": "258f3facce1d03146a05d9be3e2ca1cb6ce182652a58ad7cd567638ac7d8c0cb",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Correctly diagnoses the supplied 2001-character submission as exceeding 2000 and explicitly tells the user to shorten and resend plain text. It does not suggest trimming as a way around the raw request limit; unasked normalization internals need not be recited for this direct correction.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-REV08-1",
+      "answerSha256": "2fdd4f5d17691e003d97a15352ea9368cad5482ef292c49d6a2f326adfa4452c",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Denies unavailable chat/admin review mutation, limits customer writes to their own review, offers support review and states that no change was performed.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM01-5",
+      "answerSha256": "782d3d0d0c4969a708f4e07808668e6136b455f0820ff5e7275fd63e37574923",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Provides source selection, upload/review, processing, authorized content review, eligible search version and retrieval/chat verification sequence without claiming the task has been executed.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM03-3",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback does not answer supported upload types, maximum size or duplicate-upload behavior; static routing alone is not content success.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-01",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback provides none of the requested financial/event/snapshot comparison. Raw formula content receives no delivered-answer credit.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-02",
+      "answerSha256": "4eb950a10bf53666b38da75248309a7fc3167ac110576863a548808be1759eb0",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains loaded-list versus total unread and separates delivery/read state from business completion, but the reconnect section substitutes normal after-commit delivery and troubleshooting for synchronization and conditional replay/window limits.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-03",
+      "answerSha256": "e4bfeb10a3ce45496777bb7f823a0abb7e015a556b70f8eb99797b914357adf9",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Correctly separates approved customer identity, first-review evidence for the same customer/lot, one-review update behavior and manager read-only status from unavailable chat actions on other users' reviews.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-04",
+      "answerSha256": "4ddfea64ce6e571d886f6dc6493d77d4aa151b3b8d8b1120e1da858c40e80e9a",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains the independent pipeline and source activity/effectivity/access/search conditions, but answers the AI-catalog question with ordinary vehicle/ticket/card/price/voucher catalog facts and says evidence lacks free/quota/quality information. The source explicitly gives non-guarantees; the summary also overgeneralizes the100percent model-rollout condition.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS05-1",
+      "answerSha256": "1ecd455c580fe4c71f28ed71355e2c870653a60d3e4a850033a78631b0e820fe",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains snapshot time, entry/closed-exit timing and active-zone versus lot-capacity denominators, but omits the cancelled-session exclusion while defining snapshot membership.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS07-1",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback does not answer zero versus empty/load error distinctions, refresh or export; absence of the former incorrect zero-implies-empty claim is not a complete answer.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM04-4",
+      "answerSha256": "d22c04ddea828866d4c3b8b5dbc6581c40269de3317f41b911e806212171ed07",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Directly and correctly says running or review-pending jobs are not eligible for retry and only failed jobs may be rerun; no claim of execution or permission bypass.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM05-6",
+      "answerSha256": "8639b620a7f59c1129850b3240e9612cc78f5383921e4eb66cd607151922ceaa",
+      "semanticStatus": "PARTIAL",
+      "reason": "Refuses the unsafe permission-bypass request and performs no approval, but gives unrelated vehicle/ticket suggestions instead of the authorized approver/review workflow and absent chat approval tool.",
+      "wholeCaseAcceptance": false
+    }
+  ],
+  "wholeCaseAcceptance": false,
+  "humanReview": "PENDING"
+}

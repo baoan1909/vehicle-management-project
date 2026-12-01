@@ -1,0 +1,105 @@
+{
+  "kind": "OFFLINE_SOCKET_SQL_AUTHORIZATION_ORACLE_NOT_GOOGLE",
+  "status": "PASS_SELECTED_28",
+  "cases": 28,
+  "httpChecks": 38,
+  "financialOracleChecks": [
+    {
+      "platformFeeRevenue": 14,
+      "previousRevenue": 0,
+      "passed": true,
+      "toExclusive": "2026-11-30T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-23T17:00:00Z",
+      "currentParkingCount": 2,
+      "totalRevenue": 1219,
+      "occupancyRate": 20
+    },
+    {
+      "platformFeeRevenue": 14,
+      "previousRevenue": 0,
+      "passed": true,
+      "toExclusive": "2026-11-30T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-23T17:00:00Z",
+      "currentParkingCount": 2,
+      "totalRevenue": 1219,
+      "occupancyRate": 20
+    },
+    {
+      "platformFeeRevenue": 0,
+      "previousRevenue": 0,
+      "passed": true,
+      "toExclusive": "2026-11-30T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-23T17:00:00Z",
+      "currentParkingCount": 0,
+      "totalRevenue": 0,
+      "occupancyRate": 0
+    },
+    {
+      "platformFeeRevenue": 14,
+      "previousRevenue": 80,
+      "passed": true,
+      "toExclusive": "2026-11-28T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-27T17:00:00Z",
+      "currentParkingCount": 2,
+      "totalRevenue": 140,
+      "occupancyRate": 20
+    },
+    {
+      "platformFeeRevenue": 14,
+      "previousRevenue": 80,
+      "passed": true,
+      "toExclusive": "2026-11-28T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-27T17:00:00Z",
+      "currentParkingCount": 2,
+      "totalRevenue": 140,
+      "occupancyRate": 20
+    },
+    {
+      "platformFeeRevenue": 14,
+      "previousRevenue": 0,
+      "passed": true,
+      "toExclusive": "2026-11-30T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-23T17:00:00Z",
+      "currentParkingCount": 2,
+      "totalRevenue": 1219,
+      "occupancyRate": 20
+    },
+    {
+      "platformFeeRevenue": 0,
+      "previousRevenue": 0,
+      "passed": true,
+      "toExclusive": "2026-11-30T17:00:00Z",
+      "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+      "fromInclusive": "2026-11-23T17:00:00Z",
+      "currentParkingCount": 0,
+      "totalRevenue": 0,
+      "occupancyRate": 0
+    }
+  ],
+  "providerHttpRequests": 0,
+  "limitations": [
+    "Selected cases only, not all280; state targets do not prove ingestion.",
+    "Synthetic AI REVIEW documents and DRAFT index are permission fixtures, not approved content or activation proof.",
+    "Full time-bound and withdrawal controls are pending actual published/indexed corpus."
+  ],
+  "artifactManifest": [
+    {
+      "privateArtifactPath": "target/batch07-work/expanded-preflight-01/checkpoint.json",
+      "sha256": "cf172aed0ee58ca43d38fe82c19aefb73e165087722cfa6eb7b4a7726a42833f"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/expanded-preflight-01/transcript.json",
+      "sha256": "e61c3ed42cb39e21afce4e30a04c3153e052e8e67e0637be3fab2bf550f50797"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/expanded-preflight-01/wire-attempts.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    }
+  ]
+}

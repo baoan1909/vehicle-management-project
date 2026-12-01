@@ -1,0 +1,38 @@
+{
+  "ACCENTED": {
+    "planned": 40,
+    "observed": 40,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "UNACCENTED": {
+    "planned": 40,
+    "observed": 40,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "TYPO": {
+    "planned": 40,
+    "observed": 40,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "PARAPHRASE": {
+    "planned": 40,
+    "observed": 40,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "SHORT": {
+    "planned": 40,
+    "observed": 40,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "CONTEXTUAL": {
+    "planned": 40,
+    "observed": 40,
+    "graded": 0,
+    "gate": "PENDING"
+  }
+}

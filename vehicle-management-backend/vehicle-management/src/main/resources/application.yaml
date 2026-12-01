@@ -188,7 +188,7 @@ app:
       minimum-lexical-score: ${AI_RETRIEVAL_MINIMUM_LEXICAL_SCORE:0.01}
       grounded-confidence-threshold: ${AI_RETRIEVAL_GROUNDED_CONFIDENCE_THRESHOLD:0.80}
       caution-confidence-threshold: ${AI_RETRIEVAL_CAUTION_CONFIDENCE_THRESHOLD:0.55}
-      policy-version: ${AI_RETRIEVAL_POLICY_VERSION:retrieval-policy-v4}
+      policy-version: ${AI_RETRIEVAL_POLICY_VERSION:retrieval-policy-v10}
       threshold-version: ${AI_RETRIEVAL_THRESHOLD_VERSION:retrieval-threshold-v1}
       unaccent-required: ${AI_RETRIEVAL_UNACCENT_REQUIRED:false}
     ingestion:

@@ -118,7 +118,7 @@ class KnowledgeRetrievalCacheIntegrationTest {
         UUID documentId = UUID.randomUUID();
         UUID chunkId = UUID.randomUUID();
         CachedRetrievalPayload payload = new CachedRetrievalPayload(1, Instant.now(),
-                active.getIndexVersionId(), "checksum-1", "retrieval-policy-v4",
+                active.getIndexVersionId(), "checksum-1", "retrieval-policy-v10",
                 "retrieval-threshold-v1", keyFactory.scopeFingerprint(List.of("PUBLIC")),
                 keyFactory.tenantFingerprint(null), 5,
                 List.of(new CachedHybridRow(documentId, chunkId, "T", "quy trinh the xe day du noi dung",
@@ -146,7 +146,7 @@ class KnowledgeRetrievalCacheIntegrationTest {
         when(configurationPortOut.findById(any())).thenReturn(Optional.of(configuration));
         // Poisoned cache entry for another scope must be ignored.
         CachedRetrievalPayload poisoned = new CachedRetrievalPayload(1, Instant.now(),
-                active.getIndexVersionId(), "checksum-1", "retrieval-policy-v4",
+                active.getIndexVersionId(), "checksum-1", "retrieval-policy-v10",
                 "retrieval-threshold-v1", "wrong-scope", keyFactory.tenantFingerprint(null), 5,
                 List.of(), 0.0, false, true, "INSUFFICIENT_EVIDENCE");
         when(retrievalCache.get(anyString())).thenReturn(Optional.of(poisoned));
@@ -208,5 +208,20 @@ class KnowledgeRetrievalCacheIntegrationTest {
 
         assertEquals(KnowledgeRetrievalService.DIAG_RETRIEVAL_FAILED, result.diagnosticCode());
         verify(retrievalCache, never()).put(anyString(), any(), anyBoolean(), anyString());
+    }
+    @Test
+    void anOldPolicyNegativeCacheCannotSuppressTheNewFacetSearch() {
+        KnowledgeIndexVersion active=active();
+        when(indexVersionPortOut.findActive()).thenReturn(Optional.of(active));
+        when(configurationPortOut.findById(any())).thenReturn(Optional.of(embeddingConfiguration(active)));
+        var old=new CachedRetrievalPayload(1,Instant.now(),active.getIndexVersionId(),"checksum-1","retrieval-policy-v6",
+                "retrieval-threshold-v1",keyFactory.scopeFingerprint(List.of("PUBLIC")),keyFactory.tenantFingerprint(null),5,List.of(),0,false,true,"INSUFFICIENT_EVIDENCE");
+        when(retrievalCache.get(anyString())).thenReturn(Optional.of(old));
+        when(queryEmbeddingService.embedQuery(anyString(),anyString(),any(),any(int.class),anyString()))
+                .thenReturn(EmbeddingResult.success(EmbeddingVector.of(new double[4],4),"m"));
+        var result=service.search(KnowledgeRetrievalContext.global(),"quy trinh the xe",List.of("PUBLIC"),5);
+        assertEquals(KnowledgeRetrievalService.DIAG_INSUFFICIENT_EVIDENCE,result.diagnosticCode());
+        verify(retrievalPortOut).hybridSearch(any(),any(),any(),anyString(),any(),any(int.class),any(int.class),any(double.class),any(double.class),any(int.class),any(double.class),any(double.class),any(int.class),any(int.class));
+        verify(retrievalPortOut,never()).areChunksEligible(any(),any(),any(),any());
     }
 }

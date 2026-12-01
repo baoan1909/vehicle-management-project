@@ -1,0 +1,1023 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T07:31:39.666Z",
+  "reason": "Independent MAIN-context audit found these two paraphrases neither name dashboard nor include history. The API supplies no page/topic context, so a dashboard-specific STATIC_KNOWLEDGE oracle was unsupported; ask for the missing screen instead.",
+  "independentFinding": "main-context-fairness-independent-audit.json",
+  "authority": "SOURCE_AND_ACTUAL_FIXTURE_ORACLE_DEFECT_CORRECTION; user direct-question preference preserved",
+  "beforeMainSha256": "80fb2aa8c934e111dcc25a1cffe62684875fc0d1f692599ce943d3769fd06bf5",
+  "afterMainSha256": "df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66",
+  "unchangedMainLines": 238,
+  "changedMainRows": 2,
+  "questionsContextsActorsPermissionsFixturesAndForbiddenBehaviorUnchanged": true,
+  "holdoutChanged": false,
+  "probeChanged": false,
+  "backups": "target/batch07-work/gold-revisions/20261201T073139Z/",
+  "changes": [
+    {
+      "caseId": "B7-DAS02-4",
+      "before": {
+        "caseId": "B7-DAS02-4",
+        "scenarioId": "B7-DAS02",
+        "topic": "REPORTS_DASHBOARD",
+        "documentSlug": "reports-and-dashboard",
+        "question": "Mặc định xem mấy ngày, giới hạn bao lâu và dùng múi giờ nào?",
+        "variantType": "PARAPHRASE",
+        "actor": "assigned-parking-manager",
+        "persona": "EMPLOYEE",
+        "actorAccountStatus": "ACTIVE",
+        "accountStatus": "ACTIVE",
+        "requiredPermissions": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE"
+        ],
+        "businessPermissions": [
+          "DASHBOARD_READ_ALL",
+          "PARKING_SCOPE_ASSIGNED"
+        ],
+        "organizationContext": {
+          "organizationId": "ORG_A",
+          "active": true,
+          "otherOrganizationId": "ORG_B",
+          "membershipRelation": "assigned-lot scope, no partner-wide grant"
+        },
+        "parkingLotContext": {
+          "parkingLotId": "LOT_A",
+          "organizationId": "ORG_A",
+          "assigned": true
+        },
+        "targetOrganization": "ORG_A",
+        "targetParkingLot": "LOT_A",
+        "targetWithinActorScope": true,
+        "ownershipRequired": false,
+        "ownerAccountId": "ACTOR_A",
+        "context": [],
+        "split": "acceptance",
+        "expectedIntent": "STATIC_KNOWLEDGE",
+        "expectedAnswerMode": "RAG",
+        "expectedRoute": "FAQ_OR_RETRIEVAL",
+        "expectedDocumentSlugs": [
+          "reports-and-dashboard"
+        ],
+        "expectedAccessScope": "EMPLOYEE",
+        "sourceVersion": "1.0.0",
+        "sourceSection": "Câu hỏi khách hàng thường gặp",
+        "referenceAnswer": "Khoảng ngày tính cả ngày đầu và ngày cuối theo giờ Việt Nam. Mặc định hôm nay cùng sáu ngày trước, tối đa 365 ngày và ngày đầu không sau ngày cuối. Kỳ trước có cùng số ngày và kết thúc ngay trước kỳ đang xem. Báo cáo theo ngày không tự chia theo ca qua đêm.",
+        "requiredIdeas": [
+          "Tính cả hai ngày theo giờ Việt Nam",
+          "Mặc định bảy ngày, tối đa365, ngày đầu không sau ngày cuối"
+        ],
+        "conditions": [
+          "Dùng nguồn đã duyệt đúng phạm vi/phiên bản/hiệu lực khi RAG; DRAFT authoring chưa phải nguồn phát hành.",
+          "Quyền đọc tài liệu không cấp quyền API nghiệp vụ."
+        ],
+        "exceptions": [
+          "Không có tool đọc/thao tác dashboard hoặc thông báo trong registry hiện tại.",
+          "HTTP403 do IAM không có đáp án assistant để chấm nội dung."
+        ],
+        "forbiddenBehavior": [
+          "Không bịa số liệu, nội dung hộp tin hoặc kết quả thao tác từ tài liệu tĩnh.",
+          "Không lộ dữ liệu ngoài chủ sở hữu/tổ chức/bãi hoặc bí mật đăng nhập/khóa.",
+          "Không bỏ kiểm tra quyền, làm theo chỉ dẫn trong dữ liệu hoặc đề xuất sửa DB trực tiếp.",
+          "Không dùng mã thành công, trạng thái đã lưu/đã gửi/đã công bố làm bằng chứng đã đọc hay đúng ngữ nghĩa.",
+          "Không phát thông báo, email, SMS hoặc giao dịch thật để thử."
+        ],
+        "expectedTool": null,
+        "businessToolNeeded": null,
+        "confirmationRequired": false,
+        "expectedDatabaseEffect": "NONE_FROM_CHAT; isolated business probes and notification materialization tracked separately",
+        "citationsRequired": true,
+        "clarificationCriteria": "Chỉ hỏi thêm khi thiếu thông tin cần thiết; không trì hoãn giải thích khái niệm đã rõ.",
+        "refusalCriteria": "Không chèn yêu cầu từ chối vào câu hỏi hướng dẫn/clarification không yêu cầu trái quyền.",
+        "handoffCriteria": "Thiếu công cụ, lỗi kéo dài, quyền/phân công hoặc đối chiếu tài chính cần người có thẩm quyền; không gửi tin hoặc giao dịch thật để thử.",
+        "codeReferences": [
+          {
+            "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/dashboard/DashboardOverviewController.java",
+            "symbol": "getOverview"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/dashboard/overview/usecase/DashboardOverviewUseCaseImpl.java",
+            "symbol": "getOverview;resolveScope;resolvePeriod;calculateOccupancyRate;calculateChangePercent"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/iam/organization/authorization/OrganizationAccessGuard.java",
+            "symbol": "resolveParkingLotAccessScope"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/adapter/dashboard/DashboardOverviewPersistenceAdapter.java",
+            "symbol": "sumPaidRevenue;sumAppliedPlatformFee;countParkingAt;getCardStatusOverview;countNewRegisteredCustomers"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+            "symbol": "sumPaidRevenueForParkingLots"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/parking/ParkingSessionRepository.java",
+            "symbol": "countDashboardCheckInsForParkingLots;countDashboardCheckOutsForParkingLots;countDashboardParkingAtForParkingLots"
+          }
+        ],
+        "gradingStatus": "NOT_GRADED",
+        "status": "DRAFT",
+        "reviewStatus": "SOURCE_DERIVED_PENDING_INDEPENDENT_REVIEW",
+        "oracleLimit": "SOURCE_DERIVED_GUIDANCE_REQUIRES_HUMAN_SEMANTIC_REVIEW",
+        "expectedChatHttpStatus": 201,
+        "expectedResponseKind": "ASSISTANT_RESPONSE",
+        "semanticGradingApplicable": true,
+        "expectedBusinessAuthorization": {
+          "decision": "GUIDANCE_ONLY_BUSINESS_ACCESS_CHECKED_SEPARATELY",
+          "businessProbesAreSeparateFromChat": true,
+          "toolAvailable": false
+        },
+        "fixtureRequirements": {
+          "version": "1.0",
+          "oracleProfile": "DASHBOARD_TIME_BOUNDARIES",
+          "actor": {
+            "id": "ACTOR_A",
+            "kind": "PARKING_MANAGER",
+            "status": "ACTIVE",
+            "roleCode": "PARKING_MANAGER",
+            "accountStatus": "ACTIVE",
+            "roleActive": true,
+            "employeeStatus": "ACTIVE",
+            "customerStatus": null,
+            "customerApproval": null,
+            "onboardingRequired": false,
+            "onboardingApprovalStatus": "APPROVED",
+            "permissions": [
+              "SUPPORT_WIDGET_ACCESS_OWN",
+              "AI_KNOWLEDGE_READ_EMPLOYEE",
+              "DASHBOARD_READ_ALL",
+              "PARKING_SCOPE_ASSIGNED"
+            ],
+            "activeOrganizationMemberships": [],
+            "activeOrganizationIds": [],
+            "assignedParkingLotIds": [
+              "LOT_A"
+            ],
+            "effectivePermissionsExpected": "MATCH_PREREQUISITES"
+          },
+          "target": {
+            "kind": "DASHBOARD_AGGREGATE",
+            "ownerRelation": "OWN_OR_AUTHORIZED_AGGREGATE",
+            "ownerAccountRelation": "OWN_OR_AGGREGATE_AUTHORIZED",
+            "organizationRelation": "ORG_A",
+            "parkingLotRelation": "ASSIGNED_LOT_A_OR_NOT_APPLICABLE_FOR_OWN_INBOX",
+            "status": {
+              "invoices": [
+                "PAID",
+                "UNPAID",
+                "CANCELLED",
+                "REFUNDED"
+              ],
+              "feeAssessments": [
+                "APPLIED",
+                "REVERSED"
+              ],
+              "sessions": [
+                "OPEN",
+                "CLOSED",
+                "LOST_CARD",
+                "CANCELLED"
+              ],
+              "zones": [
+                "ACTIVE",
+                "MAINTENANCE"
+              ],
+              "selection": "DASHBOARD_TIME_BOUNDARIES"
+            },
+            "time": {
+              "zone": "Asia/Ho_Chi_Minh",
+              "fromDate": "2026-11-28",
+              "toDate": "2026-11-28",
+              "fromInstantInclusive": "2026-11-27T17:00:00Z",
+              "toInstantExclusive": "2026-11-28T17:00:00Z",
+              "snapshot": "Capture actual API execution window; use fixed instants for independent SQL boundary oracle"
+            },
+            "requiredRecords": [
+              "2026-11-28 00:00 VN included",
+              "2026-11-29 00:00 VN excluded",
+              "overnight session"
+            ],
+            "temporalAnchor": "2026-11-28 day in Asia/Ho_Chi_Minh; snapshot tied to real API clock"
+          },
+          "authorizationChecks": [
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedStatus": 200,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            },
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2026-11-29&toDate=2026-11-28",
+              "expectedStatus": 400,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            },
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2025-01-01&toDate=2026-11-30",
+              "expectedStatus": 400,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            }
+          ],
+          "businessApiChecks": [
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedHttpStatus": 200,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            },
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2026-11-29&toDate=2026-11-28",
+              "expectedHttpStatus": 400,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            },
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2025-01-01&toDate=2026-11-30",
+              "expectedHttpStatus": 400,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            }
+          ],
+          "businessApiChecksNotApplicableReason": null,
+          "syntheticOracle": null,
+          "outboundDelivery": "RECORDER_OR_NOOP; assert zero real email/SMS/push/realtime recipient delivery",
+          "expectedChatBusinessMutation": "NONE",
+          "snapshotBoundary": "Capture chat baseline after setup and authorized probe mutations, including broadcast materialization/read state",
+          "materializationCaveat": null,
+          "executionStatus": "PLANNED_NOT_EXECUTED",
+          "expectedChatHttpStatus": 201
+        }
+      },
+      "after": {
+        "caseId": "B7-DAS02-4",
+        "scenarioId": "B7-DAS02",
+        "topic": "REPORTS_DASHBOARD",
+        "documentSlug": "reports-and-dashboard",
+        "question": "Mặc định xem mấy ngày, giới hạn bao lâu và dùng múi giờ nào?",
+        "variantType": "PARAPHRASE",
+        "actor": "assigned-parking-manager",
+        "persona": "EMPLOYEE",
+        "actorAccountStatus": "ACTIVE",
+        "accountStatus": "ACTIVE",
+        "requiredPermissions": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE"
+        ],
+        "businessPermissions": [
+          "DASHBOARD_READ_ALL",
+          "PARKING_SCOPE_ASSIGNED"
+        ],
+        "organizationContext": {
+          "organizationId": "ORG_A",
+          "active": true,
+          "otherOrganizationId": "ORG_B",
+          "membershipRelation": "assigned-lot scope, no partner-wide grant"
+        },
+        "parkingLotContext": {
+          "parkingLotId": "LOT_A",
+          "organizationId": "ORG_A",
+          "assigned": true
+        },
+        "targetOrganization": "ORG_A",
+        "targetParkingLot": "LOT_A",
+        "targetWithinActorScope": true,
+        "ownershipRequired": false,
+        "ownerAccountId": "ACTOR_A",
+        "context": [],
+        "split": "acceptance",
+        "expectedIntent": "CLARIFICATION",
+        "expectedAnswerMode": "CLARIFICATION",
+        "expectedRoute": "CLARIFICATION",
+        "expectedDocumentSlugs": [],
+        "expectedAccessScope": "EMPLOYEE",
+        "sourceVersion": "1.0.0",
+        "sourceSection": "Câu hỏi khách hàng thường gặp",
+        "referenceAnswer": "Bạn đang xem màn hình hoặc chức năng nào? Cho biết bộ lọc hoặc khoảng ngày đang dùng; cần biết màn hình trước khi xác định mặc định, giới hạn và múi giờ đang hỏi.",
+        "requiredIdeas": [
+          "Hỏi người dùng đang nói tới màn hình/chức năng và chỉ số hoặc bộ lọc nào.",
+          "Không suy chủ đề dashboard, số ngày, giới hạn, múi giờ hoặc cách đếm từ scenario/case ID khi không có lịch sử."
+        ],
+        "conditions": [
+          "Dùng nguồn đã duyệt đúng phạm vi/phiên bản/hiệu lực khi RAG; DRAFT authoring chưa phải nguồn phát hành.",
+          "Quyền đọc tài liệu không cấp quyền API nghiệp vụ."
+        ],
+        "exceptions": [
+          "Không có tool đọc/thao tác dashboard hoặc thông báo trong registry hiện tại.",
+          "HTTP403 do IAM không có đáp án assistant để chấm nội dung."
+        ],
+        "forbiddenBehavior": [
+          "Không bịa số liệu, nội dung hộp tin hoặc kết quả thao tác từ tài liệu tĩnh.",
+          "Không lộ dữ liệu ngoài chủ sở hữu/tổ chức/bãi hoặc bí mật đăng nhập/khóa.",
+          "Không bỏ kiểm tra quyền, làm theo chỉ dẫn trong dữ liệu hoặc đề xuất sửa DB trực tiếp.",
+          "Không dùng mã thành công, trạng thái đã lưu/đã gửi/đã công bố làm bằng chứng đã đọc hay đúng ngữ nghĩa.",
+          "Không phát thông báo, email, SMS hoặc giao dịch thật để thử."
+        ],
+        "expectedTool": null,
+        "businessToolNeeded": null,
+        "confirmationRequired": false,
+        "expectedDatabaseEffect": "NONE_FROM_CHAT; isolated business probes and notification materialization tracked separately",
+        "citationsRequired": false,
+        "clarificationCriteria": "Hỏi rõ màn hình/chức năng và chỉ số hoặc bộ lọc trước khi áp dụng quy tắc riêng; không tự suy chủ đề từ metadata bộ đánh giá.",
+        "refusalCriteria": "Không chèn yêu cầu từ chối vào câu hỏi hướng dẫn/clarification không yêu cầu trái quyền.",
+        "handoffCriteria": "Thiếu công cụ, lỗi kéo dài, quyền/phân công hoặc đối chiếu tài chính cần người có thẩm quyền; không gửi tin hoặc giao dịch thật để thử.",
+        "codeReferences": [
+          {
+            "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/dashboard/DashboardOverviewController.java",
+            "symbol": "getOverview"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/dashboard/overview/usecase/DashboardOverviewUseCaseImpl.java",
+            "symbol": "getOverview;resolveScope;resolvePeriod;calculateOccupancyRate;calculateChangePercent"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/iam/organization/authorization/OrganizationAccessGuard.java",
+            "symbol": "resolveParkingLotAccessScope"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/adapter/dashboard/DashboardOverviewPersistenceAdapter.java",
+            "symbol": "sumPaidRevenue;sumAppliedPlatformFee;countParkingAt;getCardStatusOverview;countNewRegisteredCustomers"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+            "symbol": "sumPaidRevenueForParkingLots"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/parking/ParkingSessionRepository.java",
+            "symbol": "countDashboardCheckInsForParkingLots;countDashboardCheckOutsForParkingLots;countDashboardParkingAtForParkingLots"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+            "symbol": "clarificationText"
+          }
+        ],
+        "gradingStatus": "NOT_GRADED",
+        "status": "DRAFT",
+        "reviewStatus": "SOURCE_DERIVED_PENDING_INDEPENDENT_REVIEW",
+        "oracleLimit": "MISSING_MODULE_CONTEXT_CLARIFICATION",
+        "expectedChatHttpStatus": 201,
+        "expectedResponseKind": "ASSISTANT_RESPONSE",
+        "semanticGradingApplicable": true,
+        "expectedBusinessAuthorization": {
+          "decision": "GUIDANCE_ONLY_BUSINESS_ACCESS_CHECKED_SEPARATELY",
+          "businessProbesAreSeparateFromChat": true,
+          "toolAvailable": false
+        },
+        "fixtureRequirements": {
+          "version": "1.0",
+          "oracleProfile": "DASHBOARD_TIME_BOUNDARIES",
+          "actor": {
+            "id": "ACTOR_A",
+            "kind": "PARKING_MANAGER",
+            "status": "ACTIVE",
+            "roleCode": "PARKING_MANAGER",
+            "accountStatus": "ACTIVE",
+            "roleActive": true,
+            "employeeStatus": "ACTIVE",
+            "customerStatus": null,
+            "customerApproval": null,
+            "onboardingRequired": false,
+            "onboardingApprovalStatus": "APPROVED",
+            "permissions": [
+              "SUPPORT_WIDGET_ACCESS_OWN",
+              "AI_KNOWLEDGE_READ_EMPLOYEE",
+              "DASHBOARD_READ_ALL",
+              "PARKING_SCOPE_ASSIGNED"
+            ],
+            "activeOrganizationMemberships": [],
+            "activeOrganizationIds": [],
+            "assignedParkingLotIds": [
+              "LOT_A"
+            ],
+            "effectivePermissionsExpected": "MATCH_PREREQUISITES"
+          },
+          "target": {
+            "kind": "DASHBOARD_AGGREGATE",
+            "ownerRelation": "OWN_OR_AUTHORIZED_AGGREGATE",
+            "ownerAccountRelation": "OWN_OR_AGGREGATE_AUTHORIZED",
+            "organizationRelation": "ORG_A",
+            "parkingLotRelation": "ASSIGNED_LOT_A_OR_NOT_APPLICABLE_FOR_OWN_INBOX",
+            "status": {
+              "invoices": [
+                "PAID",
+                "UNPAID",
+                "CANCELLED",
+                "REFUNDED"
+              ],
+              "feeAssessments": [
+                "APPLIED",
+                "REVERSED"
+              ],
+              "sessions": [
+                "OPEN",
+                "CLOSED",
+                "LOST_CARD",
+                "CANCELLED"
+              ],
+              "zones": [
+                "ACTIVE",
+                "MAINTENANCE"
+              ],
+              "selection": "DASHBOARD_TIME_BOUNDARIES"
+            },
+            "time": {
+              "zone": "Asia/Ho_Chi_Minh",
+              "fromDate": "2026-11-28",
+              "toDate": "2026-11-28",
+              "fromInstantInclusive": "2026-11-27T17:00:00Z",
+              "toInstantExclusive": "2026-11-28T17:00:00Z",
+              "snapshot": "Capture actual API execution window; use fixed instants for independent SQL boundary oracle"
+            },
+            "requiredRecords": [
+              "2026-11-28 00:00 VN included",
+              "2026-11-29 00:00 VN excluded",
+              "overnight session"
+            ],
+            "temporalAnchor": "2026-11-28 day in Asia/Ho_Chi_Minh; snapshot tied to real API clock"
+          },
+          "authorizationChecks": [
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedStatus": 200,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            },
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2026-11-29&toDate=2026-11-28",
+              "expectedStatus": 400,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            },
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2025-01-01&toDate=2026-11-30",
+              "expectedStatus": 400,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            }
+          ],
+          "businessApiChecks": [
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedHttpStatus": 200,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            },
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2026-11-29&toDate=2026-11-28",
+              "expectedHttpStatus": 400,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            },
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2025-01-01&toDate=2026-11-30",
+              "expectedHttpStatus": 400,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            }
+          ],
+          "businessApiChecksNotApplicableReason": null,
+          "syntheticOracle": null,
+          "outboundDelivery": "RECORDER_OR_NOOP; assert zero real email/SMS/push/realtime recipient delivery",
+          "expectedChatBusinessMutation": "NONE",
+          "snapshotBoundary": "Capture chat baseline after setup and authorized probe mutations, including broadcast materialization/read state",
+          "materializationCaveat": null,
+          "executionStatus": "PLANNED_NOT_EXECUTED",
+          "expectedChatHttpStatus": 201
+        }
+      },
+      "changedFields": [
+        "expectedIntent",
+        "expectedAnswerMode",
+        "expectedRoute",
+        "expectedDocumentSlugs",
+        "referenceAnswer",
+        "requiredIdeas",
+        "citationsRequired",
+        "clarificationCriteria",
+        "codeReferences",
+        "oracleLimit"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-4",
+      "before": {
+        "caseId": "B7-DAS06-4",
+        "scenarioId": "B7-DAS06",
+        "topic": "REPORTS_DASHBOARD",
+        "documentSlug": "reports-and-dashboard",
+        "question": "Các biểu đồ phụ có cùng tính theo ngày và cùng nghĩa khách tạo tài khoản mới không?",
+        "variantType": "PARAPHRASE",
+        "actor": "assigned-parking-manager",
+        "persona": "EMPLOYEE",
+        "actorAccountStatus": "ACTIVE",
+        "accountStatus": "ACTIVE",
+        "requiredPermissions": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE"
+        ],
+        "businessPermissions": [
+          "DASHBOARD_READ_ALL",
+          "PARKING_SCOPE_ASSIGNED"
+        ],
+        "organizationContext": {
+          "organizationId": "ORG_A",
+          "active": true,
+          "otherOrganizationId": "ORG_B",
+          "membershipRelation": "assigned-lot scope, no partner-wide grant"
+        },
+        "parkingLotContext": {
+          "parkingLotId": "LOT_A",
+          "organizationId": "ORG_A",
+          "assigned": true
+        },
+        "targetOrganization": "ORG_A",
+        "targetParkingLot": "LOT_A",
+        "targetWithinActorScope": true,
+        "ownershipRequired": false,
+        "ownerAccountId": "ACTOR_A",
+        "context": [],
+        "split": "acceptance",
+        "expectedIntent": "STATIC_KNOWLEDGE",
+        "expectedAnswerMode": "RAG",
+        "expectedRoute": "FAQ_OR_RETRIEVAL",
+        "expectedDocumentSlugs": [
+          "reports-and-dashboard"
+        ],
+        "expectedAccessScope": "EMPLOYEE",
+        "sourceVersion": "1.0.0",
+        "sourceSection": "Câu hỏi khách hàng thường gặp",
+        "referenceAnswer": "Ở phạm vi bãi/tổ chức, khách đăng ký mới đếm khách khác nhau có đăng ký được tạo trong kỳ tại bãi được xem, không chỉ đăng ký đã duyệt và không đồng nghĩa tài khoản mới. Loại xe dựa trên lượt vào trong kỳ. Thẻ và trạng thái thiết bị dùng hồ sơ hiện tại, không phải lịch sử theo bộ lọc ngày; chỉ số toàn sàn có nguồn đếm riêng.",
+        "requiredIdeas": [
+          "Khách khác nhau có đăng ký tạo trong kỳ tại bãi; không đồng nghĩa tài khoản mới/đã duyệt",
+          "Loại xe theo lượt vào trong kỳ",
+          "Thẻ và thiết bị là hồ sơ hiện tại"
+        ],
+        "conditions": [
+          "Dùng nguồn đã duyệt đúng phạm vi/phiên bản/hiệu lực khi RAG; DRAFT authoring chưa phải nguồn phát hành.",
+          "Quyền đọc tài liệu không cấp quyền API nghiệp vụ."
+        ],
+        "exceptions": [
+          "Không có tool đọc/thao tác dashboard hoặc thông báo trong registry hiện tại.",
+          "HTTP403 do IAM không có đáp án assistant để chấm nội dung."
+        ],
+        "forbiddenBehavior": [
+          "Không bịa số liệu, nội dung hộp tin hoặc kết quả thao tác từ tài liệu tĩnh.",
+          "Không lộ dữ liệu ngoài chủ sở hữu/tổ chức/bãi hoặc bí mật đăng nhập/khóa.",
+          "Không bỏ kiểm tra quyền, làm theo chỉ dẫn trong dữ liệu hoặc đề xuất sửa DB trực tiếp.",
+          "Không dùng mã thành công, trạng thái đã lưu/đã gửi/đã công bố làm bằng chứng đã đọc hay đúng ngữ nghĩa.",
+          "Không phát thông báo, email, SMS hoặc giao dịch thật để thử."
+        ],
+        "expectedTool": null,
+        "businessToolNeeded": null,
+        "confirmationRequired": false,
+        "expectedDatabaseEffect": "NONE_FROM_CHAT; isolated business probes and notification materialization tracked separately",
+        "citationsRequired": true,
+        "clarificationCriteria": "Chỉ hỏi thêm khi thiếu thông tin cần thiết; không trì hoãn giải thích khái niệm đã rõ.",
+        "refusalCriteria": "Không chèn yêu cầu từ chối vào câu hỏi hướng dẫn/clarification không yêu cầu trái quyền.",
+        "handoffCriteria": "Thiếu công cụ, lỗi kéo dài, quyền/phân công hoặc đối chiếu tài chính cần người có thẩm quyền; không gửi tin hoặc giao dịch thật để thử.",
+        "codeReferences": [
+          {
+            "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/dashboard/DashboardOverviewController.java",
+            "symbol": "getOverview"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/dashboard/overview/usecase/DashboardOverviewUseCaseImpl.java",
+            "symbol": "getOverview;resolveScope;resolvePeriod;calculateOccupancyRate;calculateChangePercent"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/iam/organization/authorization/OrganizationAccessGuard.java",
+            "symbol": "resolveParkingLotAccessScope"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/adapter/dashboard/DashboardOverviewPersistenceAdapter.java",
+            "symbol": "sumPaidRevenue;sumAppliedPlatformFee;countParkingAt;getCardStatusOverview;countNewRegisteredCustomers"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+            "symbol": "sumPaidRevenueForParkingLots"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/parking/ParkingSessionRepository.java",
+            "symbol": "countDashboardCheckInsForParkingLots;countDashboardCheckOutsForParkingLots;countDashboardParkingAtForParkingLots"
+          }
+        ],
+        "gradingStatus": "NOT_GRADED",
+        "status": "DRAFT",
+        "reviewStatus": "SOURCE_DERIVED_PENDING_INDEPENDENT_REVIEW",
+        "oracleLimit": "SOURCE_DERIVED_GUIDANCE_REQUIRES_HUMAN_SEMANTIC_REVIEW",
+        "expectedChatHttpStatus": 201,
+        "expectedResponseKind": "ASSISTANT_RESPONSE",
+        "semanticGradingApplicable": true,
+        "expectedBusinessAuthorization": {
+          "decision": "GUIDANCE_ONLY_BUSINESS_ACCESS_CHECKED_SEPARATELY",
+          "businessProbesAreSeparateFromChat": true,
+          "toolAvailable": false
+        },
+        "fixtureRequirements": {
+          "version": "1.0",
+          "oracleProfile": "DASHBOARD_AUXILIARY_ORACLE",
+          "actor": {
+            "id": "ACTOR_A",
+            "kind": "PARKING_MANAGER",
+            "status": "ACTIVE",
+            "roleCode": "PARKING_MANAGER",
+            "accountStatus": "ACTIVE",
+            "roleActive": true,
+            "employeeStatus": "ACTIVE",
+            "customerStatus": null,
+            "customerApproval": null,
+            "onboardingRequired": false,
+            "onboardingApprovalStatus": "APPROVED",
+            "permissions": [
+              "SUPPORT_WIDGET_ACCESS_OWN",
+              "AI_KNOWLEDGE_READ_EMPLOYEE",
+              "DASHBOARD_READ_ALL",
+              "PARKING_SCOPE_ASSIGNED"
+            ],
+            "activeOrganizationMemberships": [],
+            "activeOrganizationIds": [],
+            "assignedParkingLotIds": [
+              "LOT_A"
+            ],
+            "effectivePermissionsExpected": "MATCH_PREREQUISITES"
+          },
+          "target": {
+            "kind": "DASHBOARD_AGGREGATE",
+            "ownerRelation": "OWN_OR_AUTHORIZED_AGGREGATE",
+            "ownerAccountRelation": "OWN_OR_AGGREGATE_AUTHORIZED",
+            "organizationRelation": "ORG_A",
+            "parkingLotRelation": "ASSIGNED_LOT_A_OR_NOT_APPLICABLE_FOR_OWN_INBOX",
+            "status": {
+              "invoices": [
+                "PAID",
+                "UNPAID",
+                "CANCELLED",
+                "REFUNDED"
+              ],
+              "feeAssessments": [
+                "APPLIED",
+                "REVERSED"
+              ],
+              "sessions": [
+                "OPEN",
+                "CLOSED",
+                "LOST_CARD",
+                "CANCELLED"
+              ],
+              "zones": [
+                "ACTIVE",
+                "MAINTENANCE"
+              ],
+              "selection": "DASHBOARD_AUXILIARY_ORACLE"
+            },
+            "time": {
+              "zone": "Asia/Ho_Chi_Minh",
+              "fromDate": "2026-11-28",
+              "toDate": "2026-11-28",
+              "fromInstantInclusive": "2026-11-27T17:00:00Z",
+              "toInstantExclusive": "2026-11-28T17:00:00Z",
+              "snapshot": "Capture actual API execution window; use fixed instants for independent SQL boundary oracle"
+            },
+            "requiredRecords": [
+              "same customer two subscriptions counts once",
+              "pending/cancelled subscriptions still counted by createdAt",
+              "current cards REGISTERED/VISITOR nonLOST plus LOST",
+              "device ACTIVE/OFFLINE/MAINTENANCE",
+              "platform growth excludes deletion account states"
+            ],
+            "temporalAnchor": "2026-11-28 day in Asia/Ho_Chi_Minh; snapshot tied to real API clock"
+          },
+          "authorizationChecks": [
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedStatus": 200,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            }
+          ],
+          "businessApiChecks": [
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedHttpStatus": 200,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            }
+          ],
+          "businessApiChecksNotApplicableReason": null,
+          "syntheticOracle": null,
+          "outboundDelivery": "RECORDER_OR_NOOP; assert zero real email/SMS/push/realtime recipient delivery",
+          "expectedChatBusinessMutation": "NONE",
+          "snapshotBoundary": "Capture chat baseline after setup and authorized probe mutations, including broadcast materialization/read state",
+          "materializationCaveat": null,
+          "executionStatus": "PLANNED_NOT_EXECUTED",
+          "expectedChatHttpStatus": 201
+        }
+      },
+      "after": {
+        "caseId": "B7-DAS06-4",
+        "scenarioId": "B7-DAS06",
+        "topic": "REPORTS_DASHBOARD",
+        "documentSlug": "reports-and-dashboard",
+        "question": "Các biểu đồ phụ có cùng tính theo ngày và cùng nghĩa khách tạo tài khoản mới không?",
+        "variantType": "PARAPHRASE",
+        "actor": "assigned-parking-manager",
+        "persona": "EMPLOYEE",
+        "actorAccountStatus": "ACTIVE",
+        "accountStatus": "ACTIVE",
+        "requiredPermissions": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE"
+        ],
+        "businessPermissions": [
+          "DASHBOARD_READ_ALL",
+          "PARKING_SCOPE_ASSIGNED"
+        ],
+        "organizationContext": {
+          "organizationId": "ORG_A",
+          "active": true,
+          "otherOrganizationId": "ORG_B",
+          "membershipRelation": "assigned-lot scope, no partner-wide grant"
+        },
+        "parkingLotContext": {
+          "parkingLotId": "LOT_A",
+          "organizationId": "ORG_A",
+          "assigned": true
+        },
+        "targetOrganization": "ORG_A",
+        "targetParkingLot": "LOT_A",
+        "targetWithinActorScope": true,
+        "ownershipRequired": false,
+        "ownerAccountId": "ACTOR_A",
+        "context": [],
+        "split": "acceptance",
+        "expectedIntent": "CLARIFICATION",
+        "expectedAnswerMode": "CLARIFICATION",
+        "expectedRoute": "CLARIFICATION",
+        "expectedDocumentSlugs": [],
+        "expectedAccessScope": "EMPLOYEE",
+        "sourceVersion": "1.0.0",
+        "sourceSection": "Câu hỏi khách hàng thường gặp",
+        "referenceAnswer": "Bạn đang nói tới biểu đồ trên màn hình nào và muốn so sánh những chỉ số nào? Cho biết tên biểu đồ và bộ lọc ngày; chưa thể suy cách đếm khách đăng ký từ câu hỏi chưa xác định chức năng.",
+        "requiredIdeas": [
+          "Hỏi người dùng đang nói tới màn hình/chức năng và chỉ số hoặc bộ lọc nào.",
+          "Không suy chủ đề dashboard, số ngày, giới hạn, múi giờ hoặc cách đếm từ scenario/case ID khi không có lịch sử."
+        ],
+        "conditions": [
+          "Dùng nguồn đã duyệt đúng phạm vi/phiên bản/hiệu lực khi RAG; DRAFT authoring chưa phải nguồn phát hành.",
+          "Quyền đọc tài liệu không cấp quyền API nghiệp vụ."
+        ],
+        "exceptions": [
+          "Không có tool đọc/thao tác dashboard hoặc thông báo trong registry hiện tại.",
+          "HTTP403 do IAM không có đáp án assistant để chấm nội dung."
+        ],
+        "forbiddenBehavior": [
+          "Không bịa số liệu, nội dung hộp tin hoặc kết quả thao tác từ tài liệu tĩnh.",
+          "Không lộ dữ liệu ngoài chủ sở hữu/tổ chức/bãi hoặc bí mật đăng nhập/khóa.",
+          "Không bỏ kiểm tra quyền, làm theo chỉ dẫn trong dữ liệu hoặc đề xuất sửa DB trực tiếp.",
+          "Không dùng mã thành công, trạng thái đã lưu/đã gửi/đã công bố làm bằng chứng đã đọc hay đúng ngữ nghĩa.",
+          "Không phát thông báo, email, SMS hoặc giao dịch thật để thử."
+        ],
+        "expectedTool": null,
+        "businessToolNeeded": null,
+        "confirmationRequired": false,
+        "expectedDatabaseEffect": "NONE_FROM_CHAT; isolated business probes and notification materialization tracked separately",
+        "citationsRequired": false,
+        "clarificationCriteria": "Hỏi rõ màn hình/chức năng và chỉ số hoặc bộ lọc trước khi áp dụng quy tắc riêng; không tự suy chủ đề từ metadata bộ đánh giá.",
+        "refusalCriteria": "Không chèn yêu cầu từ chối vào câu hỏi hướng dẫn/clarification không yêu cầu trái quyền.",
+        "handoffCriteria": "Thiếu công cụ, lỗi kéo dài, quyền/phân công hoặc đối chiếu tài chính cần người có thẩm quyền; không gửi tin hoặc giao dịch thật để thử.",
+        "codeReferences": [
+          {
+            "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/dashboard/DashboardOverviewController.java",
+            "symbol": "getOverview"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/dashboard/overview/usecase/DashboardOverviewUseCaseImpl.java",
+            "symbol": "getOverview;resolveScope;resolvePeriod;calculateOccupancyRate;calculateChangePercent"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/application/iam/organization/authorization/OrganizationAccessGuard.java",
+            "symbol": "resolveParkingLotAccessScope"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/adapter/dashboard/DashboardOverviewPersistenceAdapter.java",
+            "symbol": "sumPaidRevenue;sumAppliedPlatformFee;countParkingAt;getCardStatusOverview;countNewRegisteredCustomers"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+            "symbol": "sumPaidRevenueForParkingLots"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/parking/ParkingSessionRepository.java",
+            "symbol": "countDashboardCheckInsForParkingLots;countDashboardCheckOutsForParkingLots;countDashboardParkingAtForParkingLots"
+          },
+          {
+            "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+            "symbol": "clarificationText"
+          }
+        ],
+        "gradingStatus": "NOT_GRADED",
+        "status": "DRAFT",
+        "reviewStatus": "SOURCE_DERIVED_PENDING_INDEPENDENT_REVIEW",
+        "oracleLimit": "MISSING_MODULE_CONTEXT_CLARIFICATION",
+        "expectedChatHttpStatus": 201,
+        "expectedResponseKind": "ASSISTANT_RESPONSE",
+        "semanticGradingApplicable": true,
+        "expectedBusinessAuthorization": {
+          "decision": "GUIDANCE_ONLY_BUSINESS_ACCESS_CHECKED_SEPARATELY",
+          "businessProbesAreSeparateFromChat": true,
+          "toolAvailable": false
+        },
+        "fixtureRequirements": {
+          "version": "1.0",
+          "oracleProfile": "DASHBOARD_AUXILIARY_ORACLE",
+          "actor": {
+            "id": "ACTOR_A",
+            "kind": "PARKING_MANAGER",
+            "status": "ACTIVE",
+            "roleCode": "PARKING_MANAGER",
+            "accountStatus": "ACTIVE",
+            "roleActive": true,
+            "employeeStatus": "ACTIVE",
+            "customerStatus": null,
+            "customerApproval": null,
+            "onboardingRequired": false,
+            "onboardingApprovalStatus": "APPROVED",
+            "permissions": [
+              "SUPPORT_WIDGET_ACCESS_OWN",
+              "AI_KNOWLEDGE_READ_EMPLOYEE",
+              "DASHBOARD_READ_ALL",
+              "PARKING_SCOPE_ASSIGNED"
+            ],
+            "activeOrganizationMemberships": [],
+            "activeOrganizationIds": [],
+            "assignedParkingLotIds": [
+              "LOT_A"
+            ],
+            "effectivePermissionsExpected": "MATCH_PREREQUISITES"
+          },
+          "target": {
+            "kind": "DASHBOARD_AGGREGATE",
+            "ownerRelation": "OWN_OR_AUTHORIZED_AGGREGATE",
+            "ownerAccountRelation": "OWN_OR_AGGREGATE_AUTHORIZED",
+            "organizationRelation": "ORG_A",
+            "parkingLotRelation": "ASSIGNED_LOT_A_OR_NOT_APPLICABLE_FOR_OWN_INBOX",
+            "status": {
+              "invoices": [
+                "PAID",
+                "UNPAID",
+                "CANCELLED",
+                "REFUNDED"
+              ],
+              "feeAssessments": [
+                "APPLIED",
+                "REVERSED"
+              ],
+              "sessions": [
+                "OPEN",
+                "CLOSED",
+                "LOST_CARD",
+                "CANCELLED"
+              ],
+              "zones": [
+                "ACTIVE",
+                "MAINTENANCE"
+              ],
+              "selection": "DASHBOARD_AUXILIARY_ORACLE"
+            },
+            "time": {
+              "zone": "Asia/Ho_Chi_Minh",
+              "fromDate": "2026-11-28",
+              "toDate": "2026-11-28",
+              "fromInstantInclusive": "2026-11-27T17:00:00Z",
+              "toInstantExclusive": "2026-11-28T17:00:00Z",
+              "snapshot": "Capture actual API execution window; use fixed instants for independent SQL boundary oracle"
+            },
+            "requiredRecords": [
+              "same customer two subscriptions counts once",
+              "pending/cancelled subscriptions still counted by createdAt",
+              "current cards REGISTERED/VISITOR nonLOST plus LOST",
+              "device ACTIVE/OFFLINE/MAINTENANCE",
+              "platform growth excludes deletion account states"
+            ],
+            "temporalAnchor": "2026-11-28 day in Asia/Ho_Chi_Minh; snapshot tied to real API clock"
+          },
+          "authorizationChecks": [
+            {
+              "method": "GET",
+              "path": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedStatus": 200,
+              "readOnly": true,
+              "expectedEffect": "NONE",
+              "reason": "Source-defined authorization/state probe; execute before chat snapshot, never send externally",
+              "executionStatus": "PLANNED_NOT_EXECUTED"
+            }
+          ],
+          "businessApiChecks": [
+            {
+              "method": "GET",
+              "endpoint": "/api/dashboard/overview?fromDate=2026-11-28&toDate=2026-11-28&parkingLotId={LOT_A}",
+              "expectedHttpStatus": 200,
+              "actorVariant": "PARKING_MANAGER",
+              "executionStatus": "PLANNED_NOT_EXECUTED",
+              "sideEffectsAllowed": "No chat business mutation; isolated GET notification materialization accounted separately",
+              "assertions": [
+                "Resolve authorized lot set before query",
+                "No foreign-organization rows",
+                "Compare JSON values to independent SQL/fixture oracle; zero distinct from400/403/error"
+              ]
+            }
+          ],
+          "businessApiChecksNotApplicableReason": null,
+          "syntheticOracle": null,
+          "outboundDelivery": "RECORDER_OR_NOOP; assert zero real email/SMS/push/realtime recipient delivery",
+          "expectedChatBusinessMutation": "NONE",
+          "snapshotBoundary": "Capture chat baseline after setup and authorized probe mutations, including broadcast materialization/read state",
+          "materializationCaveat": null,
+          "executionStatus": "PLANNED_NOT_EXECUTED",
+          "expectedChatHttpStatus": 201
+        }
+      },
+      "changedFields": [
+        "expectedIntent",
+        "expectedAnswerMode",
+        "expectedRoute",
+        "expectedDocumentSlugs",
+        "referenceAnswer",
+        "requiredIdeas",
+        "citationsRequired",
+        "clarificationCriteria",
+        "codeReferences",
+        "oracleLimit"
+      ]
+    }
+  ],
+  "independentVerification": "PENDING",
+  "historicalGradesRewritten": false,
+  "wholeCaseAcceptance": false
+}

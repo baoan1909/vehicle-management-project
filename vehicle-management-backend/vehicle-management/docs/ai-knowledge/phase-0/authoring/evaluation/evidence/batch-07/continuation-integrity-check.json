@@ -1,0 +1,12 @@
+{
+  "recordedAt": "2026-12-01T08:17:40.662Z",
+  "historicalChecked": 501,
+  "historicalChanged": [],
+  "canonicalComparedToGenuineUpload": 32,
+  "canonicalUploadMismatch": [],
+  "uploadComparisonCohort": "batch-07-20261201T074812Z",
+  "holdoutSha256": "8effc06c368291b03f50d16c307b088248e17dcf20170da0e8a9ac983324467a",
+  "mainSha256": "df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66",
+  "probeSha256": "6c29abea4855d94abed9d59ade99a80f17cb5b80508413bc598ba93bc098cb61",
+  "semanticAcceptance": false
+}

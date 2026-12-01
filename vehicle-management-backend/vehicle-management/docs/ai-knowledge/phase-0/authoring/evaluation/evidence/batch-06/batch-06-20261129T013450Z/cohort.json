@@ -1,0 +1,30 @@
+{
+  "testBoundary" : "Real socket HTTP and DB permissions; test JWT verifier and private filesystem storage; one manual worker",
+  "embeddingProfile" : {
+    "provider" : "GEMINI",
+    "model_id" : "gemini-embedding-2",
+    "api_version" : "v1beta",
+    "output_dimension" : 768
+  },
+  "semanticAcceptance" : false,
+  "timeouts" : {
+    "providerCallBudgetMs" : 60000,
+    "generationTimeoutMs" : 20000,
+    "requestTimeoutMs" : 20000
+  },
+  "assistantPromptVersion" : "support-assistant-v3",
+  "holdoutSha256" : "d26761a12fdf543cc4f0a7061de4fdc3d005ee6271dc3972b7f00da009fcbe22",
+  "embeddingPromptVersion" : "rag-qa-v1",
+  "runtimeSha256" : {
+    "questionResolver" : "d041cbc6f30b8cdb8d6db8a44b54febce6eb86ae14a87272ed71fb698207dd2c",
+    "harness" : "8e5ce24aa069cd6ad3d3f97696f974bce6edd9d238e780d9ed24e859810fb711",
+    "registryPolicy" : "e705d527fd6e7fcb7558d328954ce3953e106a2a46d747aaacfcb2e3fb1610ff",
+    "casePolicy" : "23c467307600b6a442e4d5dc691f1bcfc94713634522c7e0422f1cc44c951958",
+    "businessPolicy" : "6a49055555970e8956ee55c10281ec762583276326ff193587baac317fa34538",
+    "router" : "26ec040cb1ad76878756b95b542c00fbe33e2c9c43d579578ff4612aae0930dc",
+    "orchestrator" : "28d4dced0b5cfcabd9ae800fe70169c734c9a4fea3db547145865f0bc55da2ee",
+    "indexUseCase" : "2a25fc0ac8a86e9edd0d3ed8c59beae623e2ab04aec26790cbb69cf08f2bb189",
+    "vectorCachePolicy" : "9d4977563500accbc0f6d687c4b4c1d77784155ae40c462c016fe4666b9ea832"
+  },
+  "manifestSha256" : "e3824e5735121aa68d883b6bd803783bf47c20bd5ee18f18e8036427c979d9d5"
+}

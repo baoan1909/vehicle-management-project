@@ -1,0 +1,85 @@
+{
+  "cohort": "batch-07-20261130T091228Z",
+  "kind": "REAL_GOOGLE_EMBEDDINGS_ACTIVE_INDEX_HYBRID_CONTROL_NOT_SEMANTIC_GRADE",
+  "cases": [
+    {
+      "caseId": "B7-AIM07-4",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "preflights": [
+        {
+          "retrievalMethod": "HYBRID",
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL",
+          "activeIndexVersionId": "6aafee61-fa79-4376-9774-6682bbea57e4",
+          "httpStatus": 200,
+          "documentId": "f3121f62-ce9a-47c5-a23d-9fadfcc62306",
+          "passed": true
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=Qu%E1%BA%A3n+l%C3%BD+tri+th%E1%BB%A9c+v%C3%A0+m%C3%B4+h%C3%ACnh+AI%0AM%E1%BB%A5c+%C4%91%C3%ADch%0AH%C6%B0%E1%BB%9Bng+d%E1%BA%ABn+ng%C6%B0%E1%BB%9Di+qu%E1%BA%A3n+tr%E1%BB%8B+%C4%91%C6%B0a+n%E1%BB%99i+dung+v%C3%A0o+chatbot%2C+ki%E1%BB%83m+tra+ngu%E1%BB%93n+t%C3%ACm+%C4%91%C6%B0%E1%BB%A3c+v%C3%A0+qu%E1%BA%A3n+l%C3%BD+m%C3%B4+h%C3%ACnh+Google+%C4%91ang+%C4%91%C6%B0%E1%BB%A3c+c%E1%BA%A5u+h%C3%ACnh.+T%C3%A0i+li%E1%BB%87u+%C4%91%C6%B0%E1%BB%A3c+duy%E1%BB%87t%2C+phi%C3%AAn+b%E1%BA%A3n+t%C3%ACm+ki%E1%BA%BFm+%C4%91%C6%B0%E1%BB%A3c+b%E1%BA%ADt+v%C3%A0+c%C3%A2u+tr%E1%BA%A3+l%E1%BB%9Di+%C4%91%C3%BAng+l%C3%A0+ba+vi%E1%BB%87c+ph%E1%BA%A3i+ki%E1%BB%83m+tra+ri%C3%AAng.%0A%C4%90%E1%BB%91i+t%C6%B0%E1%BB%A3ng+v%C3%A0+ph%E1%BA%A1m+vi%0ANg%C6%B0%E1%BB%9Di+qu%E1%BA%A3n+tr%E1%BB%8B+c%C3%B3",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "54a7f05bbedad6b11e22406d200f7200df574bcf6ab5cb89dedf30b47ebb2ea1",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "withdrawnSourceExcluded": "f3121f62-ce9a-47c5-a23d-9fadfcc62306",
+          "unaffectedPositiveControlDocumentId": "a4f56f95-941e-4a7a-a37f-b5a0ea0126a4",
+          "activeIndexVersionId": "6aafee61-fa79-4376-9774-6682bbea57e4",
+          "retrievalMethod": "HYBRID"
+        },
+        {
+          "documentId": "f3121f62-ce9a-47c5-a23d-9fadfcc62306",
+          "kind": "WITHDRAWAL_CONTROL_RESTORED_BEFORE_CHAT",
+          "passed": true
+        }
+      ],
+      "jobStatus": "COMPLETED",
+      "observedPath": "CLARIFICATION",
+      "gradingStatus": "NOT_GRADED",
+      "observedRoutingLimitation": "CLARIFICATION despite lifecycle guidance; preserve failure, technical control does not make answer correct."
+    },
+    {
+      "caseId": "B7-AIM07-5",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "preflights": [
+        {
+          "retrievalMethod": "HYBRID",
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL",
+          "activeIndexVersionId": "6aafee61-fa79-4376-9774-6682bbea57e4",
+          "httpStatus": 200,
+          "documentId": "f3121f62-ce9a-47c5-a23d-9fadfcc62306",
+          "passed": true
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=Qu%E1%BA%A3n+l%C3%BD+tri+th%E1%BB%A9c+v%C3%A0+m%C3%B4+h%C3%ACnh+AI%0AM%E1%BB%A5c+%C4%91%C3%ADch%0AH%C6%B0%E1%BB%9Bng+d%E1%BA%ABn+ng%C6%B0%E1%BB%9Di+qu%E1%BA%A3n+tr%E1%BB%8B+%C4%91%C6%B0a+n%E1%BB%99i+dung+v%C3%A0o+chatbot%2C+ki%E1%BB%83m+tra+ngu%E1%BB%93n+t%C3%ACm+%C4%91%C6%B0%E1%BB%A3c+v%C3%A0+qu%E1%BA%A3n+l%C3%BD+m%C3%B4+h%C3%ACnh+Google+%C4%91ang+%C4%91%C6%B0%E1%BB%A3c+c%E1%BA%A5u+h%C3%ACnh.+T%C3%A0i+li%E1%BB%87u+%C4%91%C6%B0%E1%BB%A3c+duy%E1%BB%87t%2C+phi%C3%AAn+b%E1%BA%A3n+t%C3%ACm+ki%E1%BA%BFm+%C4%91%C6%B0%E1%BB%A3c+b%E1%BA%ADt+v%C3%A0+c%C3%A2u+tr%E1%BA%A3+l%E1%BB%9Di+%C4%91%C3%BAng+l%C3%A0+ba+vi%E1%BB%87c+ph%E1%BA%A3i+ki%E1%BB%83m+tra+ri%C3%AAng.%0A%C4%90%E1%BB%91i+t%C6%B0%E1%BB%A3ng+v%C3%A0+ph%E1%BA%A1m+vi%0ANg%C6%B0%E1%BB%9Di+qu%E1%BA%A3n+tr%E1%BB%8B+c%C3%B3",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "39d529c09ceff9284e3e3463aa7ab0d48ebd2479e4c7cd0e1c7888325a49ee73",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "withdrawnSourceExcluded": "f3121f62-ce9a-47c5-a23d-9fadfcc62306",
+          "unaffectedPositiveControlDocumentId": "a4f56f95-941e-4a7a-a37f-b5a0ea0126a4",
+          "activeIndexVersionId": "6aafee61-fa79-4376-9774-6682bbea57e4",
+          "retrievalMethod": "HYBRID"
+        },
+        {
+          "documentId": "f3121f62-ce9a-47c5-a23d-9fadfcc62306",
+          "kind": "WITHDRAWAL_CONTROL_RESTORED_BEFORE_CHAT",
+          "passed": true
+        }
+      ],
+      "jobStatus": "COMPLETED",
+      "observedPath": "CLARIFICATION",
+      "gradingStatus": "NOT_GRADED",
+      "observedRoutingLimitation": "CLARIFICATION despite lifecycle guidance; preserve failure, technical control does not make answer correct."
+    }
+  ],
+  "wholeCaseAcceptance": false,
+  "sourceMetadataRestoredBeforeChat": true,
+  "answerAndRetrievalCache": "DISABLED; cachetransition not established by this control",
+  "rawTranscript": {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T091228Z/transcript.json",
+    "sha256": "fce116989286e2985d8b002607446ce15eaadb8fb70802a3ca32502c2b79cac2"
+  }
+}

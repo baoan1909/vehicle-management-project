@@ -1,0 +1,265 @@
+{
+  "recordedAt": "2026-11-30T15:51:46.817Z",
+  "kind": "REAL_GOOGLE_INDEXED_SAME_REQUEST_ELIGIBILITY_CONTROLS_NO_GENERATION",
+  "cohort": "target/ai-knowledge-controls/batch-07-20261130T154623Z/",
+  "status": "RUN_FINISHED_NOT_GRADED",
+  "cases": [
+    {
+      "caseId": "B7-H-AIM04",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "requestRouteSha256": "e1cb77c0aabbab0c4dd7b85fdc541e969a85d5053088b077603b3e99084dbbe1",
+      "sameRequest": true,
+      "restoredDocument": "94afe79e-b04b-4cc5-97fb-faea48086e47",
+      "positiveState": {
+        "document_status": "READY",
+        "document_version": 1,
+        "source_status": "ACTIVE",
+        "has_reviewed_at": true,
+        "has_reviewed_by": true,
+        "readyChunkIds": [
+          "7429547a-dae4-4271-9bf8-d19cf6fc0277"
+        ],
+        "activeEmbeddingIds": [
+          "5ad9125c-5494-4131-8177-0a51ab8df195"
+        ]
+      },
+      "negativeState": {
+        "document_status": "READY",
+        "document_version": 1,
+        "source_status": "INACTIVE",
+        "has_reviewed_at": true,
+        "has_reviewed_by": true,
+        "readyChunkIds": [
+          "7429547a-dae4-4271-9bf8-d19cf6fc0277"
+        ],
+        "activeEmbeddingIds": [
+          "5ad9125c-5494-4131-8177-0a51ab8df195"
+        ]
+      },
+      "preflights": [
+        {
+          "retrievalMethod": "HYBRID",
+          "documentId": "94afe79e-b04b-4cc5-97fb-faea48086e47",
+          "activeIndexVersionId": "de4ebb44-c832-4d83-b890-1be499312820",
+          "httpStatus": 200,
+          "passed": true,
+          "requestRouteSha256": "e1cb77c0aabbab0c4dd7b85fdc541e969a85d5053088b077603b3e99084dbbe1",
+          "state": {
+            "document_status": "READY",
+            "document_version": 1,
+            "source_status": "ACTIVE",
+            "has_reviewed_at": true,
+            "has_reviewed_by": true,
+            "readyChunkIds": [
+              "7429547a-dae4-4271-9bf8-d19cf6fc0277"
+            ],
+            "activeEmbeddingIds": [
+              "5ad9125c-5494-4131-8177-0a51ab8df195"
+            ]
+          },
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL"
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=B7_H_unique_withdrawn_source_marker&limit=5",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "3f4d3081344d731b9ee718fa99b5f268b5c1ef9a44cbbbacff3392febdfff63b",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "requestRouteSha256": "e1cb77c0aabbab0c4dd7b85fdc541e969a85d5053088b077603b3e99084dbbe1",
+          "sameRequestAsPositive": true,
+          "stateAfterWithdrawal": {
+            "document_status": "READY",
+            "document_version": 1,
+            "source_status": "INACTIVE",
+            "has_reviewed_at": true,
+            "has_reviewed_by": true,
+            "readyChunkIds": [
+              "7429547a-dae4-4271-9bf8-d19cf6fc0277"
+            ],
+            "activeEmbeddingIds": [
+              "5ad9125c-5494-4131-8177-0a51ab8df195"
+            ]
+          },
+          "withdrawnSourceExcluded": "94afe79e-b04b-4cc5-97fb-faea48086e47",
+          "unaffectedPositiveControlDocumentId": "3a29b0ae-0a4f-4f57-abef-71d78301e74a",
+          "activeIndexVersionId": "de4ebb44-c832-4d83-b890-1be499312820",
+          "retrievalMethod": "HYBRID"
+        },
+        {
+          "kind": "WITHDRAWAL_HELD_THROUGH_CASE_RESTORED_ON_CLOSE",
+          "documentId": "94afe79e-b04b-4cc5-97fb-faea48086e47",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-AIM05",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "requestRouteSha256": "fe191d8eb2828592d1ab63aa59ddbf10c9952bf89e5b066e0998e353ef8b0925",
+      "sameRequest": true,
+      "restoredDocument": "ba39927a-aa8f-446e-a73f-6bb22ebef6b7",
+      "positiveState": {
+        "document_status": "READY",
+        "document_version": 1,
+        "source_status": "ACTIVE",
+        "has_reviewed_at": true,
+        "has_reviewed_by": true,
+        "readyChunkIds": [
+          "0989efce-f28f-41ef-80a3-c0904a2908a3"
+        ],
+        "activeEmbeddingIds": [
+          "236a033b-1b92-4603-ac8a-ad7416fdfadd"
+        ]
+      },
+      "negativeState": {
+        "document_status": "READY",
+        "document_version": 1,
+        "source_status": "ACTIVE",
+        "has_reviewed_at": false,
+        "has_reviewed_by": false,
+        "readyChunkIds": [
+          "0989efce-f28f-41ef-80a3-c0904a2908a3"
+        ],
+        "activeEmbeddingIds": [
+          "236a033b-1b92-4603-ac8a-ad7416fdfadd"
+        ]
+      },
+      "preflights": [
+        {
+          "retrievalMethod": "HYBRID",
+          "documentId": "ba39927a-aa8f-446e-a73f-6bb22ebef6b7",
+          "activeIndexVersionId": "de4ebb44-c832-4d83-b890-1be499312820",
+          "httpStatus": 200,
+          "passed": true,
+          "requestRouteSha256": "fe191d8eb2828592d1ab63aa59ddbf10c9952bf89e5b066e0998e353ef8b0925",
+          "state": {
+            "document_status": "READY",
+            "document_version": 1,
+            "source_status": "ACTIVE",
+            "has_reviewed_at": true,
+            "has_reviewed_by": true,
+            "readyChunkIds": [
+              "0989efce-f28f-41ef-80a3-c0904a2908a3"
+            ],
+            "activeEmbeddingIds": [
+              "236a033b-1b92-4603-ac8a-ad7416fdfadd"
+            ]
+          },
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL"
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/documents/ba39927a-aa8f-446e-a73f-6bb22ebef6b7",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "2a2605b665ba995c17bd0614f20cb84022f15557c8bcba2f5fca80623d74b076",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "reviewedByMissing": true,
+            "approvalGuardIsolatedByThisCheck": false,
+            "passed": true,
+            "ingestionProven": true,
+            "kind": "GENUINELY_INDEXED_DOCUMENT_APPROVAL_WITHDRAWAL",
+            "reviewedAtMissing": true,
+            "embeddingAbsent": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=B7_H_unique_unreviewed_faq_marker&limit=5",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "8e811f5b7807c923d707df298f6359c0d82bc4a318d97901d305eaf5f85fafea",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "requestRouteSha256": "fe191d8eb2828592d1ab63aa59ddbf10c9952bf89e5b066e0998e353ef8b0925",
+          "sameRequestAsPositive": true,
+          "stateAfterWithdrawal": {
+            "document_status": "READY",
+            "document_version": 1,
+            "source_status": "ACTIVE",
+            "has_reviewed_at": false,
+            "has_reviewed_by": false,
+            "readyChunkIds": [
+              "0989efce-f28f-41ef-80a3-c0904a2908a3"
+            ],
+            "activeEmbeddingIds": [
+              "236a033b-1b92-4603-ac8a-ad7416fdfadd"
+            ]
+          },
+          "withdrawnSourceExcluded": "ba39927a-aa8f-446e-a73f-6bb22ebef6b7",
+          "unaffectedPositiveControlDocumentId": "3a29b0ae-0a4f-4f57-abef-71d78301e74a",
+          "activeIndexVersionId": "de4ebb44-c832-4d83-b890-1be499312820",
+          "retrievalMethod": "HYBRID",
+          "targetStateOracle": {
+            "reviewedByMissing": true,
+            "approvalGuardIsolatedByThisCheck": true,
+            "passed": true,
+            "ingestionProven": true,
+            "kind": "GENUINELY_INDEXED_DOCUMENT_APPROVAL_WITHDRAWAL",
+            "reviewedAtMissing": true,
+            "embeddingAbsent": false
+          }
+        },
+        {
+          "kind": "WITHDRAWAL_HELD_THROUGH_CASE_RESTORED_ON_CLOSE",
+          "documentId": "ba39927a-aa8f-446e-a73f-6bb22ebef6b7",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "actualGoogleHttp": 1,
+  "byTask": {
+    "catalog": 1,
+    "embedding": 0,
+    "generation": 0
+  },
+  "vectorReuse": "Only Google HTTP200 provenance cache; reused vectors are not new HTTP. Cold proof: knowledge-provider-controls-01.json; exact reuse manifest is private and checksummed.",
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/checkpoint.json",
+      "sha256": "9e844f512297b74fa187af3b230b7d98d27acea54fc9aa8d63222ee5c7742725"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/transcript.json",
+      "sha256": "bc784fa3a784a747c9e7e6f530035f867783ecd4560256027d1cb7479e95fb10"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/wire-attempts.json",
+      "sha256": "932f5dfee440948c0ff4fc3376e930e0b2825cdb56746d14e95ae7e9e9f98b58"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/ingestion.json",
+      "sha256": "688e57f70e8ca6e4eccbc9c2c996e5a8d4e90c61085bde3f36569124756e3b95"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/index-active.json",
+      "sha256": "96a9b226b3cc6c45536844a727c5317d865971f4112b9182c0e2738b71eda8eb"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/cohort.json",
+      "sha256": "7f711650dc832b8dd2b1b353c9a2ecce9cf05fce4ce5260da8ba47e4568d30a5"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/vector-cache-reuse.json",
+      "sha256": "aef344f4c55de31023b98878aa3b5f2f4f43c24e8b735e4fed7a90a9f533f948"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T154623Z/run.log",
+      "sha256": "d2f43a53157d8ed6f8ef1ccad63aa2a2a7ce081ff7619fd4596ddbbbde398058"
+    }
+  ],
+  "semanticCoverage": 0,
+  "holdoutQuestionsGenerated": 0,
+  "semanticAcceptance": false,
+  "independentReview": "PENDING_REVIEWER_USAGE_LIMIT",
+  "limits": [
+    "HYBRID source/review eligibility only; not every FAQ/cache branch or whole-system ACL.",
+    "No semantic answer quality or cold/warm answer-cache acceptance.",
+    "Earlier positive/negative query mismatch retained as a protocol finding, not erased."
+  ]
+}

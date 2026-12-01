@@ -1,0 +1,60 @@
+{
+  "recordedAt": "2026-11-30T15:20:34.374Z",
+  "kind": "OFFLINE_UNIT_MOCK_PORT_NOT_GOOGLE",
+  "tests": 17,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "reports": [
+    {
+      "class": "com.ban.vehicle_management.ai.golden.KnowledgeLiveDashboardFixtureTest",
+      "privateArtifactPath": "target/batch07-work/holdout-state-clock-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveDashboardFixtureTest.xml",
+      "sha256": "7568e1abb2a34fb688fffd888355a0bf2df854afb3a389a0d3db8361c3a35fcd",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureClockTest",
+      "privateArtifactPath": "target/batch07-work/holdout-state-clock-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureClockTest.xml",
+      "sha256": "adcab807132fe2c9ea0368064670a1db78902d1fedcdd4c7091ee60c2e54c0a7",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureContractTest",
+      "privateArtifactPath": "target/batch07-work/holdout-state-clock-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureContractTest.xml",
+      "sha256": "a1e9ebae25f07dcb896b534b9dd2db7b874c02929b99ae820ed335b7cef8ccf6",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.ai.golden.KnowledgeLiveHoldoutStateFixtureTest",
+      "privateArtifactPath": "target/batch07-work/holdout-state-clock-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveHoldoutStateFixtureTest.xml",
+      "sha256": "095758b9ac5f0c835e089ad9a02c230321759e3235ea23e20d29488c8841b645",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.application.dashboard.overview.usecase.DashboardOverviewUseCaseImplTest",
+      "privateArtifactPath": "target/batch07-work/holdout-state-clock-test-reports/TEST-com.ban.vehicle_management.application.dashboard.overview.usecase.DashboardOverviewUseCaseImplTest.xml",
+      "sha256": "4f48f2b8ead56fc80edac4ab74ed1250c1aca687fab95914813487cf9c5e2fad",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "log": {
+    "privateArtifactPath": "target/batch07-work/holdout-model-clock-unit-01.log",
+    "sha256": "7de3568dd874b8811d2c86d4deac601799c98980228945f5fec6638b867d9fbb"
+  },
+  "note": "Dashboard clock + fixture assertions; overlaps older suites. Runtime SQL/model-state negative fixtures need API proof."
+}

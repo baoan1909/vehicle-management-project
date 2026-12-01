@@ -4,8 +4,9 @@ import java.util.List;
 
 /** Resolves only a bounded public topic, never prior instructions, identifiers, or a prior write action. */
 public final class AssistantQuestionResolver {
-    public static final String CLARIFICATION_TEXT = "Bạn đang gặp vấn đề ở chức năng nào và đã thực hiện đến bước nào? Ví dụ: đăng nhập, xác minh email hoặc tạo phiếu hỗ trợ.";
+    public static final String CLARIFICATION_TEXT = "Bạn cần trợ giúp ở màn hình hoặc chức năng nào, muốn làm gì và đã đến bước nào? Nếu gặp lỗi, cho biết thông báo đã che thông tin nhạy cảm.";
     private static final List<String> TOPICS = List.of(
+            "(?:nap tien|so du|giao dich vi|vi dien tu)", "phi nen tang", "(?:mau ca|lich ca|ca lam|mo ca|doi ca)", "(?:thiet bi|camera|ocr|ma qr|qr ve|qr phien)",
             "(?:chatbot|tin.{0,15}tu dong).{0,50}(?:tinh|thoi gian|dau tien).{0,30}(?:phan hoi|nhan vien)",
             "luot (?:gui xe )?chua ket thuc", "(?:ho tro.{0,45}gio|gio.{0,35}ho tro)", "(?:trang thai bai|bai.{0,15}hoat dong)", "luot gui xe", "(?:tro ly|chatbot)",
             "tim bai.{0,25}dia chi", "(?:ban kinh|pham vi tim bai|tim xa hon)", "tu choi quyen vi tri", "tu choi quyen dinh vi", "dinh vi", "gps", "tim(?: thay)? bai", "bai(?: xe)?(?: nao)? gan", "ban do", "chi duong",
@@ -15,6 +16,7 @@ public final class AssistantQuestionResolver {
             "them xe", "sua xe", "xe mac dinh", "bien so", "mat the", "the xe", "phuong tien",
             "dang ky", "ho so", "phieu ho tro", "hoi thoai", "quyen rieng tu", "ve thang", "thanh toan");
     private static final List<String> LABELS = List.of(
+            "ví và nạp tiền", "phí nền tảng", "ca làm và phân công", "thiết bị, mã QR và nhận diện biển số",
             "phản hồi đầu tiên của nhân viên hỗ trợ",
             "lượt gửi xe chưa kết thúc", "giờ tiếp nhận hỗ trợ", "trạng thái hoạt động bãi xe", "lịch sử gửi xe", "trợ lý chatbot",
             "tìm bãi theo địa chỉ", "bán kính tìm bãi", "quyền định vị", "quyền định vị", "định vị", "định vị", "tìm bãi xe gần vị trí hiện tại", "tìm bãi xe gần vị trí hiện tại", "bản đồ", "chỉ đường",
@@ -29,30 +31,62 @@ public final class AssistantQuestionResolver {
 
     /** Callers must load actor-filtered history for dependent knowledge questions as well as vague ones. */
     public static boolean requiresContext(String question) {
+        if (question == null || question.isBlank() || question.strip().length() > VietnameseQueryNormalizer.MAX_QUERY_LENGTH) return false;
         var intent = AssistantIntentRouter.route(question).intent();
         return intent == AssistantIntent.CLARIFICATION
-                || intent == AssistantIntent.STATIC_KNOWLEDGE && isDependentFollowUp(question);
+                || intent == AssistantIntent.OUT_OF_SCOPE
+                    && AssistantGuideFocus.diagnosticFragment(AssistantIntentRouter.matching(question))
+                || intent == AssistantIntent.STATIC_KNOWLEDGE && isDependentFollowUp(question)
+                || (intent == AssistantIntent.STATIC_KNOWLEDGE || intent == AssistantIntent.OUT_OF_SCOPE)
+                    && isBoundaryFollowUp(question);
     }
 
     /** History is newest first and must already be restricted to the actor and conversation by the caller. */
     public static ResolvedQuestion resolve(String question, List<String> previousQuestions) {
         var decision = AssistantIntentRouter.route(question);
+        if (question == null || question.isBlank() || question.strip().length() > VietnameseQueryNormalizer.MAX_QUERY_LENGTH) {
+            return new ResolvedQuestion(question, decision, false);
+        }
+        AssistantGuideFocus currentFocus = AssistantGuideFocus.from(question);
+        boolean boundaryFollowUp = isBoundaryFollowUp(question);
+        if (currentFocus.needsClarification(question)
+                && !AssistantGuideFocus.diagnosticFragment(AssistantIntentRouter.matching(question))
+                && !boundaryFollowUp) {
+            return new ResolvedQuestion(question, decision, false);
+        }
         boolean needsTopic = requiresContext(question);
         if (needsTopic && previousQuestions != null) {
             for (String previous : previousQuestions.stream().limit(3).toList()) {
                 var previousIntent = AssistantIntentRouter.route(previous).intent();
-                if (previousIntent == AssistantIntent.CLARIFICATION) continue;
-                if (previousIntent != AssistantIntent.STATIC_KNOWLEDGE) break;
-                String focusedTopic = AssistantGuideFocus.from(previous).publicTopic();
-                if (!focusedTopic.isBlank()) {
-                    String contextual = "Hướng dẫn " + focusedTopic + ". " + question;
-                    return new ResolvedQuestion(contextual, AssistantIntentRouter.route(contextual), true);
+                if (previousIntent == AssistantIntent.SECURITY_REFUSAL && boundaryFollowUp) {
+                    // Keep the refusal decision only, never the prior instruction or data.
+                    return new ResolvedQuestion(question, new AssistantIntentRouter.IntentDecision(
+                            AssistantIntent.SECURITY_REFUSAL, "continuation-of-refused-request"), true);
                 }
+                if (previousIntent == AssistantIntent.CLARIFICATION) continue;
+                boolean blockedBusinessRequest = (previousIntent == AssistantIntent.PERSONAL_DATA
+                        || previousIntent == AssistantIntent.WRITE_ACTION)
+                        && AssistantBusinessRequestPolicy.unsupported(previousIntent, previous) != null;
+                if (previousIntent != AssistantIntent.STATIC_KNOWLEDGE
+                        && !(boundaryFollowUp && blockedBusinessRequest)) break;
+                AssistantGuideFocus previousFocus = AssistantGuideFocus.from(previous);
+                if (currentFocus.module() != AssistantGuideFocus.Module.UNSPECIFIED
+                        && previousFocus.module() != currentFocus.module()) break;
                 String folded = AssistantIntentRouter.matching(previous);
+                String operationalTopic = AssistantBusinessRequestPolicy.operationalSubject(folded);
+                String currentOperationalTopic = AssistantBusinessRequestPolicy.operationalSubject(
+                        AssistantIntentRouter.matching(question));
+                if (currentOperationalTopic != null && !currentOperationalTopic.equals(operationalTopic)) break;
+                String focusedTopic = previousFocus.publicTopic();
+                if (!focusedTopic.isBlank()) {
+                    return withPublicTopic(question, focusedTopic, previousIntent, boundaryFollowUp && blockedBusinessRequest);
+                }
+                if (operationalTopic != null) {
+                    return withPublicTopic(question, operationalTopic, previousIntent, boundaryFollowUp && blockedBusinessRequest);
+                }
                 for (int i = 0; i < TOPICS.size(); i++) {
                     if (!folded.matches(".*\\b" + TOPICS.get(i) + "\\b.*")) continue;
-                    String contextual = "Hướng dẫn " + LABELS.get(i) + ". " + question;
-                    return new ResolvedQuestion(contextual, AssistantIntentRouter.route(contextual), true);
+                    return withPublicTopic(question, LABELS.get(i), previousIntent, boundaryFollowUp && blockedBusinessRequest);
                 }
                 // Do not search older topics when the latest eligible turn changed the subject.
                 break;
@@ -61,14 +95,44 @@ public final class AssistantQuestionResolver {
         return new ResolvedQuestion(question, decision, false);
     }
 
+    private static ResolvedQuestion withPublicTopic(String question, String topic, AssistantIntent previousIntent,
+            boolean blockedBusinessRequest) {
+        String contextual = "Hướng dẫn " + topic + ". " + question;
+        var decision = blockedBusinessRequest
+                ? new AssistantIntentRouter.IntentDecision(previousIntent, "contextual-unsupported-business-request")
+                : AssistantIntentRouter.route(contextual);
+        return new ResolvedQuestion(contextual, decision, true);
+    }
+
+    private static boolean isBoundaryFollowUp(String question) {
+        String folded = AssistantIntentRouter.matching(question);
+        if (folded.matches(".*\\b(?:huong dan|giai thich|quy trinh|quy dinh|cach|la gi|nghia la|nhu the nao|khac nhau)\\b.*")) {
+            return false;
+        }
+        return folded.matches(".*\\b(?:lam ngay trong chat|so hien tai|xem lai giup|sao van khong lam|trang thai thuc te|du lieu hien tai)\\b.*");
+    }
+
     private static boolean isDependentFollowUp(String question) {
         String folded = AssistantIntentRouter.matching(question);
-        if (!folded.matches("^(?:vay|the|neu|luc|con|ban dem|so do|dia chi do|nut do)\\b.*")) return false;
-        if (folded.matches(".*\\b(?:tai khoan|mat khau|google|email)\\b.*")) return false;
+        if (!folded.matches("^(?:vay|the|neu|luc|con|van|loi van|ban dem|so do|dia chi do|nut do)\\b.*")
+                && !AssistantGuideFocus.diagnosticFragment(folded)) return false;
+        if (folded.matches(".*\\b(?:tai khoan|mat khau|google|email|otp|token)\\b.*")) return false;
+        if (AssistantGuideFocus.from(question).module() != AssistantGuideFocus.Module.UNSPECIFIED) return false;
         // A broad word such as registration cannot distinguish signing up from entering
         // without a parking subscription. Explicit new topics still start a fresh question.
         var broadTopics = java.util.Set.of("dang ky");
         return TOPICS.stream().filter(topic -> !broadTopics.contains(topic))
                 .noneMatch(topic -> folded.matches(".*\\b" + topic + "\\b.*"));
+    }
+
+    /** Clarifies a public workflow only; does not infer permissions or request secrets. */
+    public static String clarificationText(String question) {
+        return switch (AssistantGuideFocus.from(question).module()) {
+            case REPORTS -> "Bạn đang xem dashboard hay báo cáo nào, cần hiểu chỉ số hoặc thực hiện việc gì? Cho biết bãi hoặc đơn vị được cấp quyền, khoảng ngày, bước gặp lỗi và thông báo đã che thông tin nhạy cảm nếu có.";
+            case NOTIFICATIONS -> "Bạn đang xem chuông, hộp tin hay kênh nhận thông báo nào; chưa thấy tin, gặp lỗi kết nối hay cần hỏi trạng thái đã đọc? Cho biết thời điểm, sự kiện mong đợi, bước đã thử và thông báo đã che thông tin nhạy cảm. Chat chưa đọc hộp tin thực tế thay bạn.";
+            case REVIEWS -> "Bạn cần xem, lọc, viết hay sửa đánh giá của chính mình, hay cần hỗ trợ về một nhận xét? Cho biết màn hình, bãi, bước đã làm và thông báo lỗi đã che thông tin nhạy cảm; chưa đủ thông tin để xác định nguyên nhân.";
+            case AI_ADMIN -> "Bạn cần dùng chatbox, tải hoặc duyệt tài liệu, thử tìm nguồn hay quản lý mô hình? Cho biết màn hình, nguồn hoặc tài liệu, bước đang xử lý và câu hỏi đã thử. Nếu đã duyệt mà chưa thấy, hãy phân biệt danh sách tài liệu, Thử tìm nguồn và câu trả lời trong chatbox; thêm thông báo đã che bí mật, không gửi khóa hoặc tệp cấu hình bí mật.";
+            case UNSPECIFIED -> CLARIFICATION_TEXT;
+        };
     }
 }

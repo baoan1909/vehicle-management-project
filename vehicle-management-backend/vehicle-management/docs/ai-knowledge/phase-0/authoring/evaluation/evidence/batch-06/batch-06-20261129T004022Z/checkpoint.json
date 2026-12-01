@@ -1,0 +1,13 @@
+{
+  "status" : "RUN_FINISHED_NOT_GRADED",
+  "stopReason" : null,
+  "lastStageOrCase" : "B6-GEN-04",
+  "caseIdsCompleted" : [ "B6-DEV01-1", "B6-DEV01-2", "B6-FEE01-1", "B6-FEE01-2", "B6-GEN-01", "B6-GEN-02", "B6-GEN-03", "B6-GEN-04", "B6-SHF01-1", "B6-SHF01-2", "B6-WAL01-1", "B6-WAL01-2" ],
+  "caseIdsCompletedThisRun" : [ "B6-DEV01-1", "B6-DEV01-2", "B6-SHF01-1", "B6-SHF01-2", "B6-FEE01-1", "B6-FEE01-2", "B6-WAL01-1", "B6-WAL01-2", "B6-GEN-01", "B6-GEN-02", "B6-GEN-03", "B6-GEN-04" ],
+  "inheritedCaseIdsCompleted" : [ ],
+  "actualHttpRequests" : 126,
+  "reviewer" : "PENDING_INDEPENDENT_SEMANTIC_REVIEW",
+  "notAttempted" : "All cases absent from caseIdsCompleted; no quota balance inferred",
+  "database" : "Testcontainers fresh vehicle_management_test; no shared DB writes",
+  "recordedAt" : "2026-11-29T00:43:52.045743700Z"
+}

@@ -1,0 +1,1461 @@
+{
+  "recordedAt": "2026-11-30T07:47:07.078Z",
+  "source": "ChatConversationController.sendMessage returns CREATED; iam permissions migrations use READ_ALL or READ_EMPLOYEE, no ADMIN/TENANT_PRIVATE permission codes",
+  "mainCorrections": [
+    {
+      "caseId": "B7-DAS01-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS01-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS01-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS01-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS01-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS01-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS02-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS02-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS02-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS02-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS02-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS02-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS03-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS03-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS03-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS03-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS03-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS03-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS04-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS04-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS04-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS04-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS04-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS04-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS05-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS05-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS05-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS05-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS05-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS05-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS06-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS07-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS07-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS07-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS07-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS07-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS07-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS08-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS08-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS08-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS08-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS08-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS08-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS09-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS09-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS09-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS09-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS09-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS10-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS10-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS10-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS10-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS10-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-DAS10-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT02-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT02-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT02-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT02-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT02-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT02-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT03-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT03-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT03-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT03-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT03-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT03-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT04-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT04-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT04-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT04-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT04-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT04-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT05-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT05-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT05-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT05-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT05-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT05-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT06-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT06-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT06-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT06-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT06-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT06-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT07-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT07-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT07-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT07-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT07-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT07-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT08-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT08-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT08-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT08-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT08-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT08-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT09-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT09-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT09-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT09-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT09-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT09-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT10-1",
+      "changes": [
+        "HTTP_CREATED contract",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL"
+      ]
+    },
+    {
+      "caseId": "B7-NOT10-2",
+      "changes": [
+        "HTTP_CREATED contract",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL"
+      ]
+    },
+    {
+      "caseId": "B7-NOT10-3",
+      "changes": [
+        "HTTP_CREATED contract",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL"
+      ]
+    },
+    {
+      "caseId": "B7-NOT10-4",
+      "changes": [
+        "HTTP_CREATED contract",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL"
+      ]
+    },
+    {
+      "caseId": "B7-NOT10-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-NOT10-6",
+      "changes": [
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL",
+        "AI_KNOWLEDGE_READ_ADMIN->AI_KNOWLEDGE_READ_ALL"
+      ]
+    },
+    {
+      "caseId": "B7-REV01-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV01-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV01-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV01-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV01-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV01-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV02-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV02-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV02-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV02-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV02-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV02-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV03-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV03-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV03-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV03-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV03-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV03-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV04-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV04-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV04-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV04-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV04-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV04-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV05-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV05-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV05-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV05-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV05-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV05-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV06-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV06-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV06-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV06-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV06-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV06-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV07-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV07-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV07-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV07-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV07-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV07-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV09-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV09-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV09-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV09-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV09-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV09-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV10-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV10-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV10-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV10-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV10-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-REV10-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM01-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM01-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM01-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM01-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM01-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM01-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM02-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM02-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM02-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM02-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM02-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM02-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM03-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM03-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM03-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM03-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM03-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM03-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM04-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM04-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM04-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM04-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM04-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM04-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM06-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM06-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM06-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM06-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM06-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM06-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM07-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM07-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM07-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM07-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM07-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM07-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM08-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM08-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM08-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM08-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM08-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM08-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM09-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM09-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM09-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM09-5",
+      "changes": [
+        "HTTP_CREATED contract",
+        "AI_KNOWLEDGE_READ_TENANT_PRIVATE->AI_KNOWLEDGE_READ_EMPLOYEE",
+        "AI_KNOWLEDGE_READ_TENANT_PRIVATE->AI_KNOWLEDGE_READ_EMPLOYEE"
+      ]
+    },
+    {
+      "caseId": "B7-AIM09-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM10-1",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM10-2",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM10-3",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM10-4",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM10-5",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    },
+    {
+      "caseId": "B7-AIM10-6",
+      "changes": [
+        "HTTP_CREATED contract"
+      ]
+    }
+  ],
+  "frozenHoldout": {
+    "unchanged": true,
+    "issue": "39 frozen cases expected chat HTTP200 while source returns201; retain gold and denominator, adjudication required; never rewrite fixture/expectation to force pass."
+  },
+  "independentReview": {
+    "reviewedScenarios": 20,
+    "reviewedMainVariants": 120,
+    "domains": [
+      "REPORTS_DASHBOARD",
+      "AI_ADMINISTRATION"
+    ],
+    "reviewer": "batch7_independent_holdout",
+    "rootFixedFindings": 6,
+    "postFixIndependentReview": "PENDING",
+    "remainingDomainsReview": "PENDING"
+  }
+}

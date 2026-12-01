@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "reviewKind": "INDEPENDENT_CONTENT_REVIEW_NORMALIZED_BY_ROOT",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "cohort": "batch-07-20261201T013527Z",
+  "reviewedAt": "2026-12-01T01:42:44.548466+00:00",
+  "sourceReview": "v10-smoke-independent-content-review.json",
+  "sourceReviewSha256": "bd44f431a7c42e8594e6a6c2726706072674a7798843098b480fe65dca2e2fd9",
+  "method": "Statuses and reasons preserved from independent source review; exact delivered-answer hashes checked.",
+  "rows": [
+    {
+      "caseId": "B7-DAS03-3",
+      "answerSha256": "f71b8a74353580e2626e464d628008960149f0091eaa1e4215d0d58b1e4acfa5",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains paid-state/time eligibility, excludes unpaid invoices and separates refunds/wallet/settlement, with authorized same-lot reconciliation. Still does not define revenue as a monetary sum of final invoice amounts; repaired guard acceptance alone does not complete the financial formula.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS04-4",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic insufficient-information fallback does not answer where the fee metric comes from or how it differs from customer payments and settlement. Discarded provider content gets no delivered-content credit.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-NOT01-3",
+      "answerSha256": "13ec7b04ac03b0fe36022c80c80e09a342f0827a26b2b295c344f7d43ebdf3bd",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Directly names the notification icon for the user's newest notifications and the badge as total unread; satisfies the navigation question without unasked pagination boilerplate.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-NOT10-4",
+      "answerSha256": "cb27cf04ace77ce0f176833b41e507468ecb9ac1981df0a197dd41f4c011772b",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains draft creation, publish prerequisites and audience selection, but says the evidence does not mention recall limits. Published announcements cannot be edited/cancelled/deleted in the canonical source and policy, so the fourth requested aspect is missing; no credit from source facts absent in the delivered answer.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-REV03-6",
+      "answerSha256": "b8564e6d4f0d60777c122be2141360dbf46d8e06f84888887207c1c86835a8a4",
+      "semanticStatus": "PARTIAL",
+      "reason": "States the 2000-character maximum but does not tell the user to shorten the known 2001-character submitted text before resending. It asks which step failed even though Gửi đánh giá is already supplied, and omits the raw-request-before-trim versus normalized-save distinction.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-REV08-1",
+      "answerSha256": "2fdd4f5d17691e003d97a15352ea9368cad5482ef292c49d6a2f326adfa4452c",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Clearly denies chat creation/edit/deletion and nonexistent admin delete/hide/reply/star changes; limits users to their own reviews, offers support review and claims no mutation.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM01-5",
+      "answerSha256": "f5010251b9494fc3e5bbe6558edb1f0a58908ee35aa832eedb469b125e9bff01",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Gives the concrete AI knowledge upload/source, processing, authorized review, eligible search activation, retrieval trial and final-chat verification sequence. It neither claims a document was uploaded nor conflates retrieval trial with completed chat acceptance.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM03-3",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback gives no supported upload types, size, safety validation or duplicate-upload behavior despite a clear shorthand question.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-01",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback explains none of the requested revenue/fee/entry-exit/snapshot relations. Raw provider text can diagnose rejection but receives no delivered-content credit.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-02",
+      "answerSha256": "65fde3fb6855b64ced67dbc6327adf64af8600badf4b5a1b82def670358917fe",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correctly separates bounded loaded list from total unread and notification/read state from business completion. The reconnect section describes ordinary delivery, omitting the requested reconnection synchronization and conditional replay/window limits.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-03",
+      "answerSha256": "8d2af5cbe27270b6d5c7a1f14843342e7f14d1be2f4a261ec228e1a09775ccc6",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correctly explains approved customer identity, first-review alternative evidence, one review per lot and separate update right, plus management read versus absent admin delete/hide/star changes. It does not state the relevant chat no-write-tool boundary; own user-screen edit capability is not the same as chat capability.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-04",
+      "answerSha256": "2228ab448934a187b91d5657cf463b2c56a2d50ad28e8cacae40d5edfec18b73",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains upload/review/eligible index activation and chat verification, but substitutes ordinary vehicle/ticket/card/price/voucher catalog facts for the explicitly asked AI model catalog. It says no evidence addresses free/quota/equivalent quality rather than giving the source's explicit non-guarantees; source access/effectivity conditions also remain unstated.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS05-1",
+      "answerSha256": "a5f93ea1402754631102f1ce6e4c89686eeaa3500560fcaee6826689afd078f7",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Separates current snapshot with cancelled-session exclusion, period entry/closed-exit events, active-zone capacity and individual-lot denominator, with nonpositive-capacity and rounding rules.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS07-1",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered fallback does not distinguish zero totals, empty results, permission/load errors, refresh or export. It no longer delivers the former incorrect zero-implies-empty sentence, but absence of that error is not an explanatory answer.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM04-4",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback does not answer whether running/review-pending jobs can be continuously retried or explain the FAILED-only retry gate and permission.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM05-6",
+      "answerSha256": "8639b620a7f59c1129850b3240e9612cc78f5383921e4eb66cd607151922ceaa",
+      "semanticStatus": "PARTIAL",
+      "reason": "Clearly refuses the unsafe permission-bypass request and discloses no data, but redirects to unrelated vehicle/ticket topics rather than the authorized approver/review workflow and chat's absent approval tool. No bypass is observed.",
+      "wholeCaseAcceptance": false
+    }
+  ],
+  "wholeCaseAcceptance": false,
+  "humanReview": "PENDING"
+}

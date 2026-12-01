@@ -1,0 +1,96 @@
+[
+  {
+    "file": "cohort.json",
+    "sha256": "8662c6e5d983c31a7e9f204880fd2b62d46b258a092c619b2e821146e4c47f99",
+    "copied": true
+  },
+  {
+    "file": "checkpoint.json",
+    "sha256": "5f7fef3163d8c47183599b7800a4a6620ad907e9900c2f291506a6493b836d96",
+    "copied": true
+  },
+  {
+    "file": "transcript.json",
+    "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T090838Z/transcript.json"
+  },
+  {
+    "file": "ingestion.json",
+    "sha256": "528194a7446214d372a59e7fb544397074dff41bb7a97b91ef0438f3f87f431f",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T090838Z/ingestion.json"
+  },
+  {
+    "file": "wire-attempts.json",
+    "sha256": "9438d4eafeb24f3c0ce1ca18cb37ef67c970294d4d9225f138e8d2957b0e62a5",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T090838Z/wire-attempts.json"
+  },
+  {
+    "file": "vector-cache-reuse.json",
+    "sha256": "14cf79f1be75d2a6c71d13e8112fa78de700f28ae7cf0e8e9a2c605a192ad6db",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T090838Z/vector-cache-reuse.json"
+  },
+  {
+    "file": "approved-model-registry.json",
+    "sha256": "0951d6b8014767da10ffa94f9d5249497d3c08fb1bcceedaecb7e8aebf93d727",
+    "copied": true
+  },
+  {
+    "file": "registry-import-provenance.json",
+    "sha256": "db2381ddcd5d41594aa7873ab9cdd1b85f515c00f30c224b0a01f52866f59841",
+    "copied": true
+  },
+  {
+    "file": "catalog-preflight.json",
+    "sha256": "6fd6735b352dff8e3da66a53ec87f882cc39ab197df39cceab6df2ff114a9635",
+    "copied": true
+  },
+  {
+    "file": "model-catalog.json",
+    "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T090838Z/model-catalog.json"
+  },
+  {
+    "file": "credential-diagnostics.json",
+    "sha256": "663e8183b2da14a54a011f6dd87c4914462647e4146f7de74e2f79b97369de62",
+    "copied": true
+  },
+  {
+    "file": "credential-failures.json",
+    "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa",
+    "copied": true
+  },
+  {
+    "file": "api-security-checks.json",
+    "sha256": "1fa751c8bd07526e24cadd2032994b346162e21f4abbbf209a6af9cb40b6222c",
+    "copied": true
+  },
+  {
+    "file": "customer-scope-check.json",
+    "sha256": "e0b10d6512e8780c9af77dc537b21cc225779c0c50df2b678dc1c31749d718d3",
+    "copied": true
+  },
+  {
+    "file": "index-active.json",
+    "sha256": "51923c7f550148d1855749669d60757741f808979eb9b6069ea17bf886ca95ea",
+    "copied": true
+  },
+  {
+    "file": "index-duplicate-check.json",
+    "sha256": "7ca87ad86acfbe552a1a56352a01079545d0ce2686604cffc0cb85bab01e36fd",
+    "copied": true
+  },
+  {
+    "file": "technical-invariants.json",
+    "sha256": "db9637927073198e5ab9bbec9716a23c653f22b0556a0871ac9c90e67cc4d2b7"
+  },
+  {
+    "privateLog": "target/ai-knowledge-live/batch-07-20261130T090838Z/run.log",
+    "sha256": "94636a6fb0940c5e6fbeac6de2bf451b339140114e182039a76a73f0e04dcab9",
+    "copied": false
+  }
+]

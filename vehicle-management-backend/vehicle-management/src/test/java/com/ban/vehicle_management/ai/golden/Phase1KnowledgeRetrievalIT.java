@@ -55,7 +55,7 @@ class Phase1KnowledgeRetrievalIT extends com.ban.vehicle_management.testsupport.
             String slug=slugs.get(i); String scope=i==3 ? "CUSTOMER" : "PUBLIC";
             UUID source=UUID.randomUUID(), document=UUID.randomUUID(); documents.put(slug,document);
             jdbc.update("insert into ai.knowledge_sources(source_id,title,access_scope,status) values (?,?,?,'ACTIVE')",source,"PHASE1 TEST "+slug,scope);
-            jdbc.update("insert into ai.knowledge_documents(document_id,source_id,document_key,title,document_version,access_scope,status) values (?,?,?,?,1,?,'READY')",document,source,document,slug,scope);
+            jdbc.update("insert into ai.knowledge_documents(document_id,source_id,document_key,title,document_version,access_scope,status,reviewed_at,reviewed_by) values (?,?,?,?,1,?,'READY',now(),gen_random_uuid())",document,source,document,slug,scope);
             byte[] bytes=Files.readAllBytes(Path.of("docs/ai-knowledge/phase-0/knowledge/"+slug+".md"));
             var extracted=new MarkdownDocumentExtractor().extract(bytes,"md","text/markdown");
             String text=String.join("\n",extracted.blocks().stream().map(block -> block.text()).toList());

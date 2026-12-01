@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.billing.wallet.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -23,6 +24,8 @@ import com.ban.vehicle_management.domain.billing.wallet.model.WalletTopupOrder;
 import com.ban.vehicle_management.shared.enumeration.billing.LedgerAccountType;
 import com.ban.vehicle_management.shared.enumeration.billing.WalletStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.WalletTopupStatus;
+import com.ban.vehicle_management.shared.exception.ConflictException;
+import org.springframework.security.access.AccessDeniedException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;
@@ -59,11 +62,41 @@ class WalletTopupUseCaseImplTest {
     void createTopupReturnsExistingOrderForSameIdempotencyKey() {
         WalletTopupOrder existing = pendingOrder();
         when(topupPortOut.findByIdempotencyKey("same-key")).thenReturn(Optional.of(existing));
+        UUID customerId = UUID.randomUUID();
+        Wallet wallet = new Wallet(); wallet.setCustomerId(customerId);
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(customerId);
+        when(walletPortOut.findById(existing.getWalletId())).thenReturn(Optional.of(wallet));
 
         assertSame(existing, useCase.createTopup(BigDecimal.valueOf(10000), "same-key", "127.0.0.1"));
 
         verify(topupPortOut).lockIdempotencyKey("same-key");
-        verifyNoInteractions(vnpayGatewayPortOut, walletPortOut);
+        verifyNoInteractions(vnpayGatewayPortOut, ledgerPortOut);
+        verify(walletPortOut, never()).save(any());
+    }
+
+    @Test
+    void replayCannotReturnAnotherCustomersTopupOrder() {
+        WalletTopupOrder existing = pendingOrder(); Wallet wallet = new Wallet();
+        wallet.setCustomerId(UUID.randomUUID());
+        when(topupPortOut.findByIdempotencyKey("foreign-key")).thenReturn(Optional.of(existing));
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(UUID.randomUUID());
+        when(walletPortOut.findById(existing.getWalletId())).thenReturn(Optional.of(wallet));
+        assertThrows(AccessDeniedException.class,
+                () -> useCase.createTopup(BigDecimal.valueOf(10000), "foreign-key", "127.0.0.1"));
+        verifyNoInteractions(vnpayGatewayPortOut, ledgerPortOut);
+        verify(topupPortOut, never()).save(any()); verify(walletPortOut, never()).save(any());
+    }
+
+    @Test
+    void sameTopupKeyWithDifferentAmountConflictsWithoutCallingGateway() {
+        WalletTopupOrder existing = pendingOrder(); UUID customerId = UUID.randomUUID();
+        Wallet wallet = new Wallet(); wallet.setCustomerId(customerId);
+        when(topupPortOut.findByIdempotencyKey("same-key")).thenReturn(Optional.of(existing));
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(customerId);
+        when(walletPortOut.findById(existing.getWalletId())).thenReturn(Optional.of(wallet));
+        assertThrows(ConflictException.class,
+                () -> useCase.createTopup(BigDecimal.valueOf(20000), "same-key", "127.0.0.1"));
+        verifyNoInteractions(vnpayGatewayPortOut, ledgerPortOut); verify(walletPortOut, never()).save(any());
     }
 
     @Test

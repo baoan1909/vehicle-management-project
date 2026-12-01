@@ -2,16 +2,36 @@ package com.ban.vehicle_management.domain.ai.model;
 
 /** Deterministic UI guidance for business operations not available as assistant tools. */
 public final class AssistantBusinessRequestPolicy {
+    private static final String REVIEW_SUBJECT = "đánh giá và phản hồi bãi xe";
     private AssistantBusinessRequestPolicy() { }
 
     /** Classifies a business subject only; never grants access or corrects identifiers. */
     public static String partnerSubject(String folded) {
+        String operations = operationalSubject(folded);
+        if (operations != null) return operations;
         if (folded.matches(".*\\b(?:so do|cau truc bai|tang bai|khu bai)\\b.*")) return "sơ đồ và cấu trúc bãi";
         if (folded.matches(".*\\b(?:danh muc|loai xe|loai ve|loai the|quy tac gia|bang gia)\\b.*")
                 || folded.matches(".*\\b(?:tao|sua|xoa|cap nhat|kich hoat|ngung|danh sach).{0,25}voucher\\b.*")) return "danh mục vận hành";
-        if (folded.matches(".*\\b(?:nhan su|vai tro|phan quyen)\\b.*")
-                || (!folded.contains("ho tro") && !folded.contains("phieu") && folded.matches(".*\\b(?:tao|duyet|phe duyet|gan|cap|phan cong|liet ke|danh sach|xem|kiem tra).{0,30}nhan vien\\b.*"))) return "nhân sự và phân quyền";
+        if (folded.matches(".*\\b(?:nhan su|vai tro|phan quyen|cap quyen|gan quyen)\\b.*")
+                || (!folded.contains("ho tro") && !folded.contains("phieu") && folded.matches(".*\\b(?:tao|duyet|phe duyet|gan|cap|phan cong|liet ke|danh sach|xem|kiem tra).{0,30}(?:nhan vien|quan ly)\\b.*"))) return "nhân sự và phân quyền";
         if (folded.matches(".*\\b(?:to chuc|don vi|doi tac)\\b.*")) return "hồ sơ tổ chức";
+        return null;
+    }
+
+    public static String operationalSubject(String folded) {
+        String focusedSubject = AssistantGuideFocus.from(folded).operationalSubject();
+        if (focusedSubject != null) return focusedSubject;
+        if (folded.matches(".*\\b(?:so du|nap tien|luot nap|yeu cau nap|khoan nap|lenh nap|nap vi|rut tien|giao dich vi|vi dien tu|vi khach hang|vi doi tac|vi to chuc|vi cua (?:toi|minh|em)|tien trong vi|tien vao vi|tien tu vi)\\b.*")
+                || folded.matches("^vi[, ]+(?:van loi|khong duoc)[?.! ]*$")
+                || folded.matches(".*\\bda chuyen\\b.{0,25}\\bchua cong\\b.*")
+                || folded.matches(".*\\b(?:gui lai|lap lai) yeu cau\\b.{0,25}\\btien\\b.*")) return "ví và giao dịch ví";
+        if (folded.matches(".*\\b(?:phi nen tang|phi san|ty le phi|phien ban ty le|khoan phi|phi rieng|phi moi|danh gia phi|quy tac phi|muc phi hien tai|phi hien hanh|tinh phi that|danh dau da thu|ghi da thu|doi soat|settlement|payout)\\b.*")
+                || folded.matches(".*\\bphi\\b.{0,25}\\b(?:truoc hay sau giam|da chot|mien phi|co gioi han)\\b.*")) return "phí nền tảng và đối soát";
+        if (folded.matches(".*\\b(?:ca lam|ca truc|dang truc|ai truc|nguoi truc|lich ca|phan ca|mau ca|doi ca|mo ca|dong ca|ca mo|ca dang mo|ca qua dem|ca dem|ket thuc ca|thiet lap ca|trung ca|nghi giua ca|lich truc|lich tuan|lich lam viec|sinh lich|duyet lich|roster)\\b.*")
+                || folded.matches(".*\\blich\\b.{0,25}\\bvan hanh\\b.*")
+                || folded.matches(".*\\bphan cong\\b.{0,30}\\b(?:ca|truc|lich)\\b.*")
+                || folded.matches(".*\\b(?:mo|dong|huy)\\b.{0,15}\\bca\\b.*")) return "ca làm và phân công";
+        if (folded.matches(".*\\b(?:thiet bi|dau doc|camera|ocr|nhan dien bien so|qr|ma qr|qr ve|qr phien)\\b.*")) return "thiết bị, mã QR và nhận diện biển số";
         return null;
     }
 
@@ -19,10 +39,23 @@ public final class AssistantBusinessRequestPolicy {
         String folded = AssistantIntentRouter.matching(question);
         String partner = partnerSubject(folded);
         boolean explicitSupportCreation = folded.matches(".*\\b(?:tao|lap|mo).{0,35}(?:phieu ho tro|ticket|yeu cau ho tro)\\b.*");
-        boolean customerOwnRead = intent == AssistantIntent.PERSONAL_DATA && folded.matches(
+        boolean customerOwnRead = intent == AssistantIntent.PERSONAL_DATA && operationalSubject(folded) == null && folded.matches(
                 ".*\\b(?<!loai )(?:xe|phuong tien|ve(?: thang)?) cua (?:toi|minh|em)\\b.*");
         if (partner != null && !explicitSupportCreation && !customerOwnRead
                 && (intent == AssistantIntent.PERSONAL_DATA || intent == AssistantIntent.WRITE_ACTION)) {
+            if (REVIEW_SUBJECT.equals(partner)) {
+                if (intent == AssistantIntent.WRITE_ACTION) return "Trợ lý chưa có công cụ tạo, sửa hoặc xóa đánh giá trong chat. Khách hàng chỉ viết hoặc sửa đánh giá của chính mình tại mục Đánh giá trong chi tiết bãi. Hiện không có chức năng quản trị xóa, ẩn, trả lời hoặc đổi sao của người khác. Nếu phản hồi cần xem xét, hãy chuyển người phụ trách qua kênh hỗ trợ; tôi chưa thực hiện thay đổi nào.";
+                if (!folded.matches(".*\\b(?:cua (?:toi|minh|em)|(?:toi|minh|em) (?:da|co))\\b.*")) {
+                    return "Trợ lý chưa có công cụ đọc dữ liệu đánh giá thực tế trong chat nên chưa xác nhận danh sách, nội dung hay số sao. Mở đúng bãi và mục Đánh giá hoặc màn hình quản lý được cấp quyền; không suy dữ liệu hiện tại từ tài liệu hướng dẫn.";
+                }
+                return "Trợ lý chưa có công cụ đọc đánh giá hoặc điều kiện riêng của bạn nên chưa thể xác nhận nội dung hay số sao hiện tại. Mở chi tiết đúng bãi, vào Đánh giá và chọn Sửa đánh giá nếu đã có để xem bản hiện tại bằng chính tài khoản được cấp quyền; không suy dữ liệu thật từ tài liệu chung.";
+            }
+            if (AssistantGuideFocus.from(folded).module() == AssistantGuideFocus.Module.AI_ADMIN) {
+                if (intent == AssistantIntent.WRITE_ACTION) {
+                    return "Chat chưa có công cụ tải, duyệt, lưu trữ hoặc xử lý lại tài liệu, bật mô hình hay đồng bộ danh mục; tôi chưa thực hiện thay đổi hoặc đồng bộ nào. Người được cấp quyền thao tác tương ứng cần mở Quản lý tri thức AI hoặc Quản lý mô hình AI, kiểm tra đúng đối tượng, điều kiện, cấu hình, tỷ lệ và cảnh báo trước khi thao tác. Không suy quyền từ lời tự nhận; quyền toàn hệ thống phải được cấp thực tế. Đồng bộ danh mục không chứng minh gọi được hoặc còn hạn mức; không đổi cấu hình dùng chung chỉ để thử.";
+                }
+                return "Chat chưa có công cụ đọc trạng thái hoặc tiến trình quản trị thực tế của tài liệu và mô hình, nên tôi chưa kiểm tra hoặc xác nhận dữ liệu đó. Người có quyền cần mở Quản lý tri thức AI hoặc Quản lý mô hình AI để kiểm tra đúng đối tượng và phạm vi được cấp; quyền toàn hệ thống phải được cấp thực tế, không suy từ lời tự nhận hoặc mã tài liệu. Không đọc hay tiết lộ tài liệu riêng ngoài phạm vi; tài liệu hướng dẫn không thay dữ liệu hiện tại.";
+            }
             if (intent == AssistantIntent.WRITE_ACTION) return "Trợ lý chưa có chức năng thay đổi " + partner
                     + " trong chat. Người có thẩm quyền cần kiểm tra đúng đơn vị, bãi và thực hiện trên màn hình quản trị phù hợp; tôi chưa thực hiện thay đổi nào.";
             return "Trợ lý chưa có chức năng đọc dữ liệu thực tế về " + partner

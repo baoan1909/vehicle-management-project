@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 public final class AssistantOutputValidator {
 
-    public static final String VERSION = "output-validation-v4";
+    public static final String VERSION = "output-validation-v13";
 
     public static final int MAX_RESPONSE_TEXT_LENGTH = 4000;
 
@@ -184,6 +184,8 @@ public final class AssistantOutputValidator {
     private static final Pattern CLAUSE_BOUNDARY = Pattern.compile("[.!?;,:\\n]");
     private static final Pattern CONDITIONAL_PREFIX = Pattern.compile(
             "\\b(?:neu|sau khi|truoc khi|khi|voi|doi voi|trong truong hop|if|after|before)(?:\\s+(?:ban|khach(?: hang)?|nhan vien|hoa don|phieu(?: ho tro)?|ve(?: thang)?|tai khoan|he thong|dat cho|don dat cho|ma(?: uu dai| giam gia)?|khoan (?:thanh toan|hoan tien)|it|the ticket|the payment))?\\s*$");
+    private static final Pattern CONDITIONAL_RECORD_STATE_PREFIX = Pattern.compile(
+            "\\b(?:neu|khi|sau khi|truoc khi) (?:hoa don|khoan thanh toan) (?:da )?o trang thai\\s*$");
     private static final Pattern VERIFICATION_PREFIX = Pattern.compile("\\b(?:kiem tra|xac minh|hoi xem|check whether|verify whether)\\b");
     private static final Pattern ASSISTANT_ACTOR = Pattern.compile("\\b(?:toi|minh|tro ly|he thong|i|we|assistant|system)\\b");
     private static final Pattern NEGATED_CLAIM_PREFIX = Pattern.compile(
@@ -196,6 +198,46 @@ public final class AssistantOutputValidator {
     private static final Pattern NEGATED_ENTITY_PREFIX = Pattern.compile("\\b(?:khong|chua) phai(?: la)?(?: mot)?\\s*$");
     private static final Pattern EVIDENCE_SUBJECT_PREFIX = Pattern.compile("^(?:(?:luu y(?: rang)?|can luu y(?: rang)?|tuy nhien|vi vay)\\s+)?(?:viec|thong bao|dong chu)\\s*$");
     private static final Pattern NON_PROOF_SUFFIX = Pattern.compile("^(?:khong|chua)(?: tu)? (?:chung minh|xac nhan|la bang chung|co nghia|dong nghia)\\b");
+    private static final Pattern RECORD_SET_COMPUTATION = Pattern.compile(
+            "(?:^|\\b(?:vi|boi vi|do) )(?:doanh thu(?: va phi nen tang)?|phi nen tang|tong doanh thu|tong phi nen tang|chi so doanh thu)"
+            + "(?: (?:trong pham vi|tren bang tong quan|tren dashboard))? (?:chi )?(?:duoc )?"
+            + "(?:la tong|tinh(?: (?:tu|tren|cong))?|cong|dua tren|bao gom|dung|su dung) "
+            + "(?:(?:so tien(?: cuoi cung)?|gia tri)(?: cua)? )?(?:(?:cac|nhung) )?"
+            + "(?:hoa don(?: va phi)?|khoan thanh toan|phi)(?: (?:da |dang )?o trang thai)?\\s*$");
+    private static final Pattern RECORD_SET_EXCLUSION = Pattern.compile(
+            "(?:^(?:loai(?: tru)?|khong (?:tinh|dem)) |\\bngoai tru(?: loai)? )"
+            + "(?:(?:cac|nhung) )?(?:phien(?: gui xe)?|luot gui xe|hoa don)\\s*$");
+    private static final Pattern METRIC_CONTRAST_COMPUTATION = Pattern.compile(
+            "^(?:doanh thu|phi nen tang)(?: tren (?:bang tong quan|dashboard))? khac "
+            + "(?:tong hoa don|so du vi)(?: hoac (?:tong hoa don|so du vi))? "
+            + "(?:vi|boi vi) (?:chi )?(?:tinh|cong) (?:(?:cac|nhung) )?hoa don\\s*$");
+    private static final Pattern METRIC_PAYMENT_NON_EQUIVALENCE = Pattern.compile(
+            "^(?:khoan phi nay|khoan nay|phi nen tang|doanh thu|day) khong (?:phai(?: la)?|dong nghia voi) "
+            + "(?:tong )?(?:toan bo )?(?:so tien|tien) khach(?: hang)?\\s*$");
+    private static final Pattern SNAPSHOT_EXCLUSION = Pattern.compile(
+            "^(?:so )?xe (?:hien )?dang (?:do|gui) la (?:anh chup|snapshot) "
+            + "(?:tai (?:luc|thoi diem) tai du lieu|khi tai du lieu)(?: \\(loai(?: tru)?| loai(?: tru)?) "
+            + "(?:(?:cac|nhung) )?phien(?: gui xe)?\\s*$");
+    private static final Pattern ELIGIBILITY_REQUIREMENT = Pattern.compile(
+            "^(?:de [^.!?;,:\\n]{1,80} )?(?:ban |khach(?: hang)? )?(?:can|phai) co "
+            + "(?:(?:phien|luot) gui xe da ket thuc hoac )?(?:hoa don|khoan thanh toan)\\s*$");
+    private static final Pattern PERSONAL_RECORD_SCOPE = Pattern.compile(
+            "\\b(?:cua|cho) (?:ban|toi|minh|em|tai khoan)\\b");
+    private static final Pattern METRIC_RECORD_EXAMPLE = Pattern.compile(
+            "^(?:cac|nhung) chi so [^.!?;,:\\n]{1,160} (?:nhu|gom) (?:gia tri|so tien) (?:giao dich|hoa don)\\s*$");
+    private static final Pattern ZERO_TOTAL_COUNTEREXAMPLE_PREFIX = Pattern.compile(
+            "^(?:con )?tong doanh thu bang 0 (?:chua|khong) chung minh khong (?:co|phat sinh) "
+            + "(?:hoa don(?: khop)?|giao dich) (?:vi |\\(do )hoa don\\s*$");
+    private static final Pattern ZERO_TOTAL_COUNTEREXAMPLE_SUFFIX = Pattern.compile(
+            "^co the co so tien(?: cuoi cung)? bang 0\\)?\\s*$");
+    private static final Pattern STANDALONE_AGGREGATION = Pattern.compile(
+            "^(?:chi )?(?:tinh bang tong|la tong|cong) (?:so tien(?: cuoi cung)?|gia tri)(?: cua)? "
+            + "(?:(?:cac|nhung) )?hoa don(?: (?:da |dang )?o trang thai)?\\s*$");
+    private static final Pattern GENERIC_DOCUMENT_SUBJECT = Pattern.compile(
+            "^(?:(?:các|những)\\s+)?(?:bản|tài\\s+liệu|thông\\s+báo)\\s*$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern STATE_PROHIBITION = Pattern.compile(
+            "^khong (?:the |duoc )?(?:cong bo|xuat ban|sua|huy|xoa)\\b");
 
     private static void validateSuccessClaims(String text, ValidationContext context, List<String> violations) {
         if (context.toolSucceeded()) return;
@@ -218,13 +260,45 @@ public final class AssistantOutputValidator {
             if (boundaries.start() < start) clauseStart = boundaries.end();
             else if (boundaries.start() >= end) { clauseEnd = boundaries.start(); break; }
         }
-        String prefix = VietnameseQueryNormalizer.fold(text.substring(clauseStart, start)).strip();
+        String rawPrefix = text.substring(clauseStart, start);
+        String prefix = VietnameseQueryNormalizer.fold(rawPrefix).strip();
         String suffix = VietnameseQueryNormalizer.fold(text.substring(end, clauseEnd)).strip();
-        if (CONDITIONAL_PREFIX.matcher(prefix).find() || NEGATED_CLAIM_PREFIX.matcher(prefix).find()
+        if (CONDITIONAL_PREFIX.matcher(prefix).find()
+                || CONDITIONAL_RECORD_STATE_PREFIX.matcher(prefix).find()
+                || NEGATED_CLAIM_PREFIX.matcher(prefix).find()
                 || NON_PROOF_PREFIX.matcher(prefix).find() || NEGATED_INFERENCE_PREFIX.matcher(prefix).find()
                 || NEGATED_ENTITY_PREFIX.matcher(prefix).find()) return true;
         if (EVIDENCE_SUBJECT_PREFIX.matcher(prefix).find() && NON_PROOF_SUFFIX.matcher(suffix).find()) return true;
         boolean assistantActor = ASSISTANT_ACTOR.matcher(prefix.replaceAll("\\bcua (?:toi|minh)\\b", "")).find();
+        String rulePrefix = prefix;
+        int openParenthesis = prefix.lastIndexOf('(');
+        if (openParenthesis > prefix.lastIndexOf(')')) {
+            rulePrefix = prefix.substring(openParenthesis + 1).strip();
+        }
+        // A definition of a record set or a prerequisite does not confirm an actual
+        // transaction. Exempt only this claim span, never the remainder of the clause.
+        // An earlier success claim prevents a second claim joined by "and" from
+        // inheriting the same rule-description prefix.
+        // Both anchored halves are fixed impersonal rule wording. In "chứng minh",
+        // folded "minh" means proof, not the assistant's first-person pronoun.
+        if (ZERO_TOTAL_COUNTEREXAMPLE_PREFIX.matcher(prefix).matches()
+                && ZERO_TOTAL_COUNTEREXAMPLE_SUFFIX.matcher(suffix).matches()) return true;
+        if (!assistantActor && !PERSONAL_RECORD_SCOPE.matcher(prefix).find()
+                && !PERSONAL_RECORD_SCOPE.matcher(suffix).find()
+                && prefix.chars().noneMatch(Character::isDigit)
+                && suffix.chars().noneMatch(Character::isDigit)
+                && (RECORD_SET_COMPUTATION.matcher(rulePrefix).find()
+                    || RECORD_SET_EXCLUSION.matcher(rulePrefix).find()
+                    || METRIC_CONTRAST_COMPUTATION.matcher(rulePrefix).matches()
+                    || METRIC_PAYMENT_NON_EQUIVALENCE.matcher(rulePrefix).matches()
+                    || SNAPSHOT_EXCLUSION.matcher(prefix).matches()
+                    || METRIC_RECORD_EXAMPLE.matcher(prefix).matches()
+                    || STANDALONE_AGGREGATION.matcher(prefix).matches()
+                    || (GENERIC_DOCUMENT_SUBJECT.matcher(rawPrefix.strip()).matches()
+                        && STATE_PROHIBITION.matcher(suffix).find())
+                    || ELIGIBILITY_REQUIREMENT.matcher(prefix).matches())
+                && FORBIDDEN_SUCCESS_CLAIMS.stream().noneMatch(pattern ->
+                    pattern.matcher(rawPrefix).find())) return true;
         if (!assistantActor && clauseEnd < text.length() && text.charAt(clauseEnd) == '?'
                 && QUESTION_END.matcher(suffix).matches()) return true;
         // A verification instruction is not a completed action. An explicit assistant/system

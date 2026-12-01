@@ -1,0 +1,96 @@
+[
+  {
+    "batch": "BASELINE",
+    "file": "golden-questions.jsonl",
+    "planned": 120,
+    "observed": 120,
+    "completedUngraded": 118,
+    "executionErrors": [
+      "SUP-002",
+      "SUP-004"
+    ],
+    "riskOverlap": 0,
+    "graded": 0,
+    "pass": 0
+  },
+  {
+    "batch": 1,
+    "file": "batch-01-questions.jsonl",
+    "planned": 240,
+    "observed": 240,
+    "completedUngraded": 234,
+    "executionErrors": [
+      "SUP02-1",
+      "SUP02-2",
+      "SUP02-3",
+      "SUP02-4",
+      "SUP02-5",
+      "SUP02-6"
+    ],
+    "riskOverlap": 0,
+    "graded": 0,
+    "pass": 0
+  },
+  {
+    "batch": 2,
+    "file": "batch-02-questions.jsonl",
+    "planned": 240,
+    "observed": 240,
+    "completedUngraded": 240,
+    "executionErrors": [],
+    "riskOverlap": 6,
+    "graded": 0,
+    "pass": 0
+  },
+  {
+    "batch": 3,
+    "file": "batch-03-questions.jsonl",
+    "planned": 240,
+    "observed": 240,
+    "completedUngraded": 240,
+    "executionErrors": [],
+    "riskOverlap": 9,
+    "graded": 0,
+    "pass": 0
+  },
+  {
+    "batch": 4,
+    "file": "batch-04-questions.jsonl",
+    "planned": 264,
+    "observed": 264,
+    "completedUngraded": 263,
+    "executionErrors": [
+      "B4-ENT08-5"
+    ],
+    "riskOverlap": 3,
+    "graded": 0,
+    "pass": 0
+  },
+  {
+    "batch": 5,
+    "file": "batch-05-questions.jsonl",
+    "planned": 240,
+    "observed": 240,
+    "completedUngraded": 238,
+    "executionErrors": [
+      "B5-EMP09-5",
+      "B5-EMP10-4"
+    ],
+    "riskOverlap": 6,
+    "graded": 0,
+    "pass": 0
+  },
+  {
+    "batch": "ADDITIONAL",
+    "file": "additional-evaluation.jsonl",
+    "planned": 24,
+    "observed": 24,
+    "completedUngraded": 23,
+    "executionErrors": [
+      "NEW-API-016-ENT"
+    ],
+    "riskOverlap": 0,
+    "graded": 0,
+    "pass": 0
+  }
+]

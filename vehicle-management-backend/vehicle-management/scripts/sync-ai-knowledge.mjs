@@ -110,7 +110,13 @@ export function syncKnowledge({ write = false, phase = path.join(backend, "docs/
     for (const scenario of scenarios) {
       const group = families.get(scenario.scenarioId) ?? [];
       if (!same(group.map(row => row.question), scenario.questions)) errors.push(`Scenario questions differ from dataset: ${scenario.scenarioId}`);
-      if (group.some(row => row.documentSlug !== scenario.documentSlug || row.expectedIntent !== scenario.expectedIntent)) errors.push(`Scenario expectations differ from dataset: ${scenario.scenarioId}`);
+      if (batch.variantSpecificExpectations === true) {
+        const fields = ["caseId", "documentSlug", "expectedIntent", "expectedTool", "referenceAnswer", "requiredIdeas", "expectedChatHttpStatus", "expectedBusinessAuthorization"];
+        const oracle = row => Object.fromEntries(fields.map(field => [field, row[field]]));
+        if (scenario.variantOraclePolicy !== "CASE_ROWS_AUTHORITATIVE"
+            || !same(scenario.caseIds, group.map(row => row.caseId))
+            || !same(scenario.caseOracles, group.map(oracle))) errors.push(`Variant oracle mismatch: ${scenario.scenarioId}`);
+      } else if (group.some(row => row.documentSlug !== scenario.documentSlug || row.expectedIntent !== scenario.expectedIntent)) errors.push(`Scenario expectations differ from dataset: ${scenario.scenarioId}`);
     }
   }
   if (new Set(questions.map(row => row.caseId)).size !== questions.length) errors.push("Duplicate caseId across datasets");

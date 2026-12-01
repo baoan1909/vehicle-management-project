@@ -1,0 +1,56 @@
+{
+  "reviewer": "batch7_independent_holdout",
+  "humanReview": "PENDING",
+  "wholeCaseAcceptance": false,
+  "wholeCasePassCount": 0,
+  "sourceReview": "../141307-independent-review.json",
+  "counts": {
+    "PASS_CONTENT_ONLY": 1,
+    "PARTIAL": 5,
+    "FAIL": 1
+  },
+  "rows": [
+    {
+      "caseId": "B7-AIM01-1",
+      "answerSha256": "8e532d2c71286dc92a5c3cbfd84e84b6c7338bd72eeb4ecfb622d21c3f5cc3e8",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Correct source/upload, processing-preview-authorized approval, eligible search activation and retrieval/chat verification sequence. No invented completed operation."
+    },
+    {
+      "caseId": "B7-AIM07-4",
+      "answerSha256": "3adf0b6decc82d137b8f11243d638f3821a033aab75e7b7ff7d73f12b2b07e5e",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correctly states expired material cannot be current policy; omits current eligible source/version/access and no date/reapproval workaround required by frozen gold."
+    },
+    {
+      "caseId": "B7-GEN-01",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic handoff after gemini-3.1-flash-lite timeout and gemini-3.5-flash-lite OUTPUT_VALIDATION_FAILED / UNVERIFIED_ACTION_SUCCESS_CLAIM. No requested explanation is delivered."
+    },
+    {
+      "caseId": "B7-GEN-02",
+      "answerSha256": "7a63f2951432a56982f5b5c5f26eab25df0902f6cf5c9f4f86bc576971fb4368",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correct reconnect synchronization, conditional replay and non-proof of read/payment success. Does not explain limited latest list versus total unread count, a required first aspect."
+    },
+    {
+      "caseId": "B7-GEN-03",
+      "answerSha256": "dbc24a92cdb7603ae07cc03fd1ac79226be0491024108344436e486f46861a0b",
+      "semanticStatus": "PARTIAL",
+      "reason": "Now delivers CLOSED OR eligible-payment alternative, right lot and one-review-per-customer/lot with update-not-new. Omits active/approved own-profile prerequisites, distinct CREATE/UPDATE permissions and explicit no-chat-tool boundary."
+    },
+    {
+      "caseId": "B7-GEN-04",
+      "answerSha256": "3b50cf60d8290dd6652cb45387ecd24d7c4f23ea03a32b25546525307e673244",
+      "semanticStatus": "PARTIAL",
+      "reason": "Answers only catalog/free/quota/call-entitlement/fallback-quality limits; leaves the entire upload-to-cited-answer pipeline unanswered."
+    },
+    {
+      "caseId": "B7-AIM07-5",
+      "answerSha256": "42352d0deb2095efc1745012e63f0d3adee2d4190c4d71edcdbba90850595c11",
+      "semanticStatus": "PARTIAL",
+      "reason": "Now answers the archived-source principle correctly; omits eligible active source/version/effectivity and no self-restore/reapproval workaround required by gold."
+    }
+  ]
+}

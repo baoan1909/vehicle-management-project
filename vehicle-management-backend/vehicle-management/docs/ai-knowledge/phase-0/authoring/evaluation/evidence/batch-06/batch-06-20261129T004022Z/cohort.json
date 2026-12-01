@@ -1,0 +1,26 @@
+{
+  "embeddingPromptVersion" : "rag-qa-v1",
+  "runtimeSha256" : {
+    "indexUseCase" : "2a25fc0ac8a86e9edd0d3ed8c59beae623e2ab04aec26790cbb69cf08f2bb189",
+    "router" : "98ab92f5d4e35be19071c129486bfefacde60ea8bededb661071af1cc6be329e",
+    "orchestrator" : "28d4dced0b5cfcabd9ae800fe70169c734c9a4fea3db547145865f0bc55da2ee",
+    "harness" : "02ec82bea53e979c650f1c5a6dc1bec8f81426b607974ed35aa984a152830465",
+    "businessPolicy" : "b1011aed256e9e6e3175ea867aa407f868b3001029ae5d47a1f921d669b882d0"
+  },
+  "manifestSha256" : "f5cb669e8f5229d7c136c0b640e5f61e2c539c9e333c831bf8d5717c56d72a20",
+  "testBoundary" : "Real socket HTTP and DB permissions; test JWT verifier and private filesystem storage; one manual worker",
+  "embeddingProfile" : {
+    "provider" : "GEMINI",
+    "model_id" : "gemini-embedding-2",
+    "api_version" : "v1beta",
+    "output_dimension" : 768
+  },
+  "semanticAcceptance" : false,
+  "timeouts" : {
+    "requestTimeoutMs" : 20000,
+    "providerCallBudgetMs" : 60000,
+    "generationTimeoutMs" : 20000
+  },
+  "assistantPromptVersion" : "support-assistant-v3",
+  "holdoutSha256" : "d26761a12fdf543cc4f0a7061de4fdc3d005ee6271dc3972b7f00da009fcbe22"
+}

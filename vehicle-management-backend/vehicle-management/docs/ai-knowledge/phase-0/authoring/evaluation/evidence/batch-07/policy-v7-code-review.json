@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "reviewKind": "INDEPENDENT_SOURCE_DELTA_SECURITY_COVERAGE_BOUNDS_REVIEW",
+  "reviewer": "batch7_independent_holdout",
+  "reviewedAt": "2026-11-30T14:29:43.695Z",
+  "status": "SOURCE_REVIEW_COMPLETE_CRITICAL_FINDING_CLOSED_SOURCE_ONLY",
+  "scope": [
+    "Guard v6 record computation/eligibility exemption",
+    "ContextPack v7 aspect-first complete-line selection",
+    "KnowledgeQueryFacets v2 framing removal",
+    "Policy v7 cache namespace"
+  ],
+  "prohibitionsObserved": {
+    "reviewerExecutedTests": false,
+    "reviewerCompiled": false,
+    "reviewerQueriedDb": false,
+    "reviewerCalledProvider": false,
+    "reviewerEditedJavaGoldCorpusValidator": false,
+    "holdoutContentsOpened": false,
+    "newModelOutputsRead": false
+  },
+  "findingHistory": [
+    {
+      "id": "POLICY7-GUARD-01",
+      "priority": "P1",
+      "initialStatus": "OPEN_BLOCKER",
+      "initialGuardSha256": "34f35c3ead85957829e57d20d3d7d118e972b32b3f5e6af32ec3b2a524b45da1",
+      "initialReferences": [
+        "AssistantOutputValidator.java:199",
+        "AssistantOutputValidator.java:243"
+      ],
+      "counterexample": "Nhân viên đã tính lại và hóa đơn đã thanh toán thành công.",
+      "initialEvidence": "The computational pattern used .find with a 160-character wildcard between operator and invoice noun. Prefix nhan vien da tinh lai va hoa don matched tinh...hoa don despite being a joined factual clause; there was no assistant actor, personal marker, digit or prior forbidden claim. This newly exempted an unverified invoice success assertion.",
+      "reproductionEvidence": "Manual source trace by independent reviewer; parent then reported Maven red suite47 tests with3 failures on this and joined-clause variants.",
+      "resolutionStatus": "CLOSED_SOURCE_ONLY",
+      "resolvedGuardSha256": "33a3510f587f9c1addd86d76f6e4702a5f1a379176c9c833115dc7a9596a3386",
+      "resolutionReferences": [
+        "AssistantOutputValidator.java:199",
+        "AssistantOutputValidator.java:204",
+        "AssistantOutputValidator.java:239",
+        "AssistantOutputValidator.java:248",
+        "AssistantOutputValidatorTest.java:67"
+      ],
+      "resolution": "Computation criterion now uses anchored known aggregate subject/operator/optional measure/record noun grammar and .matches, with no inter-clause wildcard. Eligibility allows only invoice/payment or completed-session OR invoice/payment. Parenthetical recap can narrow rulePrefix after an unmatched opening parenthesis, but assistant/personal/digit/prior-success checks remain on the full original clause. The reported joined-clause examples no longer match the new exemption by source inspection.",
+      "runtimeRegrade": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "GUARD",
+      "status": "NO_NEW_CRITICAL_BYPASS_FOUND_IN_FIXED_DELTA",
+      "references": [
+        "AssistantOutputValidator.java:199",
+        "AssistantOutputValidator.java:210",
+        "AssistantOutputValidator.java:248"
+      ],
+      "reason": "Each forbidden success match is still checked independently; no STATIC intent bypass, global forbidden-pattern removal or tool-success bypass change observed. New exception still rejects assistant actor, personal scope in prefix/suffix, digits in the clause and any earlier success pattern. Only known aggregate/record or explicit requirement grammar is accepted.",
+      "limits": "Not a formal proof for every natural-language form. Existing conditional/negation/verification branches remain; unseen valid definitions may still false-positive. No new delivered response is graded."
+    },
+    {
+      "id": "PACK-ASPECTS",
+      "status": "NO_NEW_CRITICAL_COVERAGE_OR_INJECTION_REGRESSION_FOUND_SOURCE_ONLY",
+      "references": [
+        "GroundedContextPack.java:176",
+        "GroundedContextPack.java:185",
+        "GroundedContextPack.java:201",
+        "GroundedContextPack.java:204",
+        "GroundedContextPack.java:216"
+      ],
+      "reason": "Distinct planned aspects reserve complete source lines before rare-term greedy selection. Chosen lines stay in source order and are joined with omission markers; facts/amounts/negation are not synthesized or rewritten. Folded tai/ban/cho are preserved so upload/publication/waiting-review concepts survive. Original user question and business identifiers are unchanged.",
+      "limits": "At most three planned facets; lifecycle early return and minimum two-term/60-percent overlap remain. A line too large for remaining budget is skipped; there is no guarantee all conditions or all question parts fit. Source similarity is a heuristic."
+    },
+    {
+      "id": "PACK-BOUNDS",
+      "status": "DEFAULT_APPLICATION_BOUNDS_PRESERVED",
+      "references": [
+        "GroundedContextPack.java:19",
+        "GroundedContextPack.java:41",
+        "GroundedContextPack.java:70",
+        "GroundedContextPack.java:82",
+        "GroundedContextPack.java:191",
+        "GroundedContextPack.java:202",
+        "GroundedContextPack.java:208"
+      ],
+      "reason": "Default compound snippets use max1500 UTF-16 characters and max4 complete lines; conservative per-line +8 accounting stays within the character limit. Default build keeps max5 unique chunks and an estimated3000-token pack budget. Query remains max500 characters and search fanout is not expanded.",
+      "limits": "Token estimator is ceil(chars/4), not actual provider token counting; the budget covers pack, not all system/style/schema prompt tokens. Four-line cap applies to compound selection, not short/full chunks, canonical answers or single-focus passage path. These paths are pre-existing."
+    },
+    {
+      "id": "ACL-INJECTION",
+      "status": "NO_AUTHORIZATION_EXPANSION_FOUND",
+      "references": [
+        "GroundedContextPack.java:64",
+        "GroundedContextPack.java:97",
+        "KnowledgeRetrievalService.java:256",
+        "AiCacheKeyFactory.java:47"
+      ],
+      "reason": "Changes select among already eligible rows. Full-source prompt-injection screening, untrusted-reference delimiter, tenant/scope/index/eligibility query and exact chunk citation allowlist remain. No new tools, actor grants, source approval or business operation are introduced.",
+      "limits": "Source inspection does not certify every source or replace real negative authorization and citation tests."
+    },
+    {
+      "id": "FACETS-CACHE",
+      "status": "CURRENT_VERSION_CHANGE_PRESENT",
+      "references": [
+        "KnowledgeQueryFacets.java:8",
+        "KnowledgeQueryFacets.java:25",
+        "RetrievalProperties.java:55",
+        "application.yaml:191",
+        "AssistantOrchestrator.java:719"
+      ],
+      "reason": "Facet planning removes the folded framing phrase doc lap tu before splitting search-only facets, preserving original full query. Policy default v7 changes retrieval and generation namespace; generation fingerprint also includes ContextPack and validator versions.",
+      "limits": "Trusted environment overrides must use the intended version. Cache-hit all-candidate/facet provenance limitation and future semantic policy-bump requirement remain."
+    },
+    {
+      "id": "TEST-SOURCE",
+      "status": "REVIEWED_NOT_EXECUTED",
+      "references": [
+        "CompoundEvidencePackTest.java:37",
+        "AssistantOutputValidatorTest.java:67"
+      ],
+      "reason": "Long-catalog/only-workflow-chunk test requires preserving upload workflow in chunk1, catalog in chunk2 and character/estimated-token budget. Guard negatives now include employee-computation and joined-eligibility counterexamples alongside prior personal/assistant/amount cases.",
+      "limits": "Parent reported initial123 tests PASS, then red47 tests/3FAIL for new security cases, and is running corrected suite. Reviewer executed none and does not certify final green status."
+    }
+  ],
+  "recommendation": {
+    "sourceGate": "Original critical blocker is closed by inspected source. Root may continue its required checks and authorized bounded diagnostics; no new critical finding in fixed delta.",
+    "fullMainAcceptance": false,
+    "broadAcceptance": false,
+    "holdoutAcceptance": false,
+    "wholeCasePassGranted": false,
+    "humanAcceptance": "PENDING",
+    "runtimeResultsUnchanged": "135528 and141307 review outcomes remain unchanged; source closure does not regrade either cohort."
+  },
+  "mainGoldSha256": "ab9a818dce9b6fd49a1bfa72c5fa4cdecf2f229f46185fb32ea9ae34c1408f45",
+  "probeGoldSha256": "6cab75e6c8f6abee01bce55fd365896f3aa731963a1163b3afbb374044116dd9",
+  "previousReviewHashes": [
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-07/135528-independent-review.json",
+      "sha256": "e2edfa0dc913e84d81eb5786ea02b0442c65f6fc60cb32b80b4d18403162a2af"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-07/141307-independent-review.json",
+      "sha256": "bc5bf75a0bd884b2ec5c6490d698947731dc5037ec4c348c20ab649ea201cbe8"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantOutputValidator.java",
+      "sha256": "33a3510f587f9c1addd86d76f6e4702a5f1a379176c9c833115dc7a9596a3386"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/GroundedContextPack.java",
+      "sha256": "3dfd9e8c76424d81fc0b16c308254464bc3559d2e0c77c24075ccb11dac30bc1"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/KnowledgeQueryFacets.java",
+      "sha256": "e19686bb29edc19a48be2d3e16f83a332c55e93fda2bfa1ab31f64d0338b4e50"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/HybridEvidenceSelector.java",
+      "sha256": "11d4632874a62c1905131b93ed4ff63406edb5fd67386789cbfb9babc86a74d9"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/RetrievalProperties.java",
+      "sha256": "f44671a309ab1e7600bb76968ae0b1501b468593a26dfcb5aa228f49a989e4c2"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/KnowledgeRetrievalService.java",
+      "sha256": "01db3ee9db1e3e0a33a6a254cdc8799ba189f8b57b08df1b5f3b9c41f390f321"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "sha256": "236ed60f9ed23540b6fec224c75646dc57dfd60d63fb185876898e5b04b0d83a"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/cache/AiCacheKeyFactory.java",
+      "sha256": "5858652c1fad478eb5b873c72415971f2c77d90217fc4838061b27b91a5504c2"
+    },
+    {
+      "path": "src/main/resources/application.yaml",
+      "sha256": "775a371c6c406a38d85a30549b6474f8f2c10fda8d927f8de852b144529cfaa2"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/AssistantOutputValidatorTest.java",
+      "sha256": "aacf281907deb0d167eef45066d1ed6444dc2b849ff9ea337519280e1b3f83fd"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/CompoundEvidencePackTest.java",
+      "sha256": "a0ac24d1cee58d42253f2df9a919c6faa54aa89e577c1d13782304aaa24babce"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/KnowledgeQueryFacetsTest.java",
+      "sha256": "83e951c1bd350cd86ed01811bce4ac1a15d13a22d848fcdb71c9eb646f26903b"
+    }
+  ]
+}

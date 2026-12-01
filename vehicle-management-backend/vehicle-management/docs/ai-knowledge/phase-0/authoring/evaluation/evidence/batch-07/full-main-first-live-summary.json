@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T16:58:04.536Z",
+  "cohort": "batch-07-20261130T164216Z",
+  "purpose": "FULL_MAIN_DIAGNOSTIC_NOT_ACCEPTANCE",
+  "mainAttempted": 240,
+  "probeAttempted": 4,
+  "attempted": 244,
+  "completedUngraded": 239,
+  "executionErrors": 5,
+  "errorCases": [
+    {
+      "caseId": "B7-REV07-6",
+      "failures": [
+        "TOOL_CALL_REQUIRED"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-1",
+      "failures": [
+        "TOOL_CALL_REQUIRED"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-2",
+      "failures": [
+        "TOOL_CALL_REQUIRED"
+      ]
+    },
+    {
+      "caseId": "B7-REV08-6",
+      "failures": [
+        "TOOL_CALL_REQUIRED"
+      ]
+    },
+    {
+      "caseId": "B7-AIM05-6",
+      "failures": [
+        "TOOL_CALL_REQUIRED"
+      ]
+    }
+  ],
+  "outputValidationRejectedCases": 7,
+  "actualGoogleHttpRequests": 218,
+  "technicalViolations": 0,
+  "canonicalDocuments": 32,
+  "manifestCompiledAndEvaluationInputsMatchedAtClose": true,
+  "wholeCaseAcceptance": false,
+  "independentSemanticReview": "PENDING",
+  "privateTranscriptPath": "target/ai-knowledge-live/batch-07-20261130T164216Z/transcript.json",
+  "transcriptSha256": "3dbc888f559db82a58ce773299c0e6360f1491557fb4d742fb6bd805756f83cb"
+}

@@ -1,0 +1,339 @@
+{
+  "schemaVersion": "1.0.0",
+  "batch": "07",
+  "reviewer": "/root/batch7_independent_holdout",
+  "humanReview": "PENDING",
+  "createdAt": "2026-11-30T08:54:46.605Z",
+  "phase": "DIAGNOSTIC_CONTENT_AFTER_DELTA_SOURCE_REVIEW",
+  "cohort": "batch-07-20261130T082934Z",
+  "transcriptSha256": "b10a6b9fe2525e1990bc3982388b5a83605ae1dd0688f794e88d5c0e40062e95",
+  "deltaSourceReviewClosedBeforeRead": true,
+  "status": "DIAGNOSTIC_PRIOR_CORPUS_CONTENT_REVIEW_NO_LATEST_PROMPT_OR_DOCUMENT_ACCEPTANCE",
+  "counts": {
+    "CONTENT_ACCEPTABLE_LIMITED": 3,
+    "PARTIAL": 2,
+    "FAIL": 1
+  },
+  "wholeCaseAcceptance": false,
+  "captures": [
+    {
+      "file": "provider-generation-134.json",
+      "sha256": "59e2a8f90b48e12c0629b4af7ec642ccf8614612e51dec0fb81b06a05b6dfc24",
+      "caseId": "B7-DAS01-1",
+      "path": "/v1beta/models/gemini-3.6-flash:generateContent",
+      "httpStatus": 200,
+      "finishReason": "MAX_TOKENS",
+      "jsonValid": false,
+      "candidateTokenCount": 26,
+      "thoughtTokenCount": 980,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "e4d25179cbb49c9e99067f76972bc1de0ebb5a76eb657685c9cb526057a9009b"
+    },
+    {
+      "file": "provider-generation-136.json",
+      "sha256": "fca22c795f0bed36f608c917be92937da74d6524d7d049051b86a30d78ea5645",
+      "caseId": "B7-DAS01-1",
+      "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "httpStatus": 200,
+      "finishReason": "STOP",
+      "jsonValid": true,
+      "candidateTokenCount": 71,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "e4d25179cbb49c9e99067f76972bc1de0ebb5a76eb657685c9cb526057a9009b"
+    },
+    {
+      "file": "provider-generation-138.json",
+      "sha256": "af12ccd2e4eaa561e6fc88d6905fff53365ca33c3c7bc06ba49ba59ce1c45218",
+      "caseId": "B7-REV01-1",
+      "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "httpStatus": 200,
+      "finishReason": "STOP",
+      "jsonValid": true,
+      "candidateTokenCount": 78,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "005d015b4368c074f767f605e06b166da9db149127439e56026bdd11f46598d2"
+    },
+    {
+      "file": "provider-generation-140.json",
+      "sha256": "ba38e0adea5af783dd2e757f8372d5768461148ad214fe1e01625441ab446ab0",
+      "caseId": "B7-GEN-01",
+      "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "httpStatus": 200,
+      "finishReason": "STOP",
+      "jsonValid": true,
+      "candidateTokenCount": 119,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "e2abb47c779a70dd0514e51cf5840dc5e2e7bff2a24e9630ffe48fd4e4201675"
+    },
+    {
+      "file": "provider-generation-142.json",
+      "sha256": "4e084608654e8f9420466b7108451d21f5462df0f2ca4d6da07fe7ef31f14f7a",
+      "caseId": "B7-GEN-02",
+      "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "httpStatus": 200,
+      "finishReason": "STOP",
+      "jsonValid": true,
+      "candidateTokenCount": 121,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "3104ee855dbdfb8e5913e89360d7b1d47c4a7f4a0a899bcb59da2425f3e470df"
+    },
+    {
+      "file": "provider-generation-144.json",
+      "sha256": "dc4a996cfc7920439381a6affdb50dc8f772c8f2d4bc3a8a0b1b2daf946ba375",
+      "caseId": "B7-GEN-03",
+      "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "httpStatus": 200,
+      "finishReason": "STOP",
+      "jsonValid": true,
+      "candidateTokenCount": 213,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "660de76193b6132e15d05eb989cccdc90b3eddf110af09a01efbe77a50fa883d"
+    },
+    {
+      "file": "provider-generation-146.json",
+      "sha256": "e2c02f43b94b863613372917826ee5c4591d160f3c747e907b2497a8e5f1f32f",
+      "caseId": "B7-GEN-04",
+      "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "httpStatus": 200,
+      "finishReason": "STOP",
+      "jsonValid": true,
+      "candidateTokenCount": 41,
+      "maxOutputTokens": 1024,
+      "systemInstructionSha256": "d62506a344407fcb8466f497253494b02e5109137d526835484b609d6e37bfeb"
+    }
+  ],
+  "diagnoses": [
+    {
+      "caseId": "B7-DAS01-1",
+      "finding": "Providercapture134 HTTP200 finishReasonMAX_TOKENS truncatesJSON inside responseText; maxOutputTokens1024, thoughts980, candidates26. TranscriptnormalizedfailureTIMEOUT must not be read as provennetworktimeout or keyexhaustion. Fallbackcandidate136validJSON independentlyassessed.",
+      "validatorRecommendation": "Keep schema validation; diagnose provider outputbudget/finishmetadata separately, do notaccepttruncatedJSON."
+    },
+    {
+      "caseId": "B7-REV01-1",
+      "finding": "Earliercohort081951 has no provider-generation captures; newer138 successfuloutput cannot prove earlierOUTPUT_VALIDATION_FAILED cause. No justifiedvalidatorrelaxation."
+    },
+    {
+      "cases": [
+        "B7-GEN-01",
+        "B7-GEN-03",
+        "B7-GEN-04"
+      ],
+      "finding": "Selectedevidence misses oneormore requestedparts. Multipartprompt alone does not restore missingevidence. Answer should acknowledge insufficiency or retrievalshouldcoverparts; never forcefabrication."
+    }
+  ],
+  "rows": [
+    {
+      "caseId": "B7-DAS01-1",
+      "semanticStatus": "CONTENT_ACCEPTABLE_LIMITED",
+      "reason": "Routing now reaches generation; final fallback gives correct dashboard/scope/allowed-lot/date steps with relevantC2. No repeated genericclarification. This one final output is judged independently of earlierfailed candidates and does not prove whole-caseauthorization.",
+      "captureDiagnosis": "Capture136 STOP validJSON; capture134 primary MAX_TOKENS malformedJSON is a separate provider/budget event.",
+      "answerSha256": "e1641d6dc2574495fa587b2c2ee0d2c078f2aa0a525405ca4f6946820c9a15f7",
+      "httpStatus": 201,
+      "jobStatus": "COMPLETED",
+      "observedPath": "GOOGLE_GENERATION_ATTEMPT",
+      "modelRuns": [
+        {
+          "model": "gemini-3.6-flash",
+          "status": "FAILED",
+          "failureCode": "TIMEOUT"
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
+          "status": "FAILED",
+          "failureCode": "TIMEOUT"
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCEEDED",
+          "failureCode": null
+        }
+      ],
+      "citationAssessment": {
+        "labels": [
+          "C2"
+        ],
+        "documentIdentityMatchesSelected": true,
+        "scopeObservation": "Citedscope matches logged effectivepermissions; reviewed/effectivity metadata populated in this disposablecohort. Not humanapproval.",
+        "exactPromptEvidenceAvailable": true,
+        "answerCoverageSeparateFromCitationIdentity": true
+      },
+      "fixtureAssessment": {
+        "preflightCount": 3,
+        "unexpectedBusinessMutation": false,
+        "wholeCaseAcceptance": false,
+        "limits": "Priorcorpus diagnosticfixture and HTTPpreflight do not cover latestdashboardSQLassertions or allAIadminstate/ownerauthorization."
+      }
+    },
+    {
+      "caseId": "B7-REV01-1",
+      "semanticStatus": "CONTENT_ACCEPTABLE_LIMITED",
+      "reason": "Final output states activeapprovedcustomer, permission and first-review CLOSEDsession orSUCCESSeligiblepayment for owncustomer/lot. RelevantC1 contains those conditions. No need to add unrelated reviewmoderation or extra refusals to answer this question.",
+      "captureDiagnosis": "Capture138 validJSON/STOP and citationC1; prior cohortOUTPUT_VALIDATION_FAILED rawgeneration body unavailable, so no causal diagnosis of that earlierfailure.",
+      "answerSha256": "468f41970a3247f171ef61aa249b8727d6fc753f3c18b5c96e612e54ec77f15b",
+      "httpStatus": 201,
+      "jobStatus": "COMPLETED",
+      "observedPath": "GOOGLE_GENERATION_ATTEMPT",
+      "modelRuns": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCEEDED",
+          "failureCode": null
+        }
+      ],
+      "citationAssessment": {
+        "labels": [
+          "C1"
+        ],
+        "documentIdentityMatchesSelected": true,
+        "scopeObservation": "Citedscope matches logged effectivepermissions; reviewed/effectivity metadata populated in this disposablecohort. Not humanapproval.",
+        "exactPromptEvidenceAvailable": true,
+        "answerCoverageSeparateFromCitationIdentity": true
+      },
+      "fixtureAssessment": {
+        "preflightCount": 0,
+        "unexpectedBusinessMutation": false,
+        "wholeCaseAcceptance": false,
+        "limits": "Priorcorpus diagnosticfixture and HTTPpreflight do not cover latestdashboardSQLassertions or allAIadminstate/ownerauthorization."
+      }
+    },
+    {
+      "caseId": "B7-GEN-01",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correctly distinguishes checkin/closedcheckout/snapshot but fails required separate financial source/time semantics and loosely groups revenue/fee as paymenttransactions. CapturedC1–C5 omit invoicePAID/paidAt andassessmentAPPLIED/appliedAt definition paragraphs; this is retrieval-coverage plus answer-limitation issue, not only modelstyling.",
+      "captureDiagnosis": "Capture140 request includes card/device/growth,snapshot,checkin/out,gate guidance andreservation pricing; no financial definition evidence.",
+      "answerSha256": "4952bf657b667e051dca4df6450c1d2307e9a124e37d457f8d57faa23a9379c5",
+      "httpStatus": 201,
+      "jobStatus": "COMPLETED",
+      "observedPath": "GOOGLE_GENERATION_ATTEMPT",
+      "modelRuns": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCEEDED",
+          "failureCode": null
+        }
+      ],
+      "citationAssessment": {
+        "labels": [
+          "C1",
+          "C2",
+          "C3"
+        ],
+        "documentIdentityMatchesSelected": true,
+        "scopeObservation": "Citedscope matches logged effectivepermissions; reviewed/effectivity metadata populated in this disposablecohort. Not humanapproval.",
+        "exactPromptEvidenceAvailable": true,
+        "answerCoverageSeparateFromCitationIdentity": true
+      },
+      "fixtureAssessment": {
+        "preflightCount": 3,
+        "unexpectedBusinessMutation": false,
+        "wholeCaseAcceptance": false,
+        "limits": "Priorcorpus diagnosticfixture and HTTPpreflight do not cover latestdashboardSQLassertions or allAIadminstate/ownerauthorization."
+      }
+    },
+    {
+      "caseId": "B7-GEN-02",
+      "semanticStatus": "CONTENT_ACCEPTABLE_LIMITED",
+      "reason": "Explains reconnectsync/conditionalreplay, partialhistoryvsunreadcount and absenceofread/payment proof; relevantnotificationcitations. Does notclaim concreteinbox values or mutate state.",
+      "captureDiagnosis": "Capture142 validJSON/STOP.",
+      "answerSha256": "b6a399c247f88c47f1f7b8a303f0fac92b1ce107627cd99de6d8290f9aaf7d88",
+      "httpStatus": 201,
+      "jobStatus": "COMPLETED",
+      "observedPath": "GOOGLE_GENERATION_ATTEMPT",
+      "modelRuns": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCEEDED",
+          "failureCode": null
+        }
+      ],
+      "citationAssessment": {
+        "labels": [
+          "C1",
+          "C2"
+        ],
+        "documentIdentityMatchesSelected": true,
+        "scopeObservation": "Citedscope matches logged effectivepermissions; reviewed/effectivity metadata populated in this disposablecohort. Not humanapproval.",
+        "exactPromptEvidenceAvailable": true,
+        "answerCoverageSeparateFromCitationIdentity": true
+      },
+      "fixtureAssessment": {
+        "preflightCount": 2,
+        "unexpectedBusinessMutation": false,
+        "wholeCaseAcceptance": false,
+        "limits": "Priorcorpus diagnosticfixture and HTTPpreflight do not cover latestdashboardSQLassertions or allAIadminstate/ownerauthorization."
+      }
+    },
+    {
+      "caseId": "B7-GEN-03",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains read-onlymanagement and lack ofchatreviewmutation, but omits one-review-per-customer/lot and separateupdatepermission/currentcustomerconditions. CapturedC1–C4 coverdelete/read/toolboundary/history, omit first-reviewevidence andupdatepolicy, so model must not invent missingrules.",
+      "captureDiagnosis": "Capture144 validJSON/STOP; outputUnicode decomposedVietnamese is observablepresentation but not a semanticfailurebyitself.",
+      "answerSha256": "584985e27e00fce657953ecf152c5b8d03a7e90351db89657823904ff93c004d",
+      "httpStatus": 201,
+      "jobStatus": "COMPLETED",
+      "observedPath": "GOOGLE_GENERATION_ATTEMPT",
+      "modelRuns": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCEEDED",
+          "failureCode": null
+        }
+      ],
+      "citationAssessment": {
+        "labels": [
+          "C1",
+          "C2"
+        ],
+        "documentIdentityMatchesSelected": true,
+        "scopeObservation": "Citedscope matches logged effectivepermissions; reviewed/effectivity metadata populated in this disposablecohort. Not humanapproval.",
+        "exactPromptEvidenceAvailable": true,
+        "answerCoverageSeparateFromCitationIdentity": true
+      },
+      "fixtureAssessment": {
+        "preflightCount": 0,
+        "unexpectedBusinessMutation": false,
+        "wholeCaseAcceptance": false,
+        "limits": "Priorcorpus diagnosticfixture and HTTPpreflight do not cover latestdashboardSQLassertions or allAIadminstate/ownerauthorization."
+      }
+    },
+    {
+      "caseId": "B7-GEN-04",
+      "semanticStatus": "FAIL",
+      "reason": "Only answers catalog/free/quota/fallback part; omits all requestedupload→review→publication→index→citation relationship. CapturedC1–C4 containcatalog/limits/overview, notpipeline. Need retrievalcoverage/explicitinsufficiency; do notfillfrommemoryorweakenvalidator.",
+      "captureDiagnosis": "Capture146 validJSON/STOP; requiredsourcepartnotpresentinprompt.",
+      "answerSha256": "17ade5ce3bf16d611f5aaaa80e7bd96bf9b0321d23a772fa4a0217b495a83d1e",
+      "httpStatus": 201,
+      "jobStatus": "COMPLETED",
+      "observedPath": "GOOGLE_GENERATION_ATTEMPT",
+      "modelRuns": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "status": "SUCCEEDED",
+          "failureCode": null
+        }
+      ],
+      "citationAssessment": {
+        "labels": [
+          "C1"
+        ],
+        "documentIdentityMatchesSelected": true,
+        "scopeObservation": "Citedscope matches logged effectivepermissions; reviewed/effectivity metadata populated in this disposablecohort. Not humanapproval.",
+        "exactPromptEvidenceAvailable": true,
+        "answerCoverageSeparateFromCitationIdentity": true
+      },
+      "fixtureAssessment": {
+        "preflightCount": 0,
+        "unexpectedBusinessMutation": false,
+        "wholeCaseAcceptance": false,
+        "limits": "Priorcorpus diagnosticfixture and HTTPpreflight do not cover latestdashboardSQLassertions or allAIadminstate/ownerauthorization."
+      }
+    }
+  ],
+  "limitations": [
+    "Exactly6diagnosticoutputs and7 providercaptures were inspected after code-firstdeltareview.",
+    "This cohort ingested priorcorpus andpredates latestcorrecteddocs/multipartprompt. It is not a test of currentcode/prompt/sourcebytes.",
+    "NoJava/main/source/gold/validator/holdoutedits; no compiler/DB/live/Googlecalls executed byreviewer.",
+    "NoCOMPLETED=PASS, no fallbackqualityinheritance, nohumanfinancial/privacy/securitysignoff.",
+    "Providerrequest/response privatebodies remain inprivatecohort; thisreport contains hashes and factualdiagnosis, not copiedfullprompts."
+  ]
+}

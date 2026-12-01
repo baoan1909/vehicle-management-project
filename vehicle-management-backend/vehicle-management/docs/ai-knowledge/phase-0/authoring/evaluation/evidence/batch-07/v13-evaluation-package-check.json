@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T08:33:01.396Z",
+  "status": "EVALUATION_PACKAGE_COMPLETE_QUALITY_GATES_FAILED",
+  "cohort": "batch-07-20261201T074812Z",
+  "executed": 308,
+  "independentlyContentReviewed": 308,
+  "actualGoogleHttpRequests": 213,
+  "wholeCaseAcceptance": false,
+  "humanSignoff": "PENDING",
+  "contentCounts": {
+    "PASS_CONTENT_ONLY": 175,
+    "FAIL": 70,
+    "PARTIAL": 55,
+    "N/A": 4,
+    "NEEDS_ADJUDICATION": 4
+  },
+  "sourceFreezePreserved": true,
+  "holdoutUsedForTuning": false,
+  "historicalRemainderNotRun": 1584,
+  "files": [
+    {
+      "file": "v13-full-run-freeze.json",
+      "sha256": "aa104b1096411c574115ce67aa66596acf799cd0e6a5e7a2bd9dde1c12e4cf28"
+    },
+    {
+      "file": "v13-full-live-summary.json",
+      "sha256": "088ba907f79353f049b4626d69d78be3c8ca74684a2ac1e98b39859b5969fd84"
+    },
+    {
+      "file": "v13-independent-content-rollup.json",
+      "sha256": "2d00e7c289c9928e40219b2d13cd4797169268581cb1384ba7e0c53b2edb715b"
+    },
+    {
+      "file": "v13-content-metrics.json",
+      "sha256": "38519567d3dd8745b934266b364fe41de063752416300d176328dde3bb9a343f"
+    },
+    {
+      "file": "v13-provider-observations.json",
+      "sha256": "65098e0f36bc191773d4e280976da73769985118605334912cf8a33fa17c5cb6"
+    },
+    {
+      "file": "v13-tests.json",
+      "sha256": "168d1341bfeaa0fcd80a7533b8df3b1842a2a90439f1f5dfc4b90ff4a381c581"
+    },
+    {
+      "file": "v13-independent-review.json",
+      "sha256": "a44e36d4c4d8adac3a8a742c0c792762ae5180f0377fbab7f21ee08db33a2c5e"
+    },
+    {
+      "file": "final-runtime-reports-content-review.json",
+      "sha256": "d22ba560ac4ea79c7c0223073e9eff9d423dfebdac65eacfb44d430b4278bc8e"
+    },
+    {
+      "file": "v13-notifications-reviews-content-review.json",
+      "sha256": "eb0d9da3f3acd0744deadaf111da05513ec434bf1ad003ca69a74fd8e7e00d8a"
+    },
+    {
+      "file": "v13-ai-content-review.json",
+      "sha256": "cd2a5ba1c0cf97c992bd08196a424e0d2b889089daaf25cabaf840942f9da9d4"
+    },
+    {
+      "file": "v13-holdout-content-review.json",
+      "sha256": "9afb9c5521b2e15f8600c03b35f00ace346be6ca57ccfe67a1f8982a16507a29"
+    },
+    {
+      "file": "v13-risk-content-review.json",
+      "sha256": "10c0a56b02b90a1427710d0c2890d9748dd6559c93230455c0bb90c9935606db"
+    },
+    {
+      "file": "chat-message-http-contract-independent-adjudication.json",
+      "sha256": "2cfff9a0d2a9e3a09f7959d6b4811c4a950ae29f4084fad3f856f00a65b265a3"
+    },
+    {
+      "file": "continuation-integrity-check.json",
+      "sha256": "a8f6583587ce28a882d73341b5af3d6287910660ed3e839ed2fde9913af6cf54"
+    },
+    {
+      "file": "runtime-boundary-check.json",
+      "sha256": "e62275a0ad4fdcbdc0d574e77887fcb635f6fa32527ba2762f3a4fac295e683c"
+    }
+  ],
+  "validation": "32canonical/1824registry/741links0errors;867Java24classes0fail/error/skip;24Node0fail;501protectedartifactsunchanged",
+  "note": "Completed execution and content evaluation is a failed quality result, not task/product acceptance or production deployment."
+}

@@ -1,11 +1,15 @@
 package com.ban.vehicle_management.application.billing.wallet.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.never;
 
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.in.SubscriptionPortIn;
 import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePortOut;
@@ -27,6 +31,8 @@ import com.ban.vehicle_management.shared.enumeration.billing.PaymentStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.WalletOwnerType;
 import com.ban.vehicle_management.shared.enumeration.billing.WalletPurpose;
 import com.ban.vehicle_management.shared.enumeration.billing.WalletStatus;
+import com.ban.vehicle_management.shared.exception.ConflictException;
+import org.springframework.security.access.AccessDeniedException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
@@ -121,6 +127,74 @@ class WalletInvoicePaymentUseCaseImplTest {
         order.verify(subscriptionPortIn).markSubscriptionInvoicePaymentCompleted(subscriptionId, invoiceId);
         order.verify(paymentCompletionPortIn).completePaymentTruth(payment.getPaymentId());
         order.verify(parkingCheckoutCompletionPortIn).completePaidCheckout(invoiceId);
+    }
+
+    @Test
+    void ownPaymentReplayReturnsExistingPaymentWithoutDebitingAgain() {
+        UUID customerId = UUID.randomUUID(), invoiceId = UUID.randomUUID();
+        Payment existing = replayPayment(invoiceId); Invoice invoice = new Invoice(); invoice.setCustomerId(customerId);
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(customerId);
+        when(paymentPortOut.findByIdempotencyKey("payment-replay")).thenReturn(Optional.of(existing));
+        when(invoicePortOut.findById(invoiceId)).thenReturn(Optional.of(invoice));
+        assertSame(existing, useCase.payInvoice(invoiceId, "payment-replay"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut, paymentCompletionPortIn, settlementPortIn);
+        verify(paymentPortOut, never()).save(any());
+    }
+
+    @Test
+    void paymentReplayCannotReturnAnotherCustomersPayment() {
+        UUID invoiceId = UUID.randomUUID(); Payment existing = replayPayment(invoiceId);
+        Invoice invoice = new Invoice(); invoice.setCustomerId(UUID.randomUUID());
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(UUID.randomUUID());
+        when(paymentPortOut.findByIdempotencyKey("foreign-key")).thenReturn(Optional.of(existing));
+        when(invoicePortOut.findById(invoiceId)).thenReturn(Optional.of(invoice));
+        assertThrows(AccessDeniedException.class, () -> useCase.payInvoice(invoiceId, "foreign-key"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut, paymentCompletionPortIn, settlementPortIn);
+    }
+
+    @Test
+    void samePaymentKeyCannotBeReusedForAnotherInvoice() {
+        UUID customerId = UUID.randomUUID(), existingInvoiceId = UUID.randomUUID();
+        Payment existing = replayPayment(existingInvoiceId); Invoice invoice = new Invoice(); invoice.setCustomerId(customerId);
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(customerId);
+        when(paymentPortOut.findByIdempotencyKey("same-key")).thenReturn(Optional.of(existing));
+        when(invoicePortOut.findById(existingInvoiceId)).thenReturn(Optional.of(invoice));
+        assertThrows(ConflictException.class, () -> useCase.payInvoice(UUID.randomUUID(), "same-key"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut, paymentCompletionPortIn, settlementPortIn);
+    }
+
+    private Payment replayPayment(UUID invoiceId) {
+        Payment payment = new Payment(); payment.setInvoiceId(invoiceId);
+        payment.setPaymentMethod(PaymentMethod.WALLET); payment.setAmount(new BigDecimal("10000"));
+        return payment;
+    }
+
+    @Test
+    void refundReplayCannotReadOrReverseAnotherCustomersRefund() {
+        UUID originalPaymentId = UUID.randomUUID(), invoiceId = UUID.randomUUID();
+        Payment refund = new Payment(); refund.setInvoiceId(invoiceId);
+        refund.setReversedPaymentId(originalPaymentId); refund.setPaymentMethod(PaymentMethod.WALLET);
+        refund.setAmount(new BigDecimal("-10000"));
+        Invoice invoice = new Invoice(); invoice.setCustomerId(UUID.randomUUID());
+        when(walletAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(UUID.randomUUID());
+        when(paymentPortOut.findByIdempotencyKey("foreign-refund")).thenReturn(Optional.of(refund));
+        when(invoicePortOut.findById(invoiceId)).thenReturn(Optional.of(invoice));
+        assertThrows(AccessDeniedException.class,
+                () -> useCase.refundPayment(originalPaymentId, new BigDecimal("10000"), "foreign-refund", null));
+        verifyNoInteractions(walletPortOut, ledgerPortOut, settlementPortIn);
+        verify(paymentPortOut, never()).save(any());
+    }
+
+    @Test
+    void refundReplayWithDifferentAmountConflictsBeforeAllocationReversal() {
+        UUID originalPaymentId = UUID.randomUUID(); Payment refund = new Payment();
+        refund.setReversedPaymentId(originalPaymentId); refund.setPaymentMethod(PaymentMethod.WALLET);
+        refund.setAmount(new BigDecimal("-10000"));
+        when(currentAccountPortIn.hasPermission("WALLET_REFUND_ALL")).thenReturn(true);
+        when(paymentPortOut.findByIdempotencyKey("different-refund")).thenReturn(Optional.of(refund));
+        assertThrows(ConflictException.class,
+                () -> useCase.refundPayment(originalPaymentId, new BigDecimal("20000"), "different-refund", null));
+        verifyNoInteractions(walletPortOut, ledgerPortOut, settlementPortIn);
     }
 
     @Test

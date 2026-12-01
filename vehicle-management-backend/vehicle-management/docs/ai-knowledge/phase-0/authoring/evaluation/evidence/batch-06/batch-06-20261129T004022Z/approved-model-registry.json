@@ -1,0 +1,100 @@
+[ {
+  "configurationId" : "d3a080dd-1090-4734-a37b-292b70aaf2a5",
+  "modelId" : "gemini-3.6-flash",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "ACTIVE",
+  "priority" : 10,
+  "rolloutPercentage" : 100,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "98c9aa66-90e2-4237-ab12-320e65ad505c",
+  "modelId" : "gemini-3.1-flash-lite",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 20,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "983b4902-655e-4318-a6c2-e57c3dd3b1f5",
+  "modelId" : "gemini-3.5-flash-lite",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 30,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "4403e594-3368-4003-a071-9d3a7217ce79",
+  "modelId" : "gemini-2.5-flash-lite",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 40,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "3666a7db-f6df-4b24-83f0-502c27ddda70",
+  "modelId" : "gemini-2.5-flash",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 50,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "768585d2-325c-4c91-91be-4e3179e91744",
+  "modelId" : "gemini-3.5-flash",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 60,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "f670a8d4-69d2-4c70-aa0f-7a5be565ffda",
+  "modelId" : "gemini-3-flash-preview",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 70,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "d66e22c4-fbae-4f61-b311-2d2e8bf8d257",
+  "modelId" : "gemini-3.7-flash",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 80,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "674daaa4-5d2a-43cd-8dad-aa6b3ae16fd5",
+  "modelId" : "gemini-3.8-flash",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 90,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 1024,
+  "temperature" : 0.30
+} ]

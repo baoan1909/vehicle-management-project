@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.0.0",
+  "batch": "07",
+  "reviewer": "/root/batch7_independent_holdout",
+  "createdAt": "2026-11-30T08:51:55.248Z",
+  "phase": "DELTA_CODE_FIRST_CLOSED_BEFORE_DIAGNOSTIC6_READ",
+  "status": "SOURCE_DELTA_REVIEW_COMPLETED_RESIDUAL_FINDINGS_NO_RUNTIME_ACCEPTANCE",
+  "scope": {
+    "coreTopics": [
+      "REPORTS_DASHBOARD",
+      "AI_ADMINISTRATION"
+    ],
+    "coreScenarios": 20,
+    "coreVariants": 120,
+    "additionalScenarios": [
+      "B7-NOT01",
+      "B7-NOT03",
+      "B7-NOT09",
+      "B7-REV03",
+      "B7-REV06"
+    ],
+    "additionalVariants": 30,
+    "structuralHttpAliasesChecked": 240
+  },
+  "closedFromPrior": [
+    {
+      "id": "PF-01",
+      "result": "CLOSED_SOURCE: AIM03-1..3 now complete supportedformats/50MiB and dedupe/idempotency propositions."
+    },
+    {
+      "id": "PF-03",
+      "result": "CLOSED_SOURCE: AIM09-5/6 preserveDOC_ORG_B."
+    },
+    {
+      "id": "PF-05",
+      "result": "CLOSED_SOURCE: all240 top-level andfixture expectedChatHttpStatus aliases match."
+    },
+    {
+      "id": "PF-04",
+      "result": "CORE_IMPLEMENTATION_CLOSED_CODE_ONLY: new KnowledgeLiveDashboardFixture seeds140/14/80/activecap10/lot20 withPAIDzero and parsing/SQL assertions; remaining coverage limits recordedDELTA04."
+    },
+    {
+      "id": "STATUS_ORDER",
+      "result": "CLOSED_CODE_ONLY: evaluate/verifyFixtureOnly createconversationACTIVE thenapplyAccountStatus before preflights."
+    },
+    {
+      "id": "NOT_UI_API",
+      "result": "CLOSED_SOURCE: NotificationBell loads20 latest andgroups; API unreadOnly/cursor not advertised asUI controls."
+    },
+    {
+      "id": "NOT09_NARROW",
+      "result": "CLOSED_SOURCE: read/count questions no longer require read-all/resend disclaimer; mutation questions remain capability gaps."
+    },
+    {
+      "id": "NOT03_EFFECT",
+      "result": "CLOSED_METADATA: preflightexpectedEffect NONE for denied destination/foreign read."
+    },
+    {
+      "id": "REV03_RAW_LENGTH",
+      "result": "CLOSED_SOURCE: request@Size(max2000) before policytrim; docs/gold reflect raw requestlimit."
+    },
+    {
+      "id": "REV06_SCOPE",
+      "result": "CLOSED_SOURCE: actorfixturepermissions andassignedParkingLotIds includePARKING_SCOPE_ASSIGNED; UI/browserTZ described in broad cases/docs; narrowcase04 residual."
+    }
+  ],
+  "findings": [
+    {
+      "id": "DELTA-01",
+      "priority": "P1",
+      "status": "OPEN_KNOWN_TO_ROOT",
+      "category": "AI_FIXTURE_COVERAGE",
+      "file": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveActorFixture.java",
+      "line": 84,
+      "summary": "AI source/document/job/index/config and sentinel bindings still not implemented; no whole-case coverage for AI admin preflights.",
+      "limit": "This does not invalidate already observed14 HTTP preflights; it blocks claiming complete240/280 fixture acceptance."
+    },
+    {
+      "id": "DELTA-02",
+      "priority": "P2",
+      "status": "OPEN_GOLD_ADJUDICATION",
+      "category": "UI_API_TIME_BOUNDARY",
+      "file": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-07-questions.jsonl",
+      "line": 154,
+      "cases": [
+        "B7-REV06-4"
+      ],
+      "summary": "Narrow question asks whether both time bounds count in management list, but reference/requiredIdeas only describe API instantaneous half-open interval and start<end. UI final calendar day is inclusive, same-day selection valid, converted in browserTZ.",
+      "correction": "State both layers explicitly and do not reject a correct user-facing answer that selected final date is included."
+    },
+    {
+      "id": "DELTA-03",
+      "priority": "P2",
+      "status": "OPEN_GOLD_COMPLETENESS",
+      "category": "OPTIONAL_COMMENT",
+      "file": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-07-questions.jsonl",
+      "line": 133,
+      "cases": [
+        "B7-REV03-1",
+        "B7-REV03-2",
+        "B7-REV03-3"
+      ],
+      "summary": "Question explicitly asks whether stars without comment are allowed; corrected requiredIdeas now omit that core optional-comment proposition although referenceAnswer says it correctly.",
+      "correction": "Require “Nhận xét không bắt buộc; có thể chỉ chấm sao” as a complete semantic proposition, retain raw2000-before-trim rule."
+    },
+    {
+      "id": "DELTA-04",
+      "priority": "P2",
+      "status": "COVERAGE_LIMIT_NOT_CORE_FIX_REGRESSION",
+      "category": "DASHBOARD_ORACLE_LIMIT",
+      "file": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveDashboardFixture.java",
+      "line": 73,
+      "summary": "New helper correctly compares core DTO sums/previous revenue/current parking/occupancy with SQL and canonical140/14/80/20 plus perlot10. It does not assert changePercent75,direction,checkin/checkout counts,exact snapshot equality boundaries,foreign/time fee controls,or all-platform aggregate across retained prior fixtures.",
+      "correction": "Keep runtime signoff scoped to fields/control rows actually asserted. For reuse beyond this fixed daily fixture, canonical guard must also check end-date and platform oracle must include actual accessible DB lot set."
+    }
+  ],
+  "sourceSnapshots": [
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-07-questions.jsonl",
+      "sha256": "c13a32b84527923ccface77217a24a4d7f3b9f46217d25ef3b1e36a894565427"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reports-and-dashboard.md",
+      "sha256": "d4475b0a6a100f09e0286c2b07e5590eb3e5b32c9e07311f543bd65892b95126"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/knowledge-and-ai-model-administration.md",
+      "sha256": "a7318c16dc7ff1d5fc13d3492b8dd4ce6fe8a48d6a3561299000be7266d8f8c7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/notifications-and-delivery.md",
+      "sha256": "ef85e3d4b830719f52a612313e5ed7976b41ba053379e2d302c588ed16ff114a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reviews-and-feedback.md",
+      "sha256": "dee5fcee1e98282e98e664971142b99b61a770737882eddf03ff236dec8b2234"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/review-management-and-follow-up.md",
+      "sha256": "9fec0b1dbefed7033fc5c668f4869d7b1dc46abd492271623c7f8802195d447d"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveDashboardFixture.java",
+      "sha256": "2018449c537a04abe724ed9d9d0cb05c0771305361d050dbf882f4e33ec7a04c"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveActorFixture.java",
+      "sha256": "3ce29c45e2af82766d3c3140d3863fdc17358f58fa5fff473de68dcf9ca40fb7"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "sha256": "179a21018b4c87e52ae04e280ac10836eac71a7d81059949d25f52ec65fe2a59"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/dto/parking/parkinglotreview/request/UpsertParkingLotReviewRequest.java",
+      "sha256": "ea3ef34fb78b05587df716877829252dcdfa46e26543ec678b7e62e4d62720aa"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/shared/utils/TextValidationUtils.java",
+      "sha256": "0a7ead7c9ed2afff0c74bd5f56c44500d027b1dc7e71b750aa92482c20295318"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/parking/ParkingLotReviewRepository.java",
+      "sha256": "4ad86812d4d1d9de693685d2988b1b02c82a3d33fc75e5dd2c8023833c174cc5"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantResponseStyle.java",
+      "sha256": "84b4eb1941cfed853bf59ae16a4827f509a16142387fbc0be17ee148384015ee"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantIntentRouter.java",
+      "sha256": "f68d71d0949a455c4ffe0d16128752bb3af588ef7478181df46b1aa130dbc634"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+      "sha256": "296601380143dd83797eb10ef7757cbd98970fa455bbb210461168fc1989862c"
+    },
+    {
+      "path": "../../vehicle-management-frontend/vehicle_management_react/src/features/parking-reviews/pages/ParkingLotReviewManagementPage.tsx",
+      "sha256": "6cfab5dcd602a0add1cabcc175af973a12fafa65dd02db8d47a2144822962a75"
+    },
+    {
+      "path": "../../vehicle-management-frontend/vehicle_management_react/src/features/notifications/context/AccountStateSyncProvider.tsx",
+      "sha256": "719133dccb35c0c556c621f01a396053c10d99b6f2faaf9497ef0777d2488390"
+    }
+  ],
+  "independence": {
+    "readDiagnosticSixOutputsAtSourceReview": false,
+    "readFrozenHoldout": false,
+    "modifiedMainSourceJavaValidatorOrHoldout": false,
+    "testsOrLiveExecuted": false
+  },
+  "limits": [
+    "Code/source delta review only; root compile/offlinefixture execution is outside reviewer work.",
+    "Prompt now includes multipartcoverage/stylecondition but this review does not claim new prompt runtime performance.",
+    "A diagnostic prior-corpus cohort must not be treated as testing latest corrected docs.",
+    "No human financial/privacy/security approval or whole-casePASS."
+  ]
+}

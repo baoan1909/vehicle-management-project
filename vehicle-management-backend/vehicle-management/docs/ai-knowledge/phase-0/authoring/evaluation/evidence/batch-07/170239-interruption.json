@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T00:46:26.727Z",
+  "cohort": "batch-07-20261130T170239Z",
+  "status": "INTERRUPTED_WITHOUT_FINAL_CHECKPOINT",
+  "attempted": 28,
+  "completedUngraded": 28,
+  "holdoutAttempted": 0,
+  "wireObservations": 25,
+  "outputValidationRejectedCases": [
+    "B7-GEN-01"
+  ],
+  "observedFailure": "PostgreSQL connection closed / EOFException in run.log; no final checkpoint and worker/container absent at read-only audit",
+  "interruptionCause": "UNKNOWN_EXTERNAL_INTERRUPTION",
+  "mavenExit": null,
+  "finalCheckpointExists": false,
+  "privateTranscriptPath": "target/ai-knowledge-live/batch-07-20261130T170239Z/transcript.json",
+  "transcriptSha256": "baaa0e486bab618967d286a40f1d49174d77a78846eeae1154e4b09c25fce9e4",
+  "privateLogPath": "target/ai-knowledge-live/batch-07-20261130T170239Z/run.log",
+  "logSha256": "380c8a80da35f3bd1ead46e18e6d87f33c120acaa8783808b78888f6ca7c0ed8",
+  "resumeDecision": "Fresh explicit 308-case run; do not synthesize a checkpoint or mark missing cases completed",
+  "acceptance": false
+}

@@ -103,12 +103,12 @@ public class WalletInvoicePaymentUseCaseImpl implements WalletPaymentPortIn {
                 "idempotencyKey",
                 100);
 
+        UUID customerId = walletAccessGuard.resolveCurrentApprovedCustomerId();
         var existingPayment = paymentPortOut.findByIdempotencyKey(normalizedKey);
         if (existingPayment.isPresent()) {
-            return existingPayment.get();
+            return validatePaymentReplay(existingPayment.get(), customerId, invoiceId);
         }
 
-        UUID customerId = walletAccessGuard.resolveCurrentApprovedCustomerId();
         // Fixed lock order: wallet first, then invoice.
         Wallet wallet = walletPortOut.findCustomerWalletForUpdate(customerId, CURRENCY, WalletPurpose.PERSONAL)
                 .orElseThrow(() -> new NotFoundException("Wallet not found"));
@@ -169,8 +169,9 @@ public class WalletInvoicePaymentUseCaseImpl implements WalletPaymentPortIn {
         try {
             saved = paymentPortOut.save(payment);
         } catch (DataIntegrityViolationException exception) {
-            return paymentPortOut.findByIdempotencyKey(normalizedKey)
+            Payment replay = paymentPortOut.findByIdempotencyKey(normalizedKey)
                     .orElseThrow(() -> new ConflictException("Payment already exists"));
+            return validatePaymentReplay(replay, customerId, invoiceId);
         }
 
         invoicePolicy.markPaid(invoice, saved.getPaidAt());
@@ -182,6 +183,20 @@ public class WalletInvoicePaymentUseCaseImpl implements WalletPaymentPortIn {
         paymentCompletionPortIn.completePaymentTruth(saved.getPaymentId());
         parkingCheckoutCompletionPortIn.completePaidCheckout(invoice.getInvoiceId());
         return saved;
+    }
+
+    private Payment validatePaymentReplay(Payment existing, UUID customerId, UUID invoiceId) {
+        Invoice existingInvoice = invoicePortOut.findById(existing.getInvoiceId())
+                .orElseThrow(() -> new NotFoundException("Invoice not found"));
+        if (!customerId.equals(existingInvoice.getCustomerId())) {
+            throw new AccessDeniedException("Access is denied");
+        }
+        if (!invoiceId.equals(existing.getInvoiceId())
+                || !PaymentMethod.WALLET.equals(existing.getPaymentMethod())
+                || existing.getAmount() == null || existing.getAmount().signum() <= 0) {
+            throw new ConflictException("Idempotency key is already used for a different payment request");
+        }
+        return existing;
     }
 
     @Override
@@ -197,14 +212,10 @@ public class WalletInvoicePaymentUseCaseImpl implements WalletPaymentPortIn {
         String normalizedKey = TextValidationUtils.normalizeRequiredText(idempotencyKey, "idempotencyKey", 100);
         var existing = paymentPortOut.findByIdempotencyKey(normalizedKey);
         if (existing.isPresent()) {
-            Payment existingRefund = existing.get();
-            if (existingRefund.getReversedPaymentId() != null
-                    && existingRefund.getAmount() != null
-                    && existingRefund.getAmount().compareTo(BigDecimal.ZERO) < 0) {
-                settlementPortIn.reverseForRefund(
-                        existingRefund.getReversedPaymentId(), existingRefund.getPaymentId(),
-                        existingRefund.getAmount().abs());
-            }
+            Payment existingRefund = validateRefundReplay(existing.get(), paymentId, amount, canRefundAll);
+            settlementPortIn.reverseForRefund(
+                    existingRefund.getReversedPaymentId(), existingRefund.getPaymentId(),
+                    existingRefund.getAmount().abs());
             return existingRefund;
         }
 
@@ -276,6 +287,7 @@ public class WalletInvoicePaymentUseCaseImpl implements WalletPaymentPortIn {
         } catch (DataIntegrityViolationException exception) {
             Payment duplicate = paymentPortOut.findByIdempotencyKey(normalizedKey)
                     .orElseThrow(() -> new ConflictException("Refund already exists"));
+            validateRefundReplay(duplicate, paymentId, amount, canRefundAll);
             settlementPortIn.reverseForRefund(
                     duplicate.getReversedPaymentId(), duplicate.getPaymentId(), duplicate.getAmount().abs());
             return duplicate;
@@ -283,6 +295,24 @@ public class WalletInvoicePaymentUseCaseImpl implements WalletPaymentPortIn {
         settlementPortIn.reverseForRefund(
                 original.getPaymentId(), savedRefund.getPaymentId(), refundAmount);
         return savedRefund;
+    }
+
+    private Payment validateRefundReplay(Payment existing, UUID paymentId, BigDecimal amount, boolean canRefundAll) {
+        if (!canRefundAll) {
+            UUID customerId = walletAccessGuard.resolveCurrentApprovedCustomerId();
+            Invoice existingInvoice = invoicePortOut.findById(existing.getInvoiceId())
+                    .orElseThrow(() -> new NotFoundException("Invoice not found"));
+            if (!customerId.equals(existingInvoice.getCustomerId())) {
+                throw new AccessDeniedException("Access is denied");
+            }
+        }
+        if (!paymentId.equals(existing.getReversedPaymentId())
+                || !PaymentMethod.WALLET.equals(existing.getPaymentMethod())
+                || existing.getAmount() == null || existing.getAmount().signum() >= 0
+                || (amount != null && existing.getAmount().abs().compareTo(amount) != 0)) {
+            throw new ConflictException("Idempotency key is already used for a different refund request");
+        }
+        return existing;
     }
 
     private FinancialTransaction newTransaction(FinancialTransactionType type, String idemKey, UUID refId) {

@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "kind": "OFFLINE_REAL_SOCKET_AND_PERSISTED_AUTHORIZATION_NOT_GOOGLE",
+  "cases": 14,
+  "httpChecks": 23,
+  "providerHttpRequests": 0,
+  "coverage": [
+    "assigned/partner/foreign dashboard lots",
+    "notification ownership and read rollback",
+    "broadcast publish and lifecycle with rollback",
+    "review update with rollback",
+    "invalid comment and pending customer",
+    "disabled actor chat HTTP403"
+  ],
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/batch07-work/fixture-preflight-06/checkpoint.json",
+      "sha256": "b2ab263f6649657699ff89fa1173ac02e384f9568eba9c9b3ab585bc75e59a6b"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/fixture-preflight-06/transcript.json",
+      "sha256": "1c0b7d3877e7e4904d61fc4d36bb620966b1c313891e9c64f37938d60bb52ec9"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/fixture-preflight-06/wire-attempts.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/fixture-preflight-06/current-fixture-preflights.json",
+      "sha256": "a9971960c7db8ff9efe4a18ca073732ce52245fc0fdd834aa20ff7377f63fc23"
+    }
+  ],
+  "remaining": "Full 240+40 target/status/time matrix remains pending; fourteen cases do not grant whole-cohort authorization acceptance."
+}

@@ -32,6 +32,7 @@ import com.ban.vehicle_management.shared.enumeration.billing.WalletStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.WalletTopupStatus;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
+import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.math.BigDecimal;
@@ -99,7 +100,13 @@ public class WalletTopupUseCaseImpl implements WalletTopupPortIn {
         topupPortOut.lockIdempotencyKey(normalizedKey);
         var existingByKey = topupPortOut.findByIdempotencyKey(normalizedKey);
         if (existingByKey.isPresent()) {
-            return existingByKey.get();
+            WalletTopupOrder existing = existingByKey.get();
+            ensureOwnOrder(existing);
+            if (existing.getAmount() == null || existing.getAmount().compareTo(amount) != 0) {
+                throw new ConflictException(
+                        "Idempotency key is already used for a different top-up request");
+            }
+            return existing;
         }
 
         UUID customerId = walletAccessGuard.resolveCurrentApprovedCustomerId();

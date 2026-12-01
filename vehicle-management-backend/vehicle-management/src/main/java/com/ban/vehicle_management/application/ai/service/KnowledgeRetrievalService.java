@@ -234,7 +234,10 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
         }
         try {
             int effectiveTopK = Math.min(Math.max(1, limit), retrievalProperties.getFinalTopK());
-            List<HybridSearchRow> rows = retrievalPortOut.hybridSearch(
+            List<String> facets=com.ban.vehicle_management.domain.ai.model.KnowledgeQueryFacets.plan(redactedQuery);
+            int candidateLimit=facets.isEmpty()?effectiveTopK:Math.min(50,Math.max(effectiveTopK,Math.max(retrievalProperties.getVectorCandidateLimit(),retrievalProperties.getLexicalCandidateLimit())));
+            int candidatePerDocument=facets.isEmpty()?retrievalProperties.getMaxChunksPerDocument():2*Math.max(1,Math.min(6,retrievalProperties.getMaxChunksPerDocument()));
+            List<HybridSearchRow> originalRows = retrievalPortOut.hybridSearch(
                     context.tenantId(),
                     active.getIndexVersionId(),
                     result.getVector(),
@@ -247,8 +250,17 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
                     retrievalProperties.getRrfRankConstant(),
                     retrievalProperties.getWeightVector(),
                     retrievalProperties.getWeightLexical(),
-                    retrievalProperties.getMaxChunksPerDocument(),
-                    effectiveTopK);
+                    candidatePerDocument,
+                    candidateLimit);
+            List<HybridSearchRow> candidates=new java.util.ArrayList<>(originalRows);
+            for(String facet:facets)candidates.addAll(retrievalPortOut.hybridSearch(
+                    context.tenantId(),active.getIndexVersionId(),result.getVector(),facet,scopes,
+                    retrievalProperties.getVectorCandidateLimit(),retrievalProperties.getLexicalCandidateLimit(),
+                    retrievalProperties.getMinimumVectorScore(),retrievalProperties.getMinimumLexicalScore(),
+                    retrievalProperties.getRrfRankConstant(),retrievalProperties.getWeightVector(),retrievalProperties.getWeightLexical(),
+                    candidatePerDocument,candidateLimit));
+            List<HybridSearchRow> rows=facets.isEmpty()?originalRows:com.ban.vehicle_management.domain.ai.model.HybridEvidenceSelector.select(
+                    redactedQuery,facets,candidates,effectiveTopK,retrievalProperties.getMaxChunksPerDocument());
             List<KnowledgeSearchResult> fused = rows.stream()
                     .map(row -> new KnowledgeSearchResult(
                             row.documentId(), row.chunkId(), row.title(), row.content(), row.summary(),
@@ -261,9 +273,10 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
                             retrievalProperties.getCautionConfidenceThreshold())
                     != GroundedConfidenceCalculator.EvidenceDecision.INSUFFICIENT;
             String diagnostic = sufficient ? null : DIAG_INSUFFICIENT_EVIDENCE;
+            String snapshot=facets.isEmpty()?null:"{\"strategy\":\"bounded-facets\",\"facets\":[\""+String.join("\",\"",facets)+"\"],\"candidateCount\":"+candidates.stream().map(HybridSearchRow::chunkId).distinct().count()+"}";
             RetrievalAudit audit = persistAudit(context, redactedQuery, normalized.normalized(),
-                    active.getIndexVersionId(), scopes, rows, fused.size(), effectiveTopK,
-                    confidence, diagnostic, startedAt);
+                    active.getIndexVersionId(), scopes,facets.isEmpty()?rows:com.ban.vehicle_management.domain.ai.model.HybridEvidenceSelector.auditRows(rows,candidates), fused.size(), effectiveTopK,
+                    confidence, diagnostic, startedAt,"HYBRID",snapshot);
             writeRetrievalCache(context, active, scopes, normalized.normalized(), effectiveTopK,
                     rows, confidence, sufficient, diagnostic);
             return new KnowledgeRetrievalResult(diagnostic, active.getIndexVersionId(), fused,

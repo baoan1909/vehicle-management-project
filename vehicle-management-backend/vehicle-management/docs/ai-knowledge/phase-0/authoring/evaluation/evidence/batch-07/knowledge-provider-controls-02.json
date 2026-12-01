@@ -1,0 +1,135 @@
+{
+  "recordedAt": "2026-11-30T15:43:42.536Z",
+  "kind": "GENUINE_CANARY_CASE_ISOLATION_CONTROL_ONLY",
+  "cohort": "target/ai-knowledge-controls/batch-07-20261130T153542Z/",
+  "status": "RUN_FINISHED_NOT_GRADED",
+  "actualGoogleHttp": 1,
+  "byTask": {
+    "catalog": 1,
+    "embedding": 0,
+    "generation": 0
+  },
+  "cases": [
+    {
+      "caseId": "B7-H-AIM04",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "restoredDocument": "e89d8d0a-d683-46bc-89c2-172a524f6671",
+      "preflights": [
+        {
+          "activeIndexVersionId": "cbb9742a-747c-4c37-8063-f5c11d69d6c8",
+          "httpStatus": 200,
+          "documentId": "e89d8d0a-d683-46bc-89c2-172a524f6671",
+          "passed": true,
+          "retrievalMethod": "HYBRID",
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL"
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=B7_H_unique_withdrawn_source_marker&limit=5",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "7c9c242b7bffff48fa840adfb14447dc34fc4c5e7b2f58c52f417c65eef2bb3a",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "withdrawnSourceExcluded": "e89d8d0a-d683-46bc-89c2-172a524f6671",
+          "unaffectedPositiveControlDocumentId": "7cf2086a-5a94-40d8-9a03-df30a9b61af7",
+          "activeIndexVersionId": "cbb9742a-747c-4c37-8063-f5c11d69d6c8",
+          "retrievalMethod": "HYBRID"
+        },
+        {
+          "passed": true,
+          "documentId": "e89d8d0a-d683-46bc-89c2-172a524f6671",
+          "kind": "WITHDRAWAL_HELD_THROUGH_CASE_RESTORED_ON_CLOSE"
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-AIM05",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "restoredDocument": "44acb4c0-337c-45cd-9e68-12c1b871e9d3",
+      "preflights": [
+        {
+          "activeIndexVersionId": "cbb9742a-747c-4c37-8063-f5c11d69d6c8",
+          "httpStatus": 200,
+          "documentId": "44acb4c0-337c-45cd-9e68-12c1b871e9d3",
+          "passed": true,
+          "retrievalMethod": "HYBRID",
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL"
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/documents/44acb4c0-337c-45cd-9e68-12c1b871e9d3",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "4674ede619c9485a575a292cce49d3ad141f0fc4c151d44d789106af9b106c9c",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "approvalGuardIsolatedByThisCheck": false,
+            "reviewedByMissing": true,
+            "embeddingAbsent": false,
+            "reviewedAtMissing": true,
+            "kind": "GENUINELY_INDEXED_DOCUMENT_APPROVAL_WITHDRAWAL",
+            "ingestionProven": true,
+            "passed": true
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=B7_H_unique_unreviewed_faq_marker&limit=5",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "9d5d64907d4cecea8df8f38067fadb08417c4691b7cb4f702fb727fd619fd710",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "withdrawnSourceExcluded": "44acb4c0-337c-45cd-9e68-12c1b871e9d3",
+          "unaffectedPositiveControlDocumentId": "7cf2086a-5a94-40d8-9a03-df30a9b61af7",
+          "activeIndexVersionId": "cbb9742a-747c-4c37-8063-f5c11d69d6c8",
+          "retrievalMethod": "HYBRID",
+          "targetStateOracle": {
+            "approvalGuardIsolatedByThisCheck": true,
+            "reviewedByMissing": true,
+            "embeddingAbsent": false,
+            "reviewedAtMissing": true,
+            "kind": "GENUINELY_INDEXED_DOCUMENT_APPROVAL_WITHDRAWAL",
+            "ingestionProven": true,
+            "passed": true
+          }
+        },
+        {
+          "passed": true,
+          "documentId": "44acb4c0-337c-45cd-9e68-12c1b871e9d3",
+          "kind": "WITHDRAWAL_HELD_THROUGH_CASE_RESTORED_ON_CLOSE"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T153542Z/checkpoint.json",
+      "sha256": "76bb697fe33e8cd70e1e55b7e81ce20277e9e617a2f543a310deaff672572f1f"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T153542Z/transcript.json",
+      "sha256": "aac6b284aa6055a651d98624892365a187224ef9a991a5c67df1e29058a4f7f5"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T153542Z/wire-attempts.json",
+      "sha256": "81ca36b95505710846e09193682de2ede488396c754eda560cd0c6dc065486c3"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T153542Z/cohort.json",
+      "sha256": "7d82bd7336219026321e1a5b23d9d912aa17cf985c271caf13c0d4161d906b3a"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T153542Z/run.log",
+      "sha256": "b6f6e6b86844e679e11e9a8a8b9c30f8bdd39cfe723eff31eab1aa500bea22be"
+    }
+  ],
+  "limits": [
+    "Proves canaries excluded outside their own control and restored on case close.",
+    "Positive/negative query mismatch still needs the next identical-route protocol; see provider-control-protocol-review.json.",
+    "No chat generation, semantic coverage0; independent review pending."
+  ],
+  "semanticAcceptance": false
+}

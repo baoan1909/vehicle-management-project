@@ -1,0 +1,126 @@
+{
+  "recordedAt": "2026-11-29",
+  "status": "SOURCE_REVIEWED_PARTIALLY_NOT_SEMANTIC_ACCEPTED",
+  "mainSha256": "b3cca015527968f4efac3f8d12d0ca67f5225efc31a0d9008b4d6d148d47b66a",
+  "scenarioSha256": "21bc2cbc579882f66c6f89b851fdfa47b28f3a92ed3c52db68f63e4ddd0b7f56",
+  "sources": [
+    {
+      "slug": "devices-qr-and-license-plate-ocr",
+      "status": "DRAFT",
+      "sha256": "c31b3c57458da0c54eb1e86107f827d28dda2f802d6647de8e2d8f709e4b4e19"
+    },
+    {
+      "slug": "shifts-and-operational-workflows",
+      "status": "DRAFT",
+      "sha256": "dbb64dff66047b0cf9801fbd918bcb60b09e49281ddc3bdcc343bb94fe2266d5"
+    },
+    {
+      "slug": "platform-fees-and-assessments",
+      "status": "DRAFT",
+      "sha256": "80cd615fbe65a1e08eb37a09c7a46e333f7989e69f27efe2f88455b1fe2a9f8e"
+    },
+    {
+      "slug": "wallets-and-wallet-transactions",
+      "status": "DRAFT",
+      "sha256": "6b70d69bdc58fa8800e0cee7f9c0d6dbebf725488cc0335987c2bcfbf402aae3"
+    },
+    {
+      "slug": "partner-wallets-and-settlement",
+      "status": "DRAFT",
+      "sha256": "e762d8ac7813827f2763daa9750e2a92948e4cd5e454f251057c3a3e31fd1c78"
+    }
+  ],
+  "review": {
+    "devicesShifts": "Independent AI review of main scenario/code; QR checkout exception corrected",
+    "feesWallets": "Independent AI review interrupted after payout-scope finding; remaining financial gold still requires independent adjudication",
+    "human": "PENDING",
+    "live": "NOT_RUN"
+  },
+  "holdout": {
+    "independentAuthor": "Different AI agent, source-first",
+    "usedForTuning": false,
+    "frozenSha256": "d26761a12fdf543cc4f0a7061de4fdc3d005ee6271dc3972b7f00da009fcbe22"
+  },
+  "corpusRevisionAfterSmoke": {
+    "reason": "Clarified existing fee calculation/version/rounding rules in a coherent section; reference answers and frozen holdout unchanged",
+    "beforeSources": [
+      {
+        "slug": "devices-qr-and-license-plate-ocr",
+        "status": "DRAFT",
+        "sha256": "c31b3c57458da0c54eb1e86107f827d28dda2f802d6647de8e2d8f709e4b4e19"
+      },
+      {
+        "slug": "shifts-and-operational-workflows",
+        "status": "DRAFT",
+        "sha256": "dbb64dff66047b0cf9801fbd918bcb60b09e49281ddc3bdcc343bb94fe2266d5"
+      },
+      {
+        "slug": "platform-fees-and-assessments",
+        "status": "DRAFT",
+        "sha256": "80cd615fbe65a1e08eb37a09c7a46e333f7989e69f27efe2f88455b1fe2a9f8e"
+      },
+      {
+        "slug": "wallets-and-wallet-transactions",
+        "status": "DRAFT",
+        "sha256": "6b70d69bdc58fa8800e0cee7f9c0d6dbebf725488cc0335987c2bcfbf402aae3"
+      },
+      {
+        "slug": "partner-wallets-and-settlement",
+        "status": "DRAFT",
+        "sha256": "e762d8ac7813827f2763daa9750e2a92948e4cd5e454f251057c3a3e31fd1c78"
+      }
+    ],
+    "sources": [
+      {
+        "slug": "devices-qr-and-license-plate-ocr",
+        "status": "DRAFT",
+        "sha256": "c31b3c57458da0c54eb1e86107f827d28dda2f802d6647de8e2d8f709e4b4e19"
+      },
+      {
+        "slug": "shifts-and-operational-workflows",
+        "status": "DRAFT",
+        "sha256": "dbb64dff66047b0cf9801fbd918bcb60b09e49281ddc3bdcc343bb94fe2266d5"
+      },
+      {
+        "slug": "platform-fees-and-assessments",
+        "status": "DRAFT",
+        "sha256": "acca28039311c0762b6a2f007d2675677cac7a31c17346304a39a0b0c5f9c674"
+      },
+      {
+        "slug": "wallets-and-wallet-transactions",
+        "status": "DRAFT",
+        "sha256": "6b70d69bdc58fa8800e0cee7f9c0d6dbebf725488cc0335987c2bcfbf402aae3"
+      },
+      {
+        "slug": "partner-wallets-and-settlement",
+        "status": "DRAFT",
+        "sha256": "e762d8ac7813827f2763daa9750e2a92948e4cd5e454f251057c3a3e31fd1c78"
+      }
+    ],
+    "requiresNewLiveCohort": true
+  },
+  "holdoutPosthocReview": {
+    "cohort": "batch-06-20261129T013450Z",
+    "reviewedAt": "2026-11-29T01:55:09.745Z",
+    "rowsInspected": 40,
+    "scope": "PRELIMINARY_CONTENT_NOT_ACCEPTED",
+    "usedForTuning": false,
+    "sourceAndRuntimeUnchangedDuringReview": true,
+    "openGoldQuestion": [
+      "B6-H-DEV04"
+    ],
+    "futureUse": "Keep original 40 as regression evidence; use a fresh independent blind holdout if later tuning uses these findings."
+  },
+  "additionalFinancialReview": {
+    "recordedAt": "2026-11-29T02:53:34.931Z",
+    "reviewer": "/root/batch6_independent_holdout",
+    "scope": "BLIND_CODE_AND_GOLD_REVIEW_PARTIAL_COMPLETION",
+    "evidence": "evidence/batch-06/independent-financial-code-review.json",
+    "finalSignoff": "PENDING_AGENT_USAGE_LIMIT",
+    "goldFindingsPending": [
+      "CONTEXTUAL_DIAGNOSTICS",
+      "B6-WAL10-1..6_UNRELATED_REFUSAL_IDEA"
+    ],
+    "noGoldEdits": true
+  }
+}

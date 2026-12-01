@@ -1,0 +1,26 @@
+{
+  "DEVICES": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "SHIFTS": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "PLATFORM_FEES": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "WALLETS": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  }
+}

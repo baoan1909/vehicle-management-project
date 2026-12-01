@@ -16,7 +16,7 @@ import java.util.Arrays;
  * the system prompt.
  */
 public final class GroundedContextPack {
-    public static final String VERSION = "query-snippet-v5";
+    public static final String VERSION = "query-snippet-v9";
 
     public static final int DEFAULT_MAX_TOKENS = 3000;
     public static final int DEFAULT_MAX_CHUNKS = 5;
@@ -115,6 +115,9 @@ public final class GroundedContextPack {
         String[] queryWords = VietnameseQueryNormalizer.forLexicalSearch(question).split("[^\\p{L}\\p{N}_]+");
         String[] lines = content.split("\\R");
         List<Set<String>> lineTerms = Arrays.stream(lines).map(GroundedContextPack::terms).toList();
+        if (!focus.active() && asksMultipleParts(question)) {
+            return selectCoveringLines(question, query, lines, lineTerms, limit);
+        }
         Map<String, Double> weights = new java.util.HashMap<>();
         for (String term : query) {
             long frequency = lineTerms.stream().filter(values -> values.contains(term)).count();
@@ -159,5 +162,75 @@ public final class GroundedContextPack {
             if (passage.length() >= Math.min(limit, 600)) break;
         }
         return passage.toString();
+    }
+
+    private static boolean asksMultipleParts(String question) {
+        String folded=VietnameseQueryNormalizer.fold(question);
+        return folded.matches(".*\\b(?:quan he|cac buoc|tung buoc|so sanh|khac nhau)\\b.*")
+                || question.chars().filter(value->value==','||value==';').count()>=2;
+    }
+
+    /** A compound question must not lose all but the best matching FAQ line.
+     * Select complementary complete lines within the existing budget, in source order.
+     * No new facts or adjacent unrelated answers are synthesized. */
+    private static String selectCoveringLines(String question,Set<String> rawQuery,String[] lines,List<Set<String>> lineTerms,int limit) {
+        Set<String> query=new HashSet<>(rawQuery);
+        // Preserve accent-ambiguous concepts: tải/tại, bản/bạn and chờ/cho.
+        query.removeAll(Set.of("giai","thich","quan","he","cac","buoc","sao","co","khong","trong","khi","toi","va","cua","mot","nhung","thi","la","duoc","giua","voi"));
+        Map<String,Double> weights=new java.util.HashMap<>();
+        for(String term:query)weights.put(term,Math.log(1.0+(double)lines.length/(1+lineTerms.stream().filter(values->values.contains(term)).count())));
+        Set<String> covered=new HashSet<>();Set<Integer> selected=new java.util.TreeSet<>();int length=0;
+        // Reserve complete source lines for distinct question aspects before a rare
+        // late aspect can consume the entire snippet. Never exceed the same budget.
+        for(String facet:KnowledgeQueryFacets.aspects(question)) {
+            Set<String> aspect=KnowledgeQueryFacets.terms(facet);
+            if(covered.containsAll(aspect))continue;
+            int best=-1;double bestScore=0;
+            for(int line=0;line<lines.length;line++) {
+                String text=lines[line].strip();
+                if(selected.contains(line)||text.isBlank()||text.startsWith("#")||length+text.length()+8>limit)continue;
+                Set<String> values=lineTerms.get(line);
+                long matching=aspect.stream().filter(values::contains).count();
+                int separator=text.indexOf('?');
+                Set<String> heading=separator<0?Set.of():terms(text.substring(0,separator));
+                long headingMatches=aspect.stream().filter(heading::contains).count();
+                // A directly matching FAQ heading can name a short subtopic inside a
+                // long aspect. Keep the complete answer, never lower retrieval confidence.
+                if(matching<Math.max(2,Math.ceil(aspect.size()*.6))&&headingMatches<2)continue;
+                double score=matching+2*aspect.stream().filter(heading::contains).count()
+                        +phraseAffinity(facet,text,weights)
+                        +.1*query.stream().filter(values::contains).filter(term->!covered.contains(term)).mapToDouble(weights::get).sum();
+                if(score>bestScore){bestScore=score;best=line;}
+            }
+            if(best>=0){selected.add(best);covered.addAll(lineTerms.get(best));length+=lines[best].strip().length()+8;}
+            if(selected.size()>=4)break;
+        }
+        for(int turn=selected.size();turn<4;turn++) {
+            int best=-1;double bestScore=0;
+            for(int line=0;line<lines.length;line++) {
+                String text=lines[line].strip();
+                if(selected.contains(line)||text.isBlank()||text.startsWith("#")||length+text.length()+8>limit)continue;
+                Set<String> values=lineTerms.get(line);
+                double gain=query.stream().filter(values::contains).filter(term->!covered.contains(term)).mapToDouble(weights::get).sum();
+                if(gain>bestScore) { bestScore=gain;best=line; }
+            }
+            if(best<0)break;
+            selected.add(best);covered.addAll(lineTerms.get(best));length+=lines[best].strip().length()+8;
+        }
+        return selected.stream().map(line->lines[line].strip()).collect(java.util.stream.Collectors.joining("\n[…]\n"));
+    }
+    /** Adjacent query words describe one aspect more precisely than scattered overlaps. */
+    private static double phraseAffinity(String facet,String source,Map<String,Double> weights) {
+        String normalized=" "+VietnameseQueryNormalizer.fold(source)
+                .replaceAll("[^\\p{L}\\p{N}]+"," ").strip()+" ";
+        String[] words=facet.split("\\s+");double best=0;
+        for(int size=2;size<=3;size++)for(int start=0;start+size<=words.length;start++) {
+            String phrase=String.join(" ",Arrays.copyOfRange(words,start,start+size));
+            if(!normalized.contains(" "+phrase+" "))continue;
+            double specificity=0;
+            for(int index=start;index<start+size;index++)specificity+=weights.getOrDefault(words[index],0.0);
+            best=Math.max(best,size*specificity);
+        }
+        return best;
     }
 }

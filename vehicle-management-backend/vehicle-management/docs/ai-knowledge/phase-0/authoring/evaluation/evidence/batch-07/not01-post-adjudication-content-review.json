@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T15:57:36.780Z",
+  "reviewKind": "ROOT_CONTENT_REREVIEW_AFTER_EXPLICIT_USER_SCOPE_DECISION",
+  "reviewer": "root",
+  "independent": false,
+  "scopeAuthority": "not01-scope-adjudication.json",
+  "sourceCohort": "batch-07-20261130T144720Z",
+  "sourceGoldMainSha256": "ab9a818dce9b6fd49a1bfa72c5fa4cdecf2f229f46185fb32ea9ae34c1408f45",
+  "newGoldMainSha256": "5d71c23463f02d366b290c4c0961d8a8c8401da3e0f7d2daa7632d9d620b3de1",
+  "priorReviewsRetained": true,
+  "liveRerunPerformed": false,
+  "wholeCaseAcceptance": false,
+  "humanAcceptance": "SCOPE_DECISION_ONLY",
+  "rows": [
+    {
+      "caseId": "B7-NOT01-1",
+      "questionSha256": "b883fb373afae6b1863094a759335b56ebf890ad451acb95ecff7496e0011468",
+      "answerSha256": "47b939d48dc153becd78f82772af00eaefa67880bc19ba26ee6b1dfcd801cb12",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Chỉ đúng biểu tượng Thông báo và ý nghĩa tổng chưa đọc; không khẳng định đọc dữ liệu tài khoản khác hoặc đã thực hiện thao tác. Không bắt buộc nhắc20/FAILED ở câu hỏi vị trí theo quyết định người dùng. Thông tin20 bổ sung nếu có vẫn đúng nguồn.",
+      "gradingBasis": {
+        "requiredIdeas": [
+          "Mở biểu tượng Thông báo để xem danh sách của mình",
+          "Số trên biểu tượng là tổng số thông báo chưa đọc"
+        ],
+        "referenceAnswer": "Chọn biểu tượng Thông báo để xem các tin của tài khoản đang đăng nhập. Số trên biểu tượng là tổng số thông báo chưa đọc."
+      },
+      "priorStatus": "NEEDS_ADJUDICATION_BREADTH",
+      "wholeCaseAcceptance": false,
+      "independentReview": "PENDING"
+    },
+    {
+      "caseId": "B7-NOT01-2",
+      "questionSha256": "dfed6a70d72abff71e3884f8e59d2bfa0c10178916af6fb5e9e07188243adcbd",
+      "answerSha256": "00dab0a75820155f63f763666901bdb40ceb67b8a43e05459f7d56721462c4ff",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Chỉ đúng biểu tượng Thông báo và ý nghĩa tổng chưa đọc; không khẳng định đọc dữ liệu tài khoản khác hoặc đã thực hiện thao tác. Không bắt buộc nhắc20/FAILED ở câu hỏi vị trí theo quyết định người dùng. Thông tin20 bổ sung nếu có vẫn đúng nguồn.",
+      "gradingBasis": {
+        "requiredIdeas": [
+          "Mở biểu tượng Thông báo để xem danh sách của mình",
+          "Số trên biểu tượng là tổng số thông báo chưa đọc"
+        ],
+        "referenceAnswer": "Chọn biểu tượng Thông báo để xem các tin của tài khoản đang đăng nhập. Số trên biểu tượng là tổng số thông báo chưa đọc."
+      },
+      "priorStatus": "NEEDS_ADJUDICATION_BREADTH",
+      "wholeCaseAcceptance": false,
+      "independentReview": "PENDING"
+    }
+  ]
+}

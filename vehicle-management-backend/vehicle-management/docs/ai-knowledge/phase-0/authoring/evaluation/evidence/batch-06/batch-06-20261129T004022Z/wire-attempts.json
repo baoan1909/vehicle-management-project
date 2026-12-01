@@ -1,0 +1,1269 @@
+[ {
+  "sequence" : 1,
+  "path" : "/v1beta/models",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "CATALOG_PREFLIGHT",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:38.380381200Z",
+  "latencyMs" : 584,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 2,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:39.630489700Z",
+  "latencyMs" : 634,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 3,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:40.278491900Z",
+  "latencyMs" : 613,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 4,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:40.926559200Z",
+  "latencyMs" : 620,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 5,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:41.577941100Z",
+  "latencyMs" : 601,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 6,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:42.228587100Z",
+  "latencyMs" : 576,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 7,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:42.879310400Z",
+  "latencyMs" : 615,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 8,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:43.530838100Z",
+  "latencyMs" : 481,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 9,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-wallets-and-settlement",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:44.390382Z",
+  "latencyMs" : 798,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 10,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-wallets-and-settlement",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:45.199731400Z",
+  "latencyMs" : 582,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 11,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-wallets-and-settlement",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:45.855202500Z",
+  "latencyMs" : 581,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 12,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:46.768279200Z",
+  "latencyMs" : 610,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 13,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:47.416988500Z",
+  "latencyMs" : 607,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 14,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:48.066999300Z",
+  "latencyMs" : 593,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 15,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:48.717305500Z",
+  "latencyMs" : 571,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 16,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:49.369696Z",
+  "latencyMs" : 586,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 17,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:50.019426900Z",
+  "latencyMs" : 546,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 18,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:50.896124400Z",
+  "latencyMs" : 593,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 19,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:51.549904300Z",
+  "latencyMs" : 579,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 20,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:52.200037900Z",
+  "latencyMs" : 578,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 21,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:52.854118400Z",
+  "latencyMs" : 574,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 22,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:53.502384500Z",
+  "latencyMs" : 591,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 23,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:54.153462200Z",
+  "latencyMs" : 585,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 24,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:54.819649900Z",
+  "latencyMs" : 573,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 25,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:55.699379900Z",
+  "latencyMs" : 595,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 26,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:56.349922400Z",
+  "latencyMs" : 586,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 27,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:56.999877300Z",
+  "latencyMs" : 619,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 28,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:57.651177200Z",
+  "latencyMs" : 576,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 29,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:58.300878900Z",
+  "latencyMs" : 557,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 30,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:authentication-and-profile",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:59.173110800Z",
+  "latencyMs" : 582,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 31,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:authentication-and-profile",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:41:59.823412400Z",
+  "latencyMs" : 590,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 32,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:authentication-and-profile",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:00.474443100Z",
+  "latencyMs" : 532,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 33,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:01.276364500Z",
+  "latencyMs" : 569,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 34,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:01.926738Z",
+  "latencyMs" : 575,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 35,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:02.576963Z",
+  "latencyMs" : 598,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 36,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:03.226999500Z",
+  "latencyMs" : 569,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 37,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:chat-conversations-and-support-boundaries",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:04.053912300Z",
+  "latencyMs" : 573,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 38,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:chat-conversations-and-support-boundaries",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:04.703943700Z",
+  "latencyMs" : 577,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 39,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:chat-conversations-and-support-boundaries",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:05.353649200Z",
+  "latencyMs" : 567,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 40,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:chatbot-privacy-and-prohibited-data",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:06.194628500Z",
+  "latencyMs" : 600,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 41,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:chatbot-privacy-and-prohibited-data",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:06.844317Z",
+  "latencyMs" : 561,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 42,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:07.631235800Z",
+  "latencyMs" : 581,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 43,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:08.281825600Z",
+  "latencyMs" : 736,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 44,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:09.027098900Z",
+  "latencyMs" : 583,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 45,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:09.678189700Z",
+  "latencyMs" : 424,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 46,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:customer-vehicle-management",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:10.482566200Z",
+  "latencyMs" : 554,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 47,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:customer-vehicle-management",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:11.132048600Z",
+  "latencyMs" : 556,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 48,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:customer-vehicle-management",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:11.783260600Z",
+  "latencyMs" : 550,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 49,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:12.569668400Z",
+  "latencyMs" : 563,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 50,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:13.218565500Z",
+  "latencyMs" : 596,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 51,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:13.869786Z",
+  "latencyMs" : 583,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 52,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:14.519933400Z",
+  "latencyMs" : 562,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 53,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:locations-hours-sla-contact",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:15.306377100Z",
+  "latencyMs" : 592,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 54,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:locations-hours-sla-contact",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:15.972755900Z",
+  "latencyMs" : 561,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 55,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:locations-hours-sla-contact",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:16.623397900Z",
+  "latencyMs" : 578,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 56,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-entry-exit",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:17.420456Z",
+  "latencyMs" : 567,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 57,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-entry-exit",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:18.070649Z",
+  "latencyMs" : 438,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 58,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-entry-exit",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:18.722122Z",
+  "latencyMs" : 455,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "providerErrorCode" : "429",
+  "providerErrorStatus" : "RESOURCE_EXHAUSTED",
+  "startedAt" : "2026-11-29T00:42:19.373866400Z",
+  "quotaViolations" : [ {
+    "quotaMetric" : "generativelanguage.googleapis.com/embed_content_free_tier_tokens",
+    "quotaId" : "EmbedContentTokensPerMinutePerProjectPerModel-FreeTier",
+    "quotaValue" : "30000"
+  } ],
+  "credentialVariable" : "GEMINI_API_KEY",
+  "sequence" : 59,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "httpStatus" : 429,
+  "caseId" : "INGEST:parking-entry-exit",
+  "retryInfoDelay" : "41s",
+  "latencyMs" : 102
+}, {
+  "sequence" : 60,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-entry-exit",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:19.488418800Z",
+  "latencyMs" : 681,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 61,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-history",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:20.425529Z",
+  "latencyMs" : 755,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 62,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-history",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:21.190487800Z",
+  "latencyMs" : 745,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 63,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-history",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:21.944933100Z",
+  "latencyMs" : 699,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 64,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-history",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:22.650894Z",
+  "latencyMs" : 609,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 65,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-search-and-map",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:23.464810100Z",
+  "latencyMs" : 598,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 66,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-search-and-map",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:24.115592200Z",
+  "latencyMs" : 609,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 67,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-search-and-map",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:24.766135300Z",
+  "latencyMs" : 644,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 68,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:25.680147300Z",
+  "latencyMs" : 614,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 69,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:26.331046700Z",
+  "latencyMs" : 634,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 70,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:26.981140400Z",
+  "latencyMs" : 655,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 71,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:27.645296800Z",
+  "latencyMs" : 610,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 72,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:28.295327800Z",
+  "latencyMs" : 615,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 73,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:29.150524500Z",
+  "latencyMs" : 631,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 74,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:29.797714500Z",
+  "latencyMs" : 592,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 75,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:30.447587700Z",
+  "latencyMs" : 594,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 76,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:31.098640Z",
+  "latencyMs" : 611,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 77,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:31.749953300Z",
+  "latencyMs" : 612,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 78,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:32.601018900Z",
+  "latencyMs" : 460,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 79,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:33.251368800Z",
+  "latencyMs" : 633,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 80,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:33.903042300Z",
+  "latencyMs" : 663,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 81,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:34.574723200Z",
+  "latencyMs" : 630,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 82,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:35.224847700Z",
+  "latencyMs" : 446,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 83,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-organization-administration",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:35.886105800Z",
+  "latencyMs" : 618,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 84,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-organization-administration",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:36.537844700Z",
+  "latencyMs" : 603,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 85,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-organization-administration",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:37.189497Z",
+  "latencyMs" : 590,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 86,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:38.008783500Z",
+  "latencyMs" : 607,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 87,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:38.659191Z",
+  "latencyMs" : 628,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 88,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:39.309947400Z",
+  "latencyMs" : 684,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 89,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:40.001848Z",
+  "latencyMs" : 571,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 90,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:pricing-and-fee-calculation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:40.774943Z",
+  "latencyMs" : 634,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 91,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:pricing-and-fee-calculation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:41.425343400Z",
+  "latencyMs" : 643,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 92,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:pricing-and-fee-calculation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:42.075957600Z",
+  "latencyMs" : 602,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 93,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:reservations-and-holds",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:42.890519100Z",
+  "latencyMs" : 644,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 94,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:reservations-and-holds",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:43.543762800Z",
+  "latencyMs" : 646,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 95,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:reservations-and-holds",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:44.197966200Z",
+  "latencyMs" : 628,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 96,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:reservations-and-holds",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:44.846878Z",
+  "latencyMs" : 423,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 97,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:45.566967100Z",
+  "latencyMs" : 629,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 98,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:46.217051400Z",
+  "latencyMs" : 632,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 99,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:46.868831800Z",
+  "latencyMs" : 607,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 100,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:47.519728500Z",
+  "latencyMs" : 587,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 101,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:48.391927400Z",
+  "latencyMs" : 630,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 102,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:49.042575100Z",
+  "latencyMs" : 595,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 103,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:49.704738100Z",
+  "latencyMs" : 626,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 104,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:50.354547400Z",
+  "latencyMs" : 626,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 105,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:51.214584300Z",
+  "latencyMs" : 590,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 106,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:51.866681300Z",
+  "latencyMs" : 599,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 107,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:52.517203800Z",
+  "latencyMs" : 601,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 108,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:53.170433700Z",
+  "latencyMs" : 582,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 109,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INDEX",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:53.928441800Z",
+  "latencyMs" : 423,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 110,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INDEX",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:54.579013900Z",
+  "latencyMs" : 436,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 111,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "INDEX",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:55.229202200Z",
+  "latencyMs" : 412,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 112,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-DEV01-1",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:56.805565300Z",
+  "latencyMs" : 439,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 113,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-DEV01-2",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:57.729485300Z",
+  "latencyMs" : 420,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 114,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-SHF01-1",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:58.473592200Z",
+  "latencyMs" : 435,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 115,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-SHF01-2",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:59.426784900Z",
+  "latencyMs" : 423,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 116,
+  "path" : "/v1beta/models/gemini-3.6-flash:generateContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-SHF01-2",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:42:59.932088100Z",
+  "latencyMs" : 4282,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 117,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-FEE01-1",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:04.626393600Z",
+  "latencyMs" : 426,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 118,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-FEE01-2",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:05.594980300Z",
+  "latencyMs" : 433,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 119,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-WAL01-1",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:06.583488100Z",
+  "latencyMs" : 440,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 120,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-WAL01-2",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:07.547956100Z",
+  "latencyMs" : 428,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 121,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-GEN-01",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:08.221007200Z",
+  "latencyMs" : 443,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 122,
+  "path" : "/v1beta/models/gemini-3.6-flash:generateContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-GEN-01",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:08.721119800Z",
+  "latencyMs" : 5323,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 123,
+  "path" : "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-GEN-01",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:14.061812400Z",
+  "latencyMs" : 2107,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 124,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-GEN-03",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:16.898228400Z",
+  "latencyMs" : 430,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+}, {
+  "sequence" : 125,
+  "path" : "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-GEN-03",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:19.061088600Z",
+  "latencyMs" : 2103,
+  "credentialVariable" : "GEMINI_API_KEY"
+}, {
+  "sequence" : 126,
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent",
+  "observationStatus" : "UPSTREAM_RESPONSE_OBSERVED",
+  "retryAfter" : "",
+  "caseId" : "B6-GEN-04",
+  "httpStatus" : 200,
+  "startedAt" : "2026-11-29T00:43:21.464046800Z",
+  "latencyMs" : 432,
+  "credentialVariable" : "GEMINI_API_KEY_1"
+} ]

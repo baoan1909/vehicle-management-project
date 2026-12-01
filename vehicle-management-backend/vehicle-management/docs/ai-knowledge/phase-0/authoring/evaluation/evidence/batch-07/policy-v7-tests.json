@@ -1,0 +1,112 @@
+{
+  "recordedAt": "2026-11-30T14:36:01.543Z",
+  "kind": "OFFLINE_UNIT_MOCK_PORT_NOT_GOOGLE",
+  "tests": 126,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "reports": [
+    {
+      "class": "com.ban.vehicle_management.ai.golden.KnowledgeLiveDashboardFixtureTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveDashboardFixtureTest.xml",
+      "sha256": "b46fcb605de3de95e3020711b7989a7b60d3c96146e98bf00de5ba5c55e43bd4",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalCacheIntegrationTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalCacheIntegrationTest.xml",
+      "sha256": "5eb622501a89343163d2f3b36291b6759a1a865d89315b429ea7f62e6a045fea",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalServiceTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalServiceTest.xml",
+      "sha256": "481287030c0b110d7fe53e5f014e194521d946aa135ef7c7bf5752ef01d83b63",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.AssistantOutputValidatorTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantOutputValidatorTest.xml",
+      "sha256": "8a0e5e1d42a21424aed4a0a85905c90bf160d08fafae9347d474d83fb9c4ac3f",
+      "tests": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest.xml",
+      "sha256": "afa140cc0727135263b2ed642a8d56ec417f4d0d0bba4c5edf806def007eafa4",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.GroundedContextPackTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.GroundedContextPackTest.xml",
+      "sha256": "2bea62d95a9dc5f21a67f7caf3944a4fcbfbb5a2ac926a2a2ae72fd56a4100ab",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.KnowledgeQueryFacetsTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.KnowledgeQueryFacetsTest.xml",
+      "sha256": "e63d922b4d443947953595419aa2c6fdb0366c56bf67e1dfe6d839b9af2a5767",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.OperationalGuideFocusTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.OperationalGuideFocusTest.xml",
+      "sha256": "2c0b0a6f51b1b65f07d2f974eb97080565fc0973623cd9d128d29424a7105dab",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.QueryAwareContextPackTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.QueryAwareContextPackTest.xml",
+      "sha256": "06bc268f4682cde82049f56a000bfb1a43aa3cf464f95254473668c1c96e44b6",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.ReportingAndAdministrationIntentTest",
+      "privateArtifactPath": "target/batch07-work/policy-v7-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.ReportingAndAdministrationIntentTest.xml",
+      "sha256": "1e7d343cf7a6a1468031aa1a854079e7a77c137a3670942f73f7047e31b51ece",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "greenLog": {
+    "path": "target/batch07-work/compound-pack-guard-verified-02.log",
+    "sha256": "89fca7b0fee42e88ee2cfbd468e1db2fab3b10db448dcc4b066c1c515dbc22b6"
+  },
+  "securityBeforeFix": {
+    "tests": 47,
+    "failures": 3,
+    "log": "target/batch07-work/computation-guard-security-red.log",
+    "sha256": "92070229b8366ffba4726ade077055af5a657a08a6f78cdb2b8f80977fecf2bb"
+  },
+  "sourceReview": "policy-v7-code-review.json",
+  "note": "Core policy v7 suite; overlaps earlier suites. Broad wildcard was rejected before live. No semantic PASS implied."
+}

@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T07:48:03.439Z",
+  "status": "PASSED_FOCUSED_AND_HISTORICAL_ROUTING_TESTS",
+  "totals": {
+    "classes": 24,
+    "tests": 867,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reports": [
+    {
+      "class": "KnowledgeQueryFacetsTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.KnowledgeQueryFacetsTest.xml",
+      "sha256": "e95a5eea60496ed3354bf7ce5a534eae0488ce3e775af2e512e96a1c885103d7",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeRetrievalServiceTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalServiceTest.xml",
+      "sha256": "7ba9b9527b76b37d3961cc09b347ef4e80b0af9a5a373c733e74c6917bbe07cc",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeRetrievalCacheIntegrationTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalCacheIntegrationTest.xml",
+      "sha256": "1daaae5d36ed681cfa1c6b5985ec0a1162720ecd1ca63b730ab53edb88460aba",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "CompoundEvidencePackTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest.xml",
+      "sha256": "b7ce7f9475e46c7fc58932942e69301a797b01b08e91834d7853ce22cdc59f1f",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "GroundedContextPackTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.GroundedContextPackTest.xml",
+      "sha256": "37fd0a4bcfd890f5d9ddea33ecdf0fd89a683a7cd6dfbc45412ff1848a858d3c",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "QueryAwareContextPackTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.QueryAwareContextPackTest.xml",
+      "sha256": "4226a0d0bf0195b203ee3da9e737c7d733e7b8989009331d49bc5a99d08ecd87",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "OperationalGuideFocusTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.OperationalGuideFocusTest.xml",
+      "sha256": "3bfc851dfe62042329831b8b6fd9e812d27dc0cdf5ae4cdff0539719563d77af",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantOutputValidatorTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantOutputValidatorTest.xml",
+      "sha256": "f86740b0a6845b7321acd54367df6aee64953f50d5affecf70b8fe258cfd63ee",
+      "tests": 122,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ReportingAndAdministrationIntentTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.ReportingAndAdministrationIntentTest.xml",
+      "sha256": "0e9352a072a8a929e7fdf41f3ecbb1f516d9deeb0b45e052594491a5344bf3ea",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveDashboardFixtureTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveDashboardFixtureTest.xml",
+      "sha256": "ff6add9476a2148f729f08ddc494ec2460d1d9342e5bf8eb7f7bfe15b5bd9437",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveFixtureContractTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureContractTest.xml",
+      "sha256": "d34f2bb538dc26fde18d2ad110c6322cfbfae17e763db8e1e97fd59ebb503e65",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "DashboardOverviewUseCaseImplTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.application.dashboard.overview.usecase.DashboardOverviewUseCaseImplTest.xml",
+      "sha256": "7680553b9ea89322f3c6feadc2dc0bb81d1e63013c3e23e7e4b072f07f4e0686",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveFixtureClockTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureClockTest.xml",
+      "sha256": "4ffeeeecc563333d5861cc802f009e6652ca852688f9f76323817239d16178f0",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveHoldoutStateFixtureTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveHoldoutStateFixtureTest.xml",
+      "sha256": "778d07ad3fe544904b8788fcbc89748d92572c0a0b9a9b864582e08c05dc8ef6",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "GroundedAnswerOutlineTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.GroundedAnswerOutlineTest.xml",
+      "sha256": "782bcbfba8e7d8fcddb2b8a0ef12835bfa6c2ccbf7b5f70708270b4c6ce95234",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantUnsupportedReviewBoundaryTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantUnsupportedReviewBoundaryTest.xml",
+      "sha256": "6a2dbab7eb05cd65065a657229d4ff196421af81ec24a7082483fba95a85246f",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantOrchestratorTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.application.ai.service.AssistantOrchestratorTest.xml",
+      "sha256": "88302dd83794e62474c6930e890aff90b945a81ca1051ae528c5c222330f85ee",
+      "tests": 51,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantIntentRouterTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantIntentRouterTest.xml",
+      "sha256": "fa961e05c2493a8bf15f5def18d80f12af0d02002c74b672e8fb3de6aaed0568",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "OperationalAssistantIntentTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.OperationalAssistantIntentTest.xml",
+      "sha256": "be6c486e81f84f34ac7e673dbf625dd557d5937b43bcb51c3ceebc86e7bdc9ac",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantWorkflowRoutingTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantWorkflowRoutingTest.xml",
+      "sha256": "c878218d7ee301d4b81c959f5e0e1ab3ac03f903a3ecbb7c24d1722f03ab703c",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantQuestionResolverTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantQuestionResolverTest.xml",
+      "sha256": "99b48c224ad2896b93772e61cb626c3d7dea612cebf03380cb63b8f60e393d70",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "Phase1RoutingEvaluationTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.Phase1RoutingEvaluationTest.xml",
+      "sha256": "60090340bc4f7f34b1c8b9f4372a49600c93a4297a77c729062e3b328e00e85f",
+      "tests": 240,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "Phase2RoutingEvaluationTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.Phase2RoutingEvaluationTest.xml",
+      "sha256": "24c851a956033243eb3fba48d98cf1a4f2a2afeda61801c75d0848fb23be806c",
+      "tests": 240,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "FailedOperationRoutingTest",
+      "privateArtifactPath": "target/batch07-work/v13-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.FailedOperationRoutingTest.xml",
+      "sha256": "7eb7c56e096069f09d0ec8b5469f0dd4f7d8e75cd58578468a09a87ee67bc4c4",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "log": {
+    "privateArtifactPath": "target/batch07-work/v13-regression-02.log",
+    "sha256": "0521cc48d7ec53a783ead10fbf0a2de9702b55df6ee33dc19964393a0ed8a4d2"
+  },
+  "red": {
+    "privateArtifactPath": "target/batch07-work/v13-regression-01.log",
+    "tests": 867,
+    "failures": 1,
+    "errors": 0,
+    "reason": "Real-source replay condition was lost by scattered-word line ranking; fixed by bounded phrase affinity."
+  },
+  "nodeTests": {
+    "tests": 24,
+    "passed": 24,
+    "failed": 0,
+    "privateArtifactPath": "target/batch07-work/v13-final-report-node-tests.log",
+    "sha256": "9322038473c4fc830e86c6f50e225bc89ea28753f2904f34a1b7a43bc9b36622"
+  },
+  "versions": {
+    "validator": "output-validation-v13",
+    "facets": "knowledge-facets-v5",
+    "retrievalPolicy": "retrieval-policy-v9",
+    "contextPack": "query-snippet-v9",
+    "contextualStyle": "contextual-response-v11"
+  },
+  "independentReview": {
+    "record": "v13-independent-review.json",
+    "status": "NO_OPEN_P1_P2_IN_INSPECTED_STATIC_DELTA; live semantic failures independently documented"
+  },
+  "wholeCaseAcceptance": false
+}

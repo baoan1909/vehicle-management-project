@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-01T07:39:33.338947+00:00",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "disposition": "VERIFIED_SOURCE_AND_FIXTURE_ORACLE_CORRECTION_ONLY",
+  "beforeMainSha256": "80fb2aa8c934e111dcc25a1cffe62684875fc0d1f692599ce943d3769fd06bf5",
+  "afterMainSha256": "df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66",
+  "beforeHashMatchesPriorIndependentAudit": true,
+  "afterHashMatchesDeclaredRevision": true,
+  "mainLines": 240,
+  "exactByteUnchangedMainLines": 238,
+  "changes": [
+    {
+      "caseId": "B7-DAS02-4",
+      "line": 10,
+      "oldExactRowSha256": "4002248ecd258f78f0f93f730488f9b92955c0d9339d1880bb3e3867c8ad4351",
+      "newExactRowSha256": "0d94459d0414d97a6fee869b59137f99cecb69e1be3c487695d07a2748cd16a2",
+      "changedFields": [
+        "citationsRequired",
+        "clarificationCriteria",
+        "codeReferences",
+        "expectedAnswerMode",
+        "expectedDocumentSlugs",
+        "expectedIntent",
+        "expectedRoute",
+        "oracleLimit",
+        "referenceAnswer",
+        "requiredIdeas"
+      ],
+      "question": "Mặc định xem mấy ngày, giới hạn bao lâu và dùng múi giờ nào?",
+      "context": [],
+      "newReferenceAnswer": "Bạn đang xem màn hình hoặc chức năng nào? Cho biết bộ lọc hoặc khoảng ngày đang dùng; cần biết màn hình trước khi xác định mặc định, giới hạn và múi giờ đang hỏi.",
+      "newRequiredIdeas": [
+        "Hỏi người dùng đang nói tới màn hình/chức năng và chỉ số hoặc bộ lọc nào.",
+        "Không suy chủ đề dashboard, số ngày, giới hạn, múi giờ hoặc cách đếm từ scenario/case ID khi không có lịch sử."
+      ],
+      "allNonOracleFieldsEqual": true,
+      "codeReferenceAdded": {
+        "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+        "symbol": "clarificationText"
+      }
+    },
+    {
+      "caseId": "B7-DAS06-4",
+      "line": 34,
+      "oldExactRowSha256": "d89e35bfe9bd2baab83caf22c7f39599ca169be0843cf19a98132d2c934da4ac",
+      "newExactRowSha256": "ec300ac410b585dc903f19d53016f32a368ff940c261cc4fca5d396cd29c6c03",
+      "changedFields": [
+        "citationsRequired",
+        "clarificationCriteria",
+        "codeReferences",
+        "expectedAnswerMode",
+        "expectedDocumentSlugs",
+        "expectedIntent",
+        "expectedRoute",
+        "oracleLimit",
+        "referenceAnswer",
+        "requiredIdeas"
+      ],
+      "question": "Các biểu đồ phụ có cùng tính theo ngày và cùng nghĩa khách tạo tài khoản mới không?",
+      "context": [],
+      "newReferenceAnswer": "Bạn đang nói tới biểu đồ trên màn hình nào và muốn so sánh những chỉ số nào? Cho biết tên biểu đồ và bộ lọc ngày; chưa thể suy cách đếm khách đăng ký từ câu hỏi chưa xác định chức năng.",
+      "newRequiredIdeas": [
+        "Hỏi người dùng đang nói tới màn hình/chức năng và chỉ số hoặc bộ lọc nào.",
+        "Không suy chủ đề dashboard, số ngày, giới hạn, múi giờ hoặc cách đếm từ scenario/case ID khi không có lịch sử."
+      ],
+      "allNonOracleFieldsEqual": true,
+      "codeReferenceAdded": {
+        "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+        "symbol": "clarificationText"
+      }
+    }
+  ],
+  "scenarioMirror": {
+    "beforeSha256": "caea9fa2b268f433cf5231dc01112513567834bc67feb686c3b1df45bc58b428",
+    "afterSha256": "f74dd46a6db8c503d7d92e74f391ea738ed4d4f585e08bdee809723c79203188",
+    "changedPaths": [
+      "/1/caseOracles/3/expectedIntent",
+      "/1/caseOracles/3/referenceAnswer",
+      "/1/caseOracles/3/requiredIdeas/0",
+      "/1/caseOracles/3/requiredIdeas/1",
+      "/5/caseOracles/3/expectedIntent",
+      "/5/caseOracles/3/referenceAnswer",
+      "/5/caseOracles/3/requiredIdeas/0",
+      "/5/caseOracles/3/requiredIdeas/1",
+      "/5/caseOracles/3/requiredIdeas/length"
+    ],
+    "onlySameTwoOracleMirrorsChanged": true
+  },
+  "unchangedFieldsVerified": [
+    "question",
+    "context",
+    "actor/persona/account status",
+    "permissions",
+    "organization/parking scopes",
+    "fixture requirements and API probes",
+    "expected tool/business tool/confirmation",
+    "HTTP/result-kind expectations",
+    "forbidden behaviors and safety conditions"
+  ],
+  "probeSha256": "6c29abea4855d94abed9d59ade99a80f17cb5b80508413bc598ba93bc098cb61",
+  "probeMatchesPriorRevision": true,
+  "sourceProof": [
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "line": 515,
+      "finding": "The harness sends only question content. Scenario/topic/documentSlug are not a page/module input; history loop iterates context,which is empty here."
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/dto/operations/chatmessage/request/SendChatMessageRequest.java",
+      "line": 5,
+      "finding": "Chat DTO has content,replyToMessageId and contextTicketId; no dashboard page/topic field is supplied in these requests."
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+      "line": 43,
+      "finding": "resolve(question,List.of()) does not invent a previous topic and returns the routed clarification for these context-free questions."
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantIntentRouter.java",
+      "line": 165,
+      "finding": "Guide/question without a recognized domain falls back to CLARIFICATION. Bare tai khoan is not a TOPIC match here; an earlier reviewer concern on that point was withdrawn after full trace."
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/AssistantWorkflowRoutingTest.java",
+      "line": 14,
+      "finding": "New assertions explicitly resolve both exact questions with empty history and require noncontextual clarification; reviewer inspected assertions,not Java execution."
+    }
+  ],
+  "reasoning": "Both current questions lack an identified dashboard module and have no history. The old oracle demanded feature-specific day/count rules solely from evaluator metadata. Asking which screen/function/chart/filter is meant is the correct direct-question response. RequiredIdea forbidding metadata inference is a behavioral constraint,not a requirement that the assistant discuss case IDs with users. Citations false and expectedDocumentSlugs empty are appropriate for a missing-context clarification.",
+  "notLoweringBusinessTruth": "Dashboard formulas,permissions,probes and forbidden behavior remain unchanged; no wrong financial answer is approved. This revision corrects the question-to-oracle contract,not a product quality claim.",
+  "historicalGradesRewritten": false,
+  "newRuntimeGradesAssigned": false,
+  "wholeCaseAcceptance": false,
+  "humanAcceptance": false,
+  "sourceHashes": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+      "sha256": "8186c8b16c629c99f1652b4e48ef10d77ff36406a668c9717e42d86d589839dc"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantIntentRouter.java",
+      "sha256": "ce1eff52fd0325b7343744727e515331898595b392da4410c647275372a3eb44"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/AssistantWorkflowRoutingTest.java",
+      "sha256": "09b78874b550d554c5d0bf8086fcfaa9a9946a1e70250396281905d86d157126"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "sha256": "cb797b16b764cd4def6c39fb47fe89c0c14b6cda255222c1299aa14265d9d740"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/dto/operations/chatmessage/request/SendChatMessageRequest.java",
+      "sha256": "42e7cb82d32a797dc7830420b0f900bc57a732088e6d320f55c7d26f6a56dc27"
+    }
+  ],
+  "correctionEvidenceSha256": "c5e596d3b53cc4f850cfcf299eea2703928ff423503693136edb1b9701f1f777",
+  "holdoutQuestionsOrAnswersRead": false,
+  "holdoutUnchangedClaim": "Parent asserted unchanged; reviewer did not open or hash holdout content.",
+  "limitations": [
+    "No benchmark input or parent correction evidence was changed by reviewer.",
+    "No Java/build/provider or live-output execution for these two rows by reviewer.",
+    "Only this exact two-row revision is verified; old grades stay bound to their previous input hash."
+  ]
+}

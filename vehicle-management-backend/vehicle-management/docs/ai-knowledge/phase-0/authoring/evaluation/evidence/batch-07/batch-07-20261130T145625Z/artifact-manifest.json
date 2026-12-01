@@ -1,0 +1,285 @@
+[
+  {
+    "file": "cohort.json",
+    "sha256": "654b278204c1192382407fc24cbe01b5e32803e6e330e77e5645e39bf600adfb",
+    "copied": true
+  },
+  {
+    "file": "checkpoint.json",
+    "sha256": "99aa155ef77ae1fa72516fd1874c2f078b63d683d09bde6e555fe0615d21734f",
+    "copied": true
+  },
+  {
+    "file": "transcript.json",
+    "sha256": "704ecb2c0d60bb985e1dc6f16fed0243346ea0aa6e746b9aef7970bd99eb790e",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/transcript.json"
+  },
+  {
+    "file": "ingestion.json",
+    "sha256": "da4bd6a13d7b24e64095cd160fd21df4205b44e9fdc8dd53a9dc5b48b08dd38a",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion.json"
+  },
+  {
+    "file": "wire-attempts.json",
+    "sha256": "f750194ce23728db45af8425d722d3a553cc8c4103ccd11720cb137a9ef2e30d",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/wire-attempts.json"
+  },
+  {
+    "file": "vector-cache-reuse.json",
+    "sha256": "59b0cb9da70847534093be53005a100ecf3aee06db9f5708fb288fa74426e2dd",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/vector-cache-reuse.json"
+  },
+  {
+    "file": "approved-model-registry.json",
+    "sha256": "53a03babc57e2d8f6d6d832d705233c48f80a6205655b672bbcd138189ce1b3d",
+    "copied": true
+  },
+  {
+    "file": "registry-import-provenance.json",
+    "sha256": "bd0fcd8140a8cfe69915cc88f39975d88f646d688a88c7dc5b29cd5e2f265b11",
+    "copied": true
+  },
+  {
+    "file": "catalog-preflight.json",
+    "sha256": "2d0df6fb133d8274b61f52202a8b7f91964cba5a3de95d171edc5ed7978de988",
+    "copied": true
+  },
+  {
+    "file": "model-catalog.json",
+    "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f",
+    "copied": false,
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/model-catalog.json"
+  },
+  {
+    "file": "credential-diagnostics.json",
+    "sha256": "3777f2e88d8576bc7d6076bacdc9f65ee2ca1c108011b9eba7b34905885f6d12",
+    "copied": true
+  },
+  {
+    "file": "credential-failures.json",
+    "sha256": "bbb0e759a4d899bced748ca5120d00de74ad28a1b118e5833ad2fb12dd704c05",
+    "copied": true
+  },
+  {
+    "file": "api-security-checks.json",
+    "sha256": "f71f828faf6ed99400d95f7da99ef8243b24478d3a9fb81cca790981b1d84008",
+    "copied": true
+  },
+  {
+    "file": "customer-scope-check.json",
+    "sha256": "14674fbfb605dae29cadad7f9032238915b69c4a5a763a74952125fb9f4aeb4f",
+    "copied": true
+  },
+  {
+    "file": "index-active.json",
+    "sha256": "e1dcf47ace3ae27910c71fb8c66be154e77b6a09fe804d093f590cdd40255119",
+    "copied": true
+  },
+  {
+    "file": "index-duplicate-check.json",
+    "sha256": "7ca87ad86acfbe552a1a56352a01079545d0ce2686604cffc0cb85bab01e36fd",
+    "copied": true
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-019a3ef7-cc18-4707-9cbd-bab52c7c5617.json",
+    "sha256": "f85953c020ae978db77df9d2b104bdb36ba837fe9bb3af37bda5623b5a0e7b06",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-168e8324-4cc6-4c53-996d-0e3aa0d84575.json",
+    "sha256": "7098bf5576ba31599550f4107048dca49c855ead6d4a299349d473432ce9cff1",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-1a3d54c9-55f5-4d14-a036-09e6a5150962.json",
+    "sha256": "ea0de28e7e70ec865da12d50e3d798449d0a0cef9fe9802b9a83ae7b5c232ae8",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-1f545d8f-0fbd-4400-878f-9ee6be85cfd5.json",
+    "sha256": "a4b19301cf0155cef9a5cc1a5692b7922b99a48bdc8c93f4908f66d6367aefbb",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-224a3940-a5ba-48bf-bb7f-a282b9e6622f.json",
+    "sha256": "788953872061719cee524bf2bef032ffb28aa91530a9d068c998ec37aa88bedb",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-243f3128-24f5-42d6-9ac1-93410e73d895.json",
+    "sha256": "122d21357867bc5582aa8899a4d560f82d4ad9c0ac4f1d70e750edd629df5ca3",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-2844bd35-ee9f-43af-a3f5-176e22c89a72.json",
+    "sha256": "87ea31ebaa40faf48dca6a7b9d6bfaab76a4cdeaf384c56195c61bd47e83975a",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-450872ee-39ac-4dba-95e7-c75e8182e132.json",
+    "sha256": "948b3ce3772192ab424b7737f6084bb87cfe4da583e62448bc59c524c446a69b",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-5af36319-4ba5-406a-b6c8-094608213283.json",
+    "sha256": "6e18869b2cf07cb7634844a4301a7e275f4de44d937409de5f95e32884b10ea0",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-5d123cc1-40dd-4344-a2dd-cb2be5e7eaaf.json",
+    "sha256": "77e9b0ca5dbe7e31c95f23b8aab9ee792a39e2acbb1aab452168c04f5691d120",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-604dc491-0ef3-4614-91a9-b7246e379545.json",
+    "sha256": "6c1c632a711f7d257d3f9a7c1eaa8ab38656633163dd9f20016159e1740e1e56",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-66b658db-d054-4ce1-9a12-e928561d75f9.json",
+    "sha256": "386e791ea17bcf1ec6c53e1fb6a47ac7b4ff40a0b139871c0895a841c1fc9c81",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-88cca640-273d-44ac-88da-34a566595d96.json",
+    "sha256": "622fe922a274899ac15ff557b4c49bed6993ffdb2e0797b3dcf1027b068250f7",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-8b4bb4e5-8964-4f4a-9eeb-6ea0cfd0c52c.json",
+    "sha256": "1a70ff32a82bfabe9fbc134fbd028a568346182ca5cdfc76a547310a6616d0f4",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-a197723e-8187-4d7e-942f-48098ea94174.json",
+    "sha256": "a91521c39d94a2e4f92d97075c64902b5c78676ddc11cbe5fd0334bd511d1ce9",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-a257e199-eb0e-4055-93ac-38f32260bd2a.json",
+    "sha256": "cdabe24e7444c55f12fd71734d87d32d4c6bc1b9a57f687e5706585a0d0c0a89",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-a6d992a3-4358-40ca-a510-e71ef739113c.json",
+    "sha256": "0372c3852f720d09dc17cc97e827123625d1eb135fa2783ed26e4c8448628231",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-add16012-8c41-42a0-b32e-0ff38815f93f.json",
+    "sha256": "1fea9b35405e76a91a1c1014bf871ff07275b57b33dca93b5456d7dd81a540e1",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-b448fb01-7292-45ed-b7ed-6ec49db76280.json",
+    "sha256": "4495b267123b58751b32e7e468fc80ffb616a689d254e9cbf775ec972967d3a4",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-b4f2bdec-af2d-4122-bf2d-b93afc852870.json",
+    "sha256": "7ba52c23645106062728fb7eebb572443daadf1841281c71d922abb5a4a2ceb1",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-b96a115b-250c-4b4c-8bf1-f16c3df71d94.json",
+    "sha256": "907fa79b11f975ebc4f9f0317b353f5bc16f0717209b1fb687e86ab3eba7ff64",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-cdc9d668-4759-4bb1-b4d5-8882f210ff59.json",
+    "sha256": "7fd626a38b6a1a928d4ef926b3d33351d6e2b263c3bf18ce3e3c74c464c1e115",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-d0022b06-e5df-41e0-b617-9043e13c1c83.json",
+    "sha256": "c016ed9a2c67befc73b9146027203bcd34f0a5206058b90215a3fc6a397d291a",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-da7f8fa7-e3cf-45d9-b502-211c31030cb2.json",
+    "sha256": "c5f373c17dd04c2d7b47ef00f16b8e132c8c8bbe4e164291446163bfb97cec84",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-e380d158-9f63-4cd0-9104-2b8ff2da0d80.json",
+    "sha256": "d6db5949a6f7874c43c34b628f78fc16c776b505a30ecd43ede44990438422f1",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-e580484a-2019-4fa2-9ffe-43f16bd6ad2b.json",
+    "sha256": "215f8bcb6f86ffd509aaf517bb55db6e89b2f384037a6bd235771442f98da0f5",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-ed53369d-1cda-442c-9289-9a8a27cc276f.json",
+    "sha256": "293351ad158b27924d4331d877286ffa4e7ee7a4470e95737dee8063050d6d96",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-f11a7247-d952-4ed2-9fef-f14e9c5c579b.json",
+    "sha256": "1f5985f37f9823feabfc8c1884c2c4a5539bce0ab8fa5e3f1c2424d707096d37",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-f33839b0-ee20-468c-9eed-0ee126c5a5d1.json",
+    "sha256": "f4ec77942efdec2a9d1952303cf68255f293515e668bb236a2295cb31a8ae52e",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-f4052efb-ba6f-434c-8aed-178045e33abd.json",
+    "sha256": "7fc7736573d9eb0b1ff6af1f44ca0eda6f3e99d9cb8243f4ded20cf27f125adc",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-f603206a-6637-4365-ad4e-05e1fa0070e4.json",
+    "sha256": "a37d43bb5338b844600684239a571e7eab83c226a1e748da257fb6acfb39b071",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/ingestion-preview-fe65cbf6-9ae9-46ce-b67c-1ce63a8f8d86.json",
+    "sha256": "8d357e2dbe4e01263cef486ca7d7fb3aeeb3e83959eb602ce7c5fce53d5dd75a",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/provider-generation-135.json",
+    "sha256": "6e2a1edfa7629000094962754a9cbef0351b604335a76b9823d5c88bde4aa56b",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/provider-generation-137.json",
+    "sha256": "a86c28579fc7764d8af1314173fe0801a9d9e80e67ef89ed6ea65b424b48c21e",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/provider-generation-139.json",
+    "sha256": "35a42e66328b36a1315294bb9ffb768fd21ec38b9ef25f0079629501fe5d1b52",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/provider-generation-141.json",
+    "sha256": "c89ef4f98b1dbec754acb7e0b2cb2b6310901ef73d7fd9a2b8f9c957e31ea21a",
+    "copied": false
+  },
+  {
+    "privateArtifactPath": "target/ai-knowledge-live/batch-07-20261130T145625Z/provider-generation-143.json",
+    "sha256": "54b97058d3ab30677a53fac4513779f2c72021295429d3733fc945f80ab8bafa",
+    "copied": false
+  },
+  {
+    "file": "technical-invariants.json",
+    "sha256": "a86de987bc59c19017ade815e453c28905283c9be3105fc558d47a550b475207"
+  },
+  {
+    "file": "semantic-review.json",
+    "sha256": "08a5250d66652944066615ef61f4ad13aac3263019d425fde0278bf506342db6"
+  },
+  {
+    "privateLog": "target/ai-knowledge-live/batch-07-20261130T145625Z/run.log",
+    "sha256": "ebde41a6b88c4fb515935fb089d6e72b166489531684f83d9418b237eed9fa70",
+    "copied": false
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-11-29T03:02:00.395Z",
+  "latestCohort": "batch-06-20261129T013450Z",
+  "mavenExitCode": 1,
+  "reason": "13 case execution errors retained; test assertion intentionally fails after the selected set is collected.",
+  "activeDockerContainersAfterCompletion": 0,
+  "containerCheck": "docker ps --format returned no running containers; no stop/delete command issued.",
+  "ignoredPathsVerified": [
+    ".env",
+    "target/ai-knowledge-live/batch-06-20261129T013450Z/run.log",
+    "target/ai-knowledge-live-vector-cache/example.json"
+  ],
+  "keysChangedDuringBatch6": false,
+  "noSharedDatabaseWrites": true
+}
