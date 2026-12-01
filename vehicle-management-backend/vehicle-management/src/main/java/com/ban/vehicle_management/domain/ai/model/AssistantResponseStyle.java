@@ -4,17 +4,67 @@ import java.util.regex.Pattern;
 
 /** Presentation contract shared by authenticated and public answers; never rewrites tool arguments. */
 public final class AssistantResponseStyle {
-    public static final String VERSION = "plain-vietnamese-v5";
-    public static final String CONTEXTUAL_VERSION = "contextual-response-v8";
+    public static final String VERSION = "plain-vietnamese-v8";
+    public static final String CONTEXTUAL_VERSION = "contextual-response-v12";
     public static String contextualInstruction(String question) {
         String focus = AssistantGuideFocus.from(question).instruction();
-        if (!VietnameseQueryNormalizer.isContextualFollowUp(question)) return focus;
+        if (!VietnameseQueryNormalizer.isContextualFollowUp(question)) return focus + groundedOutline(question);
         String folded = VietnameseQueryNormalizer.fold(question);
         if (folded.contains("cai do o dau") && folded.contains("tim bai"))
             return focus + "\nNgười dùng hỏi nơi mở chức năng tìm bãi. Chỉ vị trí màn hình và cách mở theo bằng chứng; không hỏi lại lỗi khi họ chưa báo lỗi.";
         return focus + "\nĐây là câu hỏi nối tiếp chưa nêu bước hiện tại. Chỉ nhắc đúng chức năng và hỏi người dùng đang ở bước nào, thông báo lỗi cụ thể là gì. "
                 + "Không liệt kê lại cả quy trình hoặc tự đoán bước tiếp theo. Nếu đang nói về tạo phiếu, hỏi họ dùng biểu mẫu hay thẻ yêu cầu trong chat; "
                 + "không gộp nút Gửi của biểu mẫu với nút Xác nhận trên thẻ chat. Dùng citation từ phần hướng dẫn liên quan.";
+    }
+    private static String groundedOutline(String question) {
+        if(question==null||question.isBlank())return "";
+        String q=VietnameseQueryNormalizer.fold(question);
+        if(q.contains("doanh thu")&&q.contains("phi nen tang")&&q.contains("luot")&&q.contains("xe")&&q.contains("dang"))
+            return """
+
+                    Câu hỏi so sánh nhiều chỉ số: trả lời riêng doanh thu, phí nền tảng, lượt vào/ra và số xe đang gửi.
+                    Với mỗi chỉ số, nêu đại lượng được đo và phép tính hoặc cách lấy số liệu: tổng, đếm, tỷ lệ hoặc ảnh chụp có trong bằng chứng.
+                    Tách phép tính và đại lượng/tập bản ghi được dùng khỏi điều kiện chọn bản ghi, trạng thái, thời điểm và phạm vi trong nguồn.
+                    Giữ rõ các trường hợp loại trừ hoặc ngoại lệ liên quan có trong bằng chứng.
+                    Diễn đạt như giải thích quy tắc, không như xác nhận giao dịch của người dùng. Không tự điền công thức hoặc số liệu thiếu bằng chứng.
+                    Kết lại vì sao các chỉ số không thay thế nhau. Không dùng dữ liệu tĩnh để tự tạo số liệu hiện tại.
+                    """;
+        boolean parkingReview=(q.contains("danh gia")||q.contains("review"))
+                &&(q.contains("bai")||q.contains("luot gui")||q.contains("so sao"));
+        if(parkingReview&&q.contains("lan dau")&&(q.contains("cap nhat")||q.contains("sua")||q.contains("da co")))
+            return """
+
+                    Đây là câu hỏi so sánh các bước tạo và sửa. Trả lời thành các mục ngắn:
+                    - Điều kiện chung: giữ đủ chủ thể, trạng thái hồ sơ, quyền và phạm vi mà nguồn yêu cầu.
+                    - Tạo lần đầu: nêu các nhánh chứng từ đủ điều kiện; phân biệt 'hoặc' với 'và'.
+                    - Sửa đánh giá đã có: nêu giới hạn số lượng, đối tượng và quyền riêng nếu nguồn có.
+                    - Nếu câu hỏi có hỏi quyền quản lý/chat, phân biệt quyền đọc và khả năng thao tác.
+                    Đây chỉ là dàn ý; mỗi nội dung phải có trong bằng chứng. Không tự điền điều kiện thiếu nguồn.
+                    """;
+        if(q.contains("thong bao")&&(q.contains("ket noi lai")||q.contains("dong bo lai"))
+                &&(q.contains("danh sach")||q.contains("so chua doc")))
+            return """
+
+                    Trả lời câu hỏi kết nối lại thành ba mục ngắn:
+                    - Danh sách và số chưa đọc: phân biệt phần danh sách đang tải với số tổng nếu nguồn có nêu.
+                    - Kết nối lại: nêu cách đồng bộ, khả năng phát lại và các điều kiện/giới hạn có trong nguồn.
+                    - Ý nghĩa trạng thái: trả lời phần người dùng hỏi về đã đọc hoặc kết quả nghiệp vụ.
+                    Không bỏ mục kết nối lại, cũng không tự hứa phát lại khi thiếu bằng chứng.
+                    """;
+        boolean pipeline=q.contains("cac buoc")&&q.contains("tai lieu")&&q.contains("chi muc")
+                &&(q.contains("trich dan")||q.contains("cau tra loi"));
+        if(pipeline) {
+            String outline="\nTrả lời câu hỏi quy trình thành các mục ngắn: (1) Thứ tự các bước người dùng nhắc; "
+                    +"(2) Điều kiện để dùng tài liệu làm bằng chứng và câu trả lời có trích dẫn, giữ đủ các điều kiện nguồn đã nêu. ";
+            if(q.contains("catalog")||q.contains("danh muc")||q.contains("mo hinh"))
+                outline+="(3) Giới hạn của thông tin mô hình/danh mục theo phần được hỏi. ";
+            return outline+"Không chỉ trả lời mục cuối; không tự điền thông tin thiếu bằng chứng.\n";
+        }
+        if((q.contains("doanh thu")||q.contains("phi nen tang")||q.contains("ty le lap day"))
+                &&(q.contains("tinh")||q.contains("cong thuc")))
+            return "\nNêu rõ đại lượng và phép tính hoặc cách lấy số liệu có trong bằng chứng, sau đó tách các điều kiện chọn bản ghi, trạng thái, thời điểm và phạm vi liên quan. "
+                    +"Không thay phép tính bằng việc chỉ liệt kê điều kiện; không tự điền công thức hoặc số liệu thiếu nguồn.\n";
+        return "";
     }
     public static final String RETRIEVAL_UNAVAILABLE_TEXT = "Trợ lý tạm thời chưa tra cứu được tài liệu vì dịch vụ tìm kiếm đang gặp lỗi hoặc giới hạn sử dụng. Bạn vui lòng thử lại sau.";
     public static final String INSTRUCTION = """
@@ -28,6 +78,17 @@ public final class AssistantResponseStyle {
             Nếu người dùng nói làm rồi nhưng chưa được, hỏi bước và thông báo lỗi, không suy đoán đã gửi thành công.
             Xác minh email là bước kiểm tra tài khoản, không phải một cách đăng nhập.
             Chỉ nêu điều kiện liên quan; thiếu thông tin thì hỏi một câu cụ thể, không tự đoán.
+            Với câu hỏi nhiều phần hoặc hỏi mối quan hệ, trả lời lần lượt từng phần được hỏi.
+            Không chỉ trả lời vế cuối. Nếu bằng chứng thiếu một phần, nêu rõ giới hạn của phần đó,
+            không tự bổ sung hoặc bỏ qua các phần còn lại đã có bằng chứng.
+            Khi giải thích điều kiện áp dụng, giữ đủ điều kiện chủ thể, trạng thái, phạm vi,
+            quyền và các nhánh “hoặc” liên quan có trong nguồn. Không rút nhiều điều kiện
+            bắt buộc thành một điều kiện duy nhất hoặc bỏ điều kiện của bước tạo/sửa.
+            Giữ riêng công thức, trạng thái, thời điểm và phạm vi của từng chỉ số; không gộp các đại lượng khác nguồn.
+            Khi nêu điều kiện cần một trạng thái đã hoàn tất, dùng câu điều kiện như “chỉ khi”, “cần có” hoặc “nếu”.
+            Không viết như lời xác nhận một giao dịch hoặc thao tác cụ thể của người dùng đã thành công khi chưa có kết quả công cụ.
+            Khi giải thích công thức tài chính, diễn đạt rõ điều kiện chọn bản ghi, ví dụ “Chỉ tính vào doanh thu khi hóa đơn đã thanh toán”.
+            Đây là định nghĩa điều kiện, không phải xác nhận hóa đơn của người dùng; không đổi thành lời khẳng định giao dịch đã thành công.
             Diễn đạt trạng thái bằng tiếng Việt, không chép enum/type, mã quyền, tên field/class/bảng,
             UUID, raw JSON hay đường dẫn API vào responseText. Không dùng thuật ngữ kỹ thuật khó hiểu.
             Thanh toán, kết thúc lượt gửi và mở cổng là các bước riêng. Không hứa cổng sẽ mở chỉ vì đã trả tiền; nhân viên còn kiểm tra điều kiện lượt gửi và cổng.

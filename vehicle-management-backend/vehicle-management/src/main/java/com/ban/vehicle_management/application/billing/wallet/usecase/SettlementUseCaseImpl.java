@@ -281,11 +281,11 @@ public class SettlementUseCaseImpl implements SettlementPortIn {
                         : idempotencyKey,
                 "idempotencyKey",
                 100);
+        UUID organizationId = walletAccessGuard.resolveCurrentPartnerOrganizationId();
         var existing = settlementPortOut.findPayoutByIdempotency(key);
         if (existing.isPresent()) {
-            return existing.get();
+            return validatePayoutReplay(existing.get(), organizationId, bankAccountId, amount);
         }
-        UUID organizationId = walletAccessGuard.resolveCurrentPartnerOrganizationId();
         var bankAccount = settlementPortOut.findBankAccount(bankAccountId)
                 .orElseThrow(() -> new NotFoundException("Bank account not found"));
         if (!organizationId.equals(bankAccount.getOrganizationId()) || !bankAccount.isVerified()) {
@@ -317,9 +317,22 @@ public class SettlementUseCaseImpl implements SettlementPortIn {
         try {
             return settlementPortOut.savePayout(payout);
         } catch (DataIntegrityViolationException exception) {
-            return settlementPortOut.findPayoutByIdempotency(key)
+            PayoutRequest duplicate = settlementPortOut.findPayoutByIdempotency(key)
                     .orElseThrow(() -> new ConflictException("Payout already exists"));
+            return validatePayoutReplay(duplicate, organizationId, bankAccountId, amount);
         }
+    }
+
+    private PayoutRequest validatePayoutReplay(PayoutRequest existing, UUID organizationId,
+            UUID bankAccountId, BigDecimal amount) {
+        if (!organizationId.equals(existing.getOrganizationId())) {
+            throw new AccessDeniedException("Access is denied");
+        }
+        if (!bankAccountId.equals(existing.getBankAccountId()) || existing.getAmount() == null
+                || existing.getAmount().compareTo(amount) != 0) {
+            throw new ConflictException("Idempotency key is already used for a different payout request");
+        }
+        return existing;
     }
 
     @Override
@@ -362,12 +375,17 @@ public class SettlementUseCaseImpl implements SettlementPortIn {
     @Transactional
     public PayoutRequest rejectPayout(UUID payoutRequestId, String reason) {
         boolean isPlatform = currentAccountPortIn.hasPermission("WALLET_PAYOUT_APPROVE_ALL");
+        UUID requesterOrganizationId = null;
         if (!isPlatform) {
             currentAccountPortIn.requirePermission("WALLET_PAYOUT_CREATE_PARTNER");
+            requesterOrganizationId = walletAccessGuard.resolveCurrentPartnerOrganizationId();
         }
         UUID actor = currentAccountPortIn.getCurrentAccountIdOrThrow();
         PayoutRequest payout = settlementPortOut.findPayoutByIdForUpdate(payoutRequestId)
                 .orElseThrow(() -> new NotFoundException("Payout not found"));
+        if (!isPlatform && !payout.getOrganizationId().equals(requesterOrganizationId)) {
+            throw new AccessDeniedException("Payout belongs to another organization");
+        }
         if (!PayoutStatus.PENDING.equals(payout.getStatus())) {
             throw new BadRequestException("Only pending payouts can be rejected");
         }

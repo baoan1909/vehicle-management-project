@@ -25,6 +25,7 @@ import com.ban.vehicle_management.shared.utils.DateTimeUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -50,6 +51,7 @@ public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
     private final OrganizationAccessGuard organizationAccessGuard;
     private final OrganizationPortOut organizationPortOut;
     private final ParkingLotPortOut parkingLotPortOut;
+    private final Clock applicationClock;
 
     public DashboardOverviewUseCaseImpl(
             DashboardOverviewPortOut dashboardOverviewPortOut,
@@ -58,11 +60,25 @@ public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
             OrganizationPortOut organizationPortOut,
             ParkingLotPortOut parkingLotPortOut
     ) {
+        this(dashboardOverviewPortOut,currentAccountPortIn,organizationAccessGuard,organizationPortOut,
+                parkingLotPortOut,Clock.system(DateTimeUtils.getAppZone()));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DashboardOverviewUseCaseImpl(
+            DashboardOverviewPortOut dashboardOverviewPortOut,
+            CurrentAccountPortIn currentAccountPortIn,
+            OrganizationAccessGuard organizationAccessGuard,
+            OrganizationPortOut organizationPortOut,
+            ParkingLotPortOut parkingLotPortOut,
+            Clock applicationClock
+    ) {
         this.dashboardOverviewPortOut = dashboardOverviewPortOut;
         this.currentAccountPortIn = currentAccountPortIn;
         this.organizationAccessGuard = organizationAccessGuard;
         this.organizationPortOut = organizationPortOut;
         this.parkingLotPortOut = parkingLotPortOut;
+        this.applicationClock = java.util.Objects.requireNonNull(applicationClock);
     }
 
     @Override
@@ -96,7 +112,7 @@ public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
         long previousCheckOut = dashboardOverviewPortOut.countCheckOuts(
                 period.previousFromInstant(), period.previousToInstantExclusive(), parkingLotIds);
 
-        Instant snapshotAt = Instant.now();
+        Instant snapshotAt = applicationClock.instant();
         long currentParking = dashboardOverviewPortOut.countParkingAt(snapshotAt, parkingLotIds);
         long previousParking = dashboardOverviewPortOut.countParkingAt(
                 period.previousToInstantExclusive(), parkingLotIds);
@@ -338,7 +354,7 @@ public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
     }
 
     private DashboardPeriod resolvePeriod(LocalDate fromDate, LocalDate toDate) {
-        LocalDate resolvedToDate = toDate == null ? LocalDate.now(DateTimeUtils.getAppZone()) : toDate;
+        LocalDate resolvedToDate = toDate == null ? LocalDate.now(applicationClock) : toDate;
         LocalDate resolvedFromDate = fromDate == null ? resolvedToDate.minusDays(6) : fromDate;
         if (resolvedFromDate.isAfter(resolvedToDate)) {
             throw new BadRequestException("fromDate must not be after toDate");

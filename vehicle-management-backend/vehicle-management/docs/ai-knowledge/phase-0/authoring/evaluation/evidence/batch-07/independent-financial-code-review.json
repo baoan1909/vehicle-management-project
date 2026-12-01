@@ -1,0 +1,18 @@
+{
+  "status": "SOURCE_REVIEW_PARTIAL_POST_FIX_REVIEW_PENDING",
+  "reviewer": "batch7_independent_holdout",
+  "domains": [
+    "REPORTS_DASHBOARD",
+    "AI_ADMINISTRATION"
+  ],
+  "mainReviewedVariants": 120,
+  "findings": [
+    "Zero revenue does not imply no transactions; PAID zero-value invoice is valid.",
+    "Narrow questions cannot require previous period, unrelated flow metrics or rollout100%.",
+    "Knowledge management *_ALL is global in current source."
+  ],
+  "rootCorrections": "APPLIED_TO_MAIN_ONLY",
+  "runtimeReview": "NOT_PERFORMED",
+  "humanSignoff": "PENDING",
+  "semanticAcceptance": false
+}

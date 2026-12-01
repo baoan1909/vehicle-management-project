@@ -43,6 +43,11 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         join ai.knowledge_sources source on source.source_id=document.source_id
         where chunk.chunk_id in (:chunkIds)
           and chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
+          and not exists (select 1 from ai.knowledge_documents withdrawn
+              where withdrawn.document_key=document.document_key and withdrawn.status='ARCHIVED'
+                and withdrawn.document_version=(select max(head.document_version) from ai.knowledge_documents head
+                    where head.document_key=document.document_key))
           and chunk.document_version=document.document_version
           and chunk.access_scope in (:accessScopes) and document.access_scope in (:accessScopes)
           and source.access_scope in (:accessScopes)
@@ -89,6 +94,10 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         ) faq on faq.content is not null
         where chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
           and document.reviewed_at is not null and document.reviewed_by is not null
+          and not exists (select 1 from ai.knowledge_documents withdrawn
+              where withdrawn.document_key=document.document_key and withdrawn.status='ARCHIVED'
+                and withdrawn.document_version=(select max(head.document_version) from ai.knowledge_documents head
+                    where head.document_key=document.document_key))
           and chunk.document_version=document.document_version
           and chunk.access_scope in (:accessScopes) and document.access_scope in (:accessScopes)
           and source.access_scope in (:accessScopes)
@@ -147,6 +156,11 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         join ai.knowledge_documents document on document.document_id=chunk.document_id
         join ai.knowledge_sources source on source.source_id=document.source_id
         where chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
+          and not exists (select 1 from ai.knowledge_documents withdrawn
+              where withdrawn.document_key=document.document_key and withdrawn.status='ARCHIVED'
+                and withdrawn.document_version=(select max(head.document_version) from ai.knowledge_documents head
+                    where head.document_key=document.document_key))
           and chunk.access_scope in (:accessScopes)
           and document.access_scope in (:accessScopes) and source.access_scope in (:accessScopes)
           and chunk.document_version=document.document_version
@@ -187,6 +201,11 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         join ai.knowledge_sources source on source.source_id=document.source_id
         where embedding.index_version_id=:indexVersionId and embedding.document_version=chunk.document_version and chunk.status='READY'
           and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
+          and not exists (select 1 from ai.knowledge_documents withdrawn
+              where withdrawn.document_key=document.document_key and withdrawn.status='ARCHIVED'
+                and withdrawn.document_version=(select max(head.document_version) from ai.knowledge_documents head
+                    where head.document_key=document.document_key))
           and chunk.access_scope in (:accessScopes)
           and document.access_scope in (:accessScopes) and source.access_scope in (:accessScopes)
           and chunk.document_version=document.document_version
@@ -230,6 +249,11 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
             join ai.knowledge_documents document on document.document_id=chunk.document_id
             join ai.knowledge_sources source on source.source_id=document.source_id
             where chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
+          and not exists (select 1 from ai.knowledge_documents withdrawn
+              where withdrawn.document_key=document.document_key and withdrawn.status='ARCHIVED'
+                and withdrawn.document_version=(select max(head.document_version) from ai.knowledge_documents head
+                    where head.document_key=document.document_key))
               and chunk.access_scope in (:accessScopes)
           and document.access_scope in (:accessScopes) and source.access_scope in (:accessScopes)
           and chunk.document_version=document.document_version
@@ -306,6 +330,7 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         join ai.knowledge_documents document on document.document_id=chunk.document_id
         join ai.knowledge_sources source on source.source_id=document.source_id
         where chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
           and chunk.access_scope<>'TENANT_PRIVATE'
           and document.document_version=(select max(d2.document_version) from ai.knowledge_documents d2
               where d2.document_key=document.document_key and d2.status='READY')
@@ -323,6 +348,7 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         join ai.knowledge_documents document on document.document_id=chunk.document_id
         join ai.knowledge_sources source on source.source_id=document.source_id
         where chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
           and chunk.access_scope<>'TENANT_PRIVATE'
           and document.document_version=(select max(d2.document_version) from ai.knowledge_documents d2
               where d2.document_key=document.document_key and d2.status='READY')
@@ -346,6 +372,7 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         join ai.knowledge_documents document on document.document_id=chunk.document_id
         join ai.knowledge_sources source on source.source_id=document.source_id
         where chunk.status='READY' and document.status='READY' and source.status='ACTIVE'
+          and document.reviewed_at is not null and document.reviewed_by is not null
           and chunk.access_scope<>'TENANT_PRIVATE'
           and document.document_version=(select max(d2.document_version) from ai.knowledge_documents d2
               where d2.document_key=document.document_key and d2.status='READY')

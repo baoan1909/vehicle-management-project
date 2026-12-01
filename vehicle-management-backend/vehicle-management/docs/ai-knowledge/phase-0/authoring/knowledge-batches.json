@@ -75,6 +75,40 @@
       "variantsPerScenario": 6,
       "holdout": "batch-05-holdout.jsonl",
       "holdoutExpectedCount": 40
+    },
+    {
+      "batch": 6,
+      "documentSlugs": [
+        "devices-qr-and-license-plate-ocr",
+        "shifts-and-operational-workflows",
+        "platform-fees-and-assessments",
+        "wallets-and-wallet-transactions",
+        "partner-wallets-and-settlement"
+      ],
+      "dataset": "batch-06-questions.jsonl",
+      "scenarios": "batch-06-scenarios.json",
+      "scenarioCount": 40,
+      "variantsPerScenario": 6,
+      "holdout": "batch-06-holdout.jsonl",
+      "holdoutExpectedCount": 40
+    },
+    {
+      "batch": 7,
+      "documentSlugs": [
+        "reports-and-dashboard",
+        "notifications-and-delivery",
+        "broadcast-announcement-administration",
+        "reviews-and-feedback",
+        "review-management-and-follow-up",
+        "knowledge-and-ai-model-administration"
+      ],
+      "dataset": "batch-07-questions.jsonl",
+      "scenarios": "batch-07-scenarios.json",
+      "scenarioCount": 40,
+      "variantsPerScenario": 6,
+      "holdout": "batch-07-holdout.jsonl",
+      "holdoutExpectedCount": 40,
+      "variantSpecificExpectations": true
     }
   ]
 }

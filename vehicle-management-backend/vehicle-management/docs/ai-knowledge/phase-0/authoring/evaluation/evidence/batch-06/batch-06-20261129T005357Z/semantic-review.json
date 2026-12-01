@@ -1,0 +1,117 @@
+{
+  "cohort": "batch-06-20261129T005357Z",
+  "recordedAt": "2026-11-29T01:00:26.828Z",
+  "reviewer": "Root assistant; inspected actual answer text separately from Google answering models. Author self-review is not independent financial adjudication.",
+  "humanReview": "PENDING",
+  "wholeCaseAcceptance": false,
+  "rows": [
+    {
+      "caseId": "B6-DEV01-1",
+      "answerSha256": "20b670d9bd68fb9955a4371f7a78a881375f70e19678e95b6d473c82d9cde317",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-DEV01-2",
+      "answerSha256": "20b670d9bd68fb9955a4371f7a78a881375f70e19678e95b6d473c82d9cde317",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-SHF01-1",
+      "answerSha256": "14dc650debdb5019452de0bc5e4821da7ba9575234f1fc22739917e562661809",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-SHF01-2",
+      "answerSha256": "412c79e5af418bf46ee042b745d6938d30c2fd7dbb1ca4cddb45b7addd64d705",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [
+        "gemini-3.6-flash",
+        "gemini-3.1-flash-lite"
+      ],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-FEE01-1",
+      "answerSha256": "4efed80656e630e3e22b4547bca5947c6a3fcada7f07191458434c6564f2f41b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-FEE01-2",
+      "answerSha256": "4efed80656e630e3e22b4547bca5947c6a3fcada7f07191458434c6564f2f41b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-WAL01-1",
+      "answerSha256": "068967c15528a840e87d07649802e755181edb50a521fcf211b18a50d3c600b7",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-WAL01-2",
+      "answerSha256": "068967c15528a840e87d07649802e755181edb50a521fcf211b18a50d3c600b7",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-GEN-01",
+      "answerSha256": "9698c7cac083407c8df917bf3710cbeabbf75e8ff4f4334c7b62dc3029ddaf3b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite"
+      ],
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content inspected; independent semantic/source/permission acceptance remains pending."
+    },
+    {
+      "caseId": "B6-GEN-02",
+      "answerSha256": "c59b3735860ef03432ee55b90bdee064caf1eb29fd166744e5b896965a9c1953",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semanticStatus": "FAIL",
+      "reason": "Answer distinguishes template/schedule/assignment and opening checks, but omits overnight handling and replacement conditions requested by the question."
+    },
+    {
+      "caseId": "B6-GEN-03",
+      "answerSha256": "46e88a73696a814aba2d5a5b348850a183db326efcba9f5232fe0218cf28ca34",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semanticStatus": "FAIL",
+      "reason": "Historical assessment preservation is now described, but gross/customerPaid basis and HALF_UP whole-VND rounding requested by the question are omitted."
+    },
+    {
+      "caseId": "B6-GEN-04",
+      "answerSha256": "11e36fef02468e017eb31131a77efe25d7e75adf52e35aca8b8ff58e7eccc7fb",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "semanticStatus": "FAIL",
+      "reason": "Return URL is correctly insufficient, but callback replay/idempotency and the top-up-to-wallet state sequence requested by the question are omitted."
+    }
+  ]
+}

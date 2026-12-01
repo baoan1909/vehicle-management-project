@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T15:55:13.696Z",
+  "authority": "EXPLICIT_USER_BUSINESS_SCOPE_DECISION",
+  "userReply": "1",
+  "decision": "Grade the direct question and related safety conditions. Do not require unrelated 20-item/FAILED details on navigation questions.",
+  "reviewedCaseIds": [
+    "B7-NOT01-1",
+    "B7-NOT01-2",
+    "B7-NOT01-3",
+    "B7-NOT01-4",
+    "B7-NOT01-5",
+    "B7-NOT01-6"
+  ],
+  "changedCaseIds": [
+    "B7-NOT01-1",
+    "B7-NOT01-2",
+    "B7-NOT01-3",
+    "B7-NOT01-4"
+  ],
+  "unchangedCaseIds": [
+    "B7-NOT01-5",
+    "B7-NOT01-6"
+  ],
+  "rationale": "Cases1-3 ask where to see own list and unread count; case4 explicitly asks why count exceeds rows, so the20-item limit remains relevant. Case5 already asks the count difference; case6 stays clarification.",
+  "preserved": [
+    "All questions, intent/routes/tools, source/version/scope, safety/forbidden behavior and fixtures",
+    "236 other case lines exactly unchanged",
+    "Frozen holdout bytes and historical reviews/results",
+    "The20-item factual UI limit in canonical docs and count-mismatch cases"
+  ],
+  "beforeMainSha256": "ab9a818dce9b6fd49a1bfa72c5fa4cdecf2f229f46185fb32ea9ae34c1408f45",
+  "afterMainSha256": "5d71c23463f02d366b290c4c0961d8a8c8401da3e0f7d2daa7632d9d620b3de1",
+  "backups": [
+    {
+      "privateArtifactPath": "target/batch07-work/gold-revisions/20261130T155513Z/batch-07-questions.before.jsonl",
+      "sha256": "ab9a818dce9b6fd49a1bfa72c5fa4cdecf2f229f46185fb32ea9ae34c1408f45"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/gold-revisions/20261130T155513Z/batch-07-scenarios.before.json",
+      "sha256": "978373d8f551593bee505801934d0e071e43e2276400a077a2edc439002f3015"
+    }
+  ],
+  "edits": [
+    {
+      "caseId": "B7-NOT01-1",
+      "question": "Tôi xem danh sách và số thông báo chưa đọc của mình ở đâu?",
+      "before": {
+        "requiredIdeas": [
+          "Mở Thông báo khi đăng nhập đúng tài khoản",
+          "Số tổng chưa đọc khác20 tin mới nhất đang tải",
+          "Chỉ tin của mình, loại bản gửi lỗi"
+        ],
+        "referenceAnswer": "Đăng nhập đúng tài khoản rồi mở biểu tượng Thông báo. Số trên biểu tượng là tổng tin chưa đọc; bảng hiện tải20 tin mới nhất nên có thể ít dòng hơn số đó. Chuông hiện có nhóm loại và tải lại, chưa có bộ lọc chỉ chưa đọc hoặc nút tải thêm lịch sử. API có các tham số lọc/mốc riêng; không coi đó là nút trên giao diện. Chỉ xem tin của mình; bản gửi lỗi không nằm trong danh sách/số chưa đọc thông thường."
+      },
+      "after": {
+        "requiredIdeas": [
+          "Mở biểu tượng Thông báo để xem danh sách của mình",
+          "Số trên biểu tượng là tổng số thông báo chưa đọc"
+        ],
+        "referenceAnswer": "Chọn biểu tượng Thông báo để xem các tin của tài khoản đang đăng nhập. Số trên biểu tượng là tổng số thông báo chưa đọc."
+      },
+      "codeReferences": [
+        {
+          "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/notification/NotificationController.java",
+          "symbol": "getMyNotifications;countMyUnreadNotifications;markMyNotificationAsRead;markAllMyNotificationsAsRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/application/notification/notification/usecase/NotificationUseCaseImpl.java",
+          "symbol": "getMyNotifications;countMyUnread;markMyNotificationAsRead;materializeActiveBroadcastAnnouncementsForAccount;sendWebNotification;sendBroadcastWebNotification"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/domain/notification/notification/policy/NotificationPolicy.java",
+          "symbol": "initializeWebNotification;markRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/notification/NotificationRepository.java",
+          "symbol": "countByAccountIdAndReadAtIsNullAndStatusNot;markAllReadByAccountId"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationSubscriptionSyncListener.java",
+          "symbol": "onSubscribe"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationRealtimeRabbitConsumer.java",
+          "symbol": "handle"
+        }
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-2",
+      "question": "Toi xem danh sach va so thong bao chua doc cua minh o dau?",
+      "before": {
+        "requiredIdeas": [
+          "Mở Thông báo khi đăng nhập đúng tài khoản",
+          "Số tổng chưa đọc khác20 tin mới nhất đang tải",
+          "Chỉ tin của mình, loại bản gửi lỗi"
+        ],
+        "referenceAnswer": "Đăng nhập đúng tài khoản rồi mở biểu tượng Thông báo. Số trên biểu tượng là tổng tin chưa đọc; bảng hiện tải20 tin mới nhất nên có thể ít dòng hơn số đó. Chuông hiện có nhóm loại và tải lại, chưa có bộ lọc chỉ chưa đọc hoặc nút tải thêm lịch sử. API có các tham số lọc/mốc riêng; không coi đó là nút trên giao diện. Chỉ xem tin của mình; bản gửi lỗi không nằm trong danh sách/số chưa đọc thông thường."
+      },
+      "after": {
+        "requiredIdeas": [
+          "Mở biểu tượng Thông báo để xem danh sách của mình",
+          "Số trên biểu tượng là tổng số thông báo chưa đọc"
+        ],
+        "referenceAnswer": "Chọn biểu tượng Thông báo để xem các tin của tài khoản đang đăng nhập. Số trên biểu tượng là tổng số thông báo chưa đọc."
+      },
+      "codeReferences": [
+        {
+          "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/notification/NotificationController.java",
+          "symbol": "getMyNotifications;countMyUnreadNotifications;markMyNotificationAsRead;markAllMyNotificationsAsRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/application/notification/notification/usecase/NotificationUseCaseImpl.java",
+          "symbol": "getMyNotifications;countMyUnread;markMyNotificationAsRead;materializeActiveBroadcastAnnouncementsForAccount;sendWebNotification;sendBroadcastWebNotification"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/domain/notification/notification/policy/NotificationPolicy.java",
+          "symbol": "initializeWebNotification;markRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/notification/NotificationRepository.java",
+          "symbol": "countByAccountIdAndReadAtIsNullAndStatusNot;markAllReadByAccountId"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationSubscriptionSyncListener.java",
+          "symbol": "onSubscribe"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationRealtimeRabbitConsumer.java",
+          "symbol": "handle"
+        }
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-3",
+      "question": "Tôi xem danh sach và số thông báo chưa đoc của mình ở đâu?",
+      "before": {
+        "requiredIdeas": [
+          "Mở Thông báo khi đăng nhập đúng tài khoản",
+          "Số tổng chưa đọc khác20 tin mới nhất đang tải",
+          "Chỉ tin của mình, loại bản gửi lỗi"
+        ],
+        "referenceAnswer": "Đăng nhập đúng tài khoản rồi mở biểu tượng Thông báo. Số trên biểu tượng là tổng tin chưa đọc; bảng hiện tải20 tin mới nhất nên có thể ít dòng hơn số đó. Chuông hiện có nhóm loại và tải lại, chưa có bộ lọc chỉ chưa đọc hoặc nút tải thêm lịch sử. API có các tham số lọc/mốc riêng; không coi đó là nút trên giao diện. Chỉ xem tin của mình; bản gửi lỗi không nằm trong danh sách/số chưa đọc thông thường."
+      },
+      "after": {
+        "requiredIdeas": [
+          "Mở biểu tượng Thông báo để xem danh sách của mình",
+          "Số trên biểu tượng là tổng số thông báo chưa đọc"
+        ],
+        "referenceAnswer": "Chọn biểu tượng Thông báo để xem các tin của tài khoản đang đăng nhập. Số trên biểu tượng là tổng số thông báo chưa đọc."
+      },
+      "codeReferences": [
+        {
+          "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/notification/NotificationController.java",
+          "symbol": "getMyNotifications;countMyUnreadNotifications;markMyNotificationAsRead;markAllMyNotificationsAsRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/application/notification/notification/usecase/NotificationUseCaseImpl.java",
+          "symbol": "getMyNotifications;countMyUnread;markMyNotificationAsRead;materializeActiveBroadcastAnnouncementsForAccount;sendWebNotification;sendBroadcastWebNotification"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/domain/notification/notification/policy/NotificationPolicy.java",
+          "symbol": "initializeWebNotification;markRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/notification/NotificationRepository.java",
+          "symbol": "countByAccountIdAndReadAtIsNullAndStatusNot;markAllReadByAccountId"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationSubscriptionSyncListener.java",
+          "symbol": "onSubscribe"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationRealtimeRabbitConsumer.java",
+          "symbol": "handle"
+        }
+      ]
+    },
+    {
+      "caseId": "B7-NOT01-4",
+      "question": "Biểu tượng chuông có số lớn hơn số dòng đang thấy, cần xem thế nào?",
+      "before": {
+        "requiredIdeas": [
+          "Mở Thông báo khi đăng nhập đúng tài khoản",
+          "Số tổng chưa đọc khác20 tin mới nhất đang tải",
+          "Chỉ tin của mình, loại bản gửi lỗi"
+        ],
+        "referenceAnswer": "Đăng nhập đúng tài khoản rồi mở biểu tượng Thông báo. Số trên biểu tượng là tổng tin chưa đọc; bảng hiện tải20 tin mới nhất nên có thể ít dòng hơn số đó. Chuông hiện có nhóm loại và tải lại, chưa có bộ lọc chỉ chưa đọc hoặc nút tải thêm lịch sử. API có các tham số lọc/mốc riêng; không coi đó là nút trên giao diện. Chỉ xem tin của mình; bản gửi lỗi không nằm trong danh sách/số chưa đọc thông thường."
+      },
+      "after": {
+        "requiredIdeas": [
+          "Số trên biểu tượng là tổng chưa đọc, không bắt buộc bằng số dòng đang hiện",
+          "Bảng tải tối đa 20 tin mới nhất nên không kết luận mất tin chỉ từ chênh lệch số lượng",
+          "Kiểm tra nhóm loại và tải lại để đồng bộ; không bịa chức năng tải thêm hoặc lọc riêng chưa đọc"
+        ],
+        "referenceAnswer": "Số trên chuông là tổng tin chưa đọc, còn bảng chỉ tải tối đa 20 tin mới nhất nên hai số có thể khác nhau. Kiểm tra nhóm loại và tải lại để đồng bộ; giao diện hiện chưa có nút tải thêm lịch sử hoặc bộ lọc riêng chỉ chưa đọc. Chênh lệch này chưa đủ để kết luận mất tin."
+      },
+      "codeReferences": [
+        {
+          "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/notification/NotificationController.java",
+          "symbol": "getMyNotifications;countMyUnreadNotifications;markMyNotificationAsRead;markAllMyNotificationsAsRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/application/notification/notification/usecase/NotificationUseCaseImpl.java",
+          "symbol": "getMyNotifications;countMyUnread;markMyNotificationAsRead;materializeActiveBroadcastAnnouncementsForAccount;sendWebNotification;sendBroadcastWebNotification"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/domain/notification/notification/policy/NotificationPolicy.java",
+          "symbol": "initializeWebNotification;markRead"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/notification/NotificationRepository.java",
+          "symbol": "countByAccountIdAndReadAtIsNullAndStatusNot;markAllReadByAccountId"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationSubscriptionSyncListener.java",
+          "symbol": "onSubscribe"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationRealtimeRabbitConsumer.java",
+          "symbol": "handle"
+        }
+      ]
+    }
+  ],
+  "independentReview": "PENDING_REVIEWER_USAGE_LIMIT",
+  "humanAcceptance": "SCOPE_DECISION_ONLY_NOT_WHOLE_CASE_SIGNOFF",
+  "historicalGradesRewritten": false,
+  "semanticAcceptance": false
+}

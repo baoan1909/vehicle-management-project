@@ -1,0 +1,634 @@
+{
+  "cohort": "batch-06-20261129T013450Z",
+  "kind": "MECHANICAL_EVIDENCE_CHECK_NOT_SEMANTIC_OR_AUTHORIZATION_ACCEPTANCE",
+  "cases": 1652,
+  "selectedRetrievalRows": 4187,
+  "citationsChecked": 1317,
+  "violations": [
+    {
+      "caseId": "B6-DEV02-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU01-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUB-001",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUB-002",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "BILL-001",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "BILL-001",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "PARK-003",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CARD-002",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP-001",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "PRIV-003",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "AUTH04-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "PRIV07-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "PRIV07-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "PRIV07-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT02-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT02-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT04-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT07-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT07-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT07-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "CHAT07-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP01-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP01-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP01-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP01-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP01-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP03-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP07-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP07-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP08-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP08-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP08-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP09-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP09-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP09-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP09-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP09-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP09-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP10-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP10-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP10-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP10-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP10-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "SUP10-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB01-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB01-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB02-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB02-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB02-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB03-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB05-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB05-1",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB05-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB05-2",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB05-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-SUB05-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-CARD01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-CARD05-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-CARD05-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B2-CARD10-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PRI07-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PRI07-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PRI08-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY04-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY04-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY08-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY08-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY09-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-PAY10-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU01-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU01-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU01-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU02-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU02-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU02-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU03-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU03-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU03-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU05-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU06-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU07-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU08-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU08-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU08-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU09-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU10-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU10-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU10-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU10-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-VOU10-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-RES03-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-RES04-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B3-RES09-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT01-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT01-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT01-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT02-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT02-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT02-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT05-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT05-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT05-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT05-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT05-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT06-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT06-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ENT06-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-MAP07-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-LOC06-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR02-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR02-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR03-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR03-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR06-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR06-4",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR06-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B4-ERR09-6",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "B5-CAT07-5",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    },
+    {
+      "caseId": "NEW-API-007-SUB",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    }
+  ],
+  "limits": [
+    "Checks fixture effective knowledge-read scopes, metadata presence and citation document identity only; does not prove source meaning, ownership, disabled/out-of-scope actor behavior or temporal correctness.",
+    "Business comparison uses MD5 table digests on a fixed allowlist, despite historical Sha256 field names.",
+    "No semantic PASS or full privacy/permission acceptance is awarded."
+  ]
+}

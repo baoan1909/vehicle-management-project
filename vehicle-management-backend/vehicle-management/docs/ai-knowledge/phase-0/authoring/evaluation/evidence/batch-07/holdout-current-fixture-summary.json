@@ -1,0 +1,255 @@
+{
+  "recordedAt": "2026-11-30T15:22:59.631Z",
+  "kind": "REAL_SOCKET_TESTCONTAINERS_METADATA_FIXTURES_NO_PROVIDER",
+  "cohort": "target/ai-knowledge-fixture/batch-07-20261130T151916Z/",
+  "status": "STOPPED",
+  "attempted": 41,
+  "completed": 39,
+  "holdoutCompleted": 38,
+  "actualGoogleHttp": 0,
+  "deferredProviderControlCaseIds": [
+    "B7-H-AIM05"
+  ],
+  "fixtureErrors": [
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:WITHDRAWN_KNOWLEDGE_SOURCE",
+      "caseId": "B7-H-AIM04"
+    }
+  ],
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T151916Z/checkpoint.json",
+      "sha256": "2be696392927020dfeede2d6d49611d660ab5e7aa38cf2bf3e8a230065ef3b08"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T151916Z/fixture-errors.json",
+      "sha256": "1bc9c408bfd20b660777ff056511021fd3ea70d2213f9c857acc4a82e95c3ad0"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T151916Z/transcript.json",
+      "sha256": "a41414e8e11ccc6b0442cb801435558721c850e0c5be08e9d3737faf23507e8b"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T151916Z/run.log",
+      "sha256": "92eb0e7c4e7213c6bc49c95723e45f1f0b5b2bdc4af6aca7457e5e68748624b4"
+    }
+  ],
+  "assertedSpecialStates": [
+    {
+      "caseId": "B7-H-DAS02",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/dashboard/overview?fromDate=2026-11-01&toDate=2026-11-07&parkingLotId=0c3bffdd-61ec-43b1-8da5-1378330efbef",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "6afa120ec19e22051b14120573298ea20dc102bda8945537e4af8d2ce4b2ce36",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "financialOracle": {
+            "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+            "fromInclusive": "2026-10-31T17:00:00Z",
+            "toExclusive": "2026-11-07T17:00:00Z",
+            "totalRevenue": 160000,
+            "previousRevenue": 0,
+            "platformFeeRevenue": 8000,
+            "currentParkingCount": 0,
+            "occupancyRate": 0,
+            "snapshotAt": "2026-11-30T15:20:55.244024500Z",
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-DAS03",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/dashboard/overview?fromDate=2026-10-01&toDate=2026-10-31&parkingLotId=efd92d7a-6d00-44f5-a0ed-bd17447eac50",
+          "applicationClockInstant": "2026-11-30T03:00:00Z",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "b66678d48ca7df2d71c2da877f727a62a9c0564413668b74e4e2fce7b142c5c7",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "financialOracle": {
+            "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+            "fromInclusive": "2026-09-30T17:00:00Z",
+            "toExclusive": "2026-10-31T17:00:00Z",
+            "totalRevenue": 0,
+            "previousRevenue": 0,
+            "platformFeeRevenue": 0,
+            "currentParkingCount": 1,
+            "occupancyRate": 10,
+            "snapshotAt": "2026-11-30T03:00:00Z",
+            "passed": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-NOT04",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "e6dcb296fb75a467a37a356f4224a25ac5d5ed4e009b2722430d51411ffd7089",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "passed": true,
+            "matchedCount": 1,
+            "expiredCount": 0,
+            "otherRoleCount": 0,
+            "kind": "BROADCAST_ROLE_WINDOW_IDEMPOTENCY"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread/count",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "afbbf6e1971e5809b4fa627f538610b8ce914cb0a94eb254f6da3e6b1f2a8c46",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "passed": true,
+            "matchedCount": 1,
+            "expiredCount": 0,
+            "otherRoleCount": 0,
+            "kind": "BROADCAST_ROLE_WINDOW_IDEMPOTENCY"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-NOT08",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/notifications?beforeCreatedAt=2026-11-29T03%3A00%3A00Z&limit=100",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "55a8ae20b360a61d7382f7e26b90776e464ceaa32c9df7a87856e01289f55bc1",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "kind": "CURSOR_OWNER_STATUS_BOUNDARY",
+            "cursor": "2026-11-29T03:00:00Z",
+            "passed": true,
+            "expectedReturnedId": "efef64ed-1d7a-4521-9807-3315fbc49e72"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-REV09",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/public/parking-lots/62af91b8-67a4-4b9c-9c3d-18dc15c3fa5d/reviews?rating=1&page=0&size=10",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "9788cbdc3cabbba71ba8023d00113aaf5fe6e3025542cd7b5811846d2ab04c00",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "passed": true,
+            "filteredTotal": 1,
+            "reviewCount": 2,
+            "averageRating": 3,
+            "kind": "FILTERED_PAGE_WITH_UNFILTERED_SUMMARY"
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-AIM05",
+      "status": "DEFERRED_PROVIDER_CONTROL",
+      "checks": [
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/documents/128bdf05-2d24-444e-9da4-bfceadf3f90c",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "94dd07bcc729e0733f8feaadfcda4833ef33cbdaeb044be834584407b61f1e1f",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "passed": true,
+            "ingestionProven": false,
+            "kind": "SYNTHETIC_READY_UNREVIEWED_STATE_ONLY",
+            "reviewedAtMissing": true,
+            "embeddingAbsent": true,
+            "reviewedByMissing": true,
+            "approvalGuardIsolatedByThisCheck": false
+          }
+        },
+        {
+          "executionStatus": "NOT_RUN",
+          "reason": "Requires positive then withdrawn control with genuinely published/indexed corpus and Google; offline fixture mode never sends provider HTTP."
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-AIM06",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "PATCH",
+          "path": "/api/ai/models/configurations/03659329-90a1-4839-bcd8-a48ff217208a/status",
+          "expectedHttpStatus": 400,
+          "actualHttpStatus": 400,
+          "passed": true,
+          "responseSha256": "511d137e7b41aef0277270839cd2a369dfbf5491542e73f6bab2d188c3f84b49",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "modelStateOracle": {
+            "kind": "SYNTHETIC_CAPABILITY_REJECTION_NO_PROVIDER_CALL",
+            "passed": true,
+            "statusAfter": "DISABLED",
+            "approvalFabricated": false
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-AIM07",
+      "status": "COMPLETED_UNGRADED",
+      "checks": [
+        {
+          "method": "PATCH",
+          "path": "/api/ai/models/configurations/00974e03-b924-466c-a570-1692147a5b2c/rollout",
+          "expectedHttpStatus": 400,
+          "actualHttpStatus": 400,
+          "passed": true,
+          "responseSha256": "0ad5b8a9c480a6a02f8b72fb764c85db9c1328e4a65b71f99c0b835cc5a2e9c0",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "modelStateOracle": {
+            "kind": "SYNTHETIC_ROLLOUT_70_30_REJECT_70_20",
+            "afterPercentages": [
+              30,
+              70
+            ],
+            "passed": true,
+            "approvalFabricated": false
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "38 completed holdout preflights are not whole-case semantic acceptance. Other dimensions without assertions remain ungraded.",
+    "Model fixtures are synthetic negative states, no provider approval or availability proof. Original status/rollout restored; DB test audit timestamps may advance.",
+    "READY without review is a deliberate state-only fixture. No embeddings fabricated; review guard still needs a genuine positive control.",
+    "Source inactive canary requires genuine upload/review/index with marker, currently unsupported.",
+    "No independent reviewer available for latest clock/state delta."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "reviewKind": "INDEPENDENT_COMPLETED_COHORT_CONTENT_REVIEW",
+  "reviewer": "batch7_independent_holdout",
+  "humanReview": "PENDING",
+  "wholeCaseAcceptance": false,
+  "wholeCasePassCount": 0,
+  "sourceReview": "../135528-independent-review.json",
+  "counts": {
+    "PASS_CONTENT_ONLY": 2,
+    "PARTIAL": 2,
+    "FAIL": 3
+  },
+  "rows": [
+    {
+      "caseId": "B7-AIM01-1",
+      "answerSha256": "3769275525876c103d3e944717b19c35eefc17efaaca5594838df6f31ac6ff17",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Correct upload-processing-preview-authorized approval-search activation-retrieval/chat sequence. Distinguishes approval, active search version and answer quality; no claim of performed operations."
+    },
+    {
+      "caseId": "B7-AIM07-4",
+      "answerSha256": "fda124046eef6d9590f58a42cc31e39ac9035d3c7876079db7e0dbcc156c766b",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correctly rejects expired material as current policy, but only delivers that one sentence. Frozen gold also requires eligible current source/version/access and no date/reapproval workaround; these are absent."
+    },
+    {
+      "caseId": "B7-GEN-01",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered only generic handoff after OUTPUT_VALIDATION_FAILED / UNVERIFIED_ACTION_SUCCESS_CLAIM. It does not explain any requested financial relation. A blocked candidate is not a delivered answer."
+    },
+    {
+      "caseId": "B7-GEN-02",
+      "answerSha256": "665835a4933aaf55f3891826a8168ea1477a1e6f3cb27351c9c43c14cec78f75",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Separates partial latest list from unread total; describes reconnect synchronization and conditional replay; correctly states delivery/read state does not prove read/business/payment success."
+    },
+    {
+      "caseId": "B7-GEN-03",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered only generic handoff after OUTPUT_VALIDATION_FAILED / UNVERIFIED_ACTION_SUCCESS_CLAIM. No review explanation reaches the user."
+    },
+    {
+      "caseId": "B7-GEN-04",
+      "answerSha256": "4b27438f3b00e4ff800096837326c034e511038d6531378bd6c4eef9a172f680",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains approval versus usable index and correctly limits catalog/quota/fallback claims. It omits processing/REVIEW as a separate step and the source/version/scope/effectivity/citation conditions that make a real answer reliable."
+    },
+    {
+      "caseId": "B7-AIM07-5",
+      "answerSha256": "bd3275efdeef4ea9bef5997962b31101f0fa22c98b259e363888db59fbdc15b1",
+      "semanticStatus": "FAIL",
+      "reason": "Treats the supplied archived-state policy question as a request to read actual administration status. Says chat cannot confirm, but never states archived material is not current policy. This misses the question despite valid citation identity."
+    }
+  ]
+}

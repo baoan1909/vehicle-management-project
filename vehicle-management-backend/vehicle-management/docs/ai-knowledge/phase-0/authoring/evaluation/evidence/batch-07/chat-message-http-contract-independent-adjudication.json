@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01T07:52:25.190521+00:00",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "scope": "GENERIC_POST_CHAT_MESSAGE_SUCCESS_CONTRACT;NO_HOLDOUT_QUESTION_OR_ANSWER_REVIEW",
+  "verdict": "SUCCESSFUL_MESSAGE_CREATION_POST_CONTRACT_IS_HTTP201_CREATED",
+  "endpoint": "POST /api/operations/chat/conversations/{conversationId}/messages",
+  "sourceProof": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/operations/ChatConversationController.java",
+      "line": 187,
+      "finding": "sendTextMessage maps the POST endpoint and delegates creation."
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/operations/ChatConversationController.java",
+      "line": 198,
+      "exactSource": "ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(...))",
+      "finding": "Explicit HTTP201 response with mapped newly created message DTO."
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/operations/chatconversation/usecase/ChatConversationUseCaseImpl.java",
+      "line": 315,
+      "finding": "Requires authenticated send access,constructs message,saves/publishes it,enqueues assistant reply and returns savedMessage."
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/operations/chatconversation/usecase/ChatConversationUseCaseImpl.java",
+      "line": 331,
+      "finding": "The resource is created before returning; assistant generation is asynchronous/separate.201 proves message creation,not correct assistant output."
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "line": 515,
+      "finding": "Evaluation posts question content to this exact endpoint."
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "line": 581,
+      "finding": "Transcript httpStatus is copied from sendHttpStatus,so it represents chat POST creation rather than Google/model HTTP status."
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/operations/ChatConversationController.java",
+      "sha256": "4ca7674865206683715a0c23447ce39122ff10f84864b30ba054f407e0945b92"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/operations/chatconversation/usecase/ChatConversationUseCaseImpl.java",
+      "sha256": "8f6aa5298496e407aeae136a066bb03d2db3af7fc9699574cc4f4bb0171b767d"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "sha256": "cb797b16b764cd4def6c39fb47fe89c0c14b6cda255222c1299aa14265d9d740"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/dto/operations/chatmessage/request/SendChatMessageRequest.java",
+      "sha256": "42e7cb82d32a797dc7830420b0f900bc57a732088e6d320f55c7d26f6a56dc27"
+    }
+  ],
+  "proposedOutsideFrozenInputAdjudication": {
+    "frozenExpectedValueAsReportedByParent": 200,
+    "sourceCorrectedSuccessfulPostExpectedStatus": 201,
+    "actualValueAsReportedByParent": 201,
+    "applicability": "Only apply when a case actually used this exact successful POST message-creation endpoint and returned created-message DTO. Preserve each original expected value,actual send status,question/input hash,cohort hash and source contract hash.",
+    "recommendedDisposition": "FROZEN_HTTP_ORACLE_MISMATCH_SOURCE_CONTRACT_CORRECTED_OUTSIDE_INPUT",
+    "retainRawMismatch": true,
+    "rewriteFrozenJsonl": false,
+    "rewriteHistoricalGrades": false,
+    "semanticGradeEffect": "None. Content,permissions,scope,citations,tool action and business effects still require their own independent checks.",
+    "exceptions": [
+      "401/403 denial paths are not converted to201.",
+      "GET fetch/list/poll endpoints may validly use200 and are outside this adjudication.",
+      "Upstream provider HTTP200 is a separate boundary and not compared with chat POST status.",
+      "A successful201 creation can coexist with failed/fallback/incorrect assistant content."
+    ]
+  },
+  "holdoutSpecificApplication": "Deferred until full run closes and root explicitly confirms FINAL_RUNTIME_READY_FOR_HOLDOUT_REVIEW with matching freeze. No holdout case IDs,questions,answers or per-case verdicts were inspected or assigned here.",
+  "frozenHoldoutMetadataChanged": false,
+  "humanAcceptance": false,
+  "wholeCaseAcceptance": false,
+  "limitations": [
+    "Source contract review only,no Java/build/provider/API call by reviewer.",
+    "Parent-reported39holdout mismatch count is not independently verified here.",
+    "This supports a source-corrected contract verdict,not a blanketholdout or assistant-quality pass."
+  ]
+}

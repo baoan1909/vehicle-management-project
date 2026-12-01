@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-11-29T03:00:07.860Z",
+  "kind": "OFFLINE_INTEGRITY_NOT_SEMANTIC_ACCEPTANCE",
+  "tests": 17,
+  "failures": 0,
+  "commands": [
+    {
+      "command": "node --test scripts/test-sync-ai-knowledge.mjs",
+      "tests": 9
+    },
+    {
+      "command": "node --test scripts/ai-knowledge/validate-batch05.test.mjs",
+      "tests": 3
+    },
+    {
+      "command": "node --test scripts/ai-knowledge/knowledge-evaluation.test.mjs",
+      "tests": 5
+    }
+  ]
+}

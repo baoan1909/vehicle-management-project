@@ -1,0 +1,66 @@
+{
+  "recordedAt": "2026-11-29",
+  "removed": [
+    {
+      "file": "target/batch06-authoring/build-device-shift-assets.mjs",
+      "bytes": 43641,
+      "sha256": "1496e8095440b8a7652fec36ff86df7352a55154194e011c5077988624186f9f",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/fee-wallet-builder.cjs",
+      "bytes": 42791,
+      "sha256": "f68a0245684766771a9da2a935cc96792d7a6da4fd52b0be087be8c753177009",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/device-shift-questions.jsonl",
+      "bytes": 405942,
+      "sha256": "771cf387fa82e10df50f19c174b370fe56955e3417890265e6638cf6a8c79d0c",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/device-shift-scenarios.json",
+      "bytes": 42420,
+      "sha256": "1e925c01ccc44448f8b960252efb02d9880982e91a21c5222542aa10be77d9a5",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/device-shift-code-analysis.md",
+      "bytes": 19210,
+      "sha256": "f67c45d88d186ca0249190b515677d505c077aa2ad328311b9809753a52fff22",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/fee-wallet-questions.jsonl",
+      "bytes": 560711,
+      "sha256": "b59449a894111ff36645f4fef430cf7fd7476c9e2be5eed6ba5aae46ac5aadcd",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/fee-wallet-scenarios.json",
+      "bytes": 33744,
+      "sha256": "2ee93d11d63bf6747d9625c3224215949f211819fb824b8f255ea6a58cd5ac29",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    },
+    {
+      "file": "target/batch06-authoring/code-analysis-fee-wallet.md",
+      "bytes": 12401,
+      "sha256": "b760637e2196015109757cc79b341ed3369320b80d8cff85c385d115049f0350",
+      "reason": "Merged into canonical batch6 documents, scenarios, questions and code analysis; one-use builder/staging only"
+    }
+  ],
+  "retained": [
+    "target/ai-knowledge-live: raw transcripts/errors/checkpoints and logs until grading is complete",
+    "target/ai-knowledge-live-vector-cache: Google provenance vectors for continuation, ignored by Git",
+    "target/batch06-work/approved-registry.json: verified historical approval input, no keys"
+  ],
+  "excluded": [
+    ".env",
+    "old evidence",
+    "migration",
+    "dependency",
+    "other team files",
+    "Git history"
+  ]
+}

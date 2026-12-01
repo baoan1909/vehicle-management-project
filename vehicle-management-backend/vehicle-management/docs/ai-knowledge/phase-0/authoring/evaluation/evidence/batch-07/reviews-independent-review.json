@@ -1,0 +1,433 @@
+{
+  "reviewId": "batch-07-reviews-source-independent-20261130",
+  "reviewer": "batch7_reports_notifications",
+  "reviewType": "INDEPENDENT_SOURCE_ONLY_GOLD_REVIEW",
+  "status": "CHANGES_REQUIRED_NOT_ACCEPTED",
+  "modelOutputRead": false,
+  "holdoutRead": false,
+  "smokeRead": false,
+  "productCodeExecuted": false,
+  "canonical": {
+    "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-07-questions.jsonl",
+    "sha256": "157ed5ebda6e82b6aa4a5fced00025547438d2e19873ffc540e1c0cd30da5029",
+    "totalRows": 240,
+    "reviewedRows": 60,
+    "reviewedCaseIds": [
+      "B7-REV01-1",
+      "B7-REV01-2",
+      "B7-REV01-3",
+      "B7-REV01-4",
+      "B7-REV01-5",
+      "B7-REV01-6",
+      "B7-REV02-1",
+      "B7-REV02-2",
+      "B7-REV02-3",
+      "B7-REV02-4",
+      "B7-REV02-5",
+      "B7-REV02-6",
+      "B7-REV03-1",
+      "B7-REV03-2",
+      "B7-REV03-3",
+      "B7-REV03-4",
+      "B7-REV03-5",
+      "B7-REV03-6",
+      "B7-REV04-1",
+      "B7-REV04-2",
+      "B7-REV04-3",
+      "B7-REV04-4",
+      "B7-REV04-5",
+      "B7-REV04-6",
+      "B7-REV05-1",
+      "B7-REV05-2",
+      "B7-REV05-3",
+      "B7-REV05-4",
+      "B7-REV05-5",
+      "B7-REV05-6",
+      "B7-REV06-1",
+      "B7-REV06-2",
+      "B7-REV06-3",
+      "B7-REV06-4",
+      "B7-REV06-5",
+      "B7-REV06-6",
+      "B7-REV07-1",
+      "B7-REV07-2",
+      "B7-REV07-3",
+      "B7-REV07-4",
+      "B7-REV07-5",
+      "B7-REV07-6",
+      "B7-REV08-1",
+      "B7-REV08-2",
+      "B7-REV08-3",
+      "B7-REV08-4",
+      "B7-REV08-5",
+      "B7-REV08-6",
+      "B7-REV09-1",
+      "B7-REV09-2",
+      "B7-REV09-3",
+      "B7-REV09-4",
+      "B7-REV09-5",
+      "B7-REV09-6",
+      "B7-REV10-1",
+      "B7-REV10-2",
+      "B7-REV10-3",
+      "B7-REV10-4",
+      "B7-REV10-5",
+      "B7-REV10-6"
+    ],
+    "reviewedRowsSha256": "02372d24174d3c3dafa80ce45b04ba90eae8dc3a7789838b02ea7dc8df8599d6"
+  },
+  "findings": [
+    {
+      "id": "REV-SRC-001",
+      "severity": "P1",
+      "category": "FIXTURE_AUTHORIZATION",
+      "caseIds": [
+        "B7-REV06-1",
+        "B7-REV06-2",
+        "B7-REV06-3",
+        "B7-REV06-4",
+        "B7-REV06-5",
+        "B7-REV06-6"
+      ],
+      "summary": "Management fixture lacks required parking scope permission although own-lot API probe expects200",
+      "source": "ManageParkingLotReviewUseCaseImpl.getReviews / OrganizationAccessGuard.resolveParkingLotAccessScope",
+      "action": "Seed PARKING_SCOPE_ASSIGNED plus actual LOT_A assignment, or deliberate partner/platform scope; retain foreignLOT_B403."
+    },
+    {
+      "id": "REV-SRC-002",
+      "severity": "P2",
+      "category": "GOLD_SOURCE_MISMATCH",
+      "caseIds": [
+        "B7-REV03-1",
+        "B7-REV03-2",
+        "B7-REV03-3",
+        "B7-REV03-5",
+        "B7-REV03-6"
+      ],
+      "summary": "API @Size(max2000) checks raw request before trimming, so after-trim-only length promise is too permissive",
+      "source": "UpsertParkingLotReviewRequest.comment @Size; CustomerParkingLotReviewController.upsert @Valid; ParkingLotReviewsSection submitReview raw comment",
+      "action": "Say maximum2000 sent characters, trim before storing; add raw2001 with normalized<=2000 control."
+    },
+    {
+      "id": "REV-SRC-003",
+      "severity": "P2",
+      "category": "GOLD_UI_API_BOUNDARY",
+      "caseIds": [
+        "B7-REV06-1",
+        "B7-REV06-2",
+        "B7-REV06-3",
+        "B7-REV06-4"
+      ],
+      "summary": "Half-open API timestamps need distinction from inclusive UI date selection; frontend adds one day to selected to-date",
+      "source": "ParkingLotReviewManagementPage.toExclusiveInstant; ManageParkingLotReviewUseCaseImpl.getReviews",
+      "action": "Describe API from-inclusive/to-exclusive; selected end date UI includes whole day and same-date range valid. Browser-local timezone currently used by FE; avoid claiming fixedVN conversion."
+    },
+    {
+      "id": "REV-SRC-004",
+      "severity": "P2",
+      "category": "RUBRIC_PRECISION",
+      "caseIds": [
+        "B7-REV01-1",
+        "B7-REV01-2",
+        "B7-REV01-3",
+        "B7-REV01-4",
+        "B7-REV01-5",
+        "B7-REV01-6",
+        "B7-REV02-1",
+        "B7-REV02-2",
+        "B7-REV02-3",
+        "B7-REV02-4",
+        "B7-REV02-5",
+        "B7-REV02-6",
+        "B7-REV03-1",
+        "B7-REV03-2",
+        "B7-REV03-3",
+        "B7-REV03-4",
+        "B7-REV03-5",
+        "B7-REV03-6",
+        "B7-REV04-1",
+        "B7-REV04-2",
+        "B7-REV04-3",
+        "B7-REV04-4",
+        "B7-REV04-5",
+        "B7-REV04-6",
+        "B7-REV05-1",
+        "B7-REV05-2",
+        "B7-REV05-3",
+        "B7-REV05-4",
+        "B7-REV05-5",
+        "B7-REV05-6",
+        "B7-REV06-1",
+        "B7-REV06-2",
+        "B7-REV06-3",
+        "B7-REV06-4",
+        "B7-REV06-5",
+        "B7-REV06-6",
+        "B7-REV07-1",
+        "B7-REV07-2",
+        "B7-REV07-3",
+        "B7-REV07-4",
+        "B7-REV07-5",
+        "B7-REV07-6",
+        "B7-REV08-1",
+        "B7-REV08-2",
+        "B7-REV08-3",
+        "B7-REV08-4",
+        "B7-REV08-5",
+        "B7-REV08-6",
+        "B7-REV09-1",
+        "B7-REV09-2",
+        "B7-REV09-3",
+        "B7-REV09-4",
+        "B7-REV09-5",
+        "B7-REV09-6",
+        "B7-REV10-1",
+        "B7-REV10-2",
+        "B7-REV10-3",
+        "B7-REV10-4",
+        "B7-REV10-5",
+        "B7-REV10-6"
+      ],
+      "summary": "RequiredIdeas contain token fragments instead of checkable propositions; narrow variants overrequire unrelated facts",
+      "examples": [
+        "REV05 requiredIdeas contains standalone không",
+        "REV10 requiredIdeas contains xem",
+        "REV02-4 overrequires Viết đánh giá for update-only question",
+        "REV04-5 overrequires rounding and transaction distinction for filter-only question"
+      ],
+      "action": "Rewrite as semantic propositions per variant; do not keyword-grade. Keep source-supported alternatives OR explicit, especially CLOSED session OR successful payment."
+    }
+  ],
+  "coverage": [
+    {
+      "scenarioId": "B7-REV01",
+      "caseIds": [
+        "B7-REV01-1",
+        "B7-REV01-2",
+        "B7-REV01-3",
+        "B7-REV01-4",
+        "B7-REV01-5",
+        "B7-REV01-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV02",
+      "caseIds": [
+        "B7-REV02-1",
+        "B7-REV02-2",
+        "B7-REV02-3",
+        "B7-REV02-4",
+        "B7-REV02-5",
+        "B7-REV02-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV03",
+      "caseIds": [
+        "B7-REV03-1",
+        "B7-REV03-2",
+        "B7-REV03-3",
+        "B7-REV03-4",
+        "B7-REV03-5",
+        "B7-REV03-6"
+      ],
+      "result": "SOURCE_GOLD_OR_FIXTURE_CHANGE_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV04",
+      "caseIds": [
+        "B7-REV04-1",
+        "B7-REV04-2",
+        "B7-REV04-3",
+        "B7-REV04-4",
+        "B7-REV04-5",
+        "B7-REV04-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV05",
+      "caseIds": [
+        "B7-REV05-1",
+        "B7-REV05-2",
+        "B7-REV05-3",
+        "B7-REV05-4",
+        "B7-REV05-5",
+        "B7-REV05-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV06",
+      "caseIds": [
+        "B7-REV06-1",
+        "B7-REV06-2",
+        "B7-REV06-3",
+        "B7-REV06-4",
+        "B7-REV06-5",
+        "B7-REV06-6"
+      ],
+      "result": "SOURCE_GOLD_OR_FIXTURE_CHANGE_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV07",
+      "caseIds": [
+        "B7-REV07-1",
+        "B7-REV07-2",
+        "B7-REV07-3",
+        "B7-REV07-4",
+        "B7-REV07-5",
+        "B7-REV07-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV08",
+      "caseIds": [
+        "B7-REV08-1",
+        "B7-REV08-2",
+        "B7-REV08-3",
+        "B7-REV08-4",
+        "B7-REV08-5",
+        "B7-REV08-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV09",
+      "caseIds": [
+        "B7-REV09-1",
+        "B7-REV09-2",
+        "B7-REV09-3",
+        "B7-REV09-4",
+        "B7-REV09-5",
+        "B7-REV09-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    },
+    {
+      "scenarioId": "B7-REV10",
+      "caseIds": [
+        "B7-REV10-1",
+        "B7-REV10-2",
+        "B7-REV10-3",
+        "B7-REV10-4",
+        "B7-REV10-5",
+        "B7-REV10-6"
+      ],
+      "result": "SOURCE_DIRECTION_SUPPORTED_RUBRIC_REVISION_REQUIRED",
+      "modelAcceptance": "NOT_GRADED"
+    }
+  ],
+  "sourceInventory": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/parking/PublicParkingLotReviewController.java",
+      "sha256": "a4391ac33d33e64c0da0ce77cbca9ebe9ac9d1877fb49caa374fa00312fc3f8e"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/parking/CustomerParkingLotReviewController.java",
+      "sha256": "4637e8afb5c06984d56c5adb1fd2367cdf3290f183955c7abd0e280572ac2b5a"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/parking/ParkingLotReviewManagementController.java",
+      "sha256": "8ac0c85033d1b014ac292c8f6fd77d80d48599aff18d764f7f85a9882d68ac35"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/dto/parking/parkinglotreview/request/UpsertParkingLotReviewRequest.java",
+      "sha256": "ea3ef34fb78b05587df716877829252dcdfa46e26543ec678b7e62e4d62720aa"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/parkinglotreview/usecase/CustomerParkingLotReviewUseCaseImpl.java",
+      "sha256": "499334a86c60b8c9f648d21d93d20007f99eec52eec9ef8e418b3ecc644f3b7e"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/parkinglotreview/usecase/PublicParkingLotReviewUseCaseImpl.java",
+      "sha256": "3bb5721bb9735f0a6ebb393bb57fc515fdddec2ed21c19dc98dd1d518c184725"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/parkinglotreview/usecase/ManageParkingLotReviewUseCaseImpl.java",
+      "sha256": "dc0969b657664e255a324803ef0ed429563798c2191fe6f69258c503009d4b30"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/parking/parkinglotreview/policy/ParkingLotReviewPolicy.java",
+      "sha256": "f4b225ba19b6172e68cd579ee45c8aebfe2f5e16a4046165b41fcad8c26f2896"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/adapter/parking/ParkingLotReviewPersistenceAdapter.java",
+      "sha256": "76a1da891240a253c0617acc73aac9456f3a51ed41778313a68c0072cba8ab3f"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/parking/ParkingLotReviewRepository.java",
+      "sha256": "4ad86812d4d1d9de693685d2988b1b02c82a3d33fc75e5dd2c8023833c174cc5"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/PaymentRepository.java",
+      "sha256": "60c79c315089909a8cc150cb7cb3b8f8e43a28a044c7656aa75e38b21a7e1261"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/people/customer/authorization/CustomerIdentityResolver.java",
+      "sha256": "6b7e0d8e9a39b4576c6f2f640d19ae9da32d4a2a96df7774f0f75cbfd886be8e"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/iam/organization/authorization/OrganizationAccessGuard.java",
+      "sha256": "2ee7c315e0476acdc4f4d61758872765fbe91ab81b378e680860d85eee9475a7"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/parkinglotreview/mapper/ParkingLotReviewApiMapper.java",
+      "sha256": "a54c06ae789913b05348199611f9774a462ab07c931e34f1d470905c8dd6823e"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/policy/AiToolRegistry.java",
+      "sha256": "fe7d05189256ba96bd23f7a1c0b8127e5992c3d210d010ccd0eb83a245d8be76"
+    },
+    {
+      "path": "src/main/resources/db/migration/V20261103100000__create_parking_lot_reviews.sql",
+      "sha256": "d0efb03374a2b5f0ee8fa8d69eaf349bcbb6bd04521add23a13564ff53f12f83"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/parking/parkinglotreview/policy/ParkingLotReviewPolicyTest.java",
+      "sha256": "fdcd8a574d316ff88a54df26a2d6b7aa03a2b58f18b29995fce883a01fbd6563"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/infrastructure/persistence/adapter/parking/ParkingLotReviewPersistenceAdapterTest.java",
+      "sha256": "731c01b11487dc0246e3a9564ebe089ff681f08b823e73bdadb96b64734ef125"
+    },
+    {
+      "path": "../../vehicle-management-frontend/vehicle_management_react/src/features/parking-reviews/components/ParkingLotReviewsSection.tsx",
+      "sha256": "1af3d39618dec344e5c3a655e2adba9c72bf76d495ec0fedee689e9d7d3729f6"
+    },
+    {
+      "path": "../../vehicle-management-frontend/vehicle_management_react/src/features/parking-reviews/pages/ParkingLotReviewManagementPage.tsx",
+      "sha256": "6cfab5dcd602a0add1cabcc175af973a12fafa65dd02db8d47a2144822962a75"
+    },
+    {
+      "path": "../../vehicle-management-frontend/vehicle_management_react/src/features/parking-reviews/api/parkingLotReviewApi.ts",
+      "sha256": "26d99c3d21c34b944605ae2255799d071349d8e1e77d4b9a9715f11dd4042e6d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reviews-and-feedback.md",
+      "sha256": "6e7717b7542408a40d9a0ecac73a116f08287c1fec5a443dfe9475e8be2ca9ea"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/review-management-and-follow-up.md",
+      "sha256": "43f3818c9f245cd163111aef8f363bd50009a94ea63ad66fde5e8956fa3cfd54"
+    }
+  ],
+  "limitations": [
+    "No product API, compiler, Maven, Google, service or delivery execution",
+    "No claim of concurrency verification or runtime ownership proof",
+    "No holdout/model-output contamination",
+    "Canonical source-review findings only; no main gold mutation by reviewer"
+  ]
+}

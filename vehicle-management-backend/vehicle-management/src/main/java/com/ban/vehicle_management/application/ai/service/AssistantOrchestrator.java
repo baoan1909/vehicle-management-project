@@ -363,7 +363,7 @@ public class AssistantOrchestrator implements AutoCloseable {
         switch (resolved.decision().intent()) {
             case CLARIFICATION -> {
                 transactionTemplate.executeWithoutResult(status -> {
-                    saveAssistantMessage(context.conversation(), job, AssistantQuestionResolver.CLARIFICATION_TEXT);
+                    saveAssistantMessage(context.conversation(), job, AssistantQuestionResolver.clarificationText(resolved.query()));
                     completeJob(job);
                 });
             }
@@ -394,7 +394,9 @@ public class AssistantOrchestrator implements AutoCloseable {
             }
             case STATIC_KNOWLEDGE -> processStaticKnowledge(context, job, resolved.query());
             case PERSONAL_DATA, WRITE_ACTION -> {
-                String unsupported = unsupportedBusinessRequest(resolved.decision().intent(), redactedInput);
+                // Resolution can add only a bounded public topic. Use it to explain
+                // unavailable capabilities; executable tool arguments still use the input.
+                String unsupported = unsupportedBusinessRequest(resolved.decision().intent(), resolved.query());
                 if (unsupported != null) {
                     transactionTemplate.executeWithoutResult(status -> {
                         saveAssistantMessage(context.conversation(), job, unsupported);

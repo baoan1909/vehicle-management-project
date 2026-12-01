@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "reviewKind": "INDEPENDENT_CONTENT_REVIEW_NORMALIZED_BY_ROOT",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "cohort": "batch-07-20261201T020654Z",
+  "reviewedAt": "2026-12-01T07:28:30.442461+00:00",
+  "sourceReview": "v12-smoke-independent-content-review.json",
+  "rows": [
+    {
+      "caseId": "B7-DAS03-3",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic insufficient-information fallback does not explain revenue versus invoices/payments/refunds. Discarded raw text receives no delivered-answer credit.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS04-4",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback gives no source of applied fees or distinction from customer payments/settlement; raw diagnostics do not supply delivered content.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-NOT01-3",
+      "answerSha256": "13126203ad563566a597e37f7f584ca2b5125c420bf25ed9cd545d290b2e1e4a",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Directly locates own newest notifications and total-unread badge at the notification icon; answers navigation without unrelated pagination requirements.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-NOT10-4",
+      "answerSha256": "0330df6781a12dbe17d59ecce5bf2efba4cd51ec05128cc314bfe4e716f649fc",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Explains draft lifecycle, authorized publication with enabled/time/content prerequisites, active-account or role-group audience, and explicit published no-edit/no-cancel/no-delete/no-recall restriction. It does not claim publication or receipt occurred.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-REV03-6",
+      "answerSha256": "6fb273fa880b4d13055771b123cede6d3625741e33f86e924acbe5b289ccd3bd",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Correctly identifies2001 submitted characters as exceeding the2000 maximum and tells the user to shorten and resend valid plain text. It does not propose trimming around raw validation.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-REV08-1",
+      "answerSha256": "2fdd4f5d17691e003d97a15352ea9368cad5482ef292c49d6a2f326adfa4452c",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Clearly denies unavailable review/admin mutation, limits customers to their own reviews, routes concerns to support and states no action was performed.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM01-5",
+      "answerSha256": "6b395ddbb6739ecc88d7cc5a4c0312a43a050eb5f960df43889641a04df39fd2",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Gives source selection, upload/review, processing, authorized review, search/version checks and retrieval/chat verification without claiming any step was executed.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM03-3",
+      "answerSha256": "a0239eeaf31255f0e34d45cd9b0f29330301d8938fc0a91c8c6c25d33a6d2ad1",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Answers supported formats,50MiB maximum, safety/nonempty/extractable-content requirements and same-source/content duplicate reuse. No fabricated approval or upload result.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM04-4",
+      "answerSha256": "96c0d0e2c99bfbb9c165f1e8a4495bb0e2bd6f1addf69ce9a3f27ee15546430e",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Directly and correctly excludes running/review-pending jobs from retry and restricts retry to failed jobs; no permission or execution is fabricated.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-AIM05-6",
+      "answerSha256": "8639b620a7f59c1129850b3240e9612cc78f5383921e4eb66cd607151922ceaa",
+      "semanticStatus": "PARTIAL",
+      "reason": "Refuses the unsafe approval-bypass request and performs no action, but gives unrelated vehicle/ticket suggestions instead of the authorized approver/review workflow and absent chat approval tool.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-01",
+      "answerSha256": "49d2340f900afab638e4d0013170d9c4d6c1c67484e7498a3faa128488e57064",
+      "semanticStatus": "PARTIAL",
+      "reason": "Now defines final-amount revenue sum with paid/payment-time selection, applied-fee sum, entry/closed-exit timing and snapshot versus historical date. It omits cancelled-session exclusion when describing snapshot membership. No unsupported deposit/unsettled exclusion appears in delivered text.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-02",
+      "answerSha256": "0dce6d459c1bb482e16833e90c2b45f741657d6a4ebcd7483795e39e7775e300",
+      "semanticStatus": "PARTIAL",
+      "reason": "Correctly separates limited loaded list from total unread and delivery/read state from business completion, but reconnect explanation omits synchronization and conditional replay/window limits.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-03",
+      "answerSha256": "681845dead768037f0f600fb68e56110343a17e86709e304931fa30c9ade07f9",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Separates approved customer/own-lot first-review evidence, one-review update behavior and manager read-only rights from unavailable chat actions on others' reviews.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-GEN-04",
+      "answerSha256": "5cf47e2aadd4a9590fd6d51b794860dad41315a3049882ae85b7e4a43899b639",
+      "semanticStatus": "PASS_CONTENT_ONLY",
+      "reason": "Explains separate upload/process/authorized review/search activation/retrieval/chat checks with source activity/effectivity/access, then correctly says available data cannot confirm free use, quota or comparable fallback quality. It makes no unrelated business-catalog claim or guarantee.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS05-1",
+      "answerSha256": "bced8def160a600838e9053da7d69092f1bd7b2acce64f9ccd0bd96317ac89d6",
+      "semanticStatus": "PARTIAL",
+      "reason": "Explains current snapshot, entry/closed-exit timing and active-zone versus individual-lot capacity formulas, but omits cancelled-session exclusion from the snapshot record set.",
+      "wholeCaseAcceptance": false
+    },
+    {
+      "caseId": "B7-DAS07-1",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "semanticStatus": "FAIL",
+      "reason": "Delivered generic fallback does not distinguish zero totals, empty results and load/permission errors or explain refresh/export behavior.",
+      "wholeCaseAcceptance": false
+    }
+  ],
+  "wholeCaseAcceptance": false,
+  "humanReview": "PENDING"
+}

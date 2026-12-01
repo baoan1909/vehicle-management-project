@@ -1,0 +1,6 @@
+{
+  "privateArtifactPath": "target/ai-knowledge-evaluation/batch-07/case-results.jsonl",
+  "sha256": "f70ac1bc0b8e6a148eba2b5bfcbd31e2cdb3248fbacdc79c9418258638a5a705",
+  "count": 1892,
+  "contains": "full planned questions, actual answers and per-case fixture/provider evidence; compact repository rows retain IDs and hashes"
+}

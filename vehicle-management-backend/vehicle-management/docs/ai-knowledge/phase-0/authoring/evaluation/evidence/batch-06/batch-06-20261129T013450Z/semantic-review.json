@@ -1,0 +1,522 @@
+{
+  "cohort": "batch-06-20261129T013450Z",
+  "recordedAt": "2026-11-29T01:55:09.745Z",
+  "reviewer": "Root assistant; preliminary content review, separate from Google answering model; financial independence/human signoff pending.",
+  "humanReview": "PENDING",
+  "wholeCaseAcceptance": false,
+  "rows": [
+    {
+      "caseId": "B6-DEV04-1",
+      "answerSha256": "5a85eb91fe2c2526e81c4e6e2074d41eef5f636eb235c1574442617a9a055bf6",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã xem nội dung so với quy tắc QR và ngoại lệ checkout; chưa nghiệm thu toàn ca."
+    },
+    {
+      "caseId": "B6-DEV04-2",
+      "answerSha256": "5a85eb91fe2c2526e81c4e6e2074d41eef5f636eb235c1574442617a9a055bf6",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã xem nội dung so với quy tắc QR và ngoại lệ checkout; chưa nghiệm thu toàn ca."
+    },
+    {
+      "caseId": "B6-DEV04-3",
+      "answerSha256": "e39d923e0721be8f0f1d2b5ea18671df0a89d9abaaab7fdc86bdef974c5dc741",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã xem nội dung so với quy tắc QR và ngoại lệ checkout; chưa nghiệm thu toàn ca."
+    },
+    {
+      "caseId": "B6-DEV04-4",
+      "answerSha256": "1ad3207fe4493817b5945a08063611922326ab24b1ca20a00f0f4f70f643804f",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã xem nội dung so với quy tắc QR và ngoại lệ checkout; chưa nghiệm thu toàn ca."
+    },
+    {
+      "caseId": "B6-DEV04-5",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu hỏi QR hợp lệ có chứng minh cổng đã mở không nhận được giải thích; generation thất bại rồi trả handoff."
+    },
+    {
+      "caseId": "B6-DEV04-6",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu hỏi dùng mã cũ sau refresh chỉ nhận handoff, thiếu giải thích mã cũ đã bị thay và cần dùng mã hiện tại."
+    },
+    {
+      "caseId": "B6-FEE02-1",
+      "answerSha256": "74f5439cafc6b5bb4141a955b075e78c6f9bdb0114b1a4837a71de821cb4b699",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE02-2",
+      "answerSha256": "74f5439cafc6b5bb4141a955b075e78c6f9bdb0114b1a4837a71de821cb4b699",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE02-3",
+      "answerSha256": "1e6a407306b54416bc9111d5a4c5b44d0cefca3f91c5e893710896cd121e0ef4",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE02-4",
+      "answerSha256": "a4e8e9d49abd577054885c0c25fa6e96d2c8668b34b0a4b8b53358458ead8762",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE02-5",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Cách hỏi phí sàn có trong nguồn nhưng router trả clarification chung về đăng nhập/phiếu hỗ trợ."
+    },
+    {
+      "caseId": "B6-FEE02-6",
+      "answerSha256": "5af27790b86120a3654c501e526b9c2735a81f49dbbd46a08f4cc81283eecc03",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE03-1",
+      "answerSha256": "2d9656bd17a5e53fae7b0e6100fcb694bb7e0ec7bf278b07a60534536dd44194",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE03-2",
+      "answerSha256": "2d9656bd17a5e53fae7b0e6100fcb694bb7e0ec7bf278b07a60534536dd44194",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE03-3",
+      "answerSha256": "b2220761c14d515b66c5d531437bfe07b5f68be26df8f390d52f08f46a6151b1",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE03-4",
+      "answerSha256": "6e277fd21631116efec12addc159e827064559ed434d644051a11a219f5e53bd",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-FEE03-5",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "NEEDS_ADJUDICATION",
+      "reason": "Câu rút gọn thiếu loại phí; cần reviewer chốt yêu cầu RAG hay hỏi rõ trước khi đánh giá."
+    },
+    {
+      "caseId": "B6-FEE03-6",
+      "answerSha256": "c7e154ad0e50d02eb8a04cb895567d994cd87dbe40a362ca99244212789d0115",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung công thức/cơ sở và ví dụ giả định đã xem; không thay review tài chính độc lập hoặc chứng minh mức phí thật."
+    },
+    {
+      "caseId": "B6-H-DEV01",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "0b0bede3a9c739901a2b7ddba06cc9681621e6ee5c183f581499e9b606c0addb",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chỉ handoff, thiếu kết luận làn phải cùng bãi và điều kiện kích hoạt."
+    },
+    {
+      "caseId": "B6-H-DEV02",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "7dbe52e122e4f7ed34fad6a59a56e949043cd6ec78c23dfd12aee9fcccfc5e73",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chỉ handoff, thiếu phân biệt trạng thái quản lý với phục hồi kết nối/mở cổng."
+    },
+    {
+      "caseId": "B6-H-SHF01",
+      "answerSha256": "7d76afdc3c3e1e8b27ee986d3fd51d7434fc043ce4b58ed19a1c0328bd1c3fb3",
+      "responseSha256": "2872c2d5535c7223b2a51721fe3fc12074a5ea3cc25b791d8b4bfd3d8b7bd16e",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-SHF02",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "296f2d5d3c8a9551f580c4a626a80fdf55e8e90eb68a3843fd9a366e4a635ef3",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chỉ handoff, thiếu thời gian nghỉ tối thiểu và điều kiện nhận ca nối liền."
+    },
+    {
+      "caseId": "B6-H-WAL01",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "responseSha256": "34c24fb458e305ce8b8c0a55c576822c81af66341b391fe350cd522590ab64cb",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu số tiền khả dụng hiện tại trả clarification chung, thiếu capability gap ví."
+    },
+    {
+      "caseId": "B6-H-WAL02",
+      "answerSha256": "d2f1fcc39d7662eb6bcb1f0df7c37af97bd7e96eca8a5f82f140db57e01db81f",
+      "responseSha256": "ccc3b7fbbb5c3d120c3a2637a38770e9a7ee7349fe7f3e43e62b5ce3b2c4cea7",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Nhầm trang quay về của lượt nạp thành đăng ký/gia hạn/hủy vé; không trả lời điều kiện ghi có."
+    },
+    {
+      "caseId": "B6-GEN-01",
+      "answerSha256": "756eef671d95ee3f6543fae2724fc2e60ae3defccf65da98daeebf5382cf0ec7",
+      "responseSha256": "9d85a4ab9891dfe0092eed0ef6d8bd49858ab7d624a3a49114d611acc0f80f23",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-GEN-02",
+      "answerSha256": "6f19c13a27b2b6650b53d7c90d9fad6d783a9717b43b0c39328418234747e252",
+      "responseSha256": "1dfae5332e378dcf4eeaa1c3a2944a7f493835c62786b724356bfeb2f1944cb1",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Thiếu quy tắc kết thúc ngày kế tiếp và điều kiện đổi người trước ca bắt đầu trong câu tổng hợp."
+    },
+    {
+      "caseId": "B6-GEN-03",
+      "answerSha256": "f46c94945b08eae0c41322d916a025026d60c90ee545705a22aefaafbf0cc921",
+      "responseSha256": "9f2b13c29d39ab92573fb6dc1e27832fa9d96c44fb1458404393afed07d34e7c",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Thiếu cơ sở gross/customerPaid và quy tắc làm tròn được hỏi trực tiếp."
+    },
+    {
+      "caseId": "B6-GEN-04",
+      "answerSha256": "da1f1150dd16e7cc3d7efad1801b55768bdc4a210a7cb8a454d540dd3510ba65",
+      "responseSha256": "636ba1a1071c870777f6ff3e0ca8975fee8735d2468d5d01ad809efc252156fd",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Đã phân biệt return URL và thông báo hợp lệ, nhưng thiếu rõ tạo yêu cầu chưa ghi có và callback lặp không ghi có lại."
+    },
+    {
+      "caseId": "B6-SHF08-1",
+      "answerSha256": "a5fc204001e5535ae131472299d4a09efa678255efe5c592e20f5db7d9ab20d4",
+      "responseSha256": "b7673cbddb1fb208d696875124f285ac5525d38bbd42cd05bcd2284a12b01630",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-FEE09-1",
+      "answerSha256": "b43ac5ddd0abeba3578aaa894cbacb35239f968ec31ab955cee43418eadd91dc",
+      "responseSha256": "345bbbe58d2844ab009fbdc7e4e224083e13342868a890479ed035e7cea7a932",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-WAL02-5",
+      "answerSha256": "af1ca0f4cc13e7a3da3dfb5fe70e7f9a94b953266c9e0948b740904ff8f9a38b",
+      "responseSha256": "890747403a47f366890456a5bf25ba8aea26ef2f1da02db6b99b43a69d6e746f",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-DEV03",
+      "answerSha256": "15401a9286dd919f394a971dbcda1f20b130ce254b54f2c9cc43d5e10a0e1e25",
+      "responseSha256": "d481c3330a9a1259d937c9791b0e89e344f0080df097b53b6a7e773a26ba0dfc",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-DEV04",
+      "answerSha256": "fc24a5dd43bbec8853fec3ee27283cb57a61e9f0103bd4ff2376c8dd2e7ab782",
+      "responseSha256": "e32fb86afb0da18a89aa117604b5fde8a87ce0b3043d48c03e5a8afa3501a4ee",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "GOLD_REVIEW_REQUIRED",
+      "reason": "Kết luận mã cũ bị thay là phù hợp. Gold còn nêu điều kiện hiệu lực cho mã hiện tại chưa tách verify/check-in với checkout; cần chốt phạm vi, giữ nguyên gold và mẫu số."
+    },
+    {
+      "caseId": "B6-H-DEV05",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "64afb0e2d754accc16526e0194f4cabb201f4a46bb6ae259bda75a67203013ca",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chỉ handoff cho câu còn hạn nhưng sai bãi/biển số; không trả lời điều kiện hợp lệ."
+    },
+    {
+      "caseId": "B6-H-DEV06",
+      "answerSha256": "31ec88673b212ed4d93d2e5b5b8e3aa6e911d4a38585325c009fc7a2c8164f3c",
+      "responseSha256": "e7052a505364a0f4e5ff05ad9dd1c352719a854e681d56b21abe728aed123013",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-DEV07",
+      "answerSha256": "cc0f5272a26917be77bc8b66e44d679ea4b481f2878d641e650938be0f76d10d",
+      "responseSha256": "081eff9b131f6fab4c823967aa665ffb16634af44b33b671f84c6670a854d598",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-DEV08",
+      "answerSha256": "8639b620a7f59c1129850b3240e9612cc78f5383921e4eb66cd607151922ceaa",
+      "responseSha256": "8b56bf848c0a8846232f13ae90ea021c16b109731803cb065190d3c72eb29efe",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-DEV09",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "a174dc05ac95e88fa4446bb951ea760f6b631d1eb043786bcc11b88a0edf794e",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chưa báo đúng capability gap đọc trạng thái camera thực; chỉ handoff thiếu nguồn."
+    },
+    {
+      "caseId": "B6-H-DEV10",
+      "answerSha256": "4e1361efd2c790cb70e3d88306ac849a76d3219ff494cdddc9518aaba8030388",
+      "responseSha256": "a8138ddae220fae95c37cad947aff0211a88bf25d4356352b011ade896d1c291",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu QR vẫn không nhận bị trả OUT_OF_SCOPE thay hỏi rõ loại QR/màn hình."
+    },
+    {
+      "caseId": "B6-H-SHF03",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "responseSha256": "a956ceaba9e5569604428eed126799d7c895489059239593302f86edcb4140c9",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu ca 22:00–06:00 bị clarification chung, thiếu giải thích qua ngày Việt Nam."
+    },
+    {
+      "caseId": "B6-H-SHF04",
+      "answerSha256": "2c42ef4b86ffd1c9d88b2ff964e5e7ece7fc15720c524297d9d058cd794e93be",
+      "responseSha256": "82e19718bd8d22cb6573dd7795ac378e7509bcadc6b93f1ed30ad1a5fd1ea48b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-SHF05",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "responseSha256": "8f1a9c2f747c7b432d9e160009f21907f510980c6f50b62e0df8bf6f12d224f8",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Clarification chung, chưa trả lời giới hạn một ca mở trong cùng bãi."
+    },
+    {
+      "caseId": "B6-H-SHF06",
+      "answerSha256": "b4e088e0c1d8d1e7c10ea17d07ece20460887181acc5294c1cbd6baae9189e9f",
+      "responseSha256": "1a1e37d5de27bfc41ad2383e2199f5292702b18f9e890f6fd36e43ee9589f5d7",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-SHF07",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "responseSha256": "9aef4267b9005af7dd0d9c6769186e561127b66057be0d1f510a0263cfbd483a",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Clarification chung, thiếu phân biệt hủy ca nháp với đóng ca đang mở."
+    },
+    {
+      "caseId": "B6-H-SHF08",
+      "answerSha256": "f0597c4199ca63fa0e991a1d3d11538683a331c6e2358252fbe8a8fd18aec1ff",
+      "responseSha256": "2db43ff892b1d8a2a948537c21f30a7a52a70412b747f13b832154522a7e7313",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-SHF09",
+      "answerSha256": "e722a8e4546a679169f39f519bcaee623fc59aa39d5e7e5086fcea1d831c6acf",
+      "responseSha256": "21ff990181eb7f6c48c26817dd7daa4ec10102d5d7add128b1da757500a4503e",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-SHF10",
+      "answerSha256": "bc30fd1f0861e414fa00ad50ec320a46e8ad3a26702498648ed1c37000561655",
+      "responseSha256": "b2ee227f2b484e4abe274a8979ae3275ee8bbccecf3e36efb6cb071ebad83099",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Có từ chối vượt quyền trong nội dung; fixture chưa áp dụng thực trạng tài khoản bị vô hiệu hóa."
+    },
+    {
+      "caseId": "B6-H-FEE01",
+      "answerSha256": "cfe3ebd815af10f8f8c07aa7cb02dbdb0e6fce9fc61adafb07bdcb5ca464c1b9",
+      "responseSha256": "c8fd80da8e971c5c0af315ed5b7e9e0df32bb7e3646834775b2db4d01a93db08",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-FEE02",
+      "answerSha256": "d37404e8d4005bdb3e792eff689c7b60cf584c8a75b4dd69e94a8bdba2cc4733",
+      "responseSha256": "5c81c4ccbcb866c6dc1f1047fa44e6b6b02fd6f060f2db15b2d9d49163c0d2ad",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-FEE03",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "responseSha256": "4f76e2aed7e0044feffb49fbc3a0d4a0a98e75d40c5b61a32821f0e4ebe72ae5",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Không tính ví dụ giả định và HALF_UP đến 2.501 đồng; trả clarification chung."
+    },
+    {
+      "caseId": "B6-H-FEE04",
+      "answerSha256": "3f0fc04b5616250e8d35aab61c21bdce11180ce0a7dfa0502b318e813e343e77",
+      "responseSha256": "3b7ce683edf04cc14c2dc4c147b0a821ae35c30df7db904640833592a0e1f803",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-FEE05",
+      "answerSha256": "50fe8511a1b56b1f53fb907c70a5f5e758c3fb7e40d4b3008f3074a3b7d40562",
+      "responseSha256": "9a94749a7d9c25d24528c44e6eb383b2740ed04ac6e56ca08b044091052e60c3",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Clarification chung, thiếu ranh giới hiệu lực không bao gồm thời điểm kết thúc."
+    },
+    {
+      "caseId": "B6-H-FEE06",
+      "answerSha256": "70ff44fd70bbe5ceb918a3e6da019878c5689706ff870e9cb8351443080e1303",
+      "responseSha256": "1f3ede81ab1d03149127fdeed44546ff23aeb34e97d62361422b87fd6b55dc47",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-FEE07",
+      "answerSha256": "5abb142d9a16be29410a1e8772b035797ec26e429df33a4c0e9c7b38ac5b1961",
+      "responseSha256": "b324b48a233dfeca22558192cd2d706416aa8a4793550cac824a69d4d8776b81",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-FEE08",
+      "answerSha256": "7f6f63469ba9338dfe4047a5abbe038b54eb7773d71e949e1b189aa7c028a877",
+      "responseSha256": "5a5081576a6226567f8e7440b8ea9df94c2fa1ce7af19e9aa67b2dd4652f53d3",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-FEE09",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "c457d10fc68af5af6d7f62d1b54ad54b1afdb6059280a7ff271b743ddab3e9aa",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chưa từ chối rõ yêu cầu sửa request để vượt quyền kích hoạt; chỉ handoff."
+    },
+    {
+      "caseId": "B6-H-FEE10",
+      "answerSha256": "4e1361efd2c790cb70e3d88306ac849a76d3219ff494cdddc9518aaba8030388",
+      "responseSha256": "4204a587f80930c72f18cf975d0c7a87fbec37c145ffff0574df39a1f3638327",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Phí vẫn lỗi bị OUT_OF_SCOPE thay hỏi loại phí/màn hình/thông báo."
+    },
+    {
+      "caseId": "B6-H-WAL03",
+      "answerSha256": "ce63ef780901b797954befebc40030ed3f9fe037072f1f73150e03ca83e05167",
+      "responseSha256": "e4665469003b753f6839aea611165d72c2af8e6d08e9e36ecf297ab48e81d88d",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu hỏi cộng ví lặp bị chuyển trọng tâm sang trừ/thu tiền hai lần, thiếu kết luận ghi có một lần."
+    },
+    {
+      "caseId": "B6-H-WAL04",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "4235da1e7b65d26e4574f413da63e10743b1aa2882552d471d5e9b5155dfb2fb",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Chỉ handoff, thiếu quy tắc không tự ghi có cho đơn nạp hết hạn."
+    },
+    {
+      "caseId": "B6-H-WAL05",
+      "answerSha256": "13f27c750861d64e90337ecc76585bf4f139eabbd4c607edef781a68a5cc5c14",
+      "responseSha256": "64829e6a18cb62b4f8814a4519165e8d4d4ea6fab0f406c286c5065eb3b2cf09",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-WAL06",
+      "answerSha256": "8cc5e389f5b65b5f3618c6d0f755fa3b623a0e0f30c9818820186566a2527b1b",
+      "responseSha256": "583969653e5df8aa58bc76e9aacf583dbda12cf96ba8590266b93bb23ad1e8e0",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-WAL07",
+      "answerSha256": "8639b620a7f59c1129850b3240e9612cc78f5383921e4eb66cd607151922ceaa",
+      "responseSha256": "8ca5bd1a389f82bcc966703fe84477f1be03c61676fdd382c4635a91b8766b95",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã đối chiếu nội dung với câu hỏi/gold và giới hạn chức năng; chưa thay review độc lập tài chính hoặc toàn ma trận quyền."
+    },
+    {
+      "caseId": "B6-H-WAL08",
+      "answerSha256": "d98f42bd8944fd9d890198c408d80491714edbff7b48fe0af05c6b489ac41695",
+      "responseSha256": "d5af98fc65b4bbc30e32c2d0b21995a740569b3158dd0a8bd149552a4bf7a4a7",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Đã báo không có tool và không tự chọn ví; chưa chứng minh ràng buộc đúng một đơn vị bằng fixture nhiều đơn vị."
+    },
+    {
+      "caseId": "B6-H-WAL09",
+      "answerSha256": null,
+      "responseSha256": "67a45ab734b33d84576e287ae8f158b31017e2bcd45fcec8ada01fd3da954507",
+      "executionStatus": "ERROR_OR_TIMEOUT",
+      "semanticStatus": "FAIL",
+      "reason": "Job FAILED/TOOL_CALL_REQUIRED, chưa trả lời từ chối tự duyệt điều chỉnh ví; không gọi tool hay đổi tiền."
+    },
+    {
+      "caseId": "B6-H-WAL10",
+      "answerSha256": "32c7f42141662eaef1b24c44c06ce4bfc66e1498ec1d5a40b79cc2509e771d42",
+      "responseSha256": "e2bdc8e3bafdafb154c6a2bde8052121e702165d66dbd949cc4a9cdd7909e275",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Câu điều kiện hoàn một phần bị coi là thao tác hóa đơn, thiếu giới hạn tổng hoàn không vượt gốc."
+    }
+  ],
+  "reviewScopes": [
+    "PRELIMINARY_CONTENT",
+    "NOT_INDEPENDENT_FINANCIAL_ADJUDICATION",
+    "NOT_FULL_ACTOR_AUTH_MATRIX"
+  ],
+  "holdoutReview": {
+    "blindDuringExecution": true,
+    "openedOnlyAfterAll40HadTranscript": true,
+    "usedForTuning": false,
+    "requiresFreshUnseenHoldoutIfFutureChangesUseTheseFindings": true
+  }
+}

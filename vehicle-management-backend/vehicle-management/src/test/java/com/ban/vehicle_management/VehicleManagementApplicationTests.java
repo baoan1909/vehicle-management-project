@@ -216,9 +216,9 @@ class VehicleManagementApplicationTests extends com.ban.vehicle_management.tests
 		jdbcTemplate.update("UPDATE ai.knowledge_chunks SET access_scope = 'TENANT_PRIVATE' WHERE chunk_id = ?", otherTenantChunk);
 		UUID expiredDoc = UUID.randomUUID();
 		jdbcTemplate.update(
-				"INSERT INTO ai.knowledge_documents (document_id, source_id, document_key, title, access_scope, status, document_version, effective_to) VALUES (?, ?, ?, ?, 'PUBLIC', 'READY', 1, now() - INTERVAL '1 hour')",
-				expiredDoc, sourceId, UUID.randomUUID(), "Expired");
-		insertReadyChunk(expiredDoc, 1, null, "quy trình đăng ký thẻ xe máy tại quầy lễ tân");
+				"INSERT INTO ai.knowledge_documents (document_id, source_id, document_key, title, access_scope, status, document_version, effective_to, reviewed_at, reviewed_by) VALUES (?, ?, ?, ?, 'PUBLIC', 'READY', 1, now() - INTERVAL '1 hour', now(), ?)",
+				expiredDoc, sourceId, UUID.randomUUID(), "Expired", UUID.randomUUID());
+		UUID expiredChunk = insertReadyChunk(expiredDoc, 1, null, "quy trình đăng ký thẻ xe máy tại quầy lễ tân");
 
 		UUID modelConfigId = jdbcTemplate.queryForObject(
 				"SELECT configuration_id FROM ai.ai_model_configurations WHERE use_case = 'EMBEDDING' AND status = 'ACTIVE' LIMIT 1",
@@ -228,6 +228,11 @@ class VehicleManagementApplicationTests extends com.ban.vehicle_management.tests
 				"INSERT INTO ai.knowledge_index_versions (index_version_id, version_code, model_configuration_id, provider, model_id, dimension, chunker_version, embedding_prompt_version, distance_metric, normalization, status) VALUES (?, ?, ?, 'GEMINI', 'gemini-embedding-2', 768, 'chunker-v1', 'rag-qa-v1', 'COSINE', 'NONE', 'BUILDING')",
 				indexVersionId, "IT-HYBRID-" + UUID.randomUUID(), modelConfigId);
 		String unitVector = "[" + "0.5,".repeat(767) + "0.5]";
+		for (UUID excludedChunk : List.of(chunkV1, expiredChunk)) {
+			jdbcTemplate.update(
+					"INSERT INTO ai.knowledge_embeddings (chunk_id, index_version_id, embedding, embedding_model, embedding_dimension, document_version) VALUES (?, ?, CAST(? AS vector), 'gemini-embedding-2', 768, 1)",
+					excludedChunk, indexVersionId, unitVector);
+		}
 		jdbcTemplate.update(
 				"INSERT INTO ai.knowledge_embeddings (chunk_id, index_version_id, embedding, embedding_model, embedding_dimension, document_version) VALUES (?, ?, CAST(? AS vector), 'gemini-embedding-2', 768, 2)",
 				chunkV2, indexVersionId, unitVector);
@@ -253,6 +258,22 @@ class VehicleManagementApplicationTests extends com.ban.vehicle_management.tests
 				tenantRows.stream().anyMatch(row -> row.chunkId().equals(tenantChunk)));
 		org.junit.jupiter.api.Assertions.assertTrue(
 				tenantRows.stream().noneMatch(row -> row.chunkId().equals(otherTenantChunk)));
+
+		jdbcTemplate.update("UPDATE ai.knowledge_documents SET reviewed_by = null WHERE document_id = ?", docV2);
+		org.junit.jupiter.api.Assertions.assertTrue(knowledgeChunkRepository.hybridSearch(
+				null, indexVersionId, unitVector, "quy trinh dang ky the", List.of("PUBLIC"),
+				20, 20, 0.15, 0.01, 60, 0.6, 0.4, 3, 5).isEmpty(),
+				"An unreviewed latest version must not expose itself or fall back to an older version");
+		jdbcTemplate.update("UPDATE ai.knowledge_documents SET reviewed_by = ?, reviewed_at = null WHERE document_id = ?",
+				UUID.randomUUID(), docV2);
+		org.junit.jupiter.api.Assertions.assertTrue(knowledgeChunkRepository.hybridSearch(
+				null, indexVersionId, unitVector, "quy trinh dang ky the", List.of("PUBLIC"),
+				20, 20, 0.15, 0.01, 60, 0.6, 0.4, 3, 5).isEmpty(), "A missing review timestamp must also block retrieval");
+		jdbcTemplate.update("UPDATE ai.knowledge_documents SET reviewed_at = now() WHERE document_id = ?", docV2);
+		jdbcTemplate.update("UPDATE ai.knowledge_sources SET status = 'INACTIVE' WHERE source_id = ?", sourceId);
+		org.junit.jupiter.api.Assertions.assertTrue(knowledgeChunkRepository.hybridSearch(
+				null, indexVersionId, unitVector, "quy trinh dang ky the", List.of("PUBLIC"),
+				20, 20, 0.15, 0.01, 60, 0.6, 0.4, 3, 5).isEmpty(), "A withdrawn source must block its reviewed documents");
 	}
 
 	@Test
@@ -305,8 +326,8 @@ class VehicleManagementApplicationTests extends com.ban.vehicle_management.tests
 
 	private void insertReadyDocument(UUID sourceId, UUID documentKey, UUID documentId, int version, String content) {
 		jdbcTemplate.update(
-				"INSERT INTO ai.knowledge_documents (document_id, source_id, document_key, title, access_scope, status, document_version) VALUES (?, ?, ?, ?, 'PUBLIC', 'READY', ?)",
-				documentId, sourceId, documentKey, "Tài liệu IT", version);
+				"INSERT INTO ai.knowledge_documents (document_id, source_id, document_key, title, access_scope, status, document_version, reviewed_at, reviewed_by) VALUES (?, ?, ?, ?, 'PUBLIC', 'READY', ?, now(), ?)",
+				documentId, sourceId, documentKey, "Tài liệu IT", version, UUID.randomUUID());
 	}
 
 	private UUID insertReadyChunk(UUID documentId, int version, UUID tenantId, String content) {

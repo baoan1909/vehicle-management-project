@@ -35,7 +35,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+@SpringBootTest(properties = {
+        "spring.jpa.properties.hibernate.generate_statistics=true",
+        "app.ai.assistant-enabled=true",
+        "app.ai.data-mode=UNPAID",
+        "app.ai.allow-unpaid-support-data=true"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
@@ -119,12 +124,20 @@ class PendingCustomerSupportFlowIT extends PostgresIntegrationTestSupport {
         long historyStatements = statistics.getPrepareStatementCount();
         entityManager.clear();
         statistics.clear();
-        mockMvc.perform(post("/api/operations/chat/conversations/{conversationId}/messages", conversationId)
+        String messageJson = mockMvc.perform(post("/api/operations/chat/conversations/{conversationId}/messages", conversationId)
                         .header("Authorization", "Bearer pending-support-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"I need onboarding help\"}"))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
         long sendStatements = statistics.getPrepareStatementCount();
+        UUID messageId = UUID.fromString(objectMapper.readTree(messageJson).path("data").path("messageId").asText());
+        assertEquals("PENDING", jdbcTemplate.queryForObject(
+                "select status from ai.assistant_jobs where input_message_id = ? and conversation_id = ?",
+                String.class, messageId, conversationId), "The fixture must enqueue a real job for this message");
+        assertEquals(0, jdbcTemplate.queryForObject(
+                "select count(*) from ai.ai_runs where input_message_id = ?", Integer.class, messageId),
+                "The mocked scheduler must leave the job unprocessed without calling a provider");
         assertAll(
                 () -> assertEquals(25L, createStatements,
                         "authorization, deletion guard, identity, idempotent ticket write and notification fan-out"),

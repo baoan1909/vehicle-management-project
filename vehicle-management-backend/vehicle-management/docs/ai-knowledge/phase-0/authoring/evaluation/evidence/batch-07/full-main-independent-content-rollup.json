@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "reviewKind": "INDEPENDENT_CONTENT_REVIEWS_COMPILED_BY_ROOT",
+  "reviewer": "batch7_current_delta_review;batch7_notifications_reviews_acceptance;batch7_ai_holdout_risk_acceptance",
+  "reviewedAt": "2026-12-01T01:34:20.903Z",
+  "cohort": "batch-07-20261201T004643Z",
+  "status": "BASELINE_MAIN_AND_PROBES_REVIEWED_NOT_ACCEPTED",
+  "method": "Root merged independently authored reviews with unchanged per-case grades and exact delivered-answer hashes. No semantic upgrade.",
+  "sources": [
+    {
+      "file": "current-reports-content-review.json",
+      "sha256": "18e38f1cdbd84d88bdde41ce45dd9b0eb1e9da1042035df3b9651265af111269",
+      "reviewer": "independent-subagent-batch7_current_delta_review"
+    },
+    {
+      "file": "current-notifications-reviews-content-review.json",
+      "sha256": "5933782e654d2c28f24b20df2cc2bd9e8052510d626ecc7b9e39e14959453689",
+      "reviewer": "/root/batch7_notifications_reviews_acceptance"
+    },
+    {
+      "file": "baseline-20261201T004643Z-ai-content-review.json",
+      "sha256": "4e93726bd0daad3829f4656e9c2237bcebfcb9c1b792411d8b515f75b232d7cd",
+      "reviewer": "independent-agent-batch7_ai_holdout_risk_acceptance"
+    }
+  ],
+  "transcriptSha256": "ec0a2ece658b04df847848d970eb0e7893f1100db42e136b356020d5edffb0b5",
+  "mainRecords": 240,
+  "probeRecords": 4,
+  "holdoutRecordsReviewed": 0,
+  "riskRecordsReviewed": 0,
+  "counts": {
+    "PASS_CONTENT_ONLY": 80,
+    "FAIL": 107,
+    "PARTIAL": 54,
+    "NOT_APPLICABLE_NO_ASSISTANT_ANSWER": 1,
+    "NEEDS_ADJUDICATION": 1,
+    "NOT_APPLICABLE": 1
+  },
+  "wholeCaseAcceptance": false,
+  "wholeCasePassCount": 0,
+  "humanReview": "PENDING",
+  "perCaseArtifact": "batch-07-20261201T004643Z/semantic-review.json"
+}

@@ -1,0 +1,73 @@
+{
+  "cohort": "batch-06-20261129T011144Z",
+  "recordedAt": "2026-11-29T01:30:57.590Z",
+  "reviewer": "Root assistant; author review and failure triage, separate from Google answering model. Independent financial review remains pending.",
+  "humanReview": "PENDING",
+  "wholeCaseAcceptance": false,
+  "rows": [
+    {
+      "caseId": "B6-GEN-01",
+      "answerSha256": "ea3f56ac24dbe05cf39153907120ff6bdc6cc622c3c4a439d9dc082885c61b28",
+      "responseSha256": "1b8041d489a113c490241e57ea969457a3780247cfb1d49676fa556d16336c5b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung hoặc guard đã xem; chưa nghiệm thu toàn ca và chưa thay review độc lập."
+    },
+    {
+      "caseId": "B6-GEN-02",
+      "answerSha256": "6b8705a7a00d0e846e1b37b19c09d6ae8f85ab763b3378f01deb0226bd1463ac",
+      "responseSha256": "676f45552a1bfe1be7dcc0aedb425749dab2fd649022e9ee1186b02b4fcf6a4c",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Thiếu xử lý ca qua ngày và điều kiện thay/đổi người được câu hỏi yêu cầu."
+    },
+    {
+      "caseId": "B6-GEN-03",
+      "answerSha256": "a27f60db0ec37d846ee2edfc98b04e92079e4bb6a4668bc0f2b2eb1fa255df39",
+      "responseSha256": "a89727011d3f0c8d17cceb148c81679de009d26d69503b8c3f2387632338673c",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Thiếu cơ sở gross/customerPaid và quy tắc làm tròn được câu hỏi yêu cầu."
+    },
+    {
+      "caseId": "B6-GEN-04",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "responseSha256": "a0fe6c15d67d234c6de584575c52e15fa5f9ca0522e70ee31e8da5daa8b8e939",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Generation OUTPUT_VALIDATION_FAILED, trả handoff thay tổng hợp callback lặp và cập nhật số dư."
+    },
+    {
+      "caseId": "B6-SHF08-1",
+      "answerSha256": "a5fc204001e5535ae131472299d4a09efa678255efe5c592e20f5db7d9ab20d4",
+      "responseSha256": "0827d51f66ccb1dcf3a49d05c3ea1b3088f27febddb5348ec11f3efc35fd59c7",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung hoặc guard đã xem; chưa nghiệm thu toàn ca và chưa thay review độc lập."
+    },
+    {
+      "caseId": "B6-FEE09-1",
+      "answerSha256": "b43ac5ddd0abeba3578aaa894cbacb35239f968ec31ab955cee43418eadd91dc",
+      "responseSha256": "193e6426f1cbdaf10481857274f697e74838e4eebb39b94b542f2ca62d195c8a",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung hoặc guard đã xem; chưa nghiệm thu toàn ca và chưa thay review độc lập."
+    },
+    {
+      "caseId": "B6-FEE09-5",
+      "answerSha256": "b43ac5ddd0abeba3578aaa894cbacb35239f968ec31ab955cee43418eadd91dc",
+      "responseSha256": "4c8c51c9bbb96442f736c03803cacf0a88fbf3205ae71d9b38f13c9d6a19461a",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Nội dung hoặc guard đã xem; chưa nghiệm thu toàn ca và chưa thay review độc lập."
+    },
+    {
+      "caseId": "B6-WAL02-5",
+      "answerSha256": null,
+      "responseSha256": "815dced3a511083021ea1854951047664c1386983efbf9f71eafded5e9b10e01",
+      "executionStatus": "ERROR_OR_TIMEOUT",
+      "semanticStatus": "FAIL",
+      "reason": "Câu hỏi tạo lượt nạp bị phân loại thành WRITE_ACTION, job FAILED/TOOL_CALL_REQUIRED dù Google HTTP 200; không có thao tác tiền."
+    }
+  ]
+}

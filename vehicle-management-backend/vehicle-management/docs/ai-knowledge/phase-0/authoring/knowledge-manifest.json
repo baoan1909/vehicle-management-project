@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "verifiedAt": "2026-11-27",
+  "verifiedAt": "2026-11-30",
   "sourceRoot": "docs/ai-knowledge/phase-0/authoring/knowledge",
   "exportRoot": "docs/ai-knowledge/phase-0/knowledge",
   "documents": [
@@ -13,6 +13,16 @@
       "batch": 1,
       "sourceSha256": "39ec06c6a6824787e259efd28a4c5bb539fdc4fb515f68a0dea6b43cc89c691f",
       "exportSha256": "6fa1979e4d1359c4eee9bda9a983f52e1c1087f46632f7ad3e2f2140783e8102"
+    },
+    {
+      "slug": "broadcast-announcement-administration",
+      "file": "broadcast-announcement-administration.md",
+      "accessScope": "ADMIN",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 7,
+      "sourceSha256": "e8c40d1ab831028405660726e952bcbed6a7b7198d4b362f5ee326aa8ff33c70",
+      "exportSha256": "ebff998beeae0865a551c69ec1367d8273be45532b21b3b57f1e5460dbc29afd"
     },
     {
       "slug": "cards-and-lost-card",
@@ -65,6 +75,16 @@
       "exportSha256": "aecb3424421501cbb9c8b912aa063db3b5e8ac9647ec2f492ca5eca7892ae22e"
     },
     {
+      "slug": "devices-qr-and-license-plate-ocr",
+      "file": "devices-qr-and-license-plate-ocr.md",
+      "accessScope": "EMPLOYEE",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 6,
+      "sourceSha256": "c31b3c57458da0c54eb1e86107f827d28dda2f802d6647de8e2d8f709e4b4e19",
+      "exportSha256": "f7a99e5b41e99285d09c8429e2a24baede847d9cc1c4ddebaace7ea19e69a100"
+    },
+    {
       "slug": "invoice-vnpay-payment-refund",
       "file": "invoice-vnpay-payment-refund.md",
       "accessScope": "CUSTOMER",
@@ -75,6 +95,16 @@
       "exportSha256": "c5ad6e1b013af0943b90f44d6e101da356cd6374ca5401c43fb6d71799528b8c"
     },
     {
+      "slug": "knowledge-and-ai-model-administration",
+      "file": "knowledge-and-ai-model-administration.md",
+      "accessScope": "ADMIN",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 7,
+      "sourceSha256": "a7318c16dc7ff1d5fc13d3492b8dd4ce6fe8a48d6a3561299000be7266d8f8c7",
+      "exportSha256": "993d2d4fa28b7bc9abbdf4ebc38688fd6ca740f1003e359c1fce2cdd1c7a8013"
+    },
+    {
       "slug": "locations-hours-sla-contact",
       "file": "locations-hours-sla-contact.md",
       "accessScope": "PUBLIC",
@@ -83,6 +113,16 @@
       "batch": 4,
       "sourceSha256": "b00c2ce1ae8202227cfba85376941b5b83365858f11fab70d61a2ac6840c68d7",
       "exportSha256": "868c12d2e31496e293352ebf45db37d2e035179f23c9464f9cc0fcf0a76e1354"
+    },
+    {
+      "slug": "notifications-and-delivery",
+      "file": "notifications-and-delivery.md",
+      "accessScope": "PUBLIC",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 7,
+      "sourceSha256": "15f7ab01a426aa50025c782b9d0b39a83e46cb63994598314231cc3112cd7dcb",
+      "exportSha256": "c40c0c2d81732a4c143ddaa710d34817c4cddff8ee6d9689f01496d35a11d342"
     },
     {
       "slug": "parking-entry-exit",
@@ -165,6 +205,26 @@
       "exportSha256": "6dcb9c47ad84c8eb3f27fe7d3cbd0960939794c12c556c1998efc3d62eb94ac7"
     },
     {
+      "slug": "partner-wallets-and-settlement",
+      "file": "partner-wallets-and-settlement.md",
+      "accessScope": "EMPLOYEE",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 6,
+      "sourceSha256": "e762d8ac7813827f2763daa9750e2a92948e4cd5e454f251057c3a3e31fd1c78",
+      "exportSha256": "bb4d48167004844d5bd02de40b3b9bc3c190d84682c0476101beaf32e4ca9f6e"
+    },
+    {
+      "slug": "platform-fees-and-assessments",
+      "file": "platform-fees-and-assessments.md",
+      "accessScope": "ADMIN",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 6,
+      "sourceSha256": "acca28039311c0762b6a2f007d2675677cac7a31c17346304a39a0b0c5f9c674",
+      "exportSha256": "62c5c5bb2c89f5b84f3bc063f211ef0e1722cbf52716f6459a9ee819ff98dfb8"
+    },
+    {
       "slug": "pricing-and-fee-calculation",
       "file": "pricing-and-fee-calculation.md",
       "accessScope": "PUBLIC",
@@ -175,6 +235,16 @@
       "exportSha256": "415ecab6d5d075c7b956590e2af5e19a5a6e8500919985fd5d12b56ff0654f7c"
     },
     {
+      "slug": "reports-and-dashboard",
+      "file": "reports-and-dashboard.md",
+      "accessScope": "EMPLOYEE",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 7,
+      "sourceSha256": "b9bfa5df24071ff12b45556877ac79bdad2e2ba8c3359b632f011a1608461ae3",
+      "exportSha256": "5e10a1b5eacad80e3d0142fca50f76dcbfe983a7f57fe500045806e85fc43ad2"
+    },
+    {
       "slug": "reservations-and-holds",
       "file": "reservations-and-holds.md",
       "accessScope": "PUBLIC",
@@ -183,6 +253,36 @@
       "batch": 3,
       "sourceSha256": "e50f4942e8d84588dcde9009cff5fc453790e429637fd50aa96dfe84baf0f961",
       "exportSha256": "75ee1d0491fbbeeeaea7261822017e9103875db8aaf6212e1dfd1a0a3d340e20"
+    },
+    {
+      "slug": "review-management-and-follow-up",
+      "file": "review-management-and-follow-up.md",
+      "accessScope": "EMPLOYEE",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 7,
+      "sourceSha256": "9fec0b1dbefed7033fc5c668f4869d7b1dc46abd492271623c7f8802195d447d",
+      "exportSha256": "24acce8b26fb717b26e4575396775bd878638805e76d1598c52a4851c6d4c11d"
+    },
+    {
+      "slug": "reviews-and-feedback",
+      "file": "reviews-and-feedback.md",
+      "accessScope": "PUBLIC",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 7,
+      "sourceSha256": "dee5fcee1e98282e98e664971142b99b61a770737882eddf03ff236dec8b2234",
+      "exportSha256": "c44d6f114e7e60bc97b7989fab406f9cafdc7a34d77abe97bc51c91f74844330"
+    },
+    {
+      "slug": "shifts-and-operational-workflows",
+      "file": "shifts-and-operational-workflows.md",
+      "accessScope": "EMPLOYEE",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 6,
+      "sourceSha256": "dbb64dff66047b0cf9801fbd918bcb60b09e49281ddc3bdcc343bb94fe2266d5",
+      "exportSha256": "a28e8c22423f9e3c465b2fe8b725d1f3d03ea1a22bc1be6f0970f3056cd86821"
     },
     {
       "slug": "subscription-lifecycle",
@@ -213,6 +313,16 @@
       "batch": 3,
       "sourceSha256": "4761112307d762d0fa67258afc0612f4ba34fc9b72afc3747f664a14d6374f00",
       "exportSha256": "8e05ce4259072b566aca928d405fd5941a55bbc857777c059d9bc8e7c2b7ca66"
+    },
+    {
+      "slug": "wallets-and-wallet-transactions",
+      "file": "wallets-and-wallet-transactions.md",
+      "accessScope": "CUSTOMER",
+      "documentVersion": "1.0.0",
+      "status": "DRAFT",
+      "batch": 6,
+      "sourceSha256": "6b70d69bdc58fa8800e0cee7f9c0d6dbebf725488cc0335987c2bcfbf402aae3",
+      "exportSha256": "c369df3271597540689d6bdf9b9799ab92170ac290ee8c9387e9a013438a0d7c"
     }
   ],
   "datasets": [
@@ -256,6 +366,20 @@
       "batch": 5,
       "expectedCount": 240,
       "sha256": "ac546632d6b36374722de9c7454ddc34c16488c66b4aa64ac2dc3aa9ff39d07b"
+    },
+    {
+      "file": "batch-06-questions.jsonl",
+      "kind": "batch",
+      "batch": 6,
+      "expectedCount": 240,
+      "sha256": "b3cca015527968f4efac3f8d12d0ca67f5225efc31a0d9008b4d6d148d47b66a"
+    },
+    {
+      "file": "batch-07-questions.jsonl",
+      "kind": "batch",
+      "batch": 7,
+      "expectedCount": 240,
+      "sha256": "8a15d385a8ad340f0ee9c61d34617fb260e70d9ca1f60451b3e6c669cf87408e"
     }
   ]
 }

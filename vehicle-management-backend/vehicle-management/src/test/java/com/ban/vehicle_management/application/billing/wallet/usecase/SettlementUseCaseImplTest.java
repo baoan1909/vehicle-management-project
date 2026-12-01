@@ -3,6 +3,7 @@ package com.ban.vehicle_management.application.billing.wallet.usecase;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -10,6 +11,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.doThrow;
 
 import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePortOut;
 import com.ban.vehicle_management.application.billing.payment.port.out.PaymentPortOut;
@@ -33,6 +36,9 @@ import com.ban.vehicle_management.domain.billing.wallet.model.RevenueAllocationR
 import com.ban.vehicle_management.domain.billing.wallet.model.RevenueAllocationReversalTotals;
 import com.ban.vehicle_management.domain.billing.wallet.model.VoucherFinancialTerm;
 import com.ban.vehicle_management.domain.billing.wallet.model.Wallet;
+import com.ban.vehicle_management.domain.billing.wallet.model.PayoutRequest;
+import com.ban.vehicle_management.shared.exception.ConflictException;
+import org.springframework.security.access.AccessDeniedException;
 import com.ban.vehicle_management.shared.enumeration.billing.CommissionBasis;
 import com.ban.vehicle_management.shared.enumeration.billing.PlatformFeeBasis;
 import com.ban.vehicle_management.shared.enumeration.billing.PlatformFeeChargedTo;
@@ -57,6 +63,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class SettlementUseCaseImplTest {
+    @Test
+    void partnerCannotRejectAnotherOrganizationsPayoutOrReleaseItsHeldBalance() {
+        UUID payoutId = UUID.randomUUID();
+        when(walletAccessGuard.resolveCurrentPartnerOrganizationId()).thenReturn(UUID.randomUUID());
+        PayoutRequest foreign = payout(UUID.randomUUID(), UUID.randomUUID());
+        when(settlementPortOut.findPayoutByIdForUpdate(payoutId)).thenReturn(Optional.of(foreign));
+        assertThrows(AccessDeniedException.class, () -> useCase.rejectPayout(payoutId, "cancel"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut);
+        verify(settlementPortOut, never()).savePayout(any());
+    }
 
     @Mock
     private WalletPortOut walletPortOut;
@@ -89,6 +105,63 @@ class SettlementUseCaseImplTest {
                 walletPortOut, invoicePortOut, paymentPortOut, ledgerPortOut, settlementPortOut,
                 organizationPortOut, walletAccessGuard, currentAccountPortIn, platformFeeResolverPortIn,
                 platformFeeAssessmentPortOut, voucherPortOut, 7);
+    }
+
+    @Test
+    void samePayoutReplayReturnsOnlyAnOwnedMatchingRequestWithoutHoldingMoneyAgain() {
+        UUID organizationId = UUID.randomUUID(), bankId = UUID.randomUUID();
+        PayoutRequest payout = payout(organizationId, bankId);
+        when(walletAccessGuard.resolveCurrentPartnerOrganizationId()).thenReturn(organizationId);
+        when(settlementPortOut.findPayoutByIdempotency("payout-key")).thenReturn(Optional.of(payout));
+        assertSame(payout, useCase.requestPayout(bankId, new BigDecimal("10000"), "payout-key"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut);
+        verify(settlementPortOut, never()).savePayout(any());
+    }
+
+    @Test
+    void replayCannotReturnAnotherOrganizationsPayout() {
+        UUID bankId = UUID.randomUUID(); PayoutRequest payout = payout(UUID.randomUUID(), bankId);
+        when(walletAccessGuard.resolveCurrentPartnerOrganizationId()).thenReturn(UUID.randomUUID());
+        when(settlementPortOut.findPayoutByIdempotency("foreign-payout")).thenReturn(Optional.of(payout));
+        assertThrows(AccessDeniedException.class,
+                () -> useCase.requestPayout(bankId, new BigDecimal("10000"), "foreign-payout"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut);
+        verify(settlementPortOut, never()).savePayout(any());
+    }
+
+    @Test
+    void reusedPayoutKeyWithDifferentAmountConflictsBeforeMovingBalances() {
+        UUID organizationId = UUID.randomUUID(), bankId = UUID.randomUUID();
+        when(walletAccessGuard.resolveCurrentPartnerOrganizationId()).thenReturn(organizationId);
+        when(settlementPortOut.findPayoutByIdempotency("same-key")).thenReturn(Optional.of(payout(organizationId, bankId)));
+        assertThrows(ConflictException.class,
+                () -> useCase.requestPayout(bankId, new BigDecimal("20000"), "same-key"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut);
+    }
+
+    @Test
+    void reusedPayoutKeyCannotChangeTheBankAccount() {
+        UUID organizationId = UUID.randomUUID();
+        when(walletAccessGuard.resolveCurrentPartnerOrganizationId()).thenReturn(organizationId);
+        when(settlementPortOut.findPayoutByIdempotency("same-key")).thenReturn(Optional.of(payout(organizationId, UUID.randomUUID())));
+        assertThrows(ConflictException.class,
+                () -> useCase.requestPayout(UUID.randomUUID(), new BigDecimal("10000"), "same-key"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut);
+    }
+
+    @Test
+    void missingPayoutPermissionStopsBeforeReadingReplayOrMovingMoney() {
+        doThrow(new AccessDeniedException("Access is denied")).when(currentAccountPortIn)
+                .requirePermission("WALLET_PAYOUT_CREATE_PARTNER");
+        assertThrows(AccessDeniedException.class,
+                () -> useCase.requestPayout(UUID.randomUUID(), new BigDecimal("10000"), "payout-key"));
+        verifyNoInteractions(walletPortOut, ledgerPortOut, walletAccessGuard, settlementPortOut);
+    }
+
+    private PayoutRequest payout(UUID organizationId, UUID bankAccountId) {
+        PayoutRequest payout = new PayoutRequest(); payout.setOrganizationId(organizationId);
+        payout.setBankAccountId(bankAccountId); payout.setAmount(new BigDecimal("10000"));
+        return payout;
     }
 
     @Test

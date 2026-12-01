@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-12-01T08:17:40.668Z",
+  "lastMavenExit": 0,
+  "lastCohort": "target/ai-knowledge-live/batch-07-20261201T074812Z/",
+  "activeTestJavaProcesses": 0,
+  "runningDockerContainersAtAudit": 0,
+  "containers": [
+    {
+      "id": "4af3c826d1193f05f696a7f59179ef712949fa3c702c9ecf75b28444c67e7680",
+      "state": "REMOVED",
+      "inspectionExitCode": 1
+    },
+    {
+      "id": "c0a9410086f26b0dc9fa2b386ea7949cfc95cc6b132075405e059fd41c6bbce3",
+      "state": "REMOVED",
+      "inspectionExitCode": 1
+    }
+  ],
+  "privatePathsIgnored": [
+    ".env",
+    "target/ai-knowledge-live",
+    "target/ai-knowledge-fixture",
+    "target/ai-knowledge-controls",
+    "target/batch07-work"
+  ],
+  "transportBoundaries": [
+    "JWT verifier mocked; real database IAM/authorization",
+    "Private filesystem storage; no shared object-store writes",
+    "Email/realtime publishers mocked; no real recipients",
+    "One manual test worker; RabbitMQ delivery not accepted"
+  ],
+  "sharedDatabase": "Testcontainers fresh vehicle_management_test only",
+  "keysChangedByTask": false,
+  "semanticAcceptance": false
+}

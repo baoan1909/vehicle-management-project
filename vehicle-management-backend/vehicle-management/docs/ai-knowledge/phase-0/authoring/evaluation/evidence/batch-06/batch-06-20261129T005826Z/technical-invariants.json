@@ -1,0 +1,19 @@
+{
+  "cohort": "batch-06-20261129T005826Z",
+  "kind": "MECHANICAL_EVIDENCE_CHECK_NOT_SEMANTIC_OR_AUTHORIZATION_ACCEPTANCE",
+  "cases": 109,
+  "selectedRetrievalRows": 212,
+  "citationsChecked": 90,
+  "violations": [
+    {
+      "caseId": "B6-DEV02-3",
+      "check": "SELECTED_SOURCE_METADATA_INCOMPLETE",
+      "documentId": "7f4f11d7-2b52-4c20-bf11-0e4200000602"
+    }
+  ],
+  "limits": [
+    "Checks fixture effective knowledge-read scopes, metadata presence and citation document identity only; does not prove source meaning, ownership, disabled/out-of-scope actor behavior or temporal correctness.",
+    "Business comparison uses MD5 table digests on a fixed allowlist, despite historical Sha256 field names.",
+    "No semantic PASS or full privacy/permission acceptance is awarded."
+  ]
+}

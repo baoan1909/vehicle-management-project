@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-11-30T16:01:34.400Z",
+  "kind": "OFFLINE_NODE_SYNC_VALIDATION_NOT_GOOGLE",
+  "command": "node --test scripts/test-sync-ai-knowledge.mjs scripts/ai-knowledge/validate-batch05.test.mjs scripts/ai-knowledge/knowledge-evaluation.test.mjs",
+  "tests": 23,
+  "pass": 23,
+  "failures": 0,
+  "skipped": 0,
+  "privateArtifactPath": "target/batch07-work/final-scope-report-node-tests.log",
+  "sha256": "4f96c0a5aac444898599c6c7a5895a7b123aee18e18c834cc5023fd0caeba8fc"
+}

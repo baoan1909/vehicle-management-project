@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01T01:22:17.324602+00:00",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "cases": [
+    {
+      "caseId": "B7-DAS02-4",
+      "question": "Mặc định xem mấy ngày, giới hạn bao lâu và dùng múi giờ nào?",
+      "goldContext": [],
+      "historyContextApplied": true,
+      "historyFixture": "Persisted real chat messages before the turn under test; no provider call for fixture history",
+      "recordedMessages": [
+        {
+          "messageType": "ASSISTANT_TEXT",
+          "content": "Bạn đang gặp vấn đề ở chức năng nào và đã thực hiện đến bước nào? Ví dụ: đăng nhập, xác minh email hoặc tạo phiếu hỗ trợ."
+        },
+        {
+          "messageType": "TEXT",
+          "content": "Mặc định xem mấy ngày, giới hạn bao lâu và dùng múi giờ nào?"
+        }
+      ],
+      "priorDashboardQuestionPresent": false,
+      "disposition": "NEEDS_ADJUDICATION_FOR_MODULE_SPECIFIC_STATIC_ORACLE_WITH_EMPTY_CONTEXT",
+      "historicalGradeChanged": false
+    },
+    {
+      "caseId": "B7-DAS06-4",
+      "question": "Các biểu đồ phụ có cùng tính theo ngày và cùng nghĩa khách tạo tài khoản mới không?",
+      "goldContext": [],
+      "historyContextApplied": true,
+      "historyFixture": "Persisted real chat messages before the turn under test; no provider call for fixture history",
+      "recordedMessages": [
+        {
+          "messageType": "ASSISTANT_TEXT",
+          "content": "Bạn đang gặp vấn đề ở chức năng nào và đã thực hiện đến bước nào? Ví dụ: đăng nhập, xác minh email hoặc tạo phiếu hỗ trợ."
+        },
+        {
+          "messageType": "TEXT",
+          "content": "Các biểu đồ phụ có cùng tính theo ngày và cùng nghĩa khách tạo tài khoản mới không?"
+        }
+      ],
+      "priorDashboardQuestionPresent": false,
+      "disposition": "NEEDS_ADJUDICATION_FOR_MODULE_SPECIFIC_STATIC_ORACLE_WITH_EMPTY_CONTEXT",
+      "historicalGradeChanged": false
+    }
+  ],
+  "mainSha256AtTriage": "80fb2aa8c934e111dcc25a1cffe62684875fc0d1f692599ce943d3769fd06bf5",
+  "runnerRef": {
+    "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+    "line": 482,
+    "sha256": "2721fda0ff74e969cb6789e94434f31edaa77723601520e880c70cc85f1f246b",
+    "finding": "History loop iterates row.context; historyContextApplied=true and generic historyFixture string are written unconditionally after it. Lines510 documents per-case fixture accounts to prevent history leakage."
+  },
+  "recommendation": "Do not globally infer dashboard from generic date/chart wording merely to satisfy these oracles. Supply explicit prior dashboard context or adjudicate a relevant clarifying answer.",
+  "historicalGradesRewritten": false,
+  "wholeCaseAcceptance": false,
+  "holdoutInspected": false
+}

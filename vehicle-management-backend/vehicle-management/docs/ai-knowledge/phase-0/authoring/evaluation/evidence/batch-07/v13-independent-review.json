@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01T07:41:59.339916+00:00",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "disposition": "NO_OPEN_P1_P2_FOUND_IN_FINAL_REVIEWED_V13_DELTA;REAL_SOURCE_REPLAY_UNIT_ASSERTION_CONFIRMED",
+  "reviewedSourceHashes": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantOutputValidator.java",
+      "sha256": "08363fb4ad527843e9b4786b41ba8f0666fab116b93ac0888a5f9c8dcff3b820",
+      "v12ReviewedSha256": "789d5b27c1f2c691ba4ddd57bce56becd1f35c9f1da7172bbefff086cb05142a",
+      "changedFromV12": true
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/KnowledgeQueryFacets.java",
+      "sha256": "1cb9f48566124b336653694947010ed928be21f9dec875e7f966e1fa23ed644c",
+      "v12ReviewedSha256": "1cb9f48566124b336653694947010ed928be21f9dec875e7f966e1fa23ed644c",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantIntentRouter.java",
+      "sha256": "ce1eff52fd0325b7343744727e515331898595b392da4410c647275372a3eb44",
+      "v12ReviewedSha256": "ce1eff52fd0325b7343744727e515331898595b392da4410c647275372a3eb44",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantGuideFocus.java",
+      "sha256": "23731ae7e26dda67ef9b38aa7cbb7c9374cbbb12c91fce4360f51904237f70a2",
+      "v12ReviewedSha256": "23731ae7e26dda67ef9b38aa7cbb7c9374cbbb12c91fce4360f51904237f70a2",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/GroundedContextPack.java",
+      "sha256": "95ce028761cb5a410aa6cd8e853211d42c0c510a4f3ba2eeb8981871a7d234c4",
+      "v12ReviewedSha256": "eb5689a572147b0f8e8a701427ee6c52e3d6642e8c2c71dd0061500e1fea28bc",
+      "changedFromV12": true
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantResponseStyle.java",
+      "sha256": "e2462b2a92d414d74e142b8f2c0a10242ea48f4d83c29eb83606284463d89f1e",
+      "v12ReviewedSha256": "e702d5989b797f551e8b210cae67f01499679cc6a8dff7442e015d5f5bf16eb5",
+      "changedFromV12": true
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/KnowledgeRetrievalService.java",
+      "sha256": "01db3ee9db1e3e0a33a6a254cdc8799ba189f8b57b08df1b5f3b9c41f390f321",
+      "v12ReviewedSha256": "01db3ee9db1e3e0a33a6a254cdc8799ba189f8b57b08df1b5f3b9c41f390f321",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/RetrievalProperties.java",
+      "sha256": "d199f10dbd828ccca06a9b39f1c41f245f9f71bfed2952b7b6691f1d30ee85e8",
+      "v12ReviewedSha256": "d199f10dbd828ccca06a9b39f1c41f245f9f71bfed2952b7b6691f1d30ee85e8",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/cache/AiCacheKeyFactory.java",
+      "sha256": "5858652c1fad478eb5b873c72415971f2c77d90217fc4838061b27b91a5504c2",
+      "v12ReviewedSha256": "5858652c1fad478eb5b873c72415971f2c77d90217fc4838061b27b91a5504c2",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/notification/broadcastannouncement/policy/BroadcastAnnouncementPolicy.java",
+      "sha256": "8350bc8e238cfaff44eb178c5fb22643c3b7fd70625eba85c90e36d606ba7723",
+      "v12ReviewedSha256": "8350bc8e238cfaff44eb178c5fb22643c3b7fd70625eba85c90e36d606ba7723",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/AssistantOutputValidatorTest.java",
+      "sha256": "b1aa0963bf425119cb1f215d121fb77977f2a1ca186c4d19a9fcf5fded22cb26",
+      "v12ReviewedSha256": "03bf8ee9c95329543b3ea55a6856c66be920c5cd65463606d7892afb21e2b9d5",
+      "changedFromV12": true
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/KnowledgeQueryFacetsTest.java",
+      "sha256": "c625fccebf189253d17d6cdcc384cdb0fedc8c5e702890cb8a0e48477a1e0dde",
+      "v12ReviewedSha256": "c625fccebf189253d17d6cdcc384cdb0fedc8c5e702890cb8a0e48477a1e0dde",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/CompoundEvidencePackTest.java",
+      "sha256": "f6bec361d90cc21c156cd17f89cce03589ae3078e04a6a60c24e6cdbd4a0aa1b",
+      "v12ReviewedSha256": "7e3a57ff4fbe1520ccd50801ee23f1ad9560225a34489eb0e3a02d038c513781",
+      "changedFromV12": true
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/application/ai/service/KnowledgeRetrievalCacheIntegrationTest.java",
+      "sha256": "41b1a495f23d5d92c3bb84d7f93604cd11681dc984b174d8ce287fa8743fa71c",
+      "v12ReviewedSha256": "41b1a495f23d5d92c3bb84d7f93604cd11681dc984b174d8ce287fa8743fa71c",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/resources/application.yaml",
+      "sha256": "d6985b988b0ff466a739e9cae80556f163f917e84411616105d0310f83e571ea",
+      "v12ReviewedSha256": "d6985b988b0ff466a739e9cae80556f163f917e84411616105d0310f83e571ea",
+      "changedFromV12": false
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/broadcast-announcement-administration.md",
+      "sha256": "e8c40d1ab831028405660726e952bcbed6a7b7198d4b362f5ee326aa8ff33c70",
+      "v12ReviewedSha256": "e8c40d1ab831028405660726e952bcbed6a7b7198d4b362f5ee326aa8ff33c70",
+      "changedFromV12": false
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/broadcast-announcement-administration.md",
+      "sha256": "ebff998beeae0865a551c69ec1367d8273be45532b21b3b57f1e5460dbc29afd",
+      "v12ReviewedSha256": "ebff998beeae0865a551c69ec1367d8273be45532b21b3b57f1e5460dbc29afd",
+      "changedFromV12": false
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reports-and-dashboard.md",
+      "sha256": "b9bfa5df24071ff12b45556877ac79bdad2e2ba8c3359b632f011a1608461ae3",
+      "v12ReviewedSha256": "b9bfa5df24071ff12b45556877ac79bdad2e2ba8c3359b632f011a1608461ae3",
+      "changedFromV12": false
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/reports-and-dashboard.md",
+      "sha256": "5e10a1b5eacad80e3d0142fca50f76dcbfe983a7f57fe500045806e85fc43ad2",
+      "v12ReviewedSha256": "5e10a1b5eacad80e3d0142fca50f76dcbfe983a7f57fe500045806e85fc43ad2",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+      "sha256": "48efd6c80b7873ed5b2a730ac53b5bf5de61159d4b576c9ca55a88f4ac97dd60",
+      "v12ReviewedSha256": "48efd6c80b7873ed5b2a730ac53b5bf5de61159d4b576c9ca55a88f4ac97dd60",
+      "changedFromV12": false
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "sha256": "cb797b16b764cd4def6c39fb47fe89c0c14b6cda255222c1299aa14265d9d740",
+      "v12ReviewedSha256": "cb797b16b764cd4def6c39fb47fe89c0c14b6cda255222c1299aa14265d9d740",
+      "changedFromV12": false
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/notifications-and-delivery.md",
+      "sha256": "15f7ab01a426aa50025c782b9d0b39a83e46cb63994598314231cc3112cd7dcb",
+      "v12ReviewedSha256": null,
+      "changedFromV12": null
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/notifications-and-delivery.md",
+      "sha256": "c40c0c2d81732a4c143ddaa710d34817c4cddff8ee6d9689f01496d35a11d342",
+      "v12ReviewedSha256": null,
+      "changedFromV12": null
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/domain/ai/model/AssistantWorkflowRoutingTest.java",
+      "sha256": "09b78874b550d554c5d0bf8086fcfaa9a9946a1e70250396281905d86d157126",
+      "v12ReviewedSha256": null,
+      "changedFromV12": null
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantQuestionResolver.java",
+      "sha256": "8186c8b16c629c99f1652b4e48ef10d77ff36406a668c9717e42d86d589839dc",
+      "v12ReviewedSha256": null,
+      "changedFromV12": null
+    }
+  ],
+  "guardReview": {
+    "disposition": "NO_P1_P2_FOUND_IN_INSPECTED_GUARD_DELTA_STATIC_ONLY",
+    "version": "output-validation-v13",
+    "sourceSha256": "08363fb4ad527843e9b4786b41ba8f0666fab116b93ac0888a5f9c8dcff3b820",
+    "observations": [
+      "chi tinh cong remains metric+operator+quantity/record-set syntax behind per-span actor/personal/digit/prior-action gates.",
+      "Day/This non-equivalence is still a fixed anchored customer-payment-amount comparison,not a blanket sentence exemption.",
+      "Zero aliases are fixed khong/chua,co/phat sinh,invoice/transaction nouns,causal/parenthetical connectors and optional closing parenthesis around literal0. They introduce no personal/actor/identifier/variable-amount slots. This exact branch still avoids the false minh actor in chung minh.",
+      "Later action spans remain independently inspected; no intent-level waiver or toolSucceeded fabrication is added.",
+      "New negative assertions preserve personal invoice/payment wording,other amount500000 and appended assistant refund. Existing accented entity boundaries remain."
+    ],
+    "testsInspected": "3positive observed-description paraphrases and5negative personal/amount/appended cases plus existingv12 assertions. Reviewer did not execute Java."
+  },
+  "styleReview": {
+    "version": "contextual-response-v11",
+    "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/AssistantResponseStyle.java",
+    "line": 28,
+    "assessment": "Only a structural reminder to retain relevant source exclusions/exceptions was added. No cancellation rule,SQL field,status,gold or other business fact is injected into instructions."
+  },
+  "contextPackReview": {
+    "version": "query-snippet-v9",
+    "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/GroundedContextPack.java",
+    "lines": [
+      185,
+      219
+    ],
+    "sourceSha256": "95ce028761cb5a410aa6cd8e853211d42c0c510a4f3ba2eeb8981871a7d234c4",
+    "mechanicalAssessment": "A selected-source complete line can qualify on2matching FAQ heading terms even below60percent full-facet overlap. Final ranking additionally rewards strongest coherent2/3-word phrase from that facet. Existing eligible-source filter,source order,max4lines,per-chunk limit and token bounds remain; no retrieval-confidence/source/access threshold changes.",
+    "relevanceLimit": "Two heading terms are a heuristic,not proof that the FAQ answers the entire long aspect. Generic shared heading words can still select an incomplete subtopic; independent actual-input review remains necessary.",
+    "phraseAffinityReview": {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/model/GroundedContextPack.java",
+      "lines": [
+        201,
+        234
+      ],
+      "sourceSha256": "95ce028761cb5a410aa6cd8e853211d42c0c510a4f3ba2eeb8981871a7d234c4",
+      "assessment": "The additive tie/relevance score uses the strongest adjacent2or3-word facet phrase literally present in a normalized source line,weighted by existing query IDF. It is applied only to already-eligible compound-question lines. No question IDs,business-fact dictionary,retrieval/provider call,source eligibility,tenant/access or confidence threshold is added or changed. Selected text remains the original complete source line.",
+      "complexity": "For at most8aspects and bounded500-character query,each eligible line is normalized once per aspect and scanned for at most2Q short phrase windows. Phrase sizes are constant2/3 and string matching is literal; no user-supplied regex or recursion. Line/selection/token limits remain4lines/1500chars/default3000tokens. This adds bounded O(aspects*lines*queryWords*lineChars) ranking work,not exponential work or network calls.",
+      "limits": "Adjacent terms improve coherent phrase preference but are not a semantic proof; HashSet/term framing and cross-topic FAQ collisions still require actual-output review. No claim that every compound question retains all conditions."
+    },
+    "historicalRetentionFinding": {
+      "priority": "P2",
+      "caseId": "B7-GEN-02",
+      "type": "REAL_CANONICAL_REPLAY_RETENTION_ASSERTION_NOT_YET_SATISFIED",
+      "basis": "Parent reports regression01 ran867tests with one failure: the real canonical notification pack test. This matches the prior observed main/probe input-cropping objective,but no exact new selected-snippet failure trace is claimed by reviewer.",
+      "testPath": "src/test/java/com/ban/vehicle_management/domain/ai/model/CompoundEvidencePackTest.java",
+      "testLine": 10,
+      "requiredConditions": [
+        "unread",
+        "not-yet-delivered to connection",
+        "within replay window"
+      ],
+      "disposition": "Await concrete pack/source fix and final hash; no retention approval.",
+      "status": "RESOLVED_FOR_CURRENT_REAL_SOURCE_UNIT_ASSERTION",
+      "resolution": "Final phrase-affinity source is followed by a green current CompoundEvidencePackTest XML with the real replay condition assertion passing. Initial867/1 and debug7/1 red evidence remain historical; no future provider-pack success is inferred."
+    }
+  },
+  "sourceReview": {
+    "path": "docs/ai-knowledge/phase-0/knowledge/notifications-and-delivery.md",
+    "lines": [
+      32,
+      46
+    ],
+    "assessment": "The FAQ now restates the existing source paragraph conditions: unread web notification,not yet marked delivered to connection,and within replay window; no all-history or exactly-once promise. This is consistent with NotificationRepository pending predicate and subscription listener replay cutoff. It adds no capability or new promise.",
+    "publicationOrLiveProof": false
+  },
+  "oracleReview": {
+    "separateEvidence": "evidence/batch-07/dashboard-missing-module-oracle-independent-verification.json",
+    "disposition": "EXACT_TWO_ROW_CORRECTION_INDEPENDENTLY_VERIFIED",
+    "beforeMainSha256": "80fb2aa8c934e111dcc25a1cffe62684875fc0d1f692599ce943d3769fd06bf5",
+    "afterMainSha256": "df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66",
+    "unchangedExactLines": 238,
+    "historicalGradesRewritten": false,
+    "withdrawnConcern": "Initial concern that generic tai khoan would forceDAS06-4 STATIC_KNOWLEDGE was withdrawn after tracing actual TOPIC patterns. Bare tai khoan is not a topic here; both exact questions with empty history resolve to clarification,consistent with inspected test assertions.",
+    "runtimeAcceptanceGranted": false
+  },
+  "testStatus": {
+    "reviewerExecuted": false,
+    "parentReportedReg01": {
+      "tests": 867,
+      "failures": 1,
+      "failure": "RealNotificationPack replay retention",
+      "historical": true
+    },
+    "parentReportedOracleResolutionAssertions": "Both passed; independent source trace is consistent.",
+    "countUsedAsApproval": false,
+    "directlyInspectedCurrentRealSourceProof": {
+      "path": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest.xml",
+      "sha256": "b7ce7f9475e46c7fc58932942e69301a797b01b08e91834d7853ce22cdc59f1f",
+      "suite": {
+        "name": "com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.031"
+      },
+      "realReplayCase": {
+        "name": "theRealNotificationFaqKeepsAllReconnectReplayConditions",
+        "time": "0.009",
+        "passed": true
+      },
+      "reportModifiedUtc": "2026-12-01T07:46:15.686108+00:00",
+      "sourceModifiedUtc": "2026-12-01T07:45:20.604891+00:00",
+      "reportAfterFinalSource": true,
+      "reviewerExecutedTests": false,
+      "overallMavenCompletionClaimed": false,
+      "compiledClassArtifact": {
+        "path": "target/classes/com/ban/vehicle_management/domain/ai/model/GroundedContextPack.class",
+        "sha256": "8b68da3572015fcd6fc1d8c3798634d269855e10ec9c6093588fd12ae9771d76",
+        "modifiedUtc": "2026-12-01T07:45:54.303612+00:00"
+      }
+    },
+    "overallCurrentMavenResult": "Not independently claimed by this review; only the relevant written unit XML was inspected."
+  },
+  "mainSha256": "df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66",
+  "probeSha256": "6c29abea4855d94abed9d59ade99a80f17cb5b80508413bc598ba93bc098cb61",
+  "scopeLimits": [
+    "No new v13 runtime output graded.",
+    "NoJava/build/provider calls or input edits by reviewer.",
+    "NoH/R questions or answers read.",
+    "Baseline,v10,v11,v12 grades remain bound to their original runtime/input hashes.",
+    "This review does not approve all paraphrases,semantic truth or whole-case acceptance.",
+    "Final real-source unit retention was verified from written XML after the source change; future ingestion/multi-document/provider-input retention and semantic grades are still separate."
+  ],
+  "wholeCaseAcceptance": false,
+  "humanAcceptance": false,
+  "finalRecheckedAt": "2026-12-01T07:49:51.624992+00:00"
+}

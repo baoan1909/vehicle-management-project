@@ -1,0 +1,92 @@
+{
+  "cohort": "batch-06-20261129T004022Z",
+  "reviewer": "Root assistant; separate from Google answering models. Independent financial adjudication still pending.",
+  "humanReview": "PENDING",
+  "wholeCaseAcceptance": false,
+  "rows": [
+    {
+      "caseId": "B6-DEV01-1",
+      "answerSha256": "20b670d9bd68fb9955a4371f7a78a881375f70e19678e95b6d473c82d9cde317",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-DEV01-2",
+      "answerSha256": "20b670d9bd68fb9955a4371f7a78a881375f70e19678e95b6d473c82d9cde317",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-SHF01-1",
+      "answerSha256": "14dc650debdb5019452de0bc5e4821da7ba9575234f1fc22739917e562661809",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-SHF01-2",
+      "answerSha256": "640da53f56e6a036d229856eaf36a9363a82469113e92deb6a8bfe2019d728af",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-FEE01-1",
+      "answerSha256": "4efed80656e630e3e22b4547bca5947c6a3fcada7f07191458434c6564f2f41b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-FEE01-2",
+      "answerSha256": "4efed80656e630e3e22b4547bca5947c6a3fcada7f07191458434c6564f2f41b",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-WAL01-1",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Fixture lacked approved active customer; PUBLIC scope cannot use wallet source"
+    },
+    {
+      "caseId": "B6-WAL01-2",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Fixture lacked approved active customer; PUBLIC scope cannot use wallet source"
+    },
+    {
+      "caseId": "B6-GEN-01",
+      "answerSha256": "bb6f5fe52b5311ecaf6f439647a9af44dd55b1839d604a20c974eac6dc2c479d",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "REVIEWED_CONTENT_ONLY_NOT_ACCEPTED",
+      "reason": "Content and citations inspected; full semantic/source/permission acceptance remains pending"
+    },
+    {
+      "caseId": "B6-GEN-02",
+      "answerSha256": "a5fc204001e5535ae131472299d4a09efa678255efe5c592e20f5db7d9ab20d4",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Synthesis misrouted to current-data capability gap"
+    },
+    {
+      "caseId": "B6-GEN-03",
+      "answerSha256": "e3edb7da0346343c00493c446ee328429059d75e6696969358f80df63334cc2f",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Omitted rounding and incorrectly denied preservation of historical assessment snapshot"
+    },
+    {
+      "caseId": "B6-GEN-04",
+      "answerSha256": "6feb4a3522b53e7b3a4b199cbad8b170914cf47409a3ffe73f934dc40c8f4a84",
+      "executionStatus": "COMPLETED_UNGRADED",
+      "semanticStatus": "FAIL",
+      "reason": "Fixture lacked approved active customer; PUBLIC scope cannot use wallet source"
+    }
+  ]
+}

@@ -101,3 +101,27 @@ test("write tools still require confirmation", t => {
   f.writeRows(batch.dataset, rows);
   assert.ok(f.run(true).errors.includes("Write without confirmation"));
 });
+
+test("variant-specific intent is permitted only with an exact per-case oracle", t => {
+  const f=fixture(t),{batch,rows}=f.addBatch(7);
+  batch.variantSpecificExpectations=true;f.save();
+  rows[0].referenceAnswer="Answer the explicit question.";rows[1].referenceAnswer="Ask for the missing goal.";
+  rows[1].expectedIntent="CLARIFICATION";
+  const fields=["caseId","documentSlug","expectedIntent","expectedTool","referenceAnswer","requiredIdeas","expectedChatHttpStatus","expectedBusinessAuthorization"];
+  const scenario={scenarioId:rows[0].scenarioId,questions:rows.map(row=>row.question),caseIds:rows.map(row=>row.caseId),
+    variantOraclePolicy:"CASE_ROWS_AUTHORITATIVE",caseOracles:rows.map(row=>Object.fromEntries(fields.map(field=>[field,row[field]])))};
+  f.writeRows(batch.dataset,rows);f.writeJson(batch.scenarios,[scenario]);
+  assert.deepEqual(f.run(true).errors,[]);
+  scenario.caseOracles[1].referenceAnswer="An answer copied from the longer question.";
+  f.writeJson(batch.scenarios,[scenario]);
+  assert.ok(f.run(true).errors.some(error=>error.includes("Variant oracle mismatch")));
+});
+
+test("enabling variant expectations does not permit split leakage or duplicate IDs", t => {
+  const f=fixture(t),{batch,rows}=f.addBatch(7);batch.variantSpecificExpectations=true;f.save();
+  rows[1].split="acceptance";rows[1].caseId=rows[0].caseId;f.writeRows(batch.dataset,rows);
+  const errors=f.run(true).errors;
+  assert.ok(errors.some(error=>error.includes("leaks between splits")));
+  assert.ok(errors.includes("Duplicate caseId across datasets"));
+  assert.ok(errors.some(error=>error.includes("Variant oracle mismatch")));
+});

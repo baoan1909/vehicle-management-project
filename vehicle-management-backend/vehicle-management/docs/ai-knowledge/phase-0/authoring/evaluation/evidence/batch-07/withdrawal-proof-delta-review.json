@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0.0",
+  "batch": "07",
+  "reviewer": "/root/batch7_independent_holdout",
+  "createdAt": "2026-11-30T09:10:23.997Z",
+  "phase": "WITHDRAWAL_SOURCE_DELTA_BEFORE_FINISHED_COHORT_REVIEW",
+  "status": "TWO_RESIDUAL_SOURCE_FIXES_CONFIRMED_RUNTIME_AND_CONTENT_PENDING",
+  "appendsPriorReview": {
+    "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-07/fixture-context-v6-code-review.json",
+    "sha256": "b88ba7f38797419cfcc528ad10508ecf3b7f13bc6afbd9987d566c4e5eb4a6cc",
+    "priorSnapshotAt": "2026-11-30T09:08:28.860Z",
+    "priorBytesModified": false
+  },
+  "scope": [
+    "requireHealthyHybridControl and its three callsites",
+    "Positive target hit, withdrawn target exclusion and unaffected positive target hit",
+    "restoreWithdrawalControl before model generation and close backup restoration",
+    "Current retrieval diagnostic/method contract"
+  ],
+  "closedFindings": [
+    {
+      "id": "FV6-02",
+      "status": "CLOSED_SOURCE_ONLY",
+      "reason": "Positive and negative controls now requireHTTP200; diagnostic may only be absent/blank orINSUFFICIENT_EVIDENCE; retrievalMethod mustHYBRID; activeIndexVersionId mustexist and negative/unaffected controls mustmatchthepositive index. Negative phase also requiresreports-and-dashboard unaffected document toremainretrievable.",
+      "refs": [
+        {
+          "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+          "symbol": "fixturePreflights",
+          "lines": [
+            562,
+            567,
+            583,
+            594
+          ]
+        },
+        {
+          "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+          "symbol": "requireHealthyHybridControl",
+          "line": 613
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/application/ai/service/KnowledgeRetrievalService.java",
+          "symbol": "persistAudit and auditedEmpty",
+          "line": 327
+        }
+      ],
+      "limits": "Code verifies correct proofstructure; actual response/audit/provider observations await completedcohort review."
+    },
+    {
+      "id": "FV6-03",
+      "status": "CLOSED_SOURCE_ONLY",
+      "reason": "Normalpreflight path callsrestoreWithdrawalControl before returning to thechat flow. Restore reinstates andcompares exactselected fields status/effective_from/effective_to/reviewed_at/reviewed_by, then clearswithdrawalDocument. close() still invokes restore asbackup ifanearlierstepthrows.",
+      "refs": [
+        {
+          "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+          "symbol": "fixturePreflights",
+          "line": 603
+        },
+        {
+          "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveActorFixture.java",
+          "symbol": "restoreWithdrawalControl",
+          "line": 138
+        },
+        {
+          "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveActorFixture.java",
+          "symbol": "close",
+          "line": 217
+        }
+      ],
+      "limits": "Equality claim covers these5 saved fields, not everydatabasecolumn or externalcache. Runtime restoration evidence and sourcehash/audit still pending."
+    }
+  ],
+  "residualBlockersInThisDelta": [],
+  "sourceSnapshots": [
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-07-questions.jsonl",
+      "sha256": "ab9a818dce9b6fd49a1bfa72c5fa4cdecf2f229f46185fb32ea9ae34c1408f45"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+      "sha256": "19920b04efaca66bdba337e1a32625e84177ba72f93db730461954a755cb7177"
+    },
+    {
+      "path": "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveActorFixture.java",
+      "sha256": "a176ef52d903675b19cfb38c6127a0228b7b8f3c179756819afc688a4f5349d1"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/KnowledgeRetrievalService.java",
+      "sha256": "0d6fee77e7219b8f60bcb1cfb0c94ecef6511f8f38805385bab93352a149d322"
+    }
+  ],
+  "mainHashMatchesParentStableAb9a": true,
+  "pending": [
+    "Wait for root todeclare cohortbatch-07-20261130T090838Z completed before reading14outputs/captures.",
+    "Independently assess14outputs byquestion/conditions/source/citation andactualfixture evidence.",
+    "Do not awardwhole-casePASS withoutadequateconditions or infer runtimeacceptance fromclosedsourcefindings."
+  ],
+  "execution": {
+    "newCohortDirectoryOpened": false,
+    "newCohortOutputsPolled": false,
+    "privateCapturesRead": false,
+    "holdoutOpened": false,
+    "javaOrMainOrSourceEdited": false,
+    "buildOrCompilerRun": false,
+    "dbOrLiveOrProviderCalled": false
+  },
+  "wholeCaseAcceptance": false,
+  "humanReview": "PENDING"
+}

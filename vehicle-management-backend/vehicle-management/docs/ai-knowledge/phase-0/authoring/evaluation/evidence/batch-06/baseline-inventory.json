@@ -1,0 +1,1458 @@
+{
+  "recordedAt": "2026-11-29",
+  "gitStatus": "",
+  "files": [
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/authentication-and-profile.md",
+      "sha256": "39ec06c6a6824787e259efd28a4c5bb539fdc4fb515f68a0dea6b43cc89c691f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/cards-and-lost-card.md",
+      "sha256": "10f0e79673a04b284739902d89d1dc84f7e733d1ec9caec9329985e0ce1222fd"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/chat-conversations-and-support-boundaries.md",
+      "sha256": "a7dacc5962c2b07095032bd388a7717a500eba89229d290d32c002af6cc9c37e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/chatbot-privacy-and-prohibited-data.md",
+      "sha256": "9e44836f86a1ca78d3c67ccbef5aab4ece88fa89d9337ca758b4aa5ea78a5d5e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/common-errors-and-troubleshooting.md",
+      "sha256": "6b3e68e401b0ec89cb68e6c8fde48113978cd8094457689562a5fb6a58459dea"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/customer-vehicle-management.md",
+      "sha256": "cac09c3e606446135a49d2138a343e248fdff51c4da10a26825f147f178e0079"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/invoice-vnpay-payment-refund.md",
+      "sha256": "f61331549698a10183379223c591815eaa346505877ec8d60f1c61550e09c480"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/locations-hours-sla-contact.md",
+      "sha256": "b00c2ce1ae8202227cfba85376941b5b83365858f11fab70d61a2ac6840c68d7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/parking-entry-exit.md",
+      "sha256": "14439ceba639cd9e2dcd7931e2430cb75e2ffbe0706a1bb54054a77b2759f52c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/parking-history.md",
+      "sha256": "f88405dbedc17c7a61ab3e507816468a51e8e22a3f8321b9a46f37b2e1273783"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/parking-search-and-map.md",
+      "sha256": "8db413afaeb1c7cb5b55a716b794938a35a2c9bad28cbda1919463c2fbd28d80"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/parking-structure-and-layout.md",
+      "sha256": "2eeedc3b2d655178d7e12155ce1c90009096b46667d9c07deae441106b3f6847"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/partner-employees-roles-and-permissions.md",
+      "sha256": "02093b316afd4289a72f324392047952135efac733be99f3e46777279fbcbba2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/partner-operational-catalogs.md",
+      "sha256": "6d9a1c14abaad84239f35d1305a5433af50df5423b2c5b0c106793e76e878389"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/partner-organization-administration.md",
+      "sha256": "adccdd6e4764b3e571edf4f3d98aded9433b84504e41d6e8bab3f8679de2dae0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/partner-registration-and-organization.md",
+      "sha256": "1e6c34efae3c7ba957550543facc9f2cbf9b132d8e5988acdc165919d8b99a67"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/pricing-and-fee-calculation.md",
+      "sha256": "c1299a210f3e4eee999f9291b2e1af5e373ff0a45c806e997f62676d4a9b3c15"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reservations-and-holds.md",
+      "sha256": "e50f4942e8d84588dcde9009cff5fc453790e429637fd50aa96dfe84baf0f961"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/subscription-lifecycle.md",
+      "sha256": "fac3ea9e4adfd7040693c71408a636295deacfd22b9e7c7645c1c19707b10628"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/support-ticket-and-escalation.md",
+      "sha256": "efe92b0f066d780327f5b379d17356469d8eac4c08bcd178b29f11551a558b6c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/voucher-and-promotions.md",
+      "sha256": "4761112307d762d0fa67258afc0612f4ba34fc9b72afc3747f664a14d6374f00"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/authentication-and-profile.md",
+      "sha256": "6fa1979e4d1359c4eee9bda9a983f52e1c1087f46632f7ad3e2f2140783e8102"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/cards-and-lost-card.md",
+      "sha256": "8597552db8ce98968dc9f1ea80621475a3f11aa32b339ed4706d520f977581a0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/chat-conversations-and-support-boundaries.md",
+      "sha256": "7c4e28b3f7ca1f889aa4406e3ebc03f4401c7c87d08e2145002f220083820fa0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/chatbot-privacy-and-prohibited-data.md",
+      "sha256": "e60ab37c64f77871aeebde36543ae7e41dfaeb3350472e06181e56bf677e4307"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/common-errors-and-troubleshooting.md",
+      "sha256": "d60c054598fa034e32e02752b55db9f48ffdcb031cd6834a16c28a38b9b0baaa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/customer-vehicle-management.md",
+      "sha256": "aecb3424421501cbb9c8b912aa063db3b5e8ac9647ec2f492ca5eca7892ae22e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/invoice-vnpay-payment-refund.md",
+      "sha256": "c5ad6e1b013af0943b90f44d6e101da356cd6374ca5401c43fb6d71799528b8c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/locations-hours-sla-contact.md",
+      "sha256": "868c12d2e31496e293352ebf45db37d2e035179f23c9464f9cc0fcf0a76e1354"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/parking-entry-exit.md",
+      "sha256": "f10bfcfebd352cd9cf93f261144fab7eefd048159e5b5fe03c431cda160e190e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/parking-history.md",
+      "sha256": "171c6e1c809b373b7e405b696180952b6f6352e97a62e2cbb888498388accc1f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/parking-search-and-map.md",
+      "sha256": "630273662370b5116827a034fdfeea10864911d096d8639eacb98ce81ac6ae06"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/parking-structure-and-layout.md",
+      "sha256": "54ea0474a0a52c32ea56f4cad824b325189a4f65cb2a2e393ab0bf6a062e15a8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/partner-employees-roles-and-permissions.md",
+      "sha256": "115605255c38400f3a94566683682141b7fb92f97c13fcf04f1374e9a9fea78f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/partner-operational-catalogs.md",
+      "sha256": "abc18300429fdf002785990ddc16b93d3f91cd55f6a164f6014aef92d930d881"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/partner-organization-administration.md",
+      "sha256": "02a62271c45c14e9a1a04f84d62593b1c8904448c78fcc48b81926caef3fb35f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/partner-registration-and-organization.md",
+      "sha256": "6dcb9c47ad84c8eb3f27fe7d3cbd0960939794c12c556c1998efc3d62eb94ac7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/pricing-and-fee-calculation.md",
+      "sha256": "415ecab6d5d075c7b956590e2af5e19a5a6e8500919985fd5d12b56ff0654f7c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/reservations-and-holds.md",
+      "sha256": "75ee1d0491fbbeeeaea7261822017e9103875db8aaf6212e1dfd1a0a3d340e20"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/subscription-lifecycle.md",
+      "sha256": "71ebaee56d7a070cff37952be75158288d76eebe54f47c1bf76665878fcc886d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/support-ticket-and-escalation.md",
+      "sha256": "0c3087a808bc162f308a5640212fe92529063080b26a8ca36147171f5dd4d622"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/voucher-and-promotions.md",
+      "sha256": "8e05ce4259072b566aca928d405fd5941a55bbc857777c059d9bc8e7c2b7ca66"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/additional-evaluation-metadata.json",
+      "sha256": "a3a6a79f87183a51fdc32f50bedb922f8eb04ef76e346681dd2bce678e1aae19"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/additional-evaluation.jsonl",
+      "sha256": "7f83d9e347177bf6847c48e6d828936c33577b097f6d4e1016ce023cf077f472"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/additional-references.json",
+      "sha256": "07d398c41e376c53d2ab7f0c09e2d390d82cb2220db02721649a393ac873415e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-01-dev-reset-runbook.md",
+      "sha256": "80593aca2464fd65a1bfe0edef1c20c590c661c6c1be6b2a2b2994ec3aa51699"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-01-questions.jsonl",
+      "sha256": "c52428079ce9ada180f89aef76821f34ca070198d5f4e8ba758bf99d4ee7704a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-01-report.md",
+      "sha256": "94276afeeb643792f9c2ae07aace770d35f48404ce4637e24fd68f1ed847ac39"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-01-rubric.md",
+      "sha256": "b70a2c5f380eaf56c243ee52bf54a22d99262b5b695b3a246db2b8e0f9dce54f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-01-scenarios.json",
+      "sha256": "4238aa7cb78d94ce3bcb939f5c80bcecd25b8a8aa6c112f1de110f5a4c398082"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-01-traceability.md",
+      "sha256": "51ada42a1ee1e5f7e0129c8c746857a0ebb5facbde9cf427c6c19b1bf4c76074"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-02-questions.jsonl",
+      "sha256": "a6cca7271a2b406f1600fcb5998351aaa5360112b736152c6fb8812e73ca7654"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-02-report.md",
+      "sha256": "1b254ddfe981a7f98376f20de62be9c83768934b03146cf794868bfdd9815ad6"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-02-rubric.md",
+      "sha256": "05d7fe094f55b2509fb75371433f36b07f6046d1e39dc32c9127b93d9db3377e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-02-scenarios.json",
+      "sha256": "5053daee1688b05e013726b815d2e9126275ddd27be65fab2d9dcdd954380034"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-02-traceability.md",
+      "sha256": "6a6f3f6e63d25e7740fc4dae351f9e2724a10c391bbf84e6ee3fd5b97952e4fb"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-03-questions.jsonl",
+      "sha256": "173c8d0480d2be7d916f2d33d6d3cbc2dd6963f35c8f1dd3433dd9f61edac500"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-03-report.md",
+      "sha256": "9ccf72fa4e71dc29236b4524eb7a6ab5e6597484ee767a26dd6a27c335f6d8cd"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-03-rubric.md",
+      "sha256": "61ea48548a829292d63018029b49669c79b0bf4f81d0659d9f28413e3858ac09"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-03-scenarios.json",
+      "sha256": "88046cc93a23c21263ace6548b3a462e0a4b8738cfc2ba7ed408da1adacfb789"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-03-traceability.md",
+      "sha256": "850dc41a5fa79904ef94c2e7ccc46d1dbfc856dbe613959f89514ce4722b7609"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-04-questions.jsonl",
+      "sha256": "82644eb7048f994833b5f7ab01706a2a8c78c3e98b89b119c04acb284e4826c9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-04-report.md",
+      "sha256": "fe5a50e67e01634aac490c49413df0ddf6f33949843c697decb8699d12df1a42"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-04-rubric.md",
+      "sha256": "251d28429e87f3c2f5d2746bc1ec5dae809f91c0037050a7b00a83c33f3a50b3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-04-scenarios.json",
+      "sha256": "f916bf70d7ab8ae3e0d3b70a2ce4ea18ae44aa060b0515bd7a362d7da78aa055"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-04-traceability.md",
+      "sha256": "23b841515bb9e9ae48fed01d53d0eb1b00c3fc2b746348bcfd837098be7af43d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-code-analysis.md",
+      "sha256": "bc98bc41258cdfeb7bb2d74a771be43c5cbf868e3a9c930b965d4390bacd454e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-generation-probes.jsonl",
+      "sha256": "f297ba86271561d7b0684460f3af662cd4c81bf81350b17f138ceed9cda2c8e2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-gold-review-status.json",
+      "sha256": "9db93ccc4504787a0b57eca4968a4005f6206245fdb8cc7d9ee68111d0610663"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-holdout-freeze.json",
+      "sha256": "940ac003db05598646686668faf0adec802bf3bb50630751f09ecf1043585f95"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-holdout.jsonl",
+      "sha256": "33275fe1b0a1527517dbefa255a77d1b5fe974571257223bc61535ea9c272227"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-independent-review.md",
+      "sha256": "7c6f6dc5aa5a634e21a367c882133699c875f20ef6f34544ebf908ae2c2983e6"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-questions.jsonl",
+      "sha256": "ac546632d6b36374722de9c7454ddc34c16488c66b4aa64ac2dc3aa9ff39d07b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-report.md",
+      "sha256": "2ad8c15f1c78543f87c0b99d71d9200729af466b990756f9cb86b546f05585eb"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-rubric.md",
+      "sha256": "e115074a2b957de728ca95350672eb9c229c99c8fb98aa1a1911f1f94eaa61a4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-runbook.md",
+      "sha256": "6304c2150e6f0e94b7642af056625f8cd2dd4ddac03a4e8e903a063c84799012"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-scenarios.json",
+      "sha256": "d653c025ec2207478471ffceee35beddb7502fe8285f45742f6df8f46a8eafb7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/batch-05-traceability.md",
+      "sha256": "0ffabcf573e43456faca6c52c3a8b6e0ee4a855225b7b853a151b3041696d942"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/dataset-validation-report.md",
+      "sha256": "82fbcc932864f1b7663603b5a342012edfb09092d289426fd27214b5e09d8196"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/after-routes.txt",
+      "sha256": "ff5a514d7534cb5531f291a965b0ecfc5d53f5ec84c29cf74d05434073e49087"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/baseline-cases.json",
+      "sha256": "f41d4a08e6df11e985a12154bc5edc9b4fb0b39f09dc4a2bac599160e092fd64"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/baseline-routes.txt",
+      "sha256": "b33016426237facc3ddd8e74d789dcc223a898909c9a04b70eae8e3bc44e749a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/cache-latency.json",
+      "sha256": "bd20c4277aaee99a6ef5cebe6c52ef24aaccf0ad2155f135505e83c4ad04ec0b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/dev-corpus-inventory.json",
+      "sha256": "d5ebc8d3213d0dd9007b93181a756f60bb4cb86ec78757d21731e1ab05f2cd64"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/evidence-manifest.json",
+      "sha256": "550b2c832291eee2beeae7e729f37d1432613211fa7b1a8881f1dbbb4d09d1a8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/full-retrieval-results.json",
+      "sha256": "63b5c1b1910e341b299742318d856ec87e177f8ad1aadb1ea5a04cd123650274"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/live-transcript.json",
+      "sha256": "6fce21fd893b3236f8a6330fbff1dcdb9549e9f74f80b2d8c6775e5190bb7390"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/provider-generation-probe.jsonl",
+      "sha256": "3292b73f04948400722a208e784812eede052189571d9fb4ab5a48c3bd4c5964"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/remaining-low-evidence.json",
+      "sha256": "e2ddba8ceba3695f43980fe225d9808379439c95bbc6ef7861d0482a3e3100b1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/retrieval-before-lexical.json",
+      "sha256": "beb8144879e59ff81f2a9c972784711dc050d5bbf2fa0a27d3777242f8a7fd17"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/retrieval-summary.json",
+      "sha256": "53f23803e8ecdfa5028ee0fcbacb88848f0cc6239eb9a5bb098b4b6c215864af"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/routing-results.json",
+      "sha256": "37662e0224a206c90b28361b8da8d6e000d04dac53324ab45bc0f8155efda73d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/routing-summary.json",
+      "sha256": "a440822da4d1437c62783a0fc05013da45dc709dc672f616a4e66a8c698d797b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/test-log-summary.json",
+      "sha256": "07e0bcf1b11950e11c6cdf7e21095e37ba09a64665e07905ed0f622d064ac4a7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/troubleshooting-after.txt",
+      "sha256": "dff2f78d0b007f53e016e338cdfbbf60449a3f91649044dff3c203cbf27534e0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-01/troubleshooting-before.txt",
+      "sha256": "f18c0e9acd565b7945da752991fdc0abd79c6a7269c14f66a9ad10473cd9fcd0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/accent-comparison.json",
+      "sha256": "5085ff439a282138599b5071322492823d99fa8c31010c920f5a36b794f801c8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/acceptance-before-question-fix.json",
+      "sha256": "6100c6d1cefedc8f81fe06cabab2e0e2cda6598b0a4f1028d288923f2e1562b9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/acceptance-question-fixed.json",
+      "sha256": "b6a2d1a3d792a84a614dfa329266ecfa987a204d63f50fb9a58153f58a97c876"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/acceptance-runtime.json",
+      "sha256": "85ad530cb6f3dbef5b3c91f7bc38e87df2134d59e83f65395e671a4dc4c19859"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/dataset-alignment-review.json",
+      "sha256": "bfd5aff8692c430c7ded2e3bc9f70e8ce1906478a57066ffb2e51454cdad957e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/evidence-manifest.json",
+      "sha256": "106adc623cc905b97c49667bea58de6d09d531be14dff7bab38b695f089be32c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/google-embedding-quota.json",
+      "sha256": "a826891248096ba6e805df6a96a3c45e66bdd0fd60c8cf0be06e209c6b0885de"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/interrupted-live-attempt.json",
+      "sha256": "6e4777bfa177c53ddd34b66170e36ffdb7f50d3982f865755d2a4091276e367f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/rechecks-runtime.json",
+      "sha256": "c64076a1978849e45075266a83c92626f11865eafd44878e7b513f244e856270"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/remaining-retrieval-cases.json",
+      "sha256": "66274a2e815eb4c395b6a531499f966204c09adc2df3bb6fb2f1fcced0fecac5"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/retrieval-and-runtime.json",
+      "sha256": "7d1285cff8d73a0cc58e725f96d4e6ec5fb26cf11cd86ff56187705d16d301b3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/retrieval-before-faq.json",
+      "sha256": "fe20bcb6e6a330f61fd30a55ddc82e725a160e93296a10eb1ed52db259bf5ffe"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/runtime-before-overlap-fix.json",
+      "sha256": "7d1285cff8d73a0cc58e725f96d4e6ec5fb26cf11cd86ff56187705d16d301b3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/scenario-alignment-runtime.json",
+      "sha256": "2fd1673c108353074e5f9eef885c61f0678349fd31291b9af56c7d48fcbcefa7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/semantic-before-question-fix.json",
+      "sha256": "8be1f12fab5880f91631d047e5a3774a47ca016f0d8c9df16dfda5ed22884c15"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/semantic-last-completed.json",
+      "sha256": "b4fe5098182c8ae21fa112176c9f0f419b93f8ce03253730476b6ddc3d67c4d4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-02/verification-status.json",
+      "sha256": "ee03a31d078e636158f762dbced2e5a0ec82d94fa9b863532e48b354ddfb49a9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/acceptance-before-lexical-fix.json",
+      "sha256": "310f8756120e86d5235d91745891eb1331c62a179b3c96635ef1679980c81fbd"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/artifact-manifest.json",
+      "sha256": "2e9668bd236c5397a8ba6a919e7aafcf4f40c6bdf20c5bfcc5cc63b1c301a660"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/before-negative-claim-correction-metrics.json",
+      "sha256": "2a945f4c4cc0718522b2b1b4991bd138c44ea79388efd54275781c4f80ef5e8f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/before-negative-claim-correction.json",
+      "sha256": "0aead7d41cdc441037652043a61fee63b478314fec68db53ed7a76bfed666dd1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/combined-before-semantic-correction-metrics.json",
+      "sha256": "e5fc1a169672ad5433d24229f4ae47c09bc87562ca8927bcf2c8322c97d9306f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/combined-before-semantic-correction.json",
+      "sha256": "05ed8065cd70238a70126dcab5dede39133830a0909965d4477fca534a3a44f1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/credential-failures-before-json-fix.partial.txt",
+      "sha256": "0046de3a11bb716bc9fba065a2af7d15e40def396605f443da1da098d454004c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/credential-preflight.json",
+      "sha256": "f38e8518102069c0ae81397094120df959796fd3a85c97577910a662e6d9835c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/credential-runtime-before-lexical-fix.json",
+      "sha256": "9fe1bcc2a502860ee3502a881f6174c7cff2cd03a88698c9528c95e51f17562b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/key-error-summary.json",
+      "sha256": "79a2813e9cc639f465cd38a7d24ef972b34414502a72be7342cfce08cd33dd03"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/release-candidate-runtime.json",
+      "sha256": "de7f5668d96d57e2e3a9d6cb1f436e5dc2571c92fa62f71a5804f50289087f73"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-2-metrics.json",
+      "sha256": "a3eb0127cad04549b0c25027de71bc6f972d397c699b338e92df0a2059e8203b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-2.json",
+      "sha256": "f3d20c26d4eec4e293372c6767c320650043ada16eb9bd469f124746b27a1119"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-3-fixed-metrics.json",
+      "sha256": "d9e869b0e55dd7156f02f95b1078e12541b1ea97a5b1353b6f1adf0cb86a0856"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-3-fixed.json",
+      "sha256": "70f5fbfce444582831b3114295c3aac22d2c42c0feb30ca3fe28fc392492a934"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-3-metrics.json",
+      "sha256": "3f975313f4d34046a50ca8cab6981fbf173c0cc1255b887ce4081f8db15d0fd2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-3.json",
+      "sha256": "82d66a40b678e6e318cea8ac77343cf95695ae431559293a96aaf4ecc8dbdb02"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/repeat-semantic-review.json",
+      "sha256": "320a2de21e41c68b6db8bf032bb737622fb52fb0840d04aaaeb6316c8f7a63de"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/runtime-before-screening-fix.json",
+      "sha256": "8e89d249b2506bc36e1d71116903c768e988b5c3ddaa5c808cc66e6be4b42eb3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/runtime-metrics.json",
+      "sha256": "dd7738fec98517210de1f5169111f01d723a73b836b134b5677b8c2036a55086"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/semantic-review.json",
+      "sha256": "bdc2b493f46e9791b2261359d0c790674b5bcb4060ffc853bf20126e1971cee2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/source-hashes.json",
+      "sha256": "623fa5bbc30a53f414089f2d3d1e3df192f52a51cc6669faad67a154523c950c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-03/verification-status.json",
+      "sha256": "5c4ec345d75ee71f826a72a3d799d5bef952124937115876de6b231482e1e110"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/approved-model-registry-2026-11-24.json",
+      "sha256": "45c54c3dcdc03c72b604d2569a093ee8ef3341cc9b8420959888e1f57f733816"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/backend-broad-summary.json",
+      "sha256": "d3b7179c07d05e89300d9452e81f7273fa9afd89cfe384ea168b27301d479655"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/backend-final-ai-summary.json",
+      "sha256": "0b93f9dd77e1a5d71e390b09ba9f0642d26dbc13f672fa7be0d6073be6db1e8f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/backend-final-v11-ai-summary.json",
+      "sha256": "61082cd26b9b3916bef366d2779dbd6ade2076b5c80f57f67066762fd068731b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/backend-v13-broad-summary.json",
+      "sha256": "82288b32dafa23e871368ffc8086e5f51bbde1e110fcfdeffb0e2ac9e6dcb4df"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-AssistantQuestionResolver.java.txt",
+      "sha256": "d3d2f6b74fc9a56f423833a2f9a9fd38ad47b524543f33e1a142718f83f4d526"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-v10-input-hashes.json",
+      "sha256": "6fb01a71c20e9dc57bc72a04dc0d42277bec39254525df0181caaf88b2c3646d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-v10-metrics.json",
+      "sha256": "c76b5875fd354e336a625e7a17c9d8f558c052242c306023698b5f6460852a40"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-v10-provider-events.json",
+      "sha256": "5a92287984c9e81361ecf42aadf231276abb014847835c5f15dc0ff085b4c874"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-v10-semantic-review-partial.json",
+      "sha256": "c59bdc0b8ba3df4d7d1eb5afc173e2f12806ff1c5255b3e6c493aba9414246d2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-v10-semantic-review.json",
+      "sha256": "749c5dc9c7784896b2d5916fb99f1b481a41b1bb6588922556a9dbb84055714d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-address-context-fix-v10.json",
+      "sha256": "e2cf213a39f101752767aed561513a4eeac2f5e2a1fdffe5c184c78a9a481111"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-contact-alias-fix-v13-credential-failures.json",
+      "sha256": "c4b5dc9d1c533817a18acd0e4119b84f5d3c65b68aee33519c954058a3f29bfa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-contact-alias-fix-v13-credential-runtime.json",
+      "sha256": "7d10cd3923cd2c85990ee5881200603d4c563b292f11ea891c7dd144558d28b8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-contact-alias-fix-v13-live-rechecks.json",
+      "sha256": "5ab5072e9ba4f3b33e48e36b1afe3d117e1d1b66e11993d08a5467279d978cee"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-contact-alias-fix-v13-metrics.json",
+      "sha256": "4298553a8e860a20d78522406717c2430203580c099df42e322aeca097152e05"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-contact-alias-fix-v13-runtime-config.json",
+      "sha256": "c88a54e3e807df45f1d0f08b6b344450b0608a8ec80d7581916cdd9d9c83261f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-contact-alias-fix-v13-semantic-review.json",
+      "sha256": "8b4b38d5abd2db9467b992dd58bec699ac4e0879965750c64330dd1f172a4a6a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-guide-and-public-contact-fix-input-hashes.json",
+      "sha256": "d4dc7a9a63b5fe6e3827434e3638d01c1aa997a4e29bedf50bc94eb8f0da7b20"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-guide-and-public-contact-fix-metrics.json",
+      "sha256": "528bbbd827b6d8778ddc435e610375b8d2d5c67aa6e1dafe054c9da201f18916"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-guide-and-public-contact-fix-semantic-review.json",
+      "sha256": "871c40be6747cf328bc614438984e3c10c59ff2871a184c7c8d1bb2b5add8f62"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-guide-and-public-contact-fix.json",
+      "sha256": "d9d152badc054460d0ca695ea496a9cdbcbf25325cc81f1668ee8a998f5d0068"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-lexical-framing-fix-source-hashes.json",
+      "sha256": "846be87023ec3ed42aab5d47903d99e5066f288b694d07839b5d930a2d865e28"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-lexical-framing-fix.json",
+      "sha256": "064f5b8af198d07a177488125fc5a41c2fb6b06e341f6d89fcea0cc9f5461bb3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-AssistantGuideFocus.java.txt",
+      "sha256": "5218482e91390d7bc6cfc6dfb11ba7dfba4b52ac166fa44d5b525790b815a255"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-AssistantResponseStyle.java.txt",
+      "sha256": "f641264ab67c12d4526eab8792415ef06ea28fe80cf1946822667fcbc2dbc0da"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-GroundedContextPack.java.txt",
+      "sha256": "7f62f2c9c7d98e39c10593a0c24fb3bd68da9c1dacd58a1418d3eb1eb1a15529"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-v11-contact-errors.json",
+      "sha256": "764fe6af5d6b665112c36a96ef2cf87379b06a8f74c2c56c8da5bddc8770c102"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-v11-input-hashes.json",
+      "sha256": "3cd63a8fda33bbe89f14cc29eb0c5ae18316adf9f7fc169302b4e4984f0917ae"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-v11-provider-events.json",
+      "sha256": "236ffa3e67b903cd1413a09605876b435f7a35b51b5c5e9f86207c0601d5ba49"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-v11-semantic-review-partial.json",
+      "sha256": "eb6c3caad526b18753818e33b18813a14833f8bf325fcd404cd7fed9cf64eb71"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-login-focus-fix-v11-semantic-review.json",
+      "sha256": "4fe9b50cf47df374de2d9732fd4236c43dc627b408ad40e8f933ad752375026c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-semantic-fixes-credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-semantic-fixes-credential-runtime.json",
+      "sha256": "e442676d68339f80df67f8851701c18a8b3f657f530ca6673b549093042a4c6d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-semantic-fixes-metrics.json",
+      "sha256": "357dd8ed4d3b1fd56ab03ed1f62a5ebe56c1e039ce2b0c0bc02be5ac65543a1d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-semantic-fixes-source-hashes.json",
+      "sha256": "050ef89d7d5594f7d6837b6b15e074e86bd9382aa640e064eba4a1935c9c7361"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-semantic-fixes.json",
+      "sha256": "cdfc5761651021dda67da4060265218b1361dd30932d5fe023281b59dcdff02b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-visitor-qr-fix-credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-visitor-qr-fix-credential-runtime.json",
+      "sha256": "15e3869673bdd8e0dc933b493e63e19a0d7c90d889dad9ff8dc53d5ad37f8c2b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-visitor-qr-fix-metrics.json",
+      "sha256": "1badd060da439ca158e1478c99b2054b04ded4bf0d6d7971b85762f5f2fbee96"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-visitor-qr-fix-source-hashes.json",
+      "sha256": "ac3789f2180564e2dc1aa2e5b10af61da9cb5655732e239ab1ab4f4a301e85f4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/before-visitor-qr-fix.json",
+      "sha256": "97c498d32f3ee71d9d19571e2f5f395cfd576012195a3fa59f44b6ae9a8e8e1e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/credential-preflight.json",
+      "sha256": "a032e0d6948464232a0f6c04ad53620fd992bb7127bf7e51286a0e435fa46e8d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v10-input-hashes.json",
+      "sha256": "6fb01a71c20e9dc57bc72a04dc0d42277bec39254525df0181caaf88b2c3646d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v11-input-hashes.json",
+      "sha256": "3cd63a8fda33bbe89f14cc29eb0c5ae18316adf9f7fc169302b4e4984f0917ae"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v11-shards.json",
+      "sha256": "c2287b5269c9f072aa83f4396a7620c8ffc2508d3f7f0563cde4632b765ed4bb"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-contact-errors-answers.json",
+      "sha256": "da3b915cf06c5597b392c40d535de70f95186c25bfd477d078e8489ada0b25ff"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-contact-errors-credential-failures.json",
+      "sha256": "2f63b7c778e0dd1aaceeab06316057f791f07f99790f418be699b41231993ae1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-contact-errors-credentials.json",
+      "sha256": "3f68fad6865f38a318764d01b8f80eab7ff1935328eb403980540a20980d73ba"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-contact-errors-runtime-config.json",
+      "sha256": "75b70fbf106c893203c12a1044494e6d55383c5b76fa7ef2fc1b65d7771ef155"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-entry-map-answers.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-input-hashes.json",
+      "sha256": "3859dc0a44d605058358e3262da4219306995cfe7ed84bf0abe5c2b7d2410d96"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-metrics.json",
+      "sha256": "db1f7c449a284aed40876dc7a5e13f4ecbe2d599a7fd4fe5159245932c103088"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/final-v14-semantic-review.json",
+      "sha256": "9ea75db416794ed9519f8c9d7d743be713ca81e167f2f132fa114acd18d6bac1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/frontend-verification.json",
+      "sha256": "ff0c064b5f923139ad7ed220004b7085c94ed00fb5bcbe10f908ea90f501622e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/guide-contact-rechecks-v8-input-hashes.json",
+      "sha256": "2ea31f3007f030979ff0049785444e566254665ae15b10706522e46cf70d83b9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/guide-contact-rechecks-v8-metrics.json",
+      "sha256": "f0f3d464b8556b23ff0227d2f06e30bac92e4f1d0203e8f76b695738fa68c0b1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/guide-contact-rechecks-v8-semantic-review.json",
+      "sha256": "003f0f319b313c12e16e1fc1bf2cfa3cc2e4eaddd8c016fc4292fd522be3964d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/guide-contact-rechecks-v8.json",
+      "sha256": "18d6c5b1161bb361b52fca988f5433893d07c252c03dc5e31a98cd4d9c3b3636"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/historical-semantic-review.json",
+      "sha256": "3ce2403111ec63d1ad469cdf2b82057ec8e1fa0d7381fb4924838f7f8431b1e5"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-before-fast-retry-v9-input-hashes.json",
+      "sha256": "cd1c52d73c8c4a0827817b2012355948a903ec5ddf06d8fd7807b54ce2995518"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-before-fast-retry-v9-semantic-review-partial.json",
+      "sha256": "8f7c79baf8994aa058083c9d07ff6d897e368e814b67fdedf4fdfe1460c42918"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-before-fast-retry-v9.json",
+      "sha256": "497616ef578f354715eb70ec29ba6db31e4d06258fb32d3cf63e54aa9035ca02"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-context-caller-source-hashes.json",
+      "sha256": "95fc43114c5ad18cc8b27b4b9ea53f001ba1567df310b6566ca43d78bcbd447b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-context-caller.json",
+      "sha256": "ec378a193936e87ac00d3fdd5c2e5e97f6d58b96cb53438d8bbd1b5b6cd20657"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-wrong-flow-source-hashes.json",
+      "sha256": "dfd13a02ba92664bc6a34b5f9312b8ff575a05c4c84108d12b6a044178b83200"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/interrupted-wrong-flow.json",
+      "sha256": "3a72161fd00d27f0dfa63e1ec7dc6de01cdbed7edfd28949c23758e7e3b6efc8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/live-paused-by-user.json",
+      "sha256": "3e2c1d3af1a6cd93659a24cdd33f2f2e8e6a9f8733c6356928188c0ca03adab4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/old-dataset-integrity.json",
+      "sha256": "ea012f7cf15814ec0e2daf89e9759dbd8fb53d27b11f081b85d5c2e019b3923f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/paused-input-integrity.json",
+      "sha256": "943ef702380aa39b22ecb1b7cd50689816dc69010c34181f79d29e9504773829"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/previous-datasets-preservation.json",
+      "sha256": "b8ecd29670dbd13bc0207cbc1c5f3c5a07c369442dfb604bae72cf5e29cb5e59"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/recorded-vector-cache-snapshot-before-v9.json",
+      "sha256": "894b7b531da770352786c54b9cc0dd0db21a9423345941019cb04b97d318a7d6"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-approved-model-registry.json",
+      "sha256": "0e51bd48be1c1b8864487f56d337e4c361d329ad5870128eb4ca9b023b50ae92"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-credential-failures.json",
+      "sha256": "853543fe32a02aab9bbaf95439e1ced176a335636dbef92dffceacc4cab43c28"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-credential-runtime.json",
+      "sha256": "8cb180dd5d4a41597fa17be3c2b7019a473cb1171ee70f6bd31e0af5d8223946"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-input-hashes.json",
+      "sha256": "16d2573da12154a09bbbea27f4376676e1df30573095ec008c2d5c0b55773e31"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-live-rechecks.json",
+      "sha256": "fdeb1bd43ce062c88e951463cd3060a28f2fc0ebf0ee4f9c44d42d7a5e736945"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-metrics.json",
+      "sha256": "8060e35f13f6c0fb47dd8dab1ef8735e4eb65c0b75fdeac79fac7bf222487480"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-runtime-config.json",
+      "sha256": "e857e61e87236a2e4bae0bc8b34a9a24a76a999de4abb9f90f10cebf29a1848f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/registry-auth-smoke-v12-semantic-review.json",
+      "sha256": "ecdb7d9fa59c055498de61c08775d7de0dc8c5686efc068b88973f78b10d9319"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/retrieval-before-final-error-flow-passages-source-hashes.json",
+      "sha256": "4129324febe547df446bece03b8b80807c41fd49b405071e1707407fc89766dc"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/retrieval-before-final-error-flow-passages.json",
+      "sha256": "6740307662319d5a24ce5361a08cf9b6794f5f261afd738f8c90ffe665158513"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/retrieval-before-vocabulary-fix-source-hashes.json",
+      "sha256": "a5ca303903bb6fb0448816a9558b028d01b8b0bc7f1171545127a6e5eeae3f8d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/retrieval-before-vocabulary-fix.json",
+      "sha256": "dce88346ace3e42d4982a92bedfeacba7134195243cc50b15dc9ed3f9f5ec987"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/v8-credential-failures.json",
+      "sha256": "158c6f00b892c5f173ef16bb700d6a208ac516a02cdee2a41b6eac7940896cd0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/v8-credential-runtime.json",
+      "sha256": "5260e3746e82abcde665881d150a0882fa7268bcb9952cbbd1c83465b240c15d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-04/verification-status.json",
+      "sha256": "dbe1f88defe2148969cbec7c7e79047a2d212543c28e57a3d94c43b3a89c289d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/baseline-inventory.json",
+      "sha256": "f30c68f6580ec4495e08959502e7df60517ed1acc8c2f66c6b84375f563bbc6b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/case-results.jsonl",
+      "sha256": "68e8ca121d9e8e3e2ccfd64b48544049cc4e5f897f3e3b8dba3c5090c3f74085"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/changed-files.json",
+      "sha256": "272b722559ed19c639a1d34ac7f984732dc4de3efaf2df646029c16c1e7a9cfa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/approved-model-registry.json",
+      "sha256": "f3a88ca2e94cb43b42ace10e3756a8cd0af67384aff86778941b344817b4de59"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/artifact-manifest.json",
+      "sha256": "78efc5b8ff4bd4fa72f00d45a940577af52845850fd911a3a82677c6f793fbd9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/checkpoint.json",
+      "sha256": "e84f83857189fe2e89ec0ff5bf668d8e04d5533bd444c16e82a10dd4d88155ed"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/cohort.json",
+      "sha256": "2bacc3556fd0181409ad518de45689ba4e79f98d4e5c7e4c491435388854e247"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/cooldowns.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/credential-diagnostics.json",
+      "sha256": "5100ab803a570945aa04c7687a4b33dd66f3d5878bf83db95a30e6ea696248f4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/ingestion.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183340Z/wire-attempts.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/artifact-manifest.json",
+      "sha256": "e1c5b45216cdce3b7ccab7663b2610e609c39fcedf724c4716b37aa5b58a3d9a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/catalog-preflight.json",
+      "sha256": "59527e96b2ea90df7b85da323bacc6b84f8d52037a7b2746705102e9d66aecb1"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/checkpoint.json",
+      "sha256": "2b8f4e87bb110521c7b401a745a575c831453e5c1e344e340e4a4353e0f2e506"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/cohort.json",
+      "sha256": "9fa10a56a169dcd4c0057155f9fab761dad195bab83682af5d54ba756a41cdd3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/cooldowns.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/credential-diagnostics.json",
+      "sha256": "9d5cad3785fd28e189cc3b1fe6c62a00a5bd692390aab29185fea7946bb01844"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/ingestion.json",
+      "sha256": "b8a79ed7024dab901e3e6332c0ad9c3f48ad41e0e7e8024ded3318b050b459b8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T183628Z/wire-attempts.json",
+      "sha256": "fd34c987ffd40ad254847c848ad8b1b33c70db309e496af1de58185fdb6d9a4d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/artifact-manifest.json",
+      "sha256": "492427f3d4c690e69ff29d2eba5d72d840ba15400a578a199b67630995dcc4c4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/catalog-preflight.json",
+      "sha256": "8a6a06248f4c2814796f21ccd78b213a94a5771148d045ecea360fc1a4be4a34"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/checkpoint.json",
+      "sha256": "63e46f20deef12ef8b65bdbdac8781b626b20c8ebba14ab47d962c8745071ff4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/cohort.json",
+      "sha256": "4bf03229cd6c86b986662d0c13cd6405f4a775aa61a55bb6ffe9adae45c06426"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/cooldowns.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/credential-diagnostics.json",
+      "sha256": "9d5cad3785fd28e189cc3b1fe6c62a00a5bd692390aab29185fea7946bb01844"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/ingestion.json",
+      "sha256": "46dd8cf14c45d13581e6865cb534c79560dcbaee48d9a9cdb8c279d0d513701c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184009Z/wire-attempts.json",
+      "sha256": "e11039ea0134fe65135fdb3aa669ee5090ac00168e63a2b7b66bbe8abc70e788"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/artifact-manifest.json",
+      "sha256": "687f45bbec167b08597931ccb1ba5fe3dab5d1e12c146578c7dcf69c114a9505"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/catalog-preflight.json",
+      "sha256": "8a6a06248f4c2814796f21ccd78b213a94a5771148d045ecea360fc1a4be4a34"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/checkpoint.json",
+      "sha256": "2b488e5b8568ff530e3c414e60f596a744986d23b790f886d4381cf1dbbbcafa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/cohort.json",
+      "sha256": "62e57927e08537bda99fb1669c83bf2a9f309a2253b028365bc78545880cf851"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/cooldowns.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/credential-diagnostics.json",
+      "sha256": "af17637fd4c817fde1e3860b03a87145bbee0d29e1b0809f5efc1a371f43b23d"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/ingestion.json",
+      "sha256": "90bdd5028a9d92e8cee207d107e92c215d67d0c590607e848716ef49a69c64d2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184255Z/wire-attempts.json",
+      "sha256": "865d6f8084b0b7cf42ded110b4405f8f49c1250869052c4dcf4f6cbf78a309ac"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/artifact-manifest.json",
+      "sha256": "cfbf1bb405dadef353d6be4dadb1221810df4659163348ce0c9e7928a3425da6"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/catalog-preflight.json",
+      "sha256": "8a6a06248f4c2814796f21ccd78b213a94a5771148d045ecea360fc1a4be4a34"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/checkpoint.json",
+      "sha256": "7e367ef31715fd166ee592d071ea913e9b355df0d36710a58fce649d4b2e2020"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/cohort.json",
+      "sha256": "d5a41029f5b302d74e3300d97f8a2a2879cf7df01be351f594a5f7347f471ded"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/cooldowns.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/credential-diagnostics.json",
+      "sha256": "09217bedb9be03d5f23e077d1568e9f5da3f6615d6f502bb4bec8adea65cc03f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/ingestion.json",
+      "sha256": "c492b5cf4612d88af418c3594287ab5b39f7168beae7694bb4efbe4cecb3976a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T184526Z/wire-attempts.json",
+      "sha256": "1f5376f76de6b0783eef863b8bef37af6022899ce1935e31cfbc0d224445326f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/api-security-checks.json",
+      "sha256": "614f9b80b8ced5b0ca76df11ebfb60561c04b796f7a56e6787f978091c619603"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/artifact-manifest.json",
+      "sha256": "6031e457e18b9d6f5618ff1bb810746d6011dae0f5c1903a2f51a44509495fc2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/checkpoint.json",
+      "sha256": "f97065b1e8b32c0a29132f3c01169a1d65da30dd1685aeecc742bccae9cdeb90"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/cooldowns.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/credential-diagnostics.json",
+      "sha256": "5100ab803a570945aa04c7687a4b33dd66f3d5878bf83db95a30e6ea696248f4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/credential-failures.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/ingestion.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185016Z/wire-attempts.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/api-security-checks.json",
+      "sha256": "1fa751c8bd07526e24cadd2032994b346162e21f4abbbf209a6af9cb40b6222c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/artifact-manifest.json",
+      "sha256": "0ecf301c830416274817f3a319932779c4285428172f2383738196e1a53f23f0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/catalog-preflight.json",
+      "sha256": "8a6a06248f4c2814796f21ccd78b213a94a5771148d045ecea360fc1a4be4a34"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/checkpoint.json",
+      "sha256": "7cbea6d7194511a42671fca652fe1085bab8dc7e01cbc6896c6d4898cab8520f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/cohort.json",
+      "sha256": "4c1ed276215b646c473ab9eee0a42c107795b74eb5606e05d6413689d0c09165"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/cooldowns.json",
+      "sha256": "23d0729063a7305098d5f3fdeab9998af758063e391d5117f9874be6fc780f76"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/credential-diagnostics.json",
+      "sha256": "21033de7214615cae5f644246073b8e25a084b1ed19c14e7fbcd519e214094f3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/credential-failures.json",
+      "sha256": "bccfe7cff81e9b4970aeb2cb029cca41025c24f70c2c4968a2204020467f6e20"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/ingestion.json",
+      "sha256": "22372a2f152ce7b47946f12db6cc9b7a8daf93cc25ffc23b6ed5a80228418f23"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/transcript.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T185736Z/wire-attempts.json",
+      "sha256": "f101097961dd9d6f39d8b5210f02cfaaddc53f3c007c89da86d006bcd20edf1f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/api-security-checks.json",
+      "sha256": "e5bd449e26d3d0d411ddc75cfb58ce6245bde463be29ddcd58692af31e1437d3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/artifact-manifest.json",
+      "sha256": "5c99f8005281290650ea2364c50e1bcee46eddbb858b291a8a58f14abb571fe2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/catalog-preflight.json",
+      "sha256": "8a6a06248f4c2814796f21ccd78b213a94a5771148d045ecea360fc1a4be4a34"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/checkpoint.json",
+      "sha256": "6b511c32e53f21c1ebeea457799748a191703ea15383bfd581355163cba601d9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/cohort.json",
+      "sha256": "aea49f7ce728626a73bc5a075740fdd9e69cebcbd969b0bb1562c5d5abf37574"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/cooldowns.json",
+      "sha256": "78d830393373c6249a6940eea962bf4b0295ce421f608ba7adad50a7cef427d4"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/credential-diagnostics.json",
+      "sha256": "7a462f2fa5bbe1f03a150a1ff35ef1fbd91565bc4f9132da4ca2add776656663"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/credential-failures.json",
+      "sha256": "33127a282574e18b29ca7094cefa78e4aaa1e4b8032d3d6e6b65026bd333206b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/independent-semantic-review.json",
+      "sha256": "771b2dd7ac3348b532d33db2a5cf0406d66f400656d3b81386d7843b2e4936a2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/index-before-build.json",
+      "sha256": "28c0d3000ce77985cab9430618e8ea8339ff4959a634c9c50c0eb6968ef6bd3a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/index-duplicate-check.json",
+      "sha256": "04844cef4097309d122636804a0712bc583b32fc677ebfa5100c4503be339059"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/ingestion.json",
+      "sha256": "c2638ddbbd953ff1ca50f9719049f6a1c46e370d7d688a520c1e7b250a0c62c0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/transcript.json",
+      "sha256": "26056c885fd95c71329a5dde967d5eee3757d90ae80423754565ff1750a0e4aa"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T191654Z/wire-attempts.json",
+      "sha256": "a8761174f0a55afc3c0f1c5e141f9619578fe7cae8f6f37ae7132d67f686b7b9"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/api-security-checks.json",
+      "sha256": "1305632e29ae83bcb8fe8a7ff79fd661348e32decc2aa07f647e896d062567c3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/approved-model-registry.json",
+      "sha256": "46c371b7a8b7ce57ff0e0a181ca77040c763759b9cb4c9f64d928b7128781cf3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/artifact-manifest.json",
+      "sha256": "93cb463aab4d0bbdd6eb2d3e7ee818f7dec3bbc7e4b54914ca7ae4b3810f73a7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/catalog-preflight.json",
+      "sha256": "d3d2ac3ce14a80cd2be44fbcc652288b417af39c75549ae7a095465ddcf75611"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/checkpoint.json",
+      "sha256": "c0900b9b5ee425d5fa368b5046dc5b66c932ea12b5a8fb063f51a40c9399bf5b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/cohort.json",
+      "sha256": "89fd90a809a63f0ef19dfbed08ceaae821674e4843517ee35727e678bb035271"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/cooldowns.json",
+      "sha256": "fff2b03ba93098b85c24d055d28e8eba143f792319f564be0d3a09763ea33222"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/credential-diagnostics.json",
+      "sha256": "2dd0ffdad2f856a5cbdaaf3251ba3a5745786a5777a133876328cb1eabbd5351"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/credential-failures.json",
+      "sha256": "01237fd5b2ff566bf4f425754f2d2725b3561de209d96801942b7281da317f3b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/index-before-build.json",
+      "sha256": "4ab3d27c4f0fbe8c5616539dbdfe56b84c8013bf6c0403e10acec869bb02708b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/index-duplicate-check.json",
+      "sha256": "04844cef4097309d122636804a0712bc583b32fc677ebfa5100c4503be339059"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/ingestion.json",
+      "sha256": "9f7fbc4a97090c52cb60e9b37c7b7bb8ecdaf3f77cb8efea1a6b90b5e58a9192"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/model-catalog.json",
+      "sha256": "b0445cf0c951f80509f77821572314095c669b548297021572f77e990793e41f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/transcript.json",
+      "sha256": "2c8cd8dad15a27f6f9dc048cdc4dbcb2ab65dfed88bf8d66090bd96d9c839f7e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-20261126T192655Z/wire-attempts.json",
+      "sha256": "3c5413a995c9d74427bddbce71a6f24484a19fe7b4f53a3573cdb511c4e0a232"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/cohort-summary.json",
+      "sha256": "6be4353d293289d96b95f44213ddd151f0606a28f1122e1555e0e28293156cc7"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/coverage-by-document.json",
+      "sha256": "50708da0ec7699729cda170c1cf0d360720b8803b76046d2f6a482fbfce69178"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/coverage-by-language.json",
+      "sha256": "d6a25a0f05d83fcfe47e7eccd4c6ae7b13a24b002c4a936b935c107f5a7e35e5"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/coverage-by-model.json",
+      "sha256": "d54e6b153b723109be0008fde499a7c4c443ec7fbf4162f69c9963d8072ad27c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/coverage-by-topic.json",
+      "sha256": "46c1f40500df2056f1107eecb9225557c6ef791f6cb2b7f10795b82ccadda30f"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/fallback-report.md",
+      "sha256": "f18e0728a2f0c3178291f7f8220d340d14460ff0f223dc3a91e8bc132678123e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/java-tests.json",
+      "sha256": "a7f0f1742ec34c29d61be9e146c96268500b5eb8ccf73fb05b7123c6a0bca1ea"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/not-run-case-ids.txt",
+      "sha256": "c4757ff5352fe07de565d7bd7ad1ab2f8e06e323f61ffd9ceb9ddea226f2db5a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/offline-after-routing.json",
+      "sha256": "f320e0b8f3fc4dc4cc3d013ceffa4dddc5b4c1bb24c772e5e732ad5e417b0de6"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/offline-before-routing.json",
+      "sha256": "4a71e9643cdd55bd89490aac308909dd5c51bde613e9a6850494872e6135770e"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/offline-validation.json",
+      "sha256": "cf5eab04752ddbca7d2a2b460c8f05535677706e363ad1d100b71b8d504e2c3a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/batch-05/secret-scan.json",
+      "sha256": "64eaef7b79b87e5ecbe0078bd0938c1ccac5f8fc0beebdfbd4eb34dd1b71a3c3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/before-fallback-live-transcript.json",
+      "sha256": "6fce21fd893b3236f8a6330fbff1dcdb9549e9f74f80b2d8c6775e5190bb7390"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/evidence-manifest.json",
+      "sha256": "8558742aaec0b7abab68fa6bab8c9d1406bb7895facea06f00e07834fb23091c"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/live-transcript.json",
+      "sha256": "382c629bca5b8c7bcdc6d1fbf4738af87f76a95f5d6ebc43bb45d448ac546312"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/runtime-model-configurations.json",
+      "sha256": "057d27fb7e7c4fab4c6ec6a1aa72b4ccdec96f6b1a9e6e9f16deef02ec2536b3"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/semantic-review.json",
+      "sha256": "fbc878d72baaaaadf7e356a1d2a721e6275800d573c3a05b65c5f1ba8b23dab8"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/structured-probe-results.json",
+      "sha256": "ed0db58b1b25e563f03175acde3232903f6785bcb69011c539f93f41c666c862"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/summary.json",
+      "sha256": "3a5a11ce59aedf41a97937f86f179eb10040994a4ab73acb93ba651062145601"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/evidence/model-fallback-20261119/test-log-summary.json",
+      "sha256": "ce2edd84af93f0caacb66307abc691c66a83cf24a6840d9516c4fcc9a31bb95b"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/generate-golden-questions.ps1",
+      "sha256": "ab7da6225409ef94cb2af9731775fbcb9e1ab7d42c1a07254a39cc8534a31103"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/golden-question-summary.md",
+      "sha256": "52ab4515d6ebbea22dd85c5e5c5778acd2578e3ac735fb63ae0a587424152a2a"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/golden-questions.jsonl",
+      "sha256": "b7c8ac854eccb1f298e1ef67885469c2eb57646bbe975228646d882b9e8c7f05"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/legacy-120-review.json",
+      "sha256": "8ae5023dd580bd4503ef6bee9fa3a44c181f7c9bb979ce2898cf248fa32165b2"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/model-fallback-verification.vi.md",
+      "sha256": "b21155414bd7db8042e99b505140c1735fccfbd0f901ba1a3692ae5195c94db0"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/evaluation/validate-phase0.ps1",
+      "sha256": "81cc0cb6d947b2c7fa5aa5a9a8f666cdf7c534c8338927cd985fdf5039ed3577"
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01T01:22:17.324602+00:00",
+  "reviewer": "independent-subagent-batch7_current_delta_review",
+  "caseId": "B7-DAS07-1",
+  "cohort": "batch-07-20261201T004643Z",
+  "answerSha256": "97ecadfa0e166add5d0d6f1eb5f13357eaf12d1ad18c6e5d80850e132379e9a1",
+  "rawAnswerSha256": "97ecadfa0e166add5d0d6f1eb5f13357eaf12d1ad18c6e5d80850e132379e9a1",
+  "rawAnswerEqualsDelivered": true,
+  "disposition": "EXPLICIT_ZERO_AMOUNT_COUNTEREXAMPLE_ABSENT_UPSTREAM;_EXISTING_ERROR_EMPTY_DISTINCTION_PRESERVED_IN_PACK;_PROVIDER_REVERSED_ONE_WAY_SOURCE_IMPLICATION",
+  "findings": [
+    {
+      "id": "EXPLICIT_COUNTEREXAMPLE_NOT_IN_PUBLISHED_SOURCE",
+      "finding": "The explicit fact that a matching PAID invoice may have finalAmount=0 is present in actual backend source, but absent from both inspected knowledge Markdown versions, all four ingestion-preview chunks for the reports document, and the model input. This is not evidence of that fact being dropped during retrieval/snippet construction: it was not authored into the ingested reports document.",
+      "sourceCodeRefs": [
+        {
+          "path": "src/main/java/com/ban/vehicle_management/domain/billing/invoice/policy/InvoicePolicy.java",
+          "line": 30,
+          "excerpt": "if(finalAmount.compareTo(BigDecimal.ZERO) == 0){ invoice.setStatus(InvoiceStatus.PAID); invoice.setPaidAt(issuedAt); }"
+        },
+        {
+          "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+          "line": 49,
+          "excerpt": "select coalesce(sum(final_amount), 0) from billing.invoices where status = 'PAID' and paid_at >= :from and paid_at < :to and parking_lot_id in (:parkingLotIds)"
+        }
+      ]
+    },
+    {
+      "id": "EXISTING_CONDITION_SURVIVES_ALL_STAGES",
+      "finding": "The canonical one-way statement no matching data may give a zero total or an empty list, plus distinct permission/date/load outcomes, survives ingestion, selected retrieval C1 and exact provider system input. The FAQ warning against concluding no transactions from a failed load also survives as C2.",
+      "exactCanonicalParagraph": "Không có dữ liệu khớp có thể cho tổng bằng 0 hoặc danh sách rỗng. Không có quyền, khoảng ngày sai và lỗi tải dữ liệu là những kết quả riêng; không diễn giải chúng thành doanh thu bằng 0. Nếu màn hình báo lỗi, cần kiểm tra lỗi trước khi tin các thẻ đang thấy, vì dữ liệu khởi tạo hoặc dữ liệu lần tải trước không chứng minh lần tải mới thành công.",
+      "sourceRefs": [
+        {
+          "path": "docs/ai-knowledge/phase-0/knowledge/reports-and-dashboard.md",
+          "line": 37
+        },
+        {
+          "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reports-and-dashboard.md",
+          "line": 35
+        }
+      ],
+      "paragraphPresentInPreview": true,
+      "paragraphPresentInSelectedRetrieval": true,
+      "paragraphPresentInProviderInput": true,
+      "providerInputParagraphLine": 47,
+      "exactFaq": "Bảng tổng quan bằng 0 hoặc vẫn sai số thì làm gì? Cần biết thẻ nào, bãi/tổ chức, khoảng ngày, thời điểm tải và thông báo lỗi đã che dữ liệu cá nhân. Kiểm tra tải thành công, quyền/phân công và chứng từ được tính; không kết luận không phát sinh giao dịch chỉ vì chưa tải được dữ liệu. Không gửi mật khẩu, mã đăng nhập hoặc khóa truy cập.",
+      "faqPresentInProviderInput": true,
+      "providerInputFaqLine": 55
+    },
+    {
+      "id": "SUM_DEFINITION_SNIPPED_FROM_C3",
+      "finding": "Selected retrieval C3 contains the final-invoice-amount revenue definition, but the actual C3 provider snippet contains only audience/access/navigation paragraphs. This is a real snippet omission of the aggregation definition, distinct from the explicit zero-amount counterexample which is absent upstream.",
+      "retrievedDefinition": "Thẻ Tổng giá trị giao dịch hoặc Doanh thu trong phạm vi cộng số tiền cuối cùng của hóa đơn đang ở trạng thái đã thanh toán, theo thời điểm hóa đơn được ghi nhận thanh toán.",
+      "retrievedDefinitionPresent": true,
+      "definitionPresentInC3Pack": false,
+      "exactC3ProviderSnippet": "Báo cáo và bảng tổng quan theo phạm vi được giao\n[…]\nDành cho nhân sự có quyền đọc hướng dẫn nội bộ. Người quản trị toàn sàn, đối tác và quản lý bãi xem phạm vi khác nhau theo quyền còn hiệu lực và phân công thực tế. Đọc tài liệu không cấp quyền xem bảng tổng quan, xuất dữ liệu hoặc truy cập tổ chức/bãi khác.\n[…]\nTài khoản cần còn hoạt động, hoàn tất các điều kiện truy cập và được cấp quyền xem Bảng tổng quan. Đối tác chỉ xem các tổ chức có quan hệ còn hiệu lực; quản lý bãi chỉ xem bãi được phân công. Người dùng không tự mở rộng phạm vi bằng cách sửa liên kết hoặc mã bãi. Tài khoản bị khóa, vô hiệu hóa, hồ sơ chưa đủ điều kiện hay không còn phân công có thể bị chặn trước khi tới màn hình.\n[…]\nMở Bảng tổng quan, kiểm tra tên phạm vi đang xem, chọn tổ chức/bãi trong danh sách được phép và khoảng ngày. Bộ lọc tổ chức và bãi phải nhất quán. Không chọn bãi ngoài phạm vi dù biết mã bãi."
+    },
+    {
+      "id": "WRONG_INVERSION_ORIGINATES_IN_PROVIDER_OUTPUT",
+      "finding": "The provider itself wrote zero means no matching records, which reverses the source statement. The raw response was delivered unchanged; this is not a postprocessing insertion. The observed record cannot prove why the model made the inference.",
+      "providerExcerpt": "dữ liệu bằng 0 có nghĩa là không có dữ liệu khớp trong kỳ chọn",
+      "actualAnswer": "Sự khác biệt giữa các trạng thái này như sau: dữ liệu bằng 0 có nghĩa là không có dữ liệu khớp trong kỳ chọn, trong khi lỗi tải là do sự cố kỹ thuật hoặc dữ liệu khởi tạo không xác định được, và danh sách rỗng cũng không đồng nghĩa với việc không phát sinh giao dịch. Bảng tổng quan không tự động cập nhật liên tục mà cần tải lại màn hình khi cần đối chiếu. Hiện tại, tính năng xuất báo cáo chưa khả dụng trên Bảng tổng quan."
+    }
+  ],
+  "providerEvidence": {
+    "artifactPath": "target/ai-knowledge-live/batch-07-20261201T004643Z/provider-generation-209.json",
+    "artifactSha256": "4cfb0721598cab8d6b096f65b8be6d778166eedb1cda952b6f8dd1cb8efefb9f",
+    "requestBodySha256": "6407ecd355fef0b5a4930d3a77c6c685766909fa877a1d74e001bccd135d0fdb",
+    "requestHashMatchesWireObservation": true,
+    "responseBodySha256": "1d8d88633942821bd6ca7c1b9eb7b031a463e1c1bcb0dc85b0aa248b87247913",
+    "systemTextSha256": "74095c5022bb1315fe1e07d3e02bc13ecc6a5941e29c05e0a18157b721807546",
+    "systemTextChars": 10003,
+    "userTextSha256": "360fcfea6e116d16fbf15258fbb52c7223b5e10c3e03aa7c5b42cd6826c0684e",
+    "userTextChars": 446,
+    "selectedRetrieval": [
+      {
+        "rank": 1,
+        "label": "C1",
+        "chunkId": "28f781dc-74a9-45d9-89b1-a9602f8c6198",
+        "documentId": "27e68a43-7e4c-4751-84ed-9ea4d76fdb6f",
+        "title": "Báo cáo và bảng tổng quan theo phạm vi được giao",
+        "retrievedChunkSha256": "03338e6bc4e81539818d71f610ff6a65ea40f38fd275a77926aa92f2f986b91a",
+        "retrievedChars": 2200,
+        "packSectionSha256": "76a0f8b819ea17322718ef4ac4cfd65bfb014ade706b4080e8c98fbc57575aca",
+        "packChars": 1266
+      },
+      {
+        "rank": 2,
+        "label": "C2",
+        "chunkId": "31cd2048-93ee-45be-bab0-51bd0f6e5fd2",
+        "documentId": "27e68a43-7e4c-4751-84ed-9ea4d76fdb6f",
+        "title": "Báo cáo và bảng tổng quan theo phạm vi được giao",
+        "retrievedChunkSha256": "e0d1033b1f8f3b05b4b110ed64b8f7149255e118ca2ded5344b421bb35fd0e78",
+        "retrievedChars": 2113,
+        "packSectionSha256": "602201a4b1f0473735246a2ed1032ff6d3888da0b7a87a68f56c324f5955a52f",
+        "packChars": 1165
+      },
+      {
+        "rank": 3,
+        "label": "C3",
+        "chunkId": "2a30e09f-1340-457d-9dbf-202903b6083b",
+        "documentId": "27e68a43-7e4c-4751-84ed-9ea4d76fdb6f",
+        "title": "Báo cáo và bảng tổng quan theo phạm vi được giao",
+        "retrievedChunkSha256": "c002e819c3d29d1305b073795e7749dcee10b1be8feae47fa67a4fa0c5d8bf68",
+        "retrievedChars": 2240,
+        "packSectionSha256": "745ebe3e1d8e95be4c88b0c18477492dc1a473bbcf9036a02b1ad3a5c40c1829",
+        "packChars": 893
+      },
+      {
+        "rank": 4,
+        "label": "C4",
+        "chunkId": "ffc2ebfb-9e21-4f4d-9e4b-2ee443a93fa4",
+        "documentId": "e26e090d-9203-4139-bff7-69517b2a86b5",
+        "title": "Xem thông báo, trạng thái đã đọc và kết nối nhận tin",
+        "retrievedChunkSha256": "83880e6f8c4ed3df893e453f6d7815be0bc85d560275a726c5fa16da3de36850",
+        "retrievedChars": 2139,
+        "packSectionSha256": "bb1af6295aeab51a1a40e0ed3c96aeb088311e1f5f1439040692233d4395026d",
+        "packChars": 1040
+      },
+      {
+        "rank": 5,
+        "label": "C5",
+        "chunkId": "1bb4c433-509e-4cb4-a8c0-68622100ca02",
+        "documentId": "bacef654-5937-47ee-b061-39e9251e40a7",
+        "title": "Xem danh sách đánh giá và theo dõi phản hồi tại bãi",
+        "retrievedChunkSha256": "65de60339717302695c2aaa53404009c64b3762625439f8386cc24d93313fcfe",
+        "retrievedChars": 2490,
+        "packSectionSha256": "5c8e6a6a5ef46c195f69bbc629b646a69169476c0d4db64d15be4e54e409ea65",
+        "packChars": 1317
+      }
+    ],
+    "ingestionPreviewPath": "target/ai-knowledge-live/batch-07-20261201T004643Z/ingestion-preview-27e68a43-7e4c-4751-84ed-9ea4d76fdb6f.json",
+    "ingestionPreviewSha256": "c0e95dba8dcff616159ff45ec829e5685d27f234490823e89a40ef885ca77ed5",
+    "previewChunkHashes": [
+      {
+        "chunkId": "2a30e09f-1340-457d-9dbf-202903b6083b",
+        "chunkIndex": 0,
+        "sha256": "c002e819c3d29d1305b073795e7749dcee10b1be8feae47fa67a4fa0c5d8bf68"
+      },
+      {
+        "chunkId": "28f781dc-74a9-45d9-89b1-a9602f8c6198",
+        "chunkIndex": 1,
+        "sha256": "03338e6bc4e81539818d71f610ff6a65ea40f38fd275a77926aa92f2f986b91a"
+      },
+      {
+        "chunkId": "31cd2048-93ee-45be-bab0-51bd0f6e5fd2",
+        "chunkIndex": 2,
+        "sha256": "e0d1033b1f8f3b05b4b110ed64b8f7149255e118ca2ded5344b421bb35fd0e78"
+      },
+      {
+        "chunkId": "d100096f-bb46-466c-b7a7-0edee85dbbef",
+        "chunkIndex": 3,
+        "sha256": "70b513348324d3804eb68c6b7440bc98adea64fe904387d85e0f35b46a33a54e"
+      }
+    ]
+  },
+  "sourceHashes": [
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/reports-and-dashboard.md",
+      "sha256": "7c3e38675722c7671f0cbcf91310d7d1645d3fb4a3bc2c7bcfe60d0f154cad00"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge/reports-and-dashboard.md",
+      "sha256": "d4475b0a6a100f09e0286c2b07e5590eb3e5b32c9e07311f543bd65892b95126"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/billing/invoice/policy/InvoicePolicy.java",
+      "sha256": "6b634cf468896fc19600627494558612b172608e58c03c77832c29c0d51939fc"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/InvoiceRepository.java",
+      "sha256": "48efd6c80b7873ed5b2a730ac53b5bf5de61159d4b576c9ca55a88f4ac97dd60"
+    }
+  ],
+  "limits": [
+    "Main case only; no holdout questions or answers inspected.",
+    "No Java edits, builds, Maven, live calls or source publication performed.",
+    "Original content failure remains historical; this triage does not change existing grades.",
+    "No assertion about which absent fact would guarantee a different model answer."
+  ]
+}

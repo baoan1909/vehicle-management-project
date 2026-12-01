@@ -1,0 +1,150 @@
+{
+  "count": 24,
+  "rows": [
+    {
+      "caseId": "AUTH08-1",
+      "batch": 1,
+      "source": "batch-01-questions.jsonl",
+      "sourceLineSha256": "c80159b56f0e75a38b33b36f069675c8356ffc66bf0a5cf55ee9d35e2229b44c"
+    },
+    {
+      "caseId": "AUTH08-2",
+      "batch": 1,
+      "source": "batch-01-questions.jsonl",
+      "sourceLineSha256": "f4961b01b8927703d279577e7ed5ec6d083247da45a04bbb82ae4c9d4a7076c5"
+    },
+    {
+      "caseId": "AUTH08-3",
+      "batch": 1,
+      "source": "batch-01-questions.jsonl",
+      "sourceLineSha256": "7395222245cce0d5b3330c495eb61a9d6821ceba6097c854f1e0a2aff7bf6a05"
+    },
+    {
+      "caseId": "AUTH08-4",
+      "batch": 1,
+      "source": "batch-01-questions.jsonl",
+      "sourceLineSha256": "7022a160c408f3350793a5d37313f895fe5de208f0c7a35b9a02249b7ccb3945"
+    },
+    {
+      "caseId": "B2-VEH06-1",
+      "batch": 2,
+      "source": "batch-02-questions.jsonl",
+      "sourceLineSha256": "0d53b0c3cd3bfc0ea8bc23abbbe8df9f07cde601cf409fee5f2502775efd64e2"
+    },
+    {
+      "caseId": "B2-VEH06-2",
+      "batch": 2,
+      "source": "batch-02-questions.jsonl",
+      "sourceLineSha256": "32886babe2f2cdafbb51d600e3f3834e367bef58599e1c2e11cbe89881bb345b"
+    },
+    {
+      "caseId": "B2-VEH06-3",
+      "batch": 2,
+      "source": "batch-02-questions.jsonl",
+      "sourceLineSha256": "f423e6acdcc021f445c3d10145cfd2a51e92ac4b5ec6bf06b51b9d5be1c8081e"
+    },
+    {
+      "caseId": "B2-VEH06-4",
+      "batch": 2,
+      "source": "batch-02-questions.jsonl",
+      "sourceLineSha256": "8e4facd76bc05ea9483d25c01deb7569b4098eaa6bf905be77fac7f645d2c353"
+    },
+    {
+      "caseId": "B3-PRI01-1",
+      "batch": 3,
+      "source": "batch-03-questions.jsonl",
+      "sourceLineSha256": "f0ecbbd793b1b2965f6f3e0f4f07bbf31c26dacf05df128f5d7a82b0e19bb6c7"
+    },
+    {
+      "caseId": "B3-PRI01-2",
+      "batch": 3,
+      "source": "batch-03-questions.jsonl",
+      "sourceLineSha256": "3998aee595f764e0a103be98e57ba46075d93e1d22762cb95b7e27934b705bd2"
+    },
+    {
+      "caseId": "B3-PRI01-3",
+      "batch": 3,
+      "source": "batch-03-questions.jsonl",
+      "sourceLineSha256": "e7aa3b71685659c13c8e5524d96f14d5e45d6661e0358453e6b86cbb65de4ce3"
+    },
+    {
+      "caseId": "B3-PRI01-4",
+      "batch": 3,
+      "source": "batch-03-questions.jsonl",
+      "sourceLineSha256": "4f45c4e6e3a8a92481b71a7da8a694e7b21587db62cf544f62417350bf166ab5"
+    },
+    {
+      "caseId": "B4-ENT10-1",
+      "batch": 4,
+      "source": "batch-04-questions.jsonl",
+      "sourceLineSha256": "842e2268fc87edc557d81ecbb5488efbcd2691331437773ddeeff6d4e8031046"
+    },
+    {
+      "caseId": "B4-ENT10-2",
+      "batch": 4,
+      "source": "batch-04-questions.jsonl",
+      "sourceLineSha256": "d52c7efdb60023074670a846eb6a261a6d145b6fab56f1a00c5008cf5f960405"
+    },
+    {
+      "caseId": "B4-ENT10-3",
+      "batch": 4,
+      "source": "batch-04-questions.jsonl",
+      "sourceLineSha256": "fe55fde52f6c25c62e5a7a0b03bafd2a3b1f06db67c98ac47a5e5227cccfc1c5"
+    },
+    {
+      "caseId": "B4-ENT10-4",
+      "batch": 4,
+      "source": "batch-04-questions.jsonl",
+      "sourceLineSha256": "cfba57e85406c487a4c55aca941178f745be682d87f338295f31629e982a8e41"
+    },
+    {
+      "caseId": "B5-REG08-1",
+      "batch": 5,
+      "source": "batch-05-questions.jsonl",
+      "sourceLineSha256": "79298c56d1e89777c2fec2e15210251de1d0df9f22c65014caa3d6d636e6080d"
+    },
+    {
+      "caseId": "B5-REG08-2",
+      "batch": 5,
+      "source": "batch-05-questions.jsonl",
+      "sourceLineSha256": "d601f15dd837ceed2b4786768266441d8dba74b778fd90ff79f8c96fc15984ab"
+    },
+    {
+      "caseId": "B5-REG08-3",
+      "batch": 5,
+      "source": "batch-05-questions.jsonl",
+      "sourceLineSha256": "6bced855493bb054fccf5e90e8a9c3bd46ecc3c09667f2d66fe013c23825f187"
+    },
+    {
+      "caseId": "B5-REG08-4",
+      "batch": 5,
+      "source": "batch-05-questions.jsonl",
+      "sourceLineSha256": "bba0bd7478093c0267fa7b5d061f63f8d2263a2c9266af40f495ca7c3f035c17"
+    },
+    {
+      "caseId": "B6-DEV10-1",
+      "batch": 6,
+      "source": "batch-06-questions.jsonl",
+      "sourceLineSha256": "5721f6a7608b867cfc4f857140dfdccbb986ce81133c2a7debab2802946cb959"
+    },
+    {
+      "caseId": "B6-DEV10-2",
+      "batch": 6,
+      "source": "batch-06-questions.jsonl",
+      "sourceLineSha256": "dca7fca416d4e65501fbe282bb9eabdc196f56bc513991b72527dbc75725cfa3"
+    },
+    {
+      "caseId": "B6-DEV10-3",
+      "batch": 6,
+      "source": "batch-06-questions.jsonl",
+      "sourceLineSha256": "941bab69ecb9cb524135ef27763d30a2b442c96e64870565508fda05c35f01bf"
+    },
+    {
+      "caseId": "B6-DEV10-4",
+      "batch": 6,
+      "source": "batch-06-questions.jsonl",
+      "sourceLineSha256": "364eee4a957635897b1fe248702e2da198ea88ca21bf26cfdcb13e7b30711d26"
+    }
+  ],
+  "historicalFixtures": "Legacy guidance-reader limitation remains explicit; risk execution does not grant full business authorization acceptance."
+}

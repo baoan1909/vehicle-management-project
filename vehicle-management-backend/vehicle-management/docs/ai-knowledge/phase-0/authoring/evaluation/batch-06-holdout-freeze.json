@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "file": "batch-06-holdout.jsonl",
+  "date": "2026-11-29",
+  "frozenAtUtc": "2026-11-28T17:38:40.555Z",
+  "sha256": "d26761a12fdf543cc4f0a7061de4fdc3d005ee6271dc3972b7f00da009fcbe22",
+  "expectedCount": 40,
+  "topicCounts": {
+    "DEVICES_QR_OCR": 10,
+    "SHIFTS_OPERATIONS": 10,
+    "PLATFORM_FEES": 10,
+    "WALLETS_TRANSACTIONS": 10
+  },
+  "sourceScopes": {
+    "devices-qr-and-license-plate-ocr": "EMPLOYEE",
+    "shifts-and-operational-workflows": "EMPLOYEE",
+    "platform-fees-and-assessments": "ADMIN",
+    "wallets-and-wallet-transactions": "CUSTOMER",
+    "partner-wallets-and-settlement": "EMPLOYEE"
+  },
+  "author": {
+    "kind": "INDEPENDENT_AI_AGENT",
+    "task": "/root/batch6_independent_holdout",
+    "independentFromMainDocumentAndDatasetAuthors": true,
+    "humanReviewStatus": "PENDING"
+  },
+  "frozenBeforeLive": true,
+  "executionStatus": "NOT_RUN",
+  "gradingStatus": "NOT_GRADED",
+  "usedForTuning": false,
+  "exposedToRuntime": false,
+  "holdoutSource": "Source-code-first independent questions; no main batch6 gold/documents were read.",
+  "knownLimits": [
+    "No image OCR accuracy is asserted; all cases are text questions.",
+    "Financial/source/permission cases need independent semantic review before acceptance.",
+    "Fee example is hypothetical and checked by integer rational arithmetic; no live financial transaction is created.",
+    "Code may change after authoring; hashes below are provenance and do not imply tests passed.",
+    "No claim of whole chatbot acceptance or available Google quota."
+  ],
+  "codeProvenance": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/accesscontrol/subscription/service/SubscriptionQrTokenService.java",
+      "sha256AtAuthoring": "8d70e6a9f195b33b43f7c0327e23711dafad2bfd0c3ac456b8b28abd4f5b21e9"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/accesscontrol/subscription/usecase/SubscriptionQrUseCaseImpl.java",
+      "sha256AtAuthoring": "782b54faaa9ccad13d32f524ec50889f26873a593cb167ce2352e14f3b7d8fd1"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/platformfee/authorization/PlatformFeeAccessGuard.java",
+      "sha256AtAuthoring": "4e16bf58685dcd841d19bc818233c1afc8c12243689086659dab9d3e0a8d5489"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/platformfee/usecase/PlatformFeeManagementUseCaseImpl.java",
+      "sha256AtAuthoring": "04ee8a64f2a28ca67d3635c29881051dc510ed2c929cbb057340a8f67eb6cb26"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/platformfee/usecase/PlatformFeeResolverUseCaseImpl.java",
+      "sha256AtAuthoring": "b80437571f0e390272ad15f5b607e7600072236fc346615660c0cc9fcd0c6071"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/wallet/authorization/WalletAccessGuard.java",
+      "sha256AtAuthoring": "f5bb2d1fcaa20a68ab0026a71d4ddbf10a4280573a7fa033156ac1b9cfb23b06"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/wallet/usecase/WalletAdminUseCaseImpl.java",
+      "sha256AtAuthoring": "27aef3b7e58aecdf965a3d3ba39f65c3b1b98a9ce2c6eeac23983de6ed89c4c1"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/wallet/usecase/WalletInvoicePaymentUseCaseImpl.java",
+      "sha256AtAuthoring": "e6baa9b9b7d0b4215c75f6925d52c5d7a7eb0f49e016ba4951c10dcc697c759b"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/wallet/usecase/WalletTopupUseCaseImpl.java",
+      "sha256AtAuthoring": "59a1fef93e9212e8a22f204b54c922000462064373ea0cd3510914f3179ebcf7"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/billing/wallet/usecase/WalletUseCaseImpl.java",
+      "sha256AtAuthoring": "7372749b5fc289db4ba3eedee23b82144b02197e008181b75f31e5b0f150e60e"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/hardware/device/usecase/DeviceUseCaseImpl.java",
+      "sha256AtAuthoring": "e5c8002c2f9c0dc874818f1a06ccc3bfa93243eff85f09e976271f6d7add8a75"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/operations/shift/config/ShiftTimeProperties.java",
+      "sha256AtAuthoring": "1e486518266586400f366fe330f8ccdcdcd16a96bd459728b7c3220d86248838"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/operations/shift/usecase/ShiftUseCaseImpl.java",
+      "sha256AtAuthoring": "a4539e53ba1f9a7783e009872869ccf11a2799f78a74e2c3c4fd9aed58cb4631"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/operations/shiftassignment/usecase/ShiftAssignmentUseCaseImpl.java",
+      "sha256AtAuthoring": "748b512ada45b25930fb7a00237a3b6b1b1b5d351c058e3b63641b44ac557807"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/ocr/usecase/LicensePlateOcrUseCaseImpl.java",
+      "sha256AtAuthoring": "ad33223af7b649ed86afbf3fd497f2bb52e74efc6fa5137e3e7715e9278daab0"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/parkingsession/usecase/ParkingQrImageUseCaseImpl.java",
+      "sha256AtAuthoring": "085186bce95195b172f6567d7f3f13f2ffc9902133bf8a69ebc4a8f68eb7a57a"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/accesscontrol/subscription/policy/SubscriptionQrPolicy.java",
+      "sha256AtAuthoring": "aaa9ceb09286f7aaf5488a3e6e15b23cdf463574ddfa95c87c6327af890c4364"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/policy/AiToolRegistry.java",
+      "sha256AtAuthoring": "fe7d05189256ba96bd23f7a1c0b8127e5992c3d210d010ccd0eb83a245d8be76"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/billing/platformfee/policy/PlatformFeeAssessmentPolicy.java",
+      "sha256AtAuthoring": "f9201fceb64f147933cb9c6ad1fa7c609aab40db7ee87a869f19d5146fa1921f"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/billing/platformfee/policy/PlatformFeeCalculationPolicy.java",
+      "sha256AtAuthoring": "fe55ccb3cc2ad4fef0b96a8db9b523bf65c17249e83432c3047a5107facc7135"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/billing/platformfee/policy/PlatformFeeRuleVersionPolicy.java",
+      "sha256AtAuthoring": "fc766a1f818219bd7d16594359074814971a3bc8fae4dd7cb300f8f9b046f10a"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/billing/platformfee/policy/PlatformFeeTypePolicy.java",
+      "sha256AtAuthoring": "d7d88c37284d1190aef72c1d70cce23352eb3ccda448350968df46afbd383b70"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/billing/wallet/policy/WalletPolicy.java",
+      "sha256AtAuthoring": "bca8ff7e0a6a837489a26aa848ae9f6f74b511edb6790eedbb8a7eb18c09a012"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/operations/shift/policy/ShiftPolicy.java",
+      "sha256AtAuthoring": "4e2a3a8e40448ebc903dffb316bdd1dceea792e4030ed911c87a3d22fe404d91"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/operations/shifttemplate/policy/ShiftTemplatePolicy.java",
+      "sha256AtAuthoring": "b67770eee4e318d51d1b9dfbec882a502f84f3c23e344bca59c822ca1f0321b0"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/hardware/DeviceController.java",
+      "sha256AtAuthoring": "a3d2709cfe0f944e27e5051c81dfc7ecd905f50a6385a35a5c23e44e81577563"
+    }
+  ],
+  "temporaryFilesRemoved": [
+    "target/batch06-authoring/holdout-draft.jsonl"
+  ]
+}

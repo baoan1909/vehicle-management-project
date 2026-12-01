@@ -12,3 +12,7 @@ Chatbot hiện chỉ dùng Google Gemini. Câu hỏi thường gặp đã duyệ
 Tích hợp local model và các công cụ nghiệm thu riêng đã được gỡ. Các báo cáo cũ còn trong evidence là lịch sử, không chứng nhận bản Google hiện tại.
 
 - [Đợt 5: tài liệu, dữ liệu kiểm thử và Google live](phase-0/authoring/evaluation/batch-05-report.md).
+
+- [Đợt 6 — vận hành và bộ tri thức AI](phase-0/authoring/evaluation/batch-06-report.md).
+
+- [Đợt 7 — báo cáo, thông báo, đánh giá và quản trị AI](phase-0/authoring/evaluation/batch-07-report.md).

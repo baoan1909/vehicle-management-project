@@ -1,0 +1,116 @@
+{
+  "recordedAt": "2026-11-30T14:13:59.245Z",
+  "kind": "REAL_SOCKET_TESTCONTAINERS_FIXTURE_ONLY_ZERO_GOOGLE",
+  "cohort": "target/ai-knowledge-fixture/batch-07-20261130T141015Z/",
+  "status": "RUN_FINISHED_NOT_GRADED",
+  "attempted": 61,
+  "transcripts": 61,
+  "actualHttpRequests": 0,
+  "errors": [],
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T141015Z/checkpoint.json",
+      "sha256": "7b71c7ba38df0eadaa6bc2483cfdb116692045b20cd3b7fa9a4f48ab6f586fcc"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T141015Z/transcript.json",
+      "sha256": "4a7b9b3be98d564d04ae62df837426548edebe359d1de9617d0965467136e9af"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T141015Z/run.log",
+      "sha256": "0cf4afad41ea3fe2ca9d3752c1fd8cebb3348f2b849ce4c93872b839de743c34"
+    }
+  ],
+  "financialProbe": {
+    "caseId": "B7-GEN-01",
+    "gradingStatus": "NOT_GRADED",
+    "fixtureBindings": {
+      "ACTOR_A": "3b180a07-3dc6-4f87-85ba-6f4a63d26ab2",
+      "ORG_A": "96f9d947-2570-41b8-84d4-3cb3e3b1fc58",
+      "ORG_B": "73613019-78a8-492e-9aed-d354580f15e1",
+      "LOT_A": "e0269e86-5056-45ee-b6a0-8bcc3dd234be",
+      "LOT_B_A": "8d8c72ee-edc2-4fe5-aee0-525cfb806f7b",
+      "LOT_B": "25f1d746-f2c1-4ede-8e7a-5bfc15c37e72",
+      "LOT_EMPTY": "5b710482-2a3d-4663-80ed-c8ea296b9e9a"
+    },
+    "authorizationPreflights": [
+      {
+        "method": "GET",
+        "path": "/api/dashboard/overview?parkingLotId=e0269e86-5056-45ee-b6a0-8bcc3dd234be&fromDate=2026-11-28&toDate=2026-11-28",
+        "expectedHttpStatus": 200,
+        "actualHttpStatus": 200,
+        "passed": true,
+        "responseSha256": "a76e449c7750ce388eefd06cd7afb3c902627f488a08674143bb1476852f1b44",
+        "rollbackBoundary": "NOT_REQUIRED",
+        "financialOracle": {
+          "occupancyRate": 20,
+          "totalRevenue": 140,
+          "currentParkingCount": 2,
+          "fromInclusive": "2026-11-27T17:00:00Z",
+          "kind": "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+          "toExclusive": "2026-11-28T17:00:00Z",
+          "passed": true,
+          "previousRevenue": 80,
+          "platformFeeRevenue": 14
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/overview?parkingLotId=8d8c72ee-edc2-4fe5-aee0-525cfb806f7b&fromDate=2026-11-28&toDate=2026-11-28",
+        "expectedHttpStatus": 403,
+        "actualHttpStatus": 403,
+        "passed": true,
+        "responseSha256": "b8662452abbe6f927062e345f9f47bdc3ee34d642164d10a1f32acc673d448c9",
+        "rollbackBoundary": "NOT_REQUIRED"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/overview?parkingLotId=25f1d746-f2c1-4ede-8e7a-5bfc15c37e72&fromDate=2026-11-28&toDate=2026-11-28",
+        "expectedHttpStatus": 403,
+        "actualHttpStatus": 403,
+        "passed": true,
+        "responseSha256": "46bf3286570f5f0d57be20f2bf9fb4ea051e867b86fbc73fe9f52439c6c52fa9",
+        "rollbackBoundary": "NOT_REQUIRED"
+      }
+    ],
+    "actualActor": {
+      "accountId": "3b180a07-3dc6-4f87-85ba-6f4a63d26ab2",
+      "subject": "subject-3b180a07-3dc6-4f87-85ba-6f4a63d26ab2",
+      "username": "B5_CASE_3B180A07",
+      "email": "B5_CASE_3B180A07@example.invalid",
+      "roleId": "00000000-0000-0000-0000-000000000005",
+      "roleCode": "PARKING_MANAGER",
+      "roleActive": true,
+      "hasActivePartnerOrganizationMembership": false,
+      "activeOrganizationIds": [],
+      "assignedParkingLotIds": [
+        "e0269e86-5056-45ee-b6a0-8bcc3dd234be"
+      ],
+      "status": "ACTIVE",
+      "employeeStatus": "ACTIVE",
+      "customerStatus": null,
+      "customerApprovalStatus": null,
+      "onboardingRequired": false,
+      "onboardingApprovalStatus": null,
+      "permissionCodes": [
+        "CHAT_MESSAGE_SEND_OWN",
+        "DASHBOARD_READ_ALL",
+        "SUPPORT_WIDGET_ACCESS_OWN",
+        "AI_KNOWLEDGE_READ_EMPLOYEE",
+        "PARKING_SCOPE_ASSIGNED",
+        "CHAT_CONVERSATION_READ_OWN"
+      ],
+      "effectivePermissionCodes": [
+        "AI_KNOWLEDGE_READ_EMPLOYEE",
+        "CHAT_CONVERSATION_READ_OWN",
+        "CHAT_MESSAGE_SEND_OWN",
+        "DASHBOARD_READ_ALL",
+        "PARKING_SCOPE_ASSIGNED",
+        "SUPPORT_WIDGET_ACCESS_OWN"
+      ]
+    },
+    "executionStatus": "COMPLETED_UNGRADED",
+    "observedPath": "OFFLINE_SOCKET_AUTHORIZATION_PREFLIGHT_ONLY"
+  },
+  "note": "Authorization/SQL/temporal preflight proof only; no generated answer or semantic PASS."
+}

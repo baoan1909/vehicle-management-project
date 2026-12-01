@@ -1,0 +1,63 @@
+{
+  "kind": "OFFLINE_UNIT_NOT_PROVIDER_QUALITY",
+  "tests": 62,
+  "failures": 0,
+  "errors": 0,
+  "reports": [
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.AssistantOutputValidatorTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "privateArtifactPath": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantOutputValidatorTest.xml",
+      "sha256": "32785c87562090e8ba70979a08200f4d93cdcf0641484635036071e41da9d510"
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.AssistantResponseStyleTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "privateArtifactPath": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantResponseStyleTest.xml",
+      "sha256": "236faa425b05f53f66ce37631399b2444546538924ae3bc15e6c3fb126f5450a"
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "privateArtifactPath": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest.xml",
+      "sha256": "b43fdd21d194dc6a81d49ede46ed5e749bb745663c332dd97feca2282937ac18"
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.GroundedContextPackTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "privateArtifactPath": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.GroundedContextPackTest.xml",
+      "sha256": "a34f86bdc7450cdc6c228868a6b011cebe62dea31f989d7710728d1120bde2f7"
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.OperationalGuideFocusTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "privateArtifactPath": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.OperationalGuideFocusTest.xml",
+      "sha256": "a68488170cfcbabf62c2ddb64d041d8e9ee98b935c214f05e05e25640d4fca6f"
+    },
+    {
+      "class": "com.ban.vehicle_management.domain.ai.model.QueryAwareContextPackTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "privateArtifactPath": "target/surefire-reports/TEST-com.ban.vehicle_management.domain.ai.model.QueryAwareContextPackTest.xml",
+      "sha256": "0b0213aeb5e33640d4728c62f0879435d562fff71b70010b83b8a9285993addd"
+    }
+  ],
+  "log": "target/batch07-work/evidence-coverage-tests.log"
+}

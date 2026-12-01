@@ -1,0 +1,5 @@
+{
+  "expectedScope" : "CUSTOMER",
+  "actualScopes" : [ "PUBLIC", "CUSTOMER" ],
+  "passed" : true
+}

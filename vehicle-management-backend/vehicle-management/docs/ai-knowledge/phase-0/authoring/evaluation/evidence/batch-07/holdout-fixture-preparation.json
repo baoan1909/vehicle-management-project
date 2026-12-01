@@ -1,0 +1,95 @@
+{
+  "recordedAt": "2026-11-30T14:45:25.458Z",
+  "kind": "HOLDOUT_FIXTURE_PREPARATION_ONLY_ZERO_PROVIDER",
+  "cohort": "target/ai-knowledge-fixture/batch-07-20261130T144156Z/",
+  "status": "STOPPED",
+  "attempted": 40,
+  "completedPreflights": 30,
+  "actualGoogleHttp": 0,
+  "errors": [
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:DASHBOARD_METRIC_ORACLE",
+      "caseId": "B7-H-DAS02"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:PARKING_SNAPSHOT",
+      "caseId": "B7-H-DAS03"
+    },
+    {
+      "failure": "PreparedStatementCallback; SQL [insert into iam.parking_lot_management_assignments(assignment_id,organization_id,parking_lot_id,manager_account_id,management_role,status,effective_from,assigned_by)\nvalues (?,?,?,?,'SUPPORT','ACTIVE',now()-interval '1 day',?)\n]; ERROR: MANAGER_NOT_ACTIVE_IN_ORGANIZATION\n  Where: PL/pgSQL function iam.validate_management_assignment_tenant_role() line 15 at RAISE",
+      "caseId": "B7-H-DAS06"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:PREEXISTING_BROADCAST_FIXTURE",
+      "caseId": "B7-H-NOT04"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:CURSOR_BOUNDARY_NOTIFICATIONS",
+      "caseId": "B7-H-NOT08"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:FILTERED_REVIEWS_WITH_GLOBAL_SUMMARY",
+      "caseId": "B7-H-REV09"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:WITHDRAWN_KNOWLEDGE_SOURCE",
+      "caseId": "B7-H-AIM04"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:INCONSISTENT_READY_UNREVIEWED_DOCUMENT",
+      "caseId": "B7-H-AIM05"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:EMBEDDING_CONFIG",
+      "caseId": "B7-H-AIM06"
+    },
+    {
+      "failure": "HOLDOUT_TARGET_FIXTURE_NOT_IMPLEMENTED:ACTIVE_ROLLOUT_GROUP",
+      "caseId": "B7-H-AIM07"
+    }
+  ],
+  "unsupportedTargets": 9,
+  "otherFixtureErrors": 1,
+  "sourceGoldStatus": {
+    "rawFrozenSha256": "8effc06c368291b03f50d16c307b088248e17dcf20170da0e8a9ac983324467a",
+    "expectedChatHttpStatus": "39 frozen200 vs actual POST201; preserve bytes, requires adjudication",
+    "semanticExecution": false
+  },
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T144156Z/checkpoint.json",
+      "sha256": "2bf4d314d534f5b5ed1cab73dbc65be2364be26ff3a0c675adba51604385cf39"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T144156Z/fixture-errors.json",
+      "sha256": "2e5cbd9b5e72044c5c47b25d5498639b63c6484a0bcd399efb24b43ea45c1b1e"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T144156Z/transcript.json",
+      "sha256": "47e2f31abf9d88e603a6f867fb8f221a48dbdf0f16d45bc111147e27754673d0"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-fixture/batch-07-20261130T144156Z/run.log",
+      "sha256": "8d6cd6b8022578f5a6c474a804b2fe52c2e8f44bea2e335cd6e0674da97b02c4"
+    }
+  ],
+  "limits": [
+    "Completed means existing HTTP preflights, not full target-state assertions or semantic acceptance.",
+    "Nine special target fixtures are explicitly blocked before seeding.",
+    "Partner assignment correction requires a separate rerun; old error retained.",
+    "Frozen question/reference/gold were not opened for tuning."
+  ],
+  "partnerCorrection": {
+    "cohort": "target/ai-knowledge-fixture/batch-07-20261130T144454Z/",
+    "status": "RUN_FINISHED_NOT_GRADED",
+    "attempted": [
+      "B7-H-DAS06"
+    ],
+    "completed": [
+      "B7-H-DAS06"
+    ],
+    "errors": [],
+    "actualGoogleHttp": 0,
+    "explanation": "Organization-scoped partner receives active organization membership; no manager assignment is fabricated. Prior failed cohort retained. Other thirty preflights were not rerun in this cohort."
+  }
+}

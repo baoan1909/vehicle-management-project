@@ -1,0 +1,44 @@
+{
+  "holdoutSha256" : "8effc06c368291b03f50d16c307b088248e17dcf20170da0e8a9ac983324467a",
+  "assistantPromptVersion" : "support-assistant-v3",
+  "timeouts" : {
+    "generationTimeoutMs" : 20000,
+    "providerCallBudgetMs" : 60000,
+    "requestTimeoutMs" : 20000
+  },
+  "semanticAcceptance" : false,
+  "embeddingProfile" : {
+    "provider" : "GEMINI",
+    "model_id" : "gemini-embedding-2",
+    "api_version" : "v1beta",
+    "output_dimension" : 768
+  },
+  "testBoundary" : "Real socket HTTP and DB permissions; test JWT verifier and private filesystem storage; one manual worker",
+  "manifestSha256" : "71293d2c4b349d39ed56d853fa5a2b1191b9512fe1e5eee584a84c77832499f1",
+  "runtimeSha256" : {
+    "AiModelRouter" : "a4b8bb92687b98a6bdc74f536bc9f3cc541edcc6e186767918f27493cc491129",
+    "AssistantBusinessRequestPolicy" : "c9a1b520c9fa62760ba328124b79e9caf02add138984be2a5ad62a9dc1120c83",
+    "AssistantIntentRouter" : "ff0a2c98bedee28a28546579f4d03aa1714709ed6e6c9d1f4c0b086cb1c0ce07",
+    "AssistantOrchestrator" : "471916fc8c4dc05ccc0ad7cf9bfe429b216b727a69f1a08e0340f84b5599c2e4",
+    "AssistantOutputValidator" : "2eb0d15bba3db77be2a6086a814054a7da211a25c839548f4db3117a9b8aa6a5",
+    "AssistantQuestionResolver" : "9a2b5ab138e4814bd860cc13aabe16db2b11d0e6b1b813a3704de230fc4ea2df",
+    "AssistantResponseStyle" : "d0c66292d215ffc594b7c177329746652ecca31854316c3f7608d2cb3f8f8155",
+    "GeminiAiProviderAdapter" : "61693dfaced9a38aca3ffaad7bf84e484f431fb0f09fa1dcbdd43ec2dfce3bd7",
+    "GeminiCredentialPool" : "7f10b8854d219c01d05bc24a5c5bb6985826599104407889f76462cd4b2d416f",
+    "GroundedContextPack" : "318c215d18af04e50fa0ac4a44bf8db0dc169128ef98b9e2676e15ca5a242727",
+    "HybridEvidenceSelector" : "a678e483b6769c03952dee6f24d39be51cd3024447389871776265e1a4a9f87b",
+    "KnowledgeChatboxGoogleLiveIT" : "e1cd3600d59f2469d745e9f2b8832a4b49ad0616eab5d3fd10309f36f8b30a2f",
+    "KnowledgeChunkRepository" : "9ca5bd3d69615315acc1bf098d2f889b43d40edb5b935dfd1f7faa3f1c40ffee",
+    "KnowledgeFixtureRollbackFilter" : "f818d0c5388b44a08dc809e18e86748b2678f01258f07dd680757c6a222f8276",
+    "KnowledgeIndexVersionUseCaseImpl" : "2a25fc0ac8a86e9edd0d3ed8c59beae623e2ab04aec26790cbb69cf08f2bb189",
+    "KnowledgeLiveActorFixture" : "76b445cdd23c4b6cc01e7a8a61e55f60554e5bbb0bdffdf629afb6533de0e35d",
+    "KnowledgeLiveAiFixture" : "b50a547030782107051a38ad0b8ff22703688b4fd97d6ff7f63a5d31929c658f",
+    "KnowledgeLiveCasePolicy" : "02ce8ca3ffda1eafd01ec2381da6f333bb71d4e83f7f01aa4c91cbd38b0530ca",
+    "KnowledgeLiveDashboardFixture" : "da0931150f5cee81c546e86b4b7466adc8bddc843db54e58cf956b0f3b45e78d",
+    "KnowledgeLiveRegistry" : "e705d527fd6e7fcb7558d328954ce3953e106a2a46d747aaacfcb2e3fb1610ff",
+    "KnowledgeLiveVectorCache" : "9d4977563500accbc0f6d687c4b4c1d77784155ae40c462c016fe4666b9ea832",
+    "KnowledgeQueryFacets" : "eab17392a4dbe8c60ef5ae475e5d4eb3bb7b549d7d54acef3f69cd3c80a336ff",
+    "KnowledgeRetrievalService" : "1e7116b16abc113e36fc09cd8f97e70c6d6c788228d4eb4a2db54b6b557f6de7"
+  },
+  "embeddingPromptVersion" : "rag-qa-v1"
+}

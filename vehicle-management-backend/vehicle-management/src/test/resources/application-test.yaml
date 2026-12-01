@@ -12,6 +12,10 @@ logging:
     org.hibernate.SQL: "OFF"
 
 app:
+  ai:
+    # Ordinary Spring tests must not generate replies or synchronize a real catalog.
+    # Explicit live tests override this property when they opt in to Google calls.
+    assistant-enabled: false
   rabbitmq:
     listener-enabled: false
   storage:

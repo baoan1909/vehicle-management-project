@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T01:15:21.589537+00:00",
+  "reviewer": "/root/batch7_notifications_reviews_acceptance",
+  "reviewKind": "INDEPENDENT_SINGLE_MAIN_REFERENCE_CORRECTION_REVIEW",
+  "caseId": "B7-REV03-6",
+  "reviewStatus": "VERIFIED_REFERENCE_CORRECTION_ONLY",
+  "findings": [],
+  "independentReview": true,
+  "humanSignoff": false,
+  "wholeCaseAcceptance": false,
+  "runtimeAcceptance": false,
+  "scopeVi": "Chỉ xác minh sửa referenceAnswer main và caseOracle tương ứng theo source. Không chấm lại baseline, không sửa Java, không chạy Maven/API/live và không đọc holdout.",
+  "checks": {
+    "currentMainMatchesRequestedSha256": true,
+    "mainLineCountBeforeAndAfter": 240,
+    "mainChangedLineNumbers": [
+      138
+    ],
+    "mainChangedCaseIds": [
+      "B7-REV03-6"
+    ],
+    "mainChangedFields": [
+      "referenceAnswer"
+    ],
+    "otherMainLinesByteIdentical": 239,
+    "scenarioSemanticDiffPaths": [
+      "$[22].caseOracles[5].referenceAnswer"
+    ],
+    "scenarioChangedOnlyMatchingCaseOracleReference": true,
+    "mainAndOracleReferenceExactlyMatch": true,
+    "questionsIntentsPermissionsToolsFixturesRequiredIdeasAndForbiddenBehaviorUnchanged": true,
+    "dtoRawRequestSize2000Checked": true,
+    "controllerValidRequestBodyBeforeUseCaseChecked": true,
+    "useCaseCallsPolicyNormalizationChecked": true,
+    "policyDelegatesToTrimThenDomainValidationChecked": true,
+    "historicalBaselineReviewSha256Unchanged": true
+  },
+  "conclusionVi": "Bản sửa đúng với request path HTTP hiện có: @Size(max=2000) trên comment trong DTO được @Valid ở controller trước khi vào upsert; sau đó policy gọi normalizeNullableText, nơi trim rồi kiểm tra domain. Vì vậy không được nói giới hạn request chỉ áp dụng sau trim. Câu mới thống nhất với requiredIdeas/canonical; không đổi các điều kiện sao, quyền hay fixture.",
+  "beforeReference": "Nhận xét vượt giới hạn 2.000 ký tự sau khi bỏ khoảng trắng hai đầu sẽ bị từ chối. Rút ngắn nội dung và kiểm tra thông báo ở bước Gửi đánh giá, rồi gửi lại khi phù hợp; số sao vẫn phải là số nguyên từ 1 đến 5. Nếu sau khi rút ngắn vẫn lỗi, cho biết thông báo đã che thông tin riêng.",
+  "afterReference": "Giới hạn 2.000 ký tự áp dụng nội dung gửi lên trước trim; backend bỏ khoảng trắng hai đầu trước khi lưu. Nhận xét vượt giới hạn sẽ bị từ chối. Rút ngắn nội dung và kiểm tra thông báo ở bước Gửi đánh giá, rồi gửi lại khi phù hợp; số sao vẫn phải là số nguyên từ 1 đến 5. Nếu sau khi rút ngắn vẫn lỗi, cho biết thông báo đã che thông tin riêng.",
+  "provenance": {
+    "correctionProofPath": "C:\\DiskD\\VehicleManagementProject\\vehicle-management-backend\\vehicle-management\\docs\\ai-knowledge\\phase-0\\authoring\\evaluation\\evidence\\batch-07\\rev03-raw-length-reference-correction.json",
+    "correctionProofSha256AtReview": "782424af653eb9285228809b31beea75fe096c4b55dc769deb483a636b4d92b8",
+    "beforeMainSha256": "553228fafdf54b98f71b4f0aeeecafbfc656f7d94109e18d12282653fea79a22",
+    "afterMainSha256": "80fb2aa8c934e111dcc25a1cffe62684875fc0d1f692599ce943d3769fd06bf5",
+    "beforeScenariosSha256": "31af65cfb06dbc555aad61c6205c93df85f0ffd7f051bed3e2dfe36226c21e47",
+    "afterScenariosSha256": "caea9fa2b268f433cf5231dc01112513567834bc67feb686c3b1df45bc58b428",
+    "historicalBaselineContentReviewSha256": "5933782e654d2c28f24b20df2cc2bd9e8052510d626ecc7b9e39e14959453689"
+  },
+  "sourceReferences": [
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/dto/parking/parkinglotreview/request/UpsertParkingLotReviewRequest.java",
+      "line": 10,
+      "sha256": "ea3ef34fb78b05587df716877829252dcdfa46e26543ec678b7e62e4d62720aa"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/entrypoint/controller/parking/CustomerParkingLotReviewController.java",
+      "line": 44,
+      "sha256": "4637e8afb5c06984d56c5adb1fd2367cdf3290f183955c7abd0e280572ac2b5a"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/application/parking/parkinglotreview/usecase/CustomerParkingLotReviewUseCaseImpl.java",
+      "line": 80,
+      "sha256": "499334a86c60b8c9f648d21d93d20007f99eec52eec9ef8e418b3ecc644f3b7e"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/domain/parking/parkinglotreview/policy/ParkingLotReviewPolicy.java",
+      "line": 20,
+      "sha256": "f4b225ba19b6172e68cd579ee45c8aebfe2f5e16a4046165b41fcad8c26f2896"
+    },
+    {
+      "path": "src/main/java/com/ban/vehicle_management/shared/utils/TextValidationUtils.java",
+      "line": 39,
+      "sha256": "0a7ead7c9ed2afff0c74bd5f56c44500d027b1dc7e71b750aa92482c20295318"
+    },
+    {
+      "path": "docs/ai-knowledge/phase-0/knowledge/reviews-and-feedback.md",
+      "line": null,
+      "sha256": "c44d6f114e7e60bc97b7989fab406f9cafdc7a34d77abe97bc51c91f74844330"
+    }
+  ],
+  "limitationsVi": [
+    "Xác minh theo đọc source và diff dữ liệu; không chạy validation runtime vì chỉ sửa reference và root giao không Maven/live.",
+    "Không truy cập holdout để kiểm tra checksum; không ghi bất kỳ file holdout nào. Tuyên bố holdoutChanged=false trong proof không được review này thay bằng một lần đọc holdout.",
+    "Baseline semantic FAIL của delivered answer REV03-6 được giữ nguyên; correction không tạo lượt live mới hoặc whole-case PASS."
+  ]
+}

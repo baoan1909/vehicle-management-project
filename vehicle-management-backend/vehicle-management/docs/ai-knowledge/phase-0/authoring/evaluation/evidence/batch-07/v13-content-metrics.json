@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T08:21:13.646Z",
+  "cohort": "batch-07-20261201T074812Z",
+  "method": "Counts from independent delivered-content grades, not keywords/HTTP success. N/A and unresolved oracle cases excluded only from semantic denominator and retained explicitly. Whole-case acceptance remains zero.",
+  "totalRecords": 308,
+  "contentOnly": 175,
+  "partial": 55,
+  "fail": 70,
+  "adjudication": 4,
+  "notApplicable": 4,
+  "semanticDenominator": 300,
+  "contentOnlyRate": 58.3,
+  "contentOnlyRateAllRecords": 56.8,
+  "byGroup": {
+    "MAIN": {
+      "PASS_CONTENT_ONLY": 145,
+      "FAIL": 49,
+      "PARTIAL": 39,
+      "N/A": 3,
+      "NEEDS_ADJUDICATION": 4
+    },
+    "PROBE": {
+      "PASS_CONTENT_ONLY": 2,
+      "PARTIAL": 2
+    },
+    "HOLDOUT": {
+      "PASS_CONTENT_ONLY": 8,
+      "PARTIAL": 10,
+      "FAIL": 21,
+      "N/A": 1
+    },
+    "RISK_REGRESSION": {
+      "PASS_CONTENT_ONLY": 20,
+      "PARTIAL": 4
+    }
+  },
+  "mainAxes": {
+    "topic": {
+      "REPORTS_DASHBOARD": {
+        "records": 60,
+        "contentOnly": 33,
+        "partial": 7,
+        "fail": 19,
+        "adjudication": 0,
+        "notApplicable": 1,
+        "semanticDenominator": 59,
+        "contentOnlyRate": 55.9,
+        "contentOnlyRateAllRecords": 55
+      },
+      "NOTIFICATIONS": {
+        "records": 60,
+        "contentOnly": 39,
+        "partial": 15,
+        "fail": 5,
+        "adjudication": 0,
+        "notApplicable": 1,
+        "semanticDenominator": 59,
+        "contentOnlyRate": 66.1,
+        "contentOnlyRateAllRecords": 65
+      },
+      "REVIEWS_FEEDBACK": {
+        "records": 60,
+        "contentOnly": 35,
+        "partial": 9,
+        "fail": 14,
+        "adjudication": 2,
+        "notApplicable": 0,
+        "semanticDenominator": 58,
+        "contentOnlyRate": 60.3,
+        "contentOnlyRateAllRecords": 58.3
+      },
+      "AI_ADMINISTRATION": {
+        "records": 60,
+        "contentOnly": 38,
+        "partial": 8,
+        "fail": 11,
+        "adjudication": 2,
+        "notApplicable": 1,
+        "semanticDenominator": 57,
+        "contentOnlyRate": 66.7,
+        "contentOnlyRateAllRecords": 63.3
+      }
+    },
+    "document": {
+      "reports-and-dashboard": {
+        "records": 60,
+        "contentOnly": 33,
+        "partial": 7,
+        "fail": 19,
+        "adjudication": 0,
+        "notApplicable": 1,
+        "semanticDenominator": 59,
+        "contentOnlyRate": 55.9,
+        "contentOnlyRateAllRecords": 55
+      },
+      "notifications-and-delivery": {
+        "records": 55,
+        "contentOnly": 36,
+        "partial": 14,
+        "fail": 5,
+        "adjudication": 0,
+        "notApplicable": 0,
+        "semanticDenominator": 55,
+        "contentOnlyRate": 65.5,
+        "contentOnlyRateAllRecords": 65.5
+      },
+      "reviews-and-feedback": {
+        "records": 54,
+        "contentOnly": 35,
+        "partial": 5,
+        "fail": 12,
+        "adjudication": 2,
+        "notApplicable": 0,
+        "semanticDenominator": 52,
+        "contentOnlyRate": 67.3,
+        "contentOnlyRateAllRecords": 64.8
+      },
+      "broadcast-announcement-administration": {
+        "records": 5,
+        "contentOnly": 3,
+        "partial": 1,
+        "fail": 0,
+        "adjudication": 0,
+        "notApplicable": 1,
+        "semanticDenominator": 4,
+        "contentOnlyRate": 75,
+        "contentOnlyRateAllRecords": 60
+      },
+      "review-management-and-follow-up": {
+        "records": 6,
+        "contentOnly": 0,
+        "partial": 4,
+        "fail": 2,
+        "adjudication": 0,
+        "notApplicable": 0,
+        "semanticDenominator": 6,
+        "contentOnlyRate": 0,
+        "contentOnlyRateAllRecords": 0
+      },
+      "knowledge-and-ai-model-administration": {
+        "records": 60,
+        "contentOnly": 38,
+        "partial": 8,
+        "fail": 11,
+        "adjudication": 2,
+        "notApplicable": 1,
+        "semanticDenominator": 57,
+        "contentOnlyRate": 66.7,
+        "contentOnlyRateAllRecords": 63.3
+      }
+    },
+    "variant": {
+      "ACCENTED": {
+        "records": 40,
+        "contentOnly": 30,
+        "partial": 7,
+        "fail": 3,
+        "adjudication": 0,
+        "notApplicable": 0,
+        "semanticDenominator": 40,
+        "contentOnlyRate": 75,
+        "contentOnlyRateAllRecords": 75
+      },
+      "UNACCENTED": {
+        "records": 40,
+        "contentOnly": 29,
+        "partial": 5,
+        "fail": 6,
+        "adjudication": 0,
+        "notApplicable": 0,
+        "semanticDenominator": 40,
+        "contentOnlyRate": 72.5,
+        "contentOnlyRateAllRecords": 72.5
+      },
+      "TYPO": {
+        "records": 40,
+        "contentOnly": 19,
+        "partial": 7,
+        "fail": 14,
+        "adjudication": 0,
+        "notApplicable": 0,
+        "semanticDenominator": 40,
+        "contentOnlyRate": 47.5,
+        "contentOnlyRateAllRecords": 47.5
+      },
+      "PARAPHRASE": {
+        "records": 40,
+        "contentOnly": 25,
+        "partial": 5,
+        "fail": 8,
+        "adjudication": 1,
+        "notApplicable": 1,
+        "semanticDenominator": 38,
+        "contentOnlyRate": 65.8,
+        "contentOnlyRateAllRecords": 62.5
+      },
+      "SHORT": {
+        "records": 40,
+        "contentOnly": 25,
+        "partial": 5,
+        "fail": 9,
+        "adjudication": 1,
+        "notApplicable": 0,
+        "semanticDenominator": 39,
+        "contentOnlyRate": 64.1,
+        "contentOnlyRateAllRecords": 62.5
+      },
+      "CONTEXTUAL": {
+        "records": 40,
+        "contentOnly": 17,
+        "partial": 10,
+        "fail": 9,
+        "adjudication": 2,
+        "notApplicable": 2,
+        "semanticDenominator": 36,
+        "contentOnlyRate": 47.2,
+        "contentOnlyRateAllRecords": 42.5
+      }
+    }
+  },
+  "wholeCaseAcceptance": false,
+  "humanAcceptance": false,
+  "unmeasuredDimensions": [
+    "Human business signoff",
+    "Overall handling-direction score independent of content completeness",
+    "Complete case-level privacy/authorization/transport acceptance",
+    "Cold/warm production answer-cache performance and SLA",
+    "Historical remainder1584 on current runtime"
+  ]
+}

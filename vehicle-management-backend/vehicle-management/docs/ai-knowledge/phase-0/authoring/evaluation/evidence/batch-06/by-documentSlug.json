@@ -1,0 +1,32 @@
+{
+  "devices-qr-and-license-plate-ocr": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "shifts-and-operational-workflows": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "platform-fees-and-assessments": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "wallets-and-wallet-transactions": {
+    "planned": 48,
+    "observed": 48,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "partner-wallets-and-settlement": {
+    "planned": 12,
+    "observed": 12,
+    "graded": 0,
+    "gate": "PENDING"
+  }
+}

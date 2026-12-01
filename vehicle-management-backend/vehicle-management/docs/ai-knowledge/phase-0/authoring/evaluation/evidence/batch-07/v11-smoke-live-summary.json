@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T07:59:28.361Z",
+  "cohort": "batch-07-20261201T015134Z",
+  "version": 11,
+  "attempted": 16,
+  "completedUngraded": 16,
+  "executionErrors": 0,
+  "actualGoogleHttpRequests": 17,
+  "checkpointStatus": "RUN_FINISHED_NOT_GRADED",
+  "outputValidationRejectedCases": [
+    "B7-NOT10-4",
+    "B7-GEN-01",
+    "B7-DAS07-1"
+  ],
+  "contentCounts": {
+    "PARTIAL": 5,
+    "CONTENT_ONLY": 7,
+    "FAIL": 4
+  },
+  "transcriptSha256": "855b6007a2c131de44056ca90da0a795a95fdc19ca35e2a57f7dfbf376d884bd",
+  "independentReview": "v11-smoke-independent-content-review.json",
+  "wholeCaseAcceptance": false
+}

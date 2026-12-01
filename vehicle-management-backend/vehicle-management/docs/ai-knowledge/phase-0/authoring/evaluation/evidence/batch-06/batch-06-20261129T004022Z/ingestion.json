@@ -1,0 +1,261 @@
+[ {
+  "slug" : "devices-qr-and-license-plate-ocr",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "208335a0-3d45-44de-b3ab-9c11d2df7d5d",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "c26bba1bc9fcd1f4bcafff3465ed06bfc5cfc849930d36c8c6f54d0a8789dac4",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "partner-wallets-and-settlement",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "91b9da6b-c8a2-4397-88e7-35a7bf2e214e",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "82421b0e309753830e10fc93bf02592e9612d95450dfbbe9e38d29e37aee896e",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "platform-fees-and-assessments",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "c19db13a-f8ab-4fe0-a2f3-b17d753573e9",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "17e226e6558d26691a21621d9d884927546da0cd34a5b93c9e1c425a2a07f988",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "shifts-and-operational-workflows",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "5876e9b6-b9dd-4816-b4f6-0901a1f393be",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "bd101ecdd4b9b52090d986803d0e5b4797128a9d31c1e0b9417761a39a6ab522",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "wallets-and-wallet-transactions",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "f6f1e44f-cef6-4d33-a8e7-2faec82b4956",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "6ba6f32e30f55548022620c4f91e06719f124b56e6169f1d65b547daf8a54a34",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "authentication-and-profile",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "bcb833ac-a1dd-43e2-95d6-9e970751f2fa",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "83555942e2ce393bbe7f1542cd2296974638c444542bc1bf4ab43898b02ed1cc",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "cards-and-lost-card",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "24d791c6-7a4e-412e-b288-0413d3674d37",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "0670d621101840771dbb76e66b265ee06d061533ff05ec6f549dffbb30929924",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "chat-conversations-and-support-boundaries",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "f4776dee-1ee2-4a78-b2ed-40bc80038867",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "5e52292669ca5885652df4f2a36aca779108c88da1ba47d71293bd4b9e03ba9c",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "chatbot-privacy-and-prohibited-data",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "2728e95c-e1ec-4a92-9a63-13d5f418a4ac",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "d1846d04745cff8efaf38415e1aa34ed24dd5d3d25c8b6ae5eb57b99ec33dbc9",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "common-errors-and-troubleshooting",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "edb258c2-5a56-42b5-9963-e55f5d9a535d",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "22d4f3cafecca8f6c6bede6a4e8d6f7c4c3e5157bef6e117b927664545682b36",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "customer-vehicle-management",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "6273c920-5e38-4253-9754-269cba8f3cec",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "b32723c21127b5f1367ba74ded3ca047d84a3c1efc9dda8f4566b21555fa801c",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "invoice-vnpay-payment-refund",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "ffc0ff5e-3ad0-4d4d-8ae6-af80343f39fe",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "3a7fe76cfd3446bbc1805b86afe7220bd7361e8d95693c9598683f019cefba9e",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "locations-hours-sla-contact",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "2256bb67-c9f1-4944-80e5-ad016f9df6dc",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "d6589b6c7e46334f3153a33ec25af153a40fdffa72b77d3fd32cce2e9cb7f1c5",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "parking-entry-exit",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "49293ac5-e0f8-4666-9957-7db40b57753c",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "bb154112d3a1068a6c94a45ca0e19631c60132bae0647e703fea1fb1301208b9",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "parking-history",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "2d576b35-db2a-441b-a3eb-5318a47dce95",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "417b6274bd4b569223867c97c967a9987f77b68843bc61b15f37700c0d159f5c",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "parking-search-and-map",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "4323867b-576e-4dc9-b44a-b89236839925",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "82ea119a423b3a367235aa5f96332f8f16301ff20046c8c2fe7dd76196e0f729",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "parking-structure-and-layout",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "c103417a-36df-44d7-a2cc-b3c37d7aa0aa",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "d15c83ff1e13b7f306baa2d5563d621ab44e319ff92933d4a349c5e88412d5cc",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "partner-employees-roles-and-permissions",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "4dd35e6c-4d5b-4df4-97d4-1e9e28b11688",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "05da642c7f268d36122f6fd4f45d496b5b8a07a4ab8d8508908b147a5267e481",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "partner-operational-catalogs",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "701ffdc1-e410-41e9-8b55-e2e64a38f956",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "3f68c4e0e61e5363b2cdbb02f72755c0a32dc08ce3fd7c59af3612362e5fe363",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "partner-organization-administration",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "9528e405-4b69-48d4-b81c-43e76a969c96",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "fa2b0e762d19ea2fc6a6249d4d10aa799d4c66a72133dc9c5daf6915266701c0",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "partner-registration-and-organization",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "da166ff3-d8c5-46db-9a93-6dd9e9ee525a",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "d6ba2c62018d978d5cf4cd255a62fda1ca9db2d1e71a93408f976af9f920d224",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "pricing-and-fee-calculation",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "d6a3ddc0-0971-4ec1-81f7-96614f2a5be3",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "aaedaabdae1ae46d6cd4ea39dbb2b757031331c2569ee10ccf586adef2efd46e",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "reservations-and-holds",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "6bb23211-b487-48d0-8b07-9114b2fa5b60",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "cdb5d670cdf86c9220bd97c42b6e5898093db1f5bd76a6745fff6052631f1dac",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "subscription-lifecycle",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "451ca1cb-8ddd-409d-b3eb-598e9bd0ff33",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "ee9a346ebdfb97aaf46eb08f3c082327c3b5a1395840af8ae042bd51cf71e52f",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "support-ticket-and-escalation",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "060a47a7-b7a9-4063-b2f2-d6d797d05288",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "c43c9129c12676c163c39749eaef3d24efa69a5b50bc9ab946feb962d23be10c",
+  "publishedStatus" : "READY"
+}, {
+  "slug" : "voucher-and-promotions",
+  "sourceCreated" : true,
+  "uploadHttpStatus" : 202,
+  "documentId" : "049e0536-4a9b-4ba5-8a5f-b983f540a3ea",
+  "processedStatus" : "REVIEW",
+  "failureCode" : "null",
+  "previewRead" : true,
+  "previewSha256" : "78145b623628c380c40479e880c171839ee5aed2436e792f41f4cf07a6d94a83",
+  "publishedStatus" : "READY"
+} ]

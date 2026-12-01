@@ -57,6 +57,7 @@ class CommonKnowledgePersistenceTest extends com.ban.vehicle_management.testsupp
     @Autowired JdbcTemplate jdbc;
     @Autowired CommonKnowledgePortOut port;
     @Autowired CommonKnowledgeService service;
+    @Autowired KnowledgeChunkRepository repository;
     private record Fixture(UUID source,UUID document,UUID chunk,UUID key) { }
 
     private Fixture fixture(String scope,UUID tenant,String status,boolean reviewed,String answer) {
@@ -72,6 +73,71 @@ class CommonKnowledgePersistenceTest extends com.ban.vehicle_management.testsupp
     }
     private List<CommonKnowledgeCandidate> search(UUID tenant,List<String> scopes) {
         return port.searchReviewedFaqs(tenant,scopes,"dang | ky | tai | khoan",33);
+    }
+    private UUID offlineIndex() {
+        UUID configuration=UUID.randomUUID(),index=UUID.randomUUID();
+        jdbc.update("insert into ai.ai_model_configurations(configuration_id,provider,use_case,model_id,priority,rollout_percentage,status,output_dimension) values (?,'GEMINI','EMBEDDING','offline-approval-test',99,0,'FALLBACK',768)",configuration);
+        jdbc.update("insert into ai.knowledge_index_versions(index_version_id,version_code,model_configuration_id,provider,model_id,dimension,chunker_version,embedding_prompt_version,distance_metric,normalization,status) values (?,?,?,'GEMINI','offline-approval-test',768,'approval-test','rag-qa-v1','COSINE','NONE','DRAFT')",index,"approval-"+index,configuration);
+        return index;
+    }
+    private String offlineVector() {
+        double[] values=new double[768];values[0]=1;
+        return com.ban.vehicle_management.infrastructure.persistence.database.repository.ai.KnowledgeEmbeddingRepository.toVectorLiteral(EmbeddingVector.of(values,768));
+    }
+    private void embedOffline(UUID index,Fixture fixture) {
+        jdbc.update("insert into ai.knowledge_embeddings(embedding_id,chunk_id,embedding,embedding_model,embedding_dimension,document_version,index_version_id) values (?,?,cast(? as vector),'offline-approval-test',768,1,?)",UUID.randomUUID(),fixture.chunk(),offlineVector(),index);
+    }
+    @Test void everyPublishedRetrievalPathRejectsMissingOrPartialReviewEvenWithAnEmbedding() {
+        long before=repository.countEligibleChunks();
+        var approved=fixture("PUBLIC",null,"READY",true,"publicationapprovalprobe");
+        var unreviewed=fixture("PUBLIC",null,"READY",false,"publicationapprovalprobe");
+        var missingReviewer=fixture("PUBLIC",null,"READY",true,"publicationapprovalprobe");
+        jdbc.update("update ai.knowledge_documents set reviewed_by=null where document_id=?",missingReviewer.document());
+        var missingReviewTime=fixture("PUBLIC",null,"READY",true,"publicationapprovalprobe");
+        jdbc.update("update ai.knowledge_documents set reviewed_at=null where document_id=?",missingReviewTime.document());
+        UUID index=offlineIndex();
+        var fixtures=List.of(approved,unreviewed,missingReviewer,missingReviewTime);
+        var missingVectors=repository.findEligibleChunkRows(index,1000).stream().map(KnowledgeChunkRepository.EligibleChunkProjection::getChunkId).toList();
+        assertTrue(missingVectors.contains(approved.chunk()));
+        assertFalse(missingVectors.contains(unreviewed.chunk()));
+        assertFalse(missingVectors.contains(missingReviewer.chunk()));
+        assertFalse(missingVectors.contains(missingReviewTime.chunk()));
+        fixtures.forEach(f->embedOffline(index,f));
+        assertEquals(before+1,repository.countEligibleChunks());
+        var ids=fixtures.stream().map(Fixture::chunk).toList();
+        assertEquals(List.of(approved.chunk()),repository.findEligibleCachedChunkIds(null,index,List.of("PUBLIC"),ids));
+        assertEquals(List.of(approved.chunk()),repository.lexicalSearchRows(null,"publicationapprovalprobe",List.of("PUBLIC"),index,50).stream().map(KnowledgeChunkRepository.SearchProjection::getChunkId).toList());
+        assertEquals(List.of(approved.chunk()),repository.vectorSearchRows(null,offlineVector(),List.of("PUBLIC"),index,50).stream().map(KnowledgeChunkRepository.SearchProjection::getChunkId).toList());
+        assertEquals(List.of(approved.chunk()),repository.hybridSearchRows(null,index,offlineVector(),"publicationapprovalprobe",List.of("PUBLIC"),50,50,0,0,60,1,1,5,50).stream().map(KnowledgeChunkRepository.HybridProjection::getChunkId).toList());
+        String checksum=repository.calculateEligibleCorpusChecksum();
+        jdbc.update("update ai.knowledge_chunks set content=content||' changed' where chunk_id=?",unreviewed.chunk());
+        assertEquals(checksum,repository.calculateEligibleCorpusChecksum());
+        jdbc.update("update ai.knowledge_documents set reviewed_at=null where document_id=?",approved.document());
+        assertTrue(repository.findEligibleCachedChunkIds(null,index,List.of("PUBLIC"),ids).isEmpty());
+        assertEquals(before,repository.countEligibleChunks());
+    }
+    @Test void nullEffectivityBoundsAreValidButFutureAndExpiredContentCannotBeRead() {
+        var approved=fixture("PUBLIC",null,"READY",true,"publicationtimeprobe");
+        UUID index=offlineIndex();embedOffline(index,approved);
+        assertEquals(List.of(approved.chunk()),repository.findEligibleCachedChunkIds(null,index,List.of("PUBLIC"),List.of(approved.chunk())));
+        jdbc.update("update ai.knowledge_documents set effective_from=now()+interval '1 day' where document_id=?",approved.document());
+        assertTrue(repository.findEligibleCachedChunkIds(null,index,List.of("PUBLIC"),List.of(approved.chunk())).isEmpty());
+        assertTrue(repository.hybridSearchRows(null,index,offlineVector(),"publicationtimeprobe",List.of("PUBLIC"),50,50,0,0,60,1,1,5,50).isEmpty());
+        jdbc.update("update ai.knowledge_documents set effective_from=null,effective_to=now()-interval '1 second' where document_id=?",approved.document());
+        assertTrue(repository.lexicalSearchRows(null,"publicationtimeprobe",List.of("PUBLIC"),index,50).isEmpty());
+        assertTrue(repository.vectorSearchRows(null,offlineVector(),List.of("PUBLIC"),index,50).isEmpty());
+    }
+    @Test void archivedHeadCannotResurrectAnOlderApprovedVersionThroughAnyReadPath() {
+        var older=fixture("PUBLIC",null,"READY",true,"archivedheadprobe");
+        UUID index=offlineIndex();embedOffline(index,older);
+        assertEquals(List.of(older.chunk()),repository.findEligibleCachedChunkIds(null,index,List.of("PUBLIC"),List.of(older.chunk())));
+        jdbc.update("insert into ai.knowledge_documents(document_id,source_id,document_key,title,document_version,access_scope,status,reviewed_at,reviewed_by) values (?,?,?,'Withdrawn head',2,'PUBLIC','ARCHIVED',now(),?)",UUID.randomUUID(),older.source(),older.key(),UUID.randomUUID());
+        assertTrue(search(null,List.of("PUBLIC")).isEmpty());
+        assertTrue(repository.findEligibleCachedChunkIds(null,index,List.of("PUBLIC"),List.of(older.chunk())).isEmpty());
+        assertTrue(repository.lexicalSearchRows(null,"archivedheadprobe",List.of("PUBLIC"),index,50).isEmpty());
+        assertTrue(repository.vectorSearchRows(null,offlineVector(),List.of("PUBLIC"),index,50).isEmpty());
+        assertTrue(repository.hybridSearchRows(null,index,offlineVector(),"archivedheadprobe",List.of("PUBLIC"),50,50,0,0,60,1,1,5,50).isEmpty());
+        assertFalse(repository.findEligibleChunkRows(index,1000).stream().anyMatch(row->row.getChunkId().equals(older.chunk())));
     }
     @Test void realUnaccentSearchAndMapperNeedNoVectorIndexOrEmbedding() {
         var fixture=fixture("PUBLIC",null,"READY",true,"Mở Đăng ký và xác minh email.");

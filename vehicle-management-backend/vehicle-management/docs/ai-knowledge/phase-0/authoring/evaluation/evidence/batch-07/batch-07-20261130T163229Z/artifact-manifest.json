@@ -1,0 +1,11 @@
+[
+  {
+    "file": "technical-invariants.json",
+    "sha256": "a395479ae2407ab90b313c05a6363e7c1a69b35550e1bcbe79ffcd6bba4083b1"
+  },
+  {
+    "privateLog": "target/ai-knowledge-live/batch-07-20261130T163229Z/run.log",
+    "sha256": "4362dcd12d6e494d0c7d743f6883d6175c003a1d03916098384915bdf81e07a4",
+    "copied": false
+  }
+]

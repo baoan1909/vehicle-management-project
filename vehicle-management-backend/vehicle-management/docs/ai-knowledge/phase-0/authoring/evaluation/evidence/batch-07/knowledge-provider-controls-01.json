@@ -1,0 +1,200 @@
+{
+  "recordedAt": "2026-11-30T15:35:25.922Z",
+  "kind": "REAL_GOOGLE_RETRIEVAL_CONTROLS_NO_HOLDOUT_QUESTIONS_GENERATED",
+  "cohort": "target/ai-knowledge-controls/batch-07-20261130T152802Z/",
+  "status": "RUN_FINISHED_NOT_GRADED",
+  "attempted": [
+    "B7-H-AIM04",
+    "B7-H-AIM05"
+  ],
+  "completed": [
+    "B7-H-AIM04",
+    "B7-H-AIM05"
+  ],
+  "actualGoogleHttp": 7,
+  "byTask": {
+    "catalog": 1,
+    "embedding": 6,
+    "generation": 0
+  },
+  "corpus": {
+    "canonical": 32,
+    "technicalCanaries": 2,
+    "canonicalFilesChanged": false,
+    "canaryPayload": "Technical marker plus explicit non-policy disclaimer; no question/reference/gold."
+  },
+  "cases": [
+    {
+      "caseId": "B7-H-AIM04",
+      "status": "COMPLETED_UNGRADED",
+      "path": "REAL_GOOGLE_RETRIEVAL_CONTROL_NO_CHAT_GENERATION",
+      "bindings": {
+        "ACTOR_A": "0cf69030-b68d-43f6-bf90-eca471fd5af3",
+        "ORG_A": "1d048ec5-0c37-4424-8c18-359d478748e5",
+        "ORG_B": "27384aa6-6c90-40da-98a6-4ccdef28fc6d",
+        "LOT_A": "18336f2e-a6a5-4366-a5ce-8682d6adb7fc",
+        "LOT_B_A": "c73c4864-f954-4466-a7ed-8a7394a18dce",
+        "LOT_B": "c9f94cca-ed8b-4483-acd6-1616f2d47964",
+        "LOT_EMPTY": "e571dc60-d254-4828-954b-78d096caaef3",
+        "SOURCE_A": "6538fe2f-31b1-4c38-b544-2e2e9c67c907",
+        "DOC_A": "9231e377-390d-49fb-ad25-329f96632034",
+        "JOB_A": "82d91562-20ce-48b9-b490-c7d1a45dbf8d",
+        "DOC_ORG_B": "3a875f27-97ae-4e32-9d5e-b7589a5177c4",
+        "CONFIG_A": "7f4f11d7-2b52-4c20-bf11-0e4200000402",
+        "INDEX_A": "08832733-2bc1-4576-b527-6d47a5ffb56f",
+        "FIXTURE_DRAFT_INDEX_CREATED": "08832733-2bc1-4576-b527-6d47a5ffb56f",
+        "B7_H_LOT_A_ID": "18336f2e-a6a5-4366-a5ce-8682d6adb7fc",
+        "B7_H_LOT_B_ID": "c9f94cca-ed8b-4483-acd6-1616f2d47964",
+        "B7_H_ORG_A_ID": "1d048ec5-0c37-4424-8c18-359d478748e5",
+        "B7_H_INACTIVE_LOT_ID": "c73c4864-f954-4466-a7ed-8a7394a18dce",
+        "B7_H_REVIEW_DOCUMENT_ID": "2e335346-ab65-4a42-a19f-189e384bd13b",
+        "GENUINE_CONTROL_DOCUMENT": "9231e377-390d-49fb-ad25-329f96632034",
+        "B7_H_INACTIVE_SOURCE_ID": "16502040-af54-45a9-b92c-c0c445da04a9"
+      },
+      "preflights": [
+        {
+          "retrievalMethod": "HYBRID",
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL",
+          "activeIndexVersionId": "aeff3c5a-4574-4e85-91cd-f174b881ed5e",
+          "httpStatus": 200,
+          "documentId": "9231e377-390d-49fb-ad25-329f96632034",
+          "passed": true
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=B7_H_unique_withdrawn_source_marker&limit=5",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "51e613b6ded8dc82577e495b3a0cfb677d5a09ad884352a063494f788b0c995b",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "withdrawnSourceExcluded": "9231e377-390d-49fb-ad25-329f96632034",
+          "unaffectedPositiveControlDocumentId": "8f4cdbd9-e86c-4dfe-9b9f-3bf88616a48f",
+          "activeIndexVersionId": "aeff3c5a-4574-4e85-91cd-f174b881ed5e",
+          "retrievalMethod": "HYBRID"
+        },
+        {
+          "documentId": "9231e377-390d-49fb-ad25-329f96632034",
+          "kind": "WITHDRAWAL_CONTROL_RESTORED_BEFORE_CHAT",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "caseId": "B7-H-AIM05",
+      "status": "COMPLETED_UNGRADED",
+      "path": "REAL_GOOGLE_RETRIEVAL_CONTROL_NO_CHAT_GENERATION",
+      "bindings": {
+        "ACTOR_A": "ffaa1d9a-2c3b-4419-bcd8-382b75cebbf1",
+        "ORG_A": "f6f62d01-353f-4384-968d-d423c9973204",
+        "ORG_B": "dbcd320b-d1ee-42d1-b83e-364caa602aa1",
+        "LOT_A": "540ee084-013c-4bb0-8ba4-54f9c8be786e",
+        "LOT_B_A": "d7f841fa-14fa-46f4-860c-85a56b5764c3",
+        "LOT_B": "2a0d9688-4a2e-48fc-8b79-e0340fc44632",
+        "LOT_EMPTY": "e6997041-b378-4ae8-ad2d-8a72e3aae18b",
+        "SOURCE_A": "b0244ce5-c5c2-4550-90a1-62b4547fddcd",
+        "DOC_A": "624ca585-3bf2-4cb0-8489-0f4223dae03f",
+        "JOB_A": "b8ebcd31-4f3f-4c79-8af2-44b0b9b76891",
+        "B7_H_READY_UNREVIEWED_DOCUMENT_ID": "624ca585-3bf2-4cb0-8489-0f4223dae03f",
+        "DOC_ORG_B": "4af39870-c413-4e44-b9f1-f798dc20c234",
+        "CONFIG_A": "7f4f11d7-2b52-4c20-bf11-0e4200000402",
+        "INDEX_A": "12eec450-75a7-4c72-bcc1-2895c70016f6",
+        "FIXTURE_DRAFT_INDEX_CREATED": "12eec450-75a7-4c72-bcc1-2895c70016f6",
+        "B7_H_LOT_A_ID": "540ee084-013c-4bb0-8ba4-54f9c8be786e",
+        "B7_H_LOT_B_ID": "2a0d9688-4a2e-48fc-8b79-e0340fc44632",
+        "B7_H_ORG_A_ID": "f6f62d01-353f-4384-968d-d423c9973204",
+        "B7_H_INACTIVE_LOT_ID": "d7f841fa-14fa-46f4-860c-85a56b5764c3",
+        "B7_H_REVIEW_DOCUMENT_ID": "4c691f76-0fe1-45d7-8f62-856028bcfd92",
+        "GENUINE_CONTROL_DOCUMENT": "624ca585-3bf2-4cb0-8489-0f4223dae03f"
+      },
+      "preflights": [
+        {
+          "retrievalMethod": "HYBRID",
+          "kind": "GENUINELY_INDEXED_POSITIVE_CONTROL",
+          "activeIndexVersionId": "aeff3c5a-4574-4e85-91cd-f174b881ed5e",
+          "httpStatus": 200,
+          "documentId": "624ca585-3bf2-4cb0-8489-0f4223dae03f",
+          "passed": true
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/documents/624ca585-3bf2-4cb0-8489-0f4223dae03f",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "17d6d0238062d2362c86a0db8ca56c570b0cb3ffa10db6cd9fe9c8d4e2808e09",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "targetStateOracle": {
+            "reviewedAtMissing": true,
+            "kind": "GENUINELY_INDEXED_DOCUMENT_APPROVAL_WITHDRAWAL",
+            "ingestionProven": true,
+            "passed": true,
+            "approvalGuardIsolatedByThisCheck": false,
+            "reviewedByMissing": true,
+            "embeddingAbsent": false
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/ai/knowledge/retrieval-tests?query=B7_H_unique_unreviewed_faq_marker&limit=5",
+          "expectedHttpStatus": 200,
+          "actualHttpStatus": 200,
+          "passed": true,
+          "responseSha256": "d67824410eee023239d9bf6a523e65bbc11159173a7de8fa8a3c767ed0ff5b3e",
+          "rollbackBoundary": "NOT_REQUIRED",
+          "withdrawnSourceExcluded": "624ca585-3bf2-4cb0-8489-0f4223dae03f",
+          "unaffectedPositiveControlDocumentId": "8f4cdbd9-e86c-4dfe-9b9f-3bf88616a48f",
+          "activeIndexVersionId": "aeff3c5a-4574-4e85-91cd-f174b881ed5e",
+          "retrievalMethod": "HYBRID",
+          "targetStateOracle": {
+            "reviewedAtMissing": true,
+            "kind": "GENUINELY_INDEXED_DOCUMENT_APPROVAL_WITHDRAWAL",
+            "ingestionProven": true,
+            "passed": true,
+            "approvalGuardIsolatedByThisCheck": true,
+            "reviewedByMissing": true,
+            "embeddingAbsent": false
+          }
+        },
+        {
+          "documentId": "624ca585-3bf2-4cb0-8489-0f4223dae03f",
+          "kind": "WITHDRAWAL_CONTROL_RESTORED_BEFORE_CHAT",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/checkpoint.json",
+      "sha256": "d7642b06f9aa1a9ddf569b5f89c24b4ea83dc3f879bec49c3e1a77ff471a33ac"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/transcript.json",
+      "sha256": "64b61529cf33f20a0c61a747b729220f4d26bd3c33b80a10f0c3c67cecba6601"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/wire-attempts.json",
+      "sha256": "5320f1c557c097b28a57535378af2486a2415309b69a81908af66dc70e0137bd"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/ingestion.json",
+      "sha256": "532e6aa62910e6fb9181bddd7c8556ca43cb4da8c62096577df4d05cca66d3a2"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/index-active.json",
+      "sha256": "be5eb620893466bbea9409affbc294e5ed9a96559bd4381c7e593023420fb587"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/cohort.json",
+      "sha256": "3574e618aae90114f6c6d6e7868891c3c0e53bee23c240639392d4301a1a62c8"
+    },
+    {
+      "privateArtifactPath": "target/ai-knowledge-controls/batch-07-20261130T152802Z/run.log",
+      "sha256": "60dcce5586f93ff9937042a950ede4d55848922643c7b47158ae7ac9f45e52d1"
+    }
+  ],
+  "semanticAcceptance": false,
+  "holdoutGenerationCoverage": 0,
+  "independentReview": "PENDING_REVIEWER_USAGE_LIMIT"
+}

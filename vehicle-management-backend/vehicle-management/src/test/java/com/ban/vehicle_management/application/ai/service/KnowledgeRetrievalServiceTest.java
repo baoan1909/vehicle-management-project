@@ -164,7 +164,7 @@ class KnowledgeRetrievalServiceTest {
         ArgumentCaptor<RetrievalAudit> audit = ArgumentCaptor.forClass(RetrievalAudit.class);
         verify(auditPortOut).save(audit.capture());
         assertEquals(3, audit.getValue().results().size());
-        assertEquals("retrieval-policy-v4", audit.getValue().retrievalPolicyVersion());
+        assertEquals("retrieval-policy-v10", audit.getValue().retrievalPolicyVersion());
         assertTrue(audit.getValue().normalizedQueryHash().length() == 64);
     }
 
@@ -253,5 +253,23 @@ class KnowledgeRetrievalServiceTest {
         var result=service.search(KnowledgeRetrievalContext.global(),"Đăng ký tài khoản như thế nào?",List.of("PUBLIC"),5);
         assertEquals(KnowledgeRetrievalService.DIAG_RETRIEVAL_FAILED,result.diagnosticCode());
         org.mockito.Mockito.verifyNoInteractions(indexVersionPortOut,configurationPortOut,embeddingService,retrievalPortOut);
+    }
+
+    @Test
+    void compoundFacetsReuseOneEmbeddingAndKeepEverySearchInsideTheSameScopeAndIndex() {
+        KnowledgeIndexVersion active=activeIndexVersion();
+        when(indexVersionPortOut.findActive()).thenReturn(Optional.of(active));
+        when(configurationPortOut.findById(active.getModelConfigurationId())).thenReturn(Optional.of(embeddingConfiguration()));
+        when(embeddingService.embed(any(),any())).thenReturn(EmbeddingResult.success(EmbeddingVector.of(new double[768],768),"gemini-embedding-2"));
+        HybridSearchRow eligibility=new HybridSearchRow(UUID.randomUUID(),UUID.randomUUID(),"Đánh giá bãi xe",
+                "Đánh giá lần đầu cần giao dịch đủ điều kiện; cập nhật đánh giá giữ một review cho mỗi khách và bãi.",null,null,"FAQ",1,1,BigDecimal.valueOf(.9),BigDecimal.ONE,BigDecimal.valueOf(.05),1);
+        when(retrievalPortOut.hybridSearch(any(),eq(active.getIndexVersionId()),any(),anyString(),eq(List.of("PUBLIC")),anyInt(),anyInt(),anyDouble(),anyDouble(),anyInt(),anyDouble(),anyDouble(),anyInt(),anyInt())).thenReturn(List.of(eligibility));
+        var result=service.search(KnowledgeRetrievalContext.global(),"Giải thích quan hệ giữa lượt gửi xe đã kết thúc, đánh giá lần đầu và cập nhật đánh giá đã có?",List.of("PUBLIC"),5);
+        assertTrue(result.hasResults());assertEquals(eligibility.chunkId(),result.results().getFirst().chunkId());
+        verify(embeddingService,org.mockito.Mockito.times(1)).embed(any(),any());
+        verify(retrievalPortOut,org.mockito.Mockito.times(4)).hybridSearch(any(),eq(active.getIndexVersionId()),any(),anyString(),eq(List.of("PUBLIC")),anyInt(),anyInt(),anyDouble(),anyDouble(),anyInt(),anyDouble(),anyDouble(),anyInt(),anyInt());
+        ArgumentCaptor<RetrievalAudit> audit=ArgumentCaptor.forClass(RetrievalAudit.class);verify(auditPortOut).save(audit.capture());
+        assertTrue(audit.getValue().sourceSnapshot().contains("danh gia lan dau"));
+        assertEquals(1,audit.getValue().results().size());
     }
 }

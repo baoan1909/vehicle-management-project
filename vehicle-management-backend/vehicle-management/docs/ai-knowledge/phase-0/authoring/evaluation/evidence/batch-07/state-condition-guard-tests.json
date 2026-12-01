@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T16:42:04.415Z",
+  "status": "PASSED_FOCUSED_TESTS",
+  "validatorVersion": "output-validation-v8",
+  "totals": {
+    "classes": 15,
+    "tests": 158,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reports": [
+    {
+      "class": "KnowledgeQueryFacetsTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.KnowledgeQueryFacetsTest.xml",
+      "sha256": "b1d95b0b77894b1eaf4857efa78faf87512ae94f953c71cec4afb92613578f2b",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeRetrievalServiceTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalServiceTest.xml",
+      "sha256": "de9baf0ea71e333411dd4f1190535784afdfb8a03869b05d17ef05016a5b1fe7",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeRetrievalCacheIntegrationTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.application.ai.service.KnowledgeRetrievalCacheIntegrationTest.xml",
+      "sha256": "bd55bbdd70897c3622f32ef38962e8aa4c25b39e19c32f1af40eddb0bc1f1e7e",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "CompoundEvidencePackTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.CompoundEvidencePackTest.xml",
+      "sha256": "c3aa9d1225e6c1dfac57bc2d218eca3c98fc6174add3c7cb9ce6ca05178e487d",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "GroundedContextPackTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.GroundedContextPackTest.xml",
+      "sha256": "3d25ecd838d08fa36abbee5c5b60cf8686ed84d0a9e5c375f3dedaf121df0582",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "QueryAwareContextPackTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.QueryAwareContextPackTest.xml",
+      "sha256": "76633f1e574dda9451a95ce0b95627b66205000bc9c8757aed327c4cb7926d2b",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "OperationalGuideFocusTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.OperationalGuideFocusTest.xml",
+      "sha256": "4ad1c3a00614be44c1946d9b6de0431beeedb89539f09d6a2807213722afc188",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "AssistantOutputValidatorTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.AssistantOutputValidatorTest.xml",
+      "sha256": "0b23cedd61546001743b31688d843a52aa57ec1fd6962f8e1b94f294261b61d1",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ReportingAndAdministrationIntentTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.ReportingAndAdministrationIntentTest.xml",
+      "sha256": "9d5c89d1b699ce59ca1d3a1ac763c1daa4f123099e5869535f36c4fc8ec1f4ad",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveDashboardFixtureTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveDashboardFixtureTest.xml",
+      "sha256": "6319fe23196ac3b927a281979eaa042f89d29df777aa4e84ea9dd588f4b3497a",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveFixtureContractTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureContractTest.xml",
+      "sha256": "5093eddad4898ece0a65961bc66bd858a0b1335f7db754604d1a762d5c2eb1e7",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "DashboardOverviewUseCaseImplTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.application.dashboard.overview.usecase.DashboardOverviewUseCaseImplTest.xml",
+      "sha256": "10afcdb0844647dd4c0212d95ef3008c62ef6ea6ecd9b439201d08b3b41ca55d",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveFixtureClockTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveFixtureClockTest.xml",
+      "sha256": "ea5e19d453da57347789bf9c6d562e9843dd66297dd2df2ffa558f78f8b216fa",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "KnowledgeLiveHoldoutStateFixtureTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveHoldoutStateFixtureTest.xml",
+      "sha256": "7eb1bb968e85f6f8370db8e8902d44819cfb992466164f8b5a3a4a0e93778fb3",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "GroundedAnswerOutlineTest",
+      "privateArtifactPath": "target/batch07-work/state-condition-guard-test-reports/TEST-com.ban.vehicle_management.domain.ai.model.GroundedAnswerOutlineTest.xml",
+      "sha256": "9783473a73e8deed73255dedfe31887e3080df72cdbc2c5507044fb7a464e602",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "red": {
+    "tests": 55,
+    "failures": 2,
+    "errors": 0,
+    "privateArtifactPath": "target/batch07-work/state-condition-guard-red.log",
+    "sha256": "4eedd5dd814cd7c3f6fe6b4e2c30e4c8347f9bb45e236245ab7e69e9bd500d6b"
+  },
+  "green": {
+    "privateArtifactPath": "target/batch07-work/state-condition-guard-green.log",
+    "sha256": "193a2815821ad1c76b5871173afb44b9295378e530d6189f906a9ab50de427a1"
+  },
+  "nodeTests": {
+    "tests": 24,
+    "passed": 24,
+    "failed": 0,
+    "privateArtifactPath": "target/batch07-work/full-main-report-node-tests.log",
+    "sha256": "35604c442ca087e52fc57d971eb14d832ac07bac80ced0c4806181584e969902"
+  },
+  "reason": "Real 163308Z financial generation was blocked by unrecognized conditional invoice-state grammar. Only if/when/before/after plus invoice/payment plus state qualifier is added. Bare or personal state confirmations and appended real-action claims remain blocked.",
+  "semanticAcceptance": false,
+  "independentReview": "PENDING_REVIEWER_USAGE_LIMIT"
+}

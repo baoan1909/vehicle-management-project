@@ -1,0 +1,36 @@
+{
+  "status": "238_COMPLETED_2_PROVIDER_CONTROLS_DEFERRED",
+  "kind": "OFFLINE_REAL_SOCKET_PER_CASE_FIXTURE_NOT_GOOGLE_OR_SEMANTIC_ACCEPTANCE",
+  "planned": 240,
+  "attempted": 240,
+  "completed": 238,
+  "deferred": [
+    "B7-AIM07-4",
+    "B7-AIM07-5"
+  ],
+  "hardFixtureErrors": 0,
+  "providerHttpRequests": 0,
+  "httpChecks": 247,
+  "financialOracleChecks": 51,
+  "limitations": [
+    "State/authorization preflights and declared checked DTO oracles only; no whole-case semantic grade.",
+    "Two genuine withdrawal controls deferred, full holdout matrix pending.",
+    "Raw historical fixture failures are preserved; no gold changed to conceal failures."
+  ],
+  "runtimeNotes": "Role grants restored after serial cases, desired account status applied before business preflights, real business authorization; SMTP/realtime transports mocked.",
+  "artifacts": [
+    {
+      "privateArtifactPath": "target/batch07-work/full-main-fixture-02/checkpoint.json",
+      "sha256": "ca6f6d140a83ffbb9410cc1cac38de12ec6bc1dddd80dc80b9c3f5ef58e291f2"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/full-main-fixture-02/transcript.json",
+      "sha256": "8018f12e9795c24b342633204e0186e40e18722163402cc354519fbfeee7024d"
+    },
+    {
+      "privateArtifactPath": "target/batch07-work/full-main-fixture-02/wire-attempts.json",
+      "sha256": "5984eac0c5c6d947241e29dd5671b81a1546cedf77e08d38438ac47029969afa"
+    }
+  ],
+  "recordedAt": "2026-11-30T09:08:12.907Z"
+}

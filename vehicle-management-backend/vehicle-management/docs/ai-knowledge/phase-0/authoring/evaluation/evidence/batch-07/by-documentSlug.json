@@ -1,0 +1,38 @@
+{
+  "reports-and-dashboard": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "notifications-and-delivery": {
+    "planned": 55,
+    "observed": 55,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "broadcast-announcement-administration": {
+    "planned": 5,
+    "observed": 5,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "reviews-and-feedback": {
+    "planned": 54,
+    "observed": 54,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "review-management-and-follow-up": {
+    "planned": 6,
+    "observed": 6,
+    "graded": 0,
+    "gate": "PENDING"
+  },
+  "knowledge-and-ai-model-administration": {
+    "planned": 60,
+    "observed": 60,
+    "graded": 0,
+    "gate": "PENDING"
+  }
+}
