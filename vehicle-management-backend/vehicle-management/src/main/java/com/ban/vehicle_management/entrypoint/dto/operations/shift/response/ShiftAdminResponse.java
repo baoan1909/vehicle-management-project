@@ -20,6 +20,7 @@ public class ShiftAdminResponse {
     private String shiftCode;
     private LocalDate shiftDate;
     private ShiftType shiftType;
+    private Integer targetStaffCount;
     private java.time.Instant startTime;
     private java.time.Instant endTime;
     private ShiftStatus status;

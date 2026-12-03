@@ -62,6 +62,9 @@ public class ShiftEntity extends AuditableEntity {
     @Column(name = "shift_type", nullable = false)
     private ShiftType shiftType;
 
+    @Column(name = "target_staff_count", nullable = false)
+    private Integer targetStaffCount;
+
     @Column(name = "start_time", nullable = false)
     private Instant startTime;
 

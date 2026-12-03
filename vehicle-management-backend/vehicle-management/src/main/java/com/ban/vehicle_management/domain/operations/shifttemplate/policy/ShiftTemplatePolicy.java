@@ -9,19 +9,6 @@ import java.time.LocalTime;
 
 public class ShiftTemplatePolicy {
 
-    private final Duration requiredDuration;
-
-    public ShiftTemplatePolicy() {
-        this(Duration.ofHours(8));
-    }
-
-    public ShiftTemplatePolicy(Duration requiredDuration) {
-        if (requiredDuration == null || requiredDuration.isZero() || requiredDuration.isNegative()) {
-            throw new IllegalArgumentException("requiredDuration must be greater than zero");
-        }
-        this.requiredDuration = requiredDuration;
-    }
-
     public void initialize(ShiftTemplate shiftTemplate) {
         requireShiftTemplate(shiftTemplate);
 
@@ -80,9 +67,9 @@ public class ShiftTemplatePolicy {
             duration = duration.plusDays(1);
         }
 
-        if (!duration.equals(requiredDuration)) {
+        if (duration.isZero() || duration.isNegative()) {
             throw new BadRequestException(
-                    "Shift template duration must be exactly " + requiredDuration.toHours() + " hours"
+                    "Shift template duration must be greater than zero"
             );
         }
     }

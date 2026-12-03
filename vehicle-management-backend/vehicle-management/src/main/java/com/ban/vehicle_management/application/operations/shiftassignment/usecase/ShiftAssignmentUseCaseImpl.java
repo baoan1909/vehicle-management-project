@@ -125,15 +125,19 @@ public class ShiftAssignmentUseCaseImpl
 
         Shift shift = findShift(shiftId);
         requireLotScope(shift, true);
-        ensureDraftAndNotStarted(shift);
+        ensureReplaceableShift(shift);
 
         assignment.setShiftAssignmentId(UUID.randomUUID());
         assignment.setShiftId(shiftId);
-        policy.initializeNew(assignment);
+        initializeAssignmentForShift(assignment, shift);
 
         validateCandidate(assignment, shift, Set.of());
 
-        return assignmentPortOut.save(assignment);
+        ShiftAssignment saved = assignmentPortOut.save(assignment);
+        if (shift.getStatus() == ShiftStatus.SCHEDULED) {
+            notifyAssignmentAdded(saved, shift);
+        }
+        return saved;
     }
 
     @Override
@@ -540,14 +544,6 @@ public class ShiftAssignmentUseCaseImpl
                 );
             }
 
-            if (Objects.equals(
-                    existing.getGateId(),
-                    candidate.getGateId()
-            )) {
-                throw new ConflictException(
-                        "Gate already has an active assignment in this shift"
-                );
-            }
         }
     }
 

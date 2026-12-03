@@ -14,7 +14,7 @@ public class ShiftPolicyConfiguration {
     }
 
     @Bean
-    public ShiftTemplatePolicy shiftTemplatePolicy(ShiftTimeProperties properties) {
-        return new ShiftTemplatePolicy(properties.getRequiredDuration());
+    public ShiftTemplatePolicy shiftTemplatePolicy() {
+        return new ShiftTemplatePolicy();
     }
 }

@@ -11,9 +11,12 @@ import { getEmployees, type EmployeeApiResponse } from "@/features/employees/api
 import {
   assignEmployeeToParkingLot,
   approveWorkScheduleWeek,
+  approveShiftDraft,
+  createShiftDraft,
   createShiftAssignment,
   deleteShiftAssignment,
   generateWorkScheduleWeek,
+  generateDraftWorkScheduleWeek,
   getEmployeeRosterRules,
   getEmployeeParkingLotAssignments,
   getGates,
@@ -259,22 +262,23 @@ function buildShiftCells({
     assignmentsByShift.set(assignment.shiftId, next);
   });
 
-  const shiftBySlot = new Map<string, ShiftApiResponse>();
+  const shiftBySlot = new Map<string, ShiftApiResponse[]>();
   shifts.forEach((shift) => {
-    shiftBySlot.set(`${shift.shiftDate}:${shift.shiftType}`, shift);
+    const key = `${shift.shiftDate}:${shift.shiftType}`;
+    shiftBySlot.set(key, [...(shiftBySlot.get(key) ?? []), shift]);
   });
 
   return Array.from({ length: 7 }, (_, dayIndex) => {
     const shiftDate = toIsoDate(addDays(parseIsoDate(weekStartDate), dayIndex));
-    return shiftTypes.map((type) => {
-      const shift = shiftBySlot.get(`${shiftDate}:${type}`);
+    return shiftTypes.flatMap((type) => {
+      const slotShifts = shiftBySlot.get(`${shiftDate}:${type}`) ?? [undefined];
       const row = shiftTypeRows.find((item) => item.type === type)!;
-      const shiftAssignments = shift ? assignmentsByShift.get(shift.shiftId) ?? [] : [];
-
-      return {
+      return slotShifts.map((shift) => {
+        const shiftAssignments = shift ? assignmentsByShift.get(shift.shiftId) ?? [] : [];
+        return {
         assigned: shiftAssignments.filter((assignment) => assignment.status !== "REMOVED").length,
         assignments: shiftAssignments,
-        capacity: row.capacity,
+        capacity: shift?.targetStaffCount ?? row.capacity,
         closingCash: formatMoney(shift?.closingCash),
         code: shift?.shiftCode ?? "Chưa có ca",
         dayIndex,
@@ -287,7 +291,8 @@ function buildShiftCells({
         startTime: shift?.startTime ?? defaultShiftTime(type).start,
         status: shift?.status ?? "DRAFT",
         type,
-      } satisfies ShiftCell;
+        } satisfies ShiftCell;
+      });
     });
   }).flat();
 }
@@ -411,10 +416,10 @@ function WeeklyScheduleBoard({
                 <span className="tw-mt-3 tw-text-[0.78rem] tw-font-extrabold tw-text-vm-slate-700">{shifts.filter((shift) => shift.type === row.type && !shift.isPlaceholder).length} ca</span>
               </div>
               {days.map((day, index) => {
-                const shift = shifts.find((item) => item.type === row.type && item.dayIndex === index)!;
+                const slotShifts = shifts.filter((item) => item.type === row.type && item.dayIndex === index);
                 return (
-                  <div className="tw-border-0 tw-border-r tw-border-solid tw-border-vm-slate-100 tw-p-2.5 last:tw-border-r-0" key={`${row.type}-${day.date}`}>
-                    <ShiftCard shift={shift} selected={selectedShiftId === shift.id} onSelect={() => onSelectShift(shift)} />
+                  <div className="tw-grid tw-content-start tw-gap-2 tw-border-0 tw-border-r tw-border-solid tw-border-vm-slate-100 tw-p-2.5 last:tw-border-r-0" key={`${row.type}-${day.date}`}>
+                    {slotShifts.map((shift) => <ShiftCard key={shift.id} shift={shift} selected={selectedShiftId === shift.id} onSelect={() => onSelectShift(shift)} />)}
                   </div>
                 );
               })}
@@ -1393,6 +1398,12 @@ export function ShiftSchedulePage() {
   const [drawerOpen, setDrawerOpen] = useState(Boolean(requestedShiftId));
   const [employeeParkingLotAssignmentOpen, setEmployeeParkingLotAssignmentOpen] = useState(false);
   const [weekStartDate, setWeekStartDate] = useState(() => toIsoDate(startOfWeek(parseIsoDate(todayApplicationIsoDate()))));
+  const [manualShiftOpen, setManualShiftOpen] = useState(false);
+  const [manualShiftType, setManualShiftType] = useState<ShiftTypeApi>("MORNING");
+  const [manualShiftStart, setManualShiftStart] = useState("");
+  const [manualShiftEnd, setManualShiftEnd] = useState("");
+  const [manualShiftNote, setManualShiftNote] = useState("");
+  const [manualTargetStaffCount, setManualTargetStaffCount] = useState(2);
   const [searchValue, setSearchValue] = useState("");
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -1549,6 +1560,74 @@ export function ShiftSchedulePage() {
     }
   }
 
+  async function handleGenerateDraftWeek() {
+    if (!canCreateShifts) return;
+    if (selectedLot === "all") {
+      setError("Vui lòng chọn một bãi xe cụ thể trước khi sinh ca nháp.");
+      return;
+    }
+
+    setActionLoading(true);
+    setError("");
+    try {
+      const response = await generateDraftWorkScheduleWeek(selectedLot, weekStartDate);
+      toast.success(`Đã sinh ${response.data.length} ca nháp theo mẫu.`);
+      await loadData();
+    } catch (generateError) {
+      setError(generateError instanceof Error ? generateError.message : "Không thể sinh ca nháp.");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleCreateManualShift(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canCreateShifts || selectedLot === "all") {
+      setError("Vui lòng chọn một bãi xe cụ thể.");
+      return;
+    }
+    const start = new Date(manualShiftStart);
+    const end = new Date(manualShiftEnd);
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+      setError("Thời gian kết thúc phải sau thời gian bắt đầu.");
+      return;
+    }
+    setActionLoading(true);
+    setError("");
+    try {
+      await createShiftDraft({ parkingLotId: selectedLot, shiftType: manualShiftType,
+        startTime: start.toISOString(), endTime: end.toISOString(),
+        targetStaffCount: manualTargetStaffCount, note: manualShiftNote });
+      setManualShiftOpen(false);
+      setManualShiftNote("");
+      toast.success("Đã tạo ca nháp.");
+      await loadData();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Không thể tạo ca.");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleApproveSingleShift(shift: ShiftApiResponse) {
+    if (!canUpdateShifts) return;
+    const assigned = assignments.filter((item) => item.shiftId === shift.shiftId && item.status !== "REMOVED").length;
+    const target = shift.targetStaffCount ?? 2;
+    const shortage = assigned < target;
+    if (shortage && !window.confirm(`Ca này hiện có ${assigned}/${target} người. Bạn vẫn muốn duyệt và tiếp tục bổ sung nhân sự?`)) return;
+    setActionLoading(true);
+    setError("");
+    try {
+      await approveShiftDraft(shift.shiftId, shortage);
+      toast.success("Đã duyệt ca trực.");
+      await loadData();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Không thể duyệt ca.");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
   async function handleApproveWeek() {
     if (!canUpdateShifts) return;
     if (selectedLot === "all") {
@@ -1648,8 +1727,10 @@ export function ShiftSchedulePage() {
               ) : null}
               {canCreateShifts ? <Button size="lg" variant="primary" disabled={actionLoading} onClick={() => void handleGenerateWeek()}>
                 <i className="fas fa-plus" />
-                Sinh lịch tuần
+                Sinh lịch tự động (3 mẫu ca)
               </Button> : null}
+              {canCreateShifts ? <Button size="lg" variant="secondary" disabled={actionLoading} onClick={() => void handleGenerateDraftWeek()}>Sinh ca nháp theo mẫu</Button> : null}
+              {canCreateShifts ? <Button size="lg" variant="secondary" disabled={actionLoading} onClick={() => setManualShiftOpen(true)}>Tạo ca riêng</Button> : null}
               {canUpdateShifts ? <Button size="lg" variant="secondary" disabled={actionLoading} onClick={() => void handleApproveWeek()}>
                 <i className="far fa-check-circle" />
                 Duyệt lịch
@@ -1733,6 +1814,19 @@ export function ShiftSchedulePage() {
               <WeeklyScheduleBoard days={days} selectedShiftId={selectedShiftId} shifts={shiftCells} onSelectShift={handleSelectShift} />
             )}
           </div>
+          <Card className="tw-mt-4 tw-p-4">
+            <h2 className="tw-m-0 tw-mb-3 tw-text-base tw-font-bold">Danh sách ca trong tuần</h2>
+            <div className="tw-grid tw-gap-2">
+              {shifts.length === 0 ? <p className="tw-m-0 tw-text-sm">Chưa có ca trong tuần này.</p> : shifts.map((shift) => {
+                const assigned = assignments.filter((item) => item.shiftId === shift.shiftId && item.status !== "REMOVED").length;
+                return <div key={shift.shiftId} className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-p-3">
+                  <div><strong>{shift.shiftCode}</strong><div className="tw-text-sm">{shift.startTime ? formatDateTime(shift.startTime) : ""} – {shift.endTime ? formatDateTime(shift.endTime) : ""}</div>
+                    <div className={assigned < (shift.targetStaffCount ?? 2) ? "tw-text-sm tw-font-bold tw-text-amber-700" : "tw-text-sm"}>{assigned}/{shift.targetStaffCount ?? 2} người · {statusLabels[shift.status]}</div></div>
+                  {canUpdateShifts && shift.status === "DRAFT" ? <Button disabled={actionLoading} onClick={() => void handleApproveSingleShift(shift)}>Duyệt ca</Button> : null}
+                </div>;
+              })}
+            </div>
+          </Card>
             </>
           ) : workspace === "parkingAssignments" ? (
             <EmployeeParkingLotAssignmentsPanel
@@ -1772,6 +1866,17 @@ export function ShiftSchedulePage() {
         onClose={() => setDrawerOpen(false)}
         shift={selectedShift}
       />
+      <Modal open={manualShiftOpen} onClose={() => { if (!actionLoading) setManualShiftOpen(false); }} title="Tạo ca riêng">
+        <form className="tw-grid tw-gap-3" onSubmit={(event) => void handleCreateManualShift(event)}>
+          <p className="tw-m-0 tw-text-sm">Chọn một bãi xe ở bộ lọc trước khi tạo ca. Ca mới được lưu dưới dạng nháp.</p>
+          <label>Loại ca<select className="form-control" value={manualShiftType} onChange={(event) => setManualShiftType(event.target.value as ShiftTypeApi)}><option value="MORNING">Sáng</option><option value="AFTERNOON">Chiều</option><option value="NIGHT">Đêm</option></select></label>
+          <label>Bắt đầu<input className="form-control" type="datetime-local" required value={manualShiftStart} onChange={(event) => setManualShiftStart(event.target.value)} /></label>
+          <label>Kết thúc<input className="form-control" type="datetime-local" required value={manualShiftEnd} onChange={(event) => setManualShiftEnd(event.target.value)} /></label>
+          <label>Số người dự kiến<input className="form-control" type="number" min="1" max="100" required value={manualTargetStaffCount} onChange={(event) => setManualTargetStaffCount(Number(event.target.value))} /></label>
+          <label>Ghi chú<textarea className="form-control" value={manualShiftNote} onChange={(event) => setManualShiftNote(event.target.value)} /></label>
+          <Button type="submit" loading={actionLoading}>Lưu ca nháp</Button>
+        </form>
+      </Modal>
       <EmployeeParkingLotAssignmentModal
         employees={employees}
         initialParkingLotId={selectedLot}

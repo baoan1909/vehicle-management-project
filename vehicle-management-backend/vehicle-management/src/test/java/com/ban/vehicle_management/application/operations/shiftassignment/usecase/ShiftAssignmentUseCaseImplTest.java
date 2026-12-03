@@ -119,6 +119,20 @@ class ShiftAssignmentUseCaseImplTest {
     }
 
     @Test
+    void shouldFillStaffingGapAfterShiftApproval() {
+        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.SCHEDULED);
+        ShiftAssignment request = requestAssignment();
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        stubValidCandidate(request, shift, UUID.randomUUID());
+        when(assignmentPortOut.save(any(ShiftAssignment.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ShiftAssignment result = useCase.createAssignment(shift.getShiftId(), request);
+
+        assertEquals(ShiftAssignmentStatus.SCHEDULED, result.getStatus());
+    }
+
+    @Test
     void crossLotAssignmentCreateIsRejectedBeforeSaving() {
         Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
         when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
@@ -131,11 +145,11 @@ class ShiftAssignmentUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectCreateWhenShiftIsNotDraft() {
+    void shouldRejectCreateWhenShiftIsAlreadyOpen() {
         Shift shift = futureShift(
                 UUID.randomUUID(),
                 nextMonday(),
-                ShiftStatus.SCHEDULED
+                ShiftStatus.OPEN
         );
 
         when(shiftPortOut.findById(shift.getShiftId()))
@@ -154,7 +168,7 @@ class ShiftAssignmentUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectCreateWhenGateAlreadyAssigned() {
+    void shouldAllowTwoEmployeesAtSameGate() {
         UUID parkingLotId = UUID.randomUUID();
         UUID zoneId = UUID.randomUUID();
         Shift shift = futureShift(
@@ -174,17 +188,16 @@ class ShiftAssignmentUseCaseImplTest {
         stubEmployeeAndGate(request, shift, zoneId);
         when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()))
                 .thenReturn(List.of(existing));
+        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+                eq(request.getEmployeeId()), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of());
+        when(assignmentPortOut.save(any(ShiftAssignment.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertThrows(
-                ConflictException.class,
-                () -> useCase.createAssignment(
-                        shift.getShiftId(),
-                        request
-                )
-        );
+        ShiftAssignment saved = useCase.createAssignment(shift.getShiftId(), request);
 
-        verify(assignmentPortOut, never())
-                .save(any(ShiftAssignment.class));
+        assertEquals(request.getGateId(), saved.getGateId());
+        verify(assignmentPortOut).save(any(ShiftAssignment.class));
     }
 
     @Test

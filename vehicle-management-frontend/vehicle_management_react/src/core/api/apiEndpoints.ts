@@ -208,6 +208,7 @@ iam: {
     systemAdminOnboardingApprovals: "/operations/approval-requests/system-admin-onboarding",
     employeeRosterRules: "/operations/employee-roster-rules",
     generateWorkScheduleWeek: "/operations/work-schedules/generate-week",
+    generateDraftWorkScheduleWeek: "/operations/work-schedules/generate-draft-week",
     shiftAssignments: "/operations/shift-assignments",
     shiftTemplates: "/operations/shift-templates",
     shifts: "/operations/shifts",

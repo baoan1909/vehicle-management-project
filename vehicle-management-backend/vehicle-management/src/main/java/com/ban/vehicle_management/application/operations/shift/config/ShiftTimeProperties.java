@@ -17,14 +17,12 @@ import org.springframework.validation.annotation.Validated;
 public class ShiftTimeProperties {
 
     @NotNull
-    private Duration requiredDuration = Duration.ofHours(8);
-
     @NotNull
     private Duration minimumRest = Duration.ofHours(8);
 
     @AssertTrue(message = "Shift durations must be greater than zero")
     public boolean areDurationsValid() {
-        return isPositive(requiredDuration) && isPositive(minimumRest);
+        return isPositive(minimumRest);
     }
 
     private boolean isPositive(Duration value) {

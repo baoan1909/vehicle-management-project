@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.operations.shift.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -68,6 +69,111 @@ import org.springframework.security.access.AccessDeniedException;
 
 @ExtendWith(MockitoExtension.class)
 class ShiftUseCaseImplTest {
+
+    @Test
+    void shouldGenerateDraftWeekFromOneTemplateWithoutAssignments() {
+        LocalDate monday = nextMonday();
+        UUID lotId = UUID.randomUUID();
+        ShiftTemplate morning = template(lotId, ShiftType.MORNING, 6, 14);
+        when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(parkingLot(lotId, ParkingLotStatus.ACTIVE)));
+        when(templatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(morning));
+        when(shiftPortOut.findByParkingLotAndDateRange(lotId, monday, monday.plusDays(6)))
+                .thenReturn(List.of());
+        when(shiftPortOut.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        List<Shift> drafts = useCase.generateDraftWeek(lotId, monday);
+
+        assertEquals(7, drafts.size());
+        assertEquals(7, drafts.stream().map(Shift::getShiftCode).distinct().count());
+        drafts.forEach(shift -> assertEquals(ShiftStatus.DRAFT, shift.getStatus()));
+        verify(assignmentPortIn, never()).createAssignment(any(UUID.class), any(ShiftAssignment.class));
+    }
+
+    @Test
+    void shouldGenerateBothTemplatesWithSameTypeEachDay() {
+        LocalDate monday = nextMonday();
+        UUID lotId = UUID.randomUUID();
+        ShiftTemplate early = template(lotId, ShiftType.MORNING, 6, 11);
+        ShiftTemplate late = template(lotId, ShiftType.MORNING, 10, 15);
+        when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(parkingLot(lotId, ParkingLotStatus.ACTIVE)));
+        when(templatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(early, late));
+        when(shiftPortOut.findByParkingLotAndDateRange(lotId, monday, monday.plusDays(6)))
+                .thenReturn(List.of());
+        when(shiftPortOut.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        List<Shift> drafts = useCase.generateDraftWeek(lotId, monday);
+
+        assertEquals(14, drafts.size());
+        assertEquals(14, drafts.stream().map(Shift::getShiftCode).distinct().count());
+        assertEquals(2, drafts.stream().filter(shift -> shift.getShiftDate().equals(monday)).count());
+    }
+
+    @Test
+    void shouldSkipTemplateDayAlreadyGenerated() {
+        LocalDate monday = nextMonday();
+        UUID lotId = UUID.randomUUID();
+        ShiftTemplate morning = template(lotId, ShiftType.MORNING, 6, 14);
+        Shift existing = draftShift(lotId);
+        existing.setShiftDate(monday);
+        existing.setShiftTemplateId(morning.getShiftTemplateId());
+        when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(parkingLot(lotId, ParkingLotStatus.ACTIVE)));
+        when(templatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(morning));
+        when(shiftPortOut.findByParkingLotAndDateRange(lotId, monday, monday.plusDays(6)))
+                .thenReturn(List.of(existing));
+        when(shiftPortOut.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        List<Shift> drafts = useCase.generateDraftWeek(lotId, monday);
+
+        assertEquals(6, drafts.size());
+        drafts.forEach(shift -> org.junit.jupiter.api.Assertions.assertNotEquals(monday, shift.getShiftDate()));
+    }
+
+    @Test
+    void shouldCreateStandaloneShiftWithFlexibleHours() {
+        UUID lotId = UUID.randomUUID();
+        Instant start = Instant.now().plusSeconds(86400);
+        Instant end = start.plusSeconds(6 * 3600);
+        when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(parkingLot(lotId, ParkingLotStatus.ACTIVE)));
+        when(shiftPortOut.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Shift result = useCase.createShift(lotId, ShiftType.MORNING, start, end, 3, "Extra coverage");
+
+        assertEquals(ShiftStatus.DRAFT, result.getStatus());
+        assertNull(result.getShiftTemplateId());
+        assertEquals(end, result.getEndTime());
+        assertEquals(3, result.getTargetStaffCount());
+        verify(shiftPortOut).save(any(Shift.class));
+    }
+
+    @Test
+    void shouldRequireShortageAcknowledgementBeforeApprovingEmptyShift() {
+        Shift shift = draftShift(UUID.randomUUID());
+        when(shiftPortOut.findByIdForUpdate(shift.getShiftId())).thenReturn(Optional.of(shift));
+        when(parkingLotPortOut.findById(shift.getParkingLotId())).thenReturn(
+                Optional.of(parkingLot(shift.getParkingLotId(), ParkingLotStatus.ACTIVE)));
+        when(assignmentPortOut.findByShiftId(shift.getShiftId(), ShiftAssignmentStatus.DRAFT))
+                .thenReturn(List.of());
+
+        assertThrows(ConflictException.class, () -> useCase.approveShift(shift.getShiftId(), false));
+        verify(shiftPortOut, never()).save(any());
+    }
+
+    @Test
+    void shouldApproveEmptyShiftAfterShortageAcknowledgement() {
+        Shift shift = draftShift(UUID.randomUUID());
+        when(shiftPortOut.findByIdForUpdate(shift.getShiftId())).thenReturn(Optional.of(shift));
+        when(parkingLotPortOut.findById(shift.getParkingLotId())).thenReturn(
+                Optional.of(parkingLot(shift.getParkingLotId(), ParkingLotStatus.ACTIVE)));
+        when(assignmentPortOut.findByShiftId(shift.getShiftId(), ShiftAssignmentStatus.DRAFT))
+                .thenReturn(List.of());
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        when(shiftPortOut.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Shift result = useCase.approveShift(shift.getShiftId(), true);
+
+        assertEquals(ShiftStatus.SCHEDULED, result.getStatus());
+        verify(shiftPortOut).save(shift);
+    }
 
     @Mock
     private CurrentAccountPortIn currentAccountPortIn;
@@ -242,8 +348,6 @@ class ShiftUseCaseImplTest {
 
         when(currentAccountPortIn.hasPermission("SHIFT_UPDATE_ALL"))
                 .thenReturn(true);
-        when(currentAccountPortIn.getCurrentAccountOrThrow())
-                .thenReturn(managerAccess(accountId));
         when(currentAccountPortIn.getCurrentAccountIdOrThrow())
                 .thenReturn(accountId);
         when(shiftPortOut.findByIdForUpdate(shift.getShiftId()))
@@ -281,7 +385,7 @@ class ShiftUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectOpeningShiftWithMissingAssignment() {
+    void managerCanOpenApprovedShiftWithStaffingShortage() {
         UUID parkingLotId = UUID.randomUUID();
         Shift shift = scheduledCurrentShift(parkingLotId);
 
@@ -299,16 +403,13 @@ class ShiftUseCaseImplTest {
                 ShiftAssignmentStatus.SCHEDULED
         )).thenReturn(List.of());
 
-        assertThrows(
-                ConflictException.class,
-                () -> useCase.openShift(
-                        shift.getShiftId(),
-                        BigDecimal.ZERO,
-                        null
-                )
-        );
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        when(shiftPortOut.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        verify(shiftPortOut, never()).save(any(Shift.class));
+        Shift opened = useCase.openShift(shift.getShiftId(), BigDecimal.ZERO, null);
+
+        assertEquals(ShiftStatus.OPEN, opened.getStatus());
+        verify(shiftPortOut).save(shift);
     }
 
     @Test

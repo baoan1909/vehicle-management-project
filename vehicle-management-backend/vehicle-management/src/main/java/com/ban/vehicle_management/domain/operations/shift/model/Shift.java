@@ -24,6 +24,7 @@ public class Shift extends AuditableDomainModel {
     private String shiftCode;
     private LocalDate shiftDate;
     private ShiftType shiftType;
+    private Integer targetStaffCount = 2;
     private Instant startTime;
     private Instant endTime;
     private ShiftStatus status;

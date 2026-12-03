@@ -4,6 +4,8 @@ import com.ban.vehicle_management.application.operations.shift.mapper.ShiftApiMa
 import com.ban.vehicle_management.application.operations.shift.port.in.ShiftPortIn;
 import com.ban.vehicle_management.domain.operations.shift.model.Shift;
 import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.ApproveWorkScheduleRequest;
+import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.ApproveShiftRequest;
+import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.CreateShiftRequest;
 import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.CancelShiftRequest;
 import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.CloseShiftRequest;
 import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.GenerateWorkScheduleRequest;
@@ -31,6 +33,37 @@ public class ShiftController {
     ) {
         this.shiftPortIn = shiftPortIn;
         this.apiMapper = apiMapper;
+    }
+
+    @PostMapping("/work-schedules/generate-draft-week")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('SHIFT_CREATE_ALL')")
+    public ResponseEntity<ApiResponse<List<ShiftAdminResponse>>> generateDraftWeek(
+            @RequestBody GenerateWorkScheduleRequest request
+    ) {
+        List<Shift> shifts = shiftPortIn.generateDraftWeek(request.parkingLotId(), request.weekStartDate());
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(
+                "Weekly shift drafts generated successfully", apiMapper.toAdminResponses(shifts)));
+    }
+
+    @PostMapping("/shifts")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('SHIFT_CREATE_ALL')")
+    public ResponseEntity<ApiResponse<ShiftAdminResponse>> create(
+            @RequestBody CreateShiftRequest request
+    ) {
+        Shift shift = shiftPortIn.createShift(request.parkingLotId(), request.shiftType(),
+                request.startTime(), request.endTime(), request.targetStaffCount(), request.note());
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(
+                "Shift draft created successfully", apiMapper.toAdminResponse(shift)));
+    }
+
+    @PatchMapping("/shifts/{shiftId}/approve")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('SHIFT_UPDATE_ALL')")
+    public ResponseEntity<ApiResponse<ShiftAdminResponse>> approve(
+            @PathVariable UUID shiftId, @RequestBody ApproveShiftRequest request
+    ) {
+        Shift shift = shiftPortIn.approveShift(shiftId, request.acknowledgeStaffShortage());
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Shift approved successfully", apiMapper.toAdminResponse(shift)));
     }
 
     @PostMapping("/work-schedules/generate-week")

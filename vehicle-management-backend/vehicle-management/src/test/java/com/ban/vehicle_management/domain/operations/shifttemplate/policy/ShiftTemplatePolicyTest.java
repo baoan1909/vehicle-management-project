@@ -37,14 +37,20 @@ class ShiftTemplatePolicyTest {
     }
 
     @Test
-    void shouldRejectDurationDifferentFromEightHours() {
+    void shouldAcceptDifferentPositiveDurations() {
         ShiftTemplate template = validTemplate();
         template.setEndLocalTime(LocalTime.of(13, 0));
 
-        assertThrows(
-                BadRequestException.class,
-                () -> policy.initialize(template)
-        );
+        assertDoesNotThrow(() -> policy.initialize(template));
+    }
+
+    @Test
+    void shouldAcceptShortOvernightShift() {
+        ShiftTemplate template = validTemplate();
+        template.setStartLocalTime(LocalTime.of(22, 30));
+        template.setEndLocalTime(LocalTime.of(2, 0));
+
+        assertDoesNotThrow(() -> policy.initialize(template));
     }
 
     @Test
