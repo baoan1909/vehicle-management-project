@@ -83,7 +83,7 @@ public class InternalEmployeeApprovalPersistenceAdapter implements InternalEmplo
 
     @Override
     public Optional<ApprovalRequest> findInternalEmployeeApprovalRequestById(UUID approvalRequestId) {
-        return approvalRequestRepository.findByApprovalRequestIdAndRequestTypeAndTargetSchemaAndTargetTable(
+        return approvalRequestRepository.findOnboardingForUpdate(
                         approvalRequestId,
                         InternalEmployeeApprovalAccessGuard.REQUEST_TYPE,
                         InternalEmployeeApprovalAccessGuard.TARGET_SCHEMA,

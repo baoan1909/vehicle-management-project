@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.iam.partnerregistration.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
 import com.ban.vehicle_management.application.iam.account.model.command.RegisterAccountCommand;
 import com.ban.vehicle_management.application.iam.account.model.result.ProvisionedAccountResult;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
@@ -263,6 +264,8 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
         currentAccountPortIn.requirePermission(ORGANIZATION_REGISTRATION_REVIEW_ALL);
         UUID reviewerId = currentAccountPortIn.getCurrentAccountIdOrThrow();
         ApprovalRequest approvalRequest = getPendingRegistrationForUpdate(approvalRequestId);
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         ProvisionedAccountResult applicant = getApplicantAccount(requireApplicantAccountId(approvalRequest));
         ensurePendingPartnerAdmin(applicant);
         if (!identityProviderAdminPortOut.isEmailVerified(applicant.account().keycloakUserId())) {
@@ -286,6 +289,8 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
             throw new BadRequestException("Review note is required when rejecting a partner registration");
         }
         ApprovalRequest approvalRequest = getPendingRegistrationForUpdate(approvalRequestId);
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         ProvisionedAccountResult applicant = getApplicantAccount(requireApplicantAccountId(approvalRequest));
         ensurePendingPartnerAdmin(applicant);
         approvalRequestPolicy.reject(approvalRequest, reviewNote);

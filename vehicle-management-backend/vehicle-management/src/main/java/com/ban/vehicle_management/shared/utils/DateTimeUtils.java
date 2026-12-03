@@ -34,6 +34,12 @@ public final class DateTimeUtils {
         return appZone;
     }
 
+    public static void validateDateRange(LocalDate fromDate, LocalDate toDate) {
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            throw new IllegalArgumentException("fromDate must not be after toDate");
+        }
+    }
+
     public record DateTimeParts(String date, String time) {
     }
 

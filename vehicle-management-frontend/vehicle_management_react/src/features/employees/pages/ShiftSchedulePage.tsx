@@ -1697,8 +1697,7 @@ export function ShiftSchedulePage() {
 
           <Card className="tw-mt-4 tw-overflow-visible tw-p-3">
             <div
-              className="tw-grid tw-items-start tw-gap-3 max-[720px]:tw-grid-cols-1"
-              style={{ gridTemplateColumns: "minmax(220px, 270px) 44px minmax(190px, 1fr) 44px minmax(140px, 150px) minmax(150px, 160px) minmax(180px, 1fr)" }}
+              className="tw-grid tw-grid-cols-[minmax(220px,270px)_44px_minmax(190px,1fr)_44px_minmax(140px,150px)_minmax(150px,160px)_minmax(180px,1fr)] tw-items-start tw-gap-3 max-[1450px]:tw-grid-cols-3 max-[720px]:tw-grid-cols-1"
             >
               <SelectMenu className="tw-self-start" ariaLabel="Bãi xe" options={lotOptions} value={selectedLot} clearValue="all" onChange={setSelectedLot} />
               <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần trước" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), -1)))}>

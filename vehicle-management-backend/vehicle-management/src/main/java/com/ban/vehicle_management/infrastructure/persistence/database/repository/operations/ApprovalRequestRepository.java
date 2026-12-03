@@ -17,6 +17,31 @@ import java.util.Collection;
 import com.ban.vehicle_management.infrastructure.persistence.database.projection.iam.AccountDeletionResourceScopeProjection;
 
 public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequestEntity, UUID> {
+    @Query("""
+            SELECT approval FROM ApprovalRequestEntity approval
+            WHERE approval.requestedBy = :accountId AND approval.status = :status
+              AND approval.requestType IN :requestTypes
+            ORDER BY approval.createdAt DESC
+            """)
+    List<ApprovalRequestEntity> findOwnOnboarding(
+            @Param("accountId") UUID accountId,
+            @Param("status") ApprovalRequestStatus status,
+            @Param("requestTypes") Collection<String> requestTypes,
+            Pageable pageable);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT approval FROM ApprovalRequestEntity approval
+            WHERE approval.requestedBy = :accountId AND approval.status = :status
+              AND approval.requestType IN :requestTypes
+            ORDER BY approval.createdAt DESC
+            """)
+    List<ApprovalRequestEntity> findOwnOnboardingForUpdate(
+            @Param("accountId") UUID accountId,
+            @Param("status") ApprovalRequestStatus status,
+            @Param("requestTypes") Collection<String> requestTypes,
+            Pageable pageable);
+
 
     @Query(value = """
         with pending_approvals as (
@@ -287,7 +312,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
               AND approval.targetSchema = :targetSchema
               AND approval.targetTable = :targetTable
             """)
-    Optional<ApprovalRequestEntity> findCustomerOnboardingForUpdate(
+    Optional<ApprovalRequestEntity> findOnboardingForUpdate(
             @Param("approvalRequestId") UUID approvalRequestId,
             @Param("requestType") String requestType,
             @Param("targetSchema") String targetSchema,

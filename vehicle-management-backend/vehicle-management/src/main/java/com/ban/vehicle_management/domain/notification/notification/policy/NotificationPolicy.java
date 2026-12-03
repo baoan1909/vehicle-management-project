@@ -8,6 +8,8 @@ import com.ban.vehicle_management.shared.enumeration.notification.NotificationCh
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationStatus;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
+import com.ban.vehicle_management.shared.exception.ConflictException;
+import com.ban.vehicle_management.shared.enumeration.iam.AccountStatus;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.time.Instant;
 import java.util.LinkedHashSet;
@@ -15,6 +17,17 @@ import java.util.Set;
 import java.util.UUID;
 
 public class NotificationPolicy {
+
+    public void validateRecipient(AccountStatus status, NotificationType type) {
+        if (status == AccountStatus.ACTIVE || status == AccountStatus.PENDING) {
+            return;
+        }
+        if (type == NotificationType.ACCOUNT_STATUS_CHANGED
+                && (status == AccountStatus.LOCKED || status == AccountStatus.DISABLED)) {
+            return;
+        }
+        throw new ConflictException("Account cannot receive this notification in its current status");
+    }
 
     private static final int TITLE_MAX_LENGTH = 200;
     private static final int REDIRECT_URL_MAX_LENGTH = 1000;

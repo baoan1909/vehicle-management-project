@@ -1048,8 +1048,8 @@ export function EmployeeListPage() {
       setPermissionModalState({
         employee: selectedEmployee,
         isLoading: false,
-        permissions: provisionedAccount.role.permissionCodes ?? [],
-        roleName: provisionedAccount.role.roleName || selectedEmployee.roleLabel,
+        permissions: provisionedAccount.role?.permissionCodes ?? [],
+        roleName: provisionedAccount.role?.roleName || selectedEmployee.roleLabel,
       });
     } catch (error) {
       setPermissionModalState(null);

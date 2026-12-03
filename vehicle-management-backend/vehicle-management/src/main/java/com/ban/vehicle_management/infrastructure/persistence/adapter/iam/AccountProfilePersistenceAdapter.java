@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.infrastructure.persistence.adapter.iam;
 
+import org.springframework.data.domain.PageRequest;
+import com.ban.vehicle_management.infrastructure.mapper.operations.ApprovalRequestPersistenceMapper;
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.application.iam.account.port.out.AccountProfilePortOut;
 import com.ban.vehicle_management.domain.iam.account.model.Account;
 import com.ban.vehicle_management.domain.iam.account.model.AccountProfileState;
@@ -52,6 +55,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
     private static final EffectiveAccountAccessPolicy EFFECTIVE_ACCESS_POLICY =
             new EffectiveAccountAccessPolicy();
 
+    private final ApprovalRequestPersistenceMapper approvalRequestPersistenceMapper;
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
     private final RolePermissionRepository rolePermissionRepository;
@@ -81,8 +85,10 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
             AccountPersistenceMapper accountPersistenceMapper,
             UserProfilePersistenceMapper userProfilePersistenceMapper,
             CustomerPersistenceMapper customerPersistenceMapper,
-            EmployeePersistenceMapper employeePersistenceMapper
+            EmployeePersistenceMapper employeePersistenceMapper,
+            ApprovalRequestPersistenceMapper approvalRequestPersistenceMapper
     ) {
+        this.approvalRequestPersistenceMapper = approvalRequestPersistenceMapper;
         this.accountRepository = accountRepository;
         this.roleRepository = roleRepository;
         this.rolePermissionRepository = rolePermissionRepository;
@@ -97,6 +103,27 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
         this.userProfilePersistenceMapper = userProfilePersistenceMapper;
         this.customerPersistenceMapper = customerPersistenceMapper;
         this.employeePersistenceMapper = employeePersistenceMapper;
+    }
+
+    @Override
+    public Optional<ApprovalRequest> findPendingOnboarding(UUID accountId) {
+        return approvalRequestRepository.findOwnOnboarding(accountId, ApprovalRequestStatus.PENDING,
+                List.of("SYSTEM_ADMIN_ONBOARDING", "PARTNER_REGISTRATION", "INTERNAL_EMPLOYEE_ONBOARDING", "CUSTOMER_ONBOARDING"),
+                PageRequest.of(0, 1)).stream().findFirst()
+                .map(approvalRequestPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Optional<ApprovalRequest> findPendingOnboardingForUpdate(UUID accountId) {
+        return approvalRequestRepository.findOwnOnboardingForUpdate(accountId, ApprovalRequestStatus.PENDING,
+                List.of("SYSTEM_ADMIN_ONBOARDING", "PARTNER_REGISTRATION", "INTERNAL_EMPLOYEE_ONBOARDING", "CUSTOMER_ONBOARDING"),
+                PageRequest.of(0, 1)).stream().findFirst()
+                .map(approvalRequestPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public void savePendingOnboarding(ApprovalRequest request) {
+        approvalRequestRepository.saveAndFlush(approvalRequestPersistenceMapper.toEntity(request));
     }
 
     @Override

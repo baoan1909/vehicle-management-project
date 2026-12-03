@@ -29,6 +29,8 @@ export type PartnerRegistrationSubmission = {
 };
 
 export type PartnerRegistration = {
+  reviewRevision?: number | null;
+  updatedAt?: string | null;
   approvalRequestId: string;
   submittedAt: string;
   applicantFullName: string;
@@ -59,11 +61,12 @@ export async function reviewPartnerRegistration(
   approvalRequestId: string,
   decision: "approve" | "reject",
   note?: string,
+  expectedReviewRevision?: number,
 ) {
   const response = await apiClient<ApiResponse<PartnerRegistration>>(
     `${apiEndpoints.iam.partnerRegistrations}/${approvalRequestId}/${decision}`,
     {
-      body: { note: note?.trim() || null },
+      body: { note: note?.trim() || null, expectedReviewRevision },
       method: "POST",
     },
   );

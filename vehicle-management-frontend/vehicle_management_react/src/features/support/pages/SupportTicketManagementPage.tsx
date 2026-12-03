@@ -173,11 +173,11 @@ export function SupportTicketManagementPage() {
           "SUPPORT_TICKET_READ_ALL",
           "SUPPORT_TICKET_PROCESS_ALL",
           "SUPPORT_TICKET_RESPOND_ASSIGNED",
-        ].every((permissionCode) => item.role.permissionCodes.includes(permissionCode)))
+        ].every((permissionCode) => item.role?.permissionCodes.includes(permissionCode)))
         .map((item) => ({
           accountId: item.account.accountId,
           name: item.account.username || item.account.email,
-          subtitle: item.role.roleName,
+          subtitle: item.role?.roleName ?? "",
         })) : []);
       setEscalations(escalationResult.status === "fulfilled" && escalationResult.value ? escalationResult.value.data ?? [] : []);
     } catch (loadError) {

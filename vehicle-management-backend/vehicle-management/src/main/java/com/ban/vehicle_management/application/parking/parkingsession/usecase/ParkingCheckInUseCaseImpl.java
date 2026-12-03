@@ -595,7 +595,7 @@ public class ParkingCheckInUseCaseImpl {
     private boolean visitorSpaceEligible(ParkingSpace space, UUID vehicleTypeId) {
         if (space.getStatus() != ParkingSpaceStatus.AVAILABLE
                 || parkingSessionPortOut.existsOpenByParkingSpaceId(space.getParkingSpaceId())
-                || space.getVehicleTypeId() != null && !space.getVehicleTypeId().equals(vehicleTypeId)) {
+                || !parkingSpacePolicy.supportsVehicleType(space, vehicleTypeId)) {
             return false;
         }
         return allocationPortOut.findByParkingSpaceId(space.getParkingSpaceId()).stream()
@@ -1076,7 +1076,7 @@ public class ParkingCheckInUseCaseImpl {
         if (space.getStatus() != requiredStatus) {
             throw new ConflictException("Parking space is not available for check-in");
         }
-        if (space.getVehicleTypeId() != null && !space.getVehicleTypeId().equals(resolvedVehicleTypeId)) {
+        if (!parkingSpacePolicy.supportsVehicleType(space, resolvedVehicleTypeId)) {
             throw new ConflictException("Parking space does not support this vehicle type");
         }
         if (parkingSessionPortOut.existsOpenByParkingSpaceId(resolvedSpaceId)) {

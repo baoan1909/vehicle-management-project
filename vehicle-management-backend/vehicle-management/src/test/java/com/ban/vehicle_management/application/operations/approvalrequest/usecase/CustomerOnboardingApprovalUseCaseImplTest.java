@@ -406,4 +406,20 @@ class CustomerOnboardingApprovalUseCaseImplTest {
                 )
         );
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void rejectStaleReviewContent(boolean reject) {
+
+        UUID requestId = UUID.randomUUID();
+        ApprovalRequest request = pendingApprovalRequest(requestId, UUID.randomUUID(), UUID.randomUUID());
+        request.setRequestData(java.util.Map.of("onboardingProfileRevision", "2"));
+        when(customerOnboardingApprovalPortOut.findCustomerOnboardingApprovalRequestByIdForUpdate(requestId)).thenReturn(Optional.of(request));
+        var command = new ReviewInternalEmployeeApprovalCommand("QA decision", 1L);
+        assertThrows(ConflictException.class, () -> {
+            if (reject) customerOnboardingApprovalUseCase.rejectCustomerOnboardingApproval(requestId, command);
+            else customerOnboardingApprovalUseCase.approveCustomerOnboardingApproval(requestId, command);
+        });
+        assertEquals(ApprovalRequestStatus.PENDING, request.getStatus());
+    }
+
 }

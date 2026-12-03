@@ -657,4 +657,20 @@ class PartnerRegistrationUseCaseImplTest {
                 Set.of("ORGANIZATION_CREATE_ALL")
         );
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void rejectStaleReviewContent(boolean reject) {
+
+        ApprovalRequest request = pendingApproval(UUID.randomUUID());
+        request.setRequestData(java.util.Map.of("onboardingProfileRevision", "2"));
+        when(partnerRegistrationPortOut.findByIdForUpdate(request.getApprovalRequestId())).thenReturn(Optional.of(request));
+        var command = new ReviewPartnerRegistrationCommand("QA decision", 1L);
+        assertThrows(ConflictException.class, () -> {
+            if (reject) useCase.rejectRegistration(request.getApprovalRequestId(), command);
+            else useCase.approveRegistration(request.getApprovalRequestId(), command);
+        });
+        verify(partnerRegistrationPortOut, never()).save(any());
+        assertEquals(ApprovalRequestStatus.PENDING, request.getStatus());
+    }
+
 }

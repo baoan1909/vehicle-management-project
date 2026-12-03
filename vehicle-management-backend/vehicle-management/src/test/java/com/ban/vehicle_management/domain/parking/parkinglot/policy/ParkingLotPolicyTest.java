@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.shared.enumeration.parking.AddressInputScheme;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotManagementState;
 import com.ban.vehicle_management.shared.enumeration.parking.GeocodingStatus;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import java.math.BigDecimal;
@@ -31,16 +32,22 @@ class ParkingLotPolicyTest {
         assertEquals("So 1 Vo Van Ngan", parkingLot.getAddressDisplay());
         assertEquals(0, parkingLot.getTotalCapacity());
         assertEquals(ParkingLotStatus.SETUP, parkingLot.getStatus());
+        assertEquals(ParkingLotManagementState.PARTNER_SUPERVISED, parkingLot.getManagementState());
+        assertEquals(0L, parkingLot.getManagementRevision());
     }
 
     @Test
     void shouldKeepExistingStatusWhenInitialize() {
         ParkingLot parkingLot = validParkingLot();
         parkingLot.setStatus(ParkingLotStatus.MAINTENANCE);
+        parkingLot.setManagementState(ParkingLotManagementState.HANDOVER);
+        parkingLot.setManagementRevision(4L);
 
         parkingLotPolicy.initialize(parkingLot);
 
         assertEquals(ParkingLotStatus.MAINTENANCE, parkingLot.getStatus());
+        assertEquals(ParkingLotManagementState.HANDOVER, parkingLot.getManagementState());
+        assertEquals(4L, parkingLot.getManagementRevision());
     }
 
     @Test

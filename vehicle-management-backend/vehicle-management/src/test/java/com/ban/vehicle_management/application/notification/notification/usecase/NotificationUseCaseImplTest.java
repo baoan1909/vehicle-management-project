@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.notification.notification.usecase
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -41,6 +42,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import com.ban.vehicle_management.shared.exception.NotFoundException;
+import com.ban.vehicle_management.shared.exception.ConflictException;
 
 @ExtendWith(MockitoExtension.class)
 class NotificationUseCaseImplTest {
@@ -79,6 +84,47 @@ class NotificationUseCaseImplTest {
                 realtimeMessageMapper,
                 notificationCommandMapper
         );
+    }
+
+    @Test
+    void shouldKeepMissingRecipientAsNotFound() {
+        UUID id = UUID.randomUUID();
+        assertThrows(NotFoundException.class, () -> notificationUseCase.sendWebNotification(
+                new SendNotificationCommand(id, NotificationType.ACCOUNT_STATUS_CHANGED,
+                        "Account status", "Account disabled", "iam", "accounts", id)));
+        verify(notificationPortOut, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AccountStatus.class, names = {"LOCKED", "DISABLED"})
+    void shouldPersistStatusChangeForLockedOrDisabledAccount(AccountStatus status) {
+        UUID id = UUID.randomUUID();
+        when(notificationPortOut.findAccountStatusById(id)).thenReturn(Optional.of(status));
+        when(notificationCommandMapper.toDomain(any(SendNotificationCommand.class))).thenAnswer(invocation -> {
+            SendNotificationCommand command = invocation.getArgument(0);
+            Notification notification = new Notification();
+            notification.setAccountId(command.accountId());
+            notification.setNotificationType(command.notificationType());
+            return notification;
+        });
+        when(notificationPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Notification result = notificationUseCase.sendWebNotification(new SendNotificationCommand(
+                id, NotificationType.ACCOUNT_STATUS_CHANGED, "Account status", "Account disabled", "iam", "accounts", id));
+
+        assertEquals(id, result.getAccountId());
+        assertEquals(NotificationType.ACCOUNT_STATUS_CHANGED, result.getNotificationType());
+        assertEquals(NotificationStatus.SENT, result.getStatus());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AccountStatus.class, names = {"LOCKED", "DISABLED", "PENDING_DELETION", "DELETED"})
+    void shouldRejectOrdinaryNotificationForInactiveAccount(AccountStatus status) {
+        UUID id = UUID.randomUUID();
+        when(notificationPortOut.findAccountStatusById(id)).thenReturn(Optional.of(status));
+        assertThrows(ConflictException.class, () -> notificationUseCase.sendWebNotification(new SendNotificationCommand(
+                id, NotificationType.SUPPORT_TICKET_ASSIGNED, "Ticket assigned", "Assigned", "operations", "support_tickets", id)));
+        verify(notificationPortOut, never()).save(any());
     }
 
     @Test
@@ -121,7 +167,7 @@ class NotificationUseCaseImplTest {
                 Instant.parse("2026-07-30T03:00:00Z")
         );
 
-        when(notificationPortOut.existsAccountById(accountId)).thenReturn(true);
+        when(notificationPortOut.findAccountStatusById(accountId)).thenReturn(Optional.of(AccountStatus.ACTIVE));
         when(notificationCommandMapper.toDomain(any(SendNotificationCommand.class))).thenAnswer(invocation -> {
             SendNotificationCommand normalizedCommand = invocation.getArgument(0);
             Notification notification = new Notification();

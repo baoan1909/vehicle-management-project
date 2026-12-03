@@ -15,6 +15,29 @@ class EffectiveAccountAccessPolicyTest {
     private final EffectiveAccountAccessPolicy policy = new EffectiveAccountAccessPolicy();
 
     @Test
+    void systemAdminCanClaimSupportWithoutEmployeeRecordButStillNeedsAssignedPermission() {
+        var admin = state("SYSTEM_ADMIN", true, AccountStatus.ACTIVE);
+        assertEquals(Set.of("SUPPORT_TICKET_CLAIM_OWN"), policy.resolveEffectivePermissionCodes(
+                admin, Set.of("SUPPORT_TICKET_CLAIM_OWN")));
+        assertEquals(Set.of(), policy.resolveEffectivePermissionCodes(admin, Set.of()));
+    }
+
+    @Test
+    void nonSystemAdminCannotClaimGlobalSupportEvenWithStaleGrantAndActiveEmployeeRecord() {
+        for (String role : Set.of("EMPLOYEE", "PARKING_MANAGER", "PARTNER_ADMIN", "CUSTOMER")) {
+            var account = new EffectiveAccountAccessPolicy.AccessState(
+                    role, true, false, Set.of(), Set.of(), AccountStatus.ACTIVE,
+                    EmployeeStatus.ACTIVE, null, null);
+            assertEquals(Set.of(), policy.resolveEffectivePermissionCodes(
+                    account, Set.of("SUPPORT_TICKET_CLAIM_OWN")), role);
+        }
+        assertEquals(Set.of(), policy.resolveEffectivePermissionCodes(
+                state("SYSTEM_ADMIN", true, AccountStatus.LOCKED), Set.of("SUPPORT_TICKET_CLAIM_OWN")));
+        assertEquals(Set.of(), policy.resolveEffectivePermissionCodes(
+                state("SYSTEM_ADMIN", false, AccountStatus.ACTIVE), Set.of("SUPPORT_TICKET_CLAIM_OWN")));
+    }
+
+    @Test
     void commonGatesDependOnlyOnAccountAndRoleActivation() {
         assertTrue(policy.canUseBusinessPermissions(state("ANY_ROLE", true, AccountStatus.ACTIVE)));
         assertTrue(policy.canUseBusinessPermissions(state("CUSTOM_ROLE", true, AccountStatus.ACTIVE)));

@@ -8,6 +8,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
+import com.ban.vehicle_management.application.notification.notification.model.SendNotificationCommand;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionSynchronization;
 
 import com.ban.vehicle_management.application.iam.account.model.command.CreateProvisionedAccountCommand;
 import com.ban.vehicle_management.application.iam.account.model.command.ProvisionedAccountFilterCommand;
@@ -55,6 +61,9 @@ class ProvisionedAccountUseCaseImplTest {
 
     @Mock
     private IdentityProviderAdminPortOut identityProviderAdminPortOut;
+
+    @Mock
+    private NotificationPortIn notificationPortIn;
 
     @Mock
     private OrganizationPortOut organizationPortOut;
@@ -632,6 +641,50 @@ class ProvisionedAccountUseCaseImplTest {
                 "accounts",
                 accountId
         );
+    }
+
+    @Test
+    void shouldRestoreIdentityProviderEnabledStateWhenStatusTransactionRollsBack() {
+        UUID accountId = UUID.randomUUID();
+        ProvisionedAccountResult account = buildResult(accountId, UUID.randomUUID(),
+                AdminProvisionableAccountRoleCode.EMPLOYEE, "qa.employee", "qa@example.invalid");
+        when(provisionedAccountPortOut.findProvisionedAccountById(accountId)).thenReturn(Optional.of(account));
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(currentAccount("PARKING_MANAGER"));
+        when(employeeAccessGuard.canReadAccount(accountId)).thenReturn(true);
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        doThrow(new IllegalStateException("Identity provider unavailable"))
+                .when(identityProviderAdminPortOut).logoutUserSessions("kc-employee-id");
+
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            assertThrows(IllegalStateException.class, () -> provisionedAccountUseCase.updateProvisionedAccountStatus(
+                    accountId, new UpdateProvisionedAccountStatusCommand(AccountStatus.LOCKED, "QA regression")));
+            TransactionSynchronizationManager.getSynchronizations().forEach(
+                    synchronization -> synchronization.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+            var order = inOrder(notificationPortIn, identityProviderAdminPortOut);
+            order.verify(notificationPortIn).sendWebNotification(any(SendNotificationCommand.class));
+            order.verify(identityProviderAdminPortOut).updateUserEnabled("kc-employee-id", false);
+            order.verify(identityProviderAdminPortOut).logoutUserSessions("kc-employee-id");
+            order.verify(identityProviderAdminPortOut).updateUserEnabled("kc-employee-id", true);
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void notificationFailureShouldNotChangeIdentityProviderState() {
+        UUID accountId = UUID.randomUUID();
+        ProvisionedAccountResult account = buildResult(accountId, UUID.randomUUID(),
+                AdminProvisionableAccountRoleCode.EMPLOYEE, "qa.employee", "qa@example.invalid");
+        when(provisionedAccountPortOut.findProvisionedAccountById(accountId)).thenReturn(Optional.of(account));
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(currentAccount("PARKING_MANAGER"));
+        when(employeeAccessGuard.canReadAccount(accountId)).thenReturn(true);
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        when(notificationPortIn.sendWebNotification(any())).thenThrow(new IllegalStateException("Notification unavailable"));
+
+        assertThrows(IllegalStateException.class, () -> provisionedAccountUseCase.updateProvisionedAccountStatus(
+                accountId, new UpdateProvisionedAccountStatusCommand(AccountStatus.DISABLED, "QA regression")));
+        verify(identityProviderAdminPortOut, never()).updateUserEnabled(any(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test

@@ -54,13 +54,13 @@ export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots =
   return (
     <>
       <div className="tw-flex tw-min-h-[86px] tw-items-center tw-justify-between tw-gap-5 max-[850px]:tw-items-start max-[850px]:tw-flex-col">
-        <div className="tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-4">
+        <div className="tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-4 max-[850px]:tw-w-full max-[850px]:tw-flex-none">
           <div className="tw-flex tw-size-[62px] tw-flex-none tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-blue-100 tw-bg-gradient-to-br tw-from-blue-50 tw-to-white tw-shadow-sm">
             <span className="tw-flex tw-size-8 tw-items-center tw-justify-center tw-rounded-vm-md tw-bg-vm-primary tw-text-xl tw-font-black tw-text-white tw-shadow-[0_8px_18px_rgba(37,99,235,.24)]">P</span>
           </div>
           <div className="tw-min-w-0 tw-flex-1">
-            <div className="tw-flex tw-min-w-0 tw-flex-nowrap tw-items-center tw-gap-3">
-              <h1 className="tw-m-0 tw-min-w-0 tw-truncate tw-text-[27px] tw-font-extrabold tw-leading-tight tw-tracking-[-0.025em] tw-text-vm-slate-900" title={`${parkingLot.name} · ${parkingLot.code}`}>
+            <div className="tw-flex tw-min-w-0 tw-items-center tw-gap-3 max-[560px]:tw-flex-wrap">
+              <h1 className="tw-m-0 tw-min-w-0 tw-truncate tw-text-[27px] tw-font-extrabold tw-leading-tight tw-tracking-[-0.025em] tw-text-vm-slate-900 max-[560px]:tw-w-full" title={`${parkingLot.name} · ${parkingLot.code}`}>
                 {parkingLot.name} · {parkingLot.code}
               </h1>
               <span className={cn("tw-inline-flex tw-flex-none tw-items-center tw-gap-1.5 tw-whitespace-nowrap tw-rounded-full tw-px-3 tw-py-1 tw-text-[0.76rem] tw-font-extrabold", statusClassName[parkingLot.status])}>
@@ -76,11 +76,11 @@ export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots =
           </div>
         </div>
         {parkingLots.length > 1 || actions ? (
-          <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2.5">
+          <div className="tw-flex tw-min-w-0 tw-max-w-full tw-flex-wrap tw-items-center tw-justify-end tw-gap-2.5 max-[850px]:tw-w-full">
             {parkingLots.length > 1 && onParkingLotChange ? (
               <SelectMenu
                 ariaLabel="Chọn bãi xe"
-                className="!tw-w-[260px]"
+                className="!tw-w-[260px] tw-max-w-full"
                 triggerClassName="!tw-h-10 !tw-rounded-[8px] !tw-border-[#dbe3f0] !tw-text-[0.82rem] !tw-font-bold !tw-shadow-none"
                 value={parkingLot.parkingLotId}
                 onChange={onParkingLotChange}
@@ -93,13 +93,13 @@ export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots =
         ) : null}
       </div>
 
-      <nav className="tw-mt-1 tw-flex tw-h-[52px] tw-items-end tw-gap-4 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100" aria-label="Điều hướng quản lý bãi xe">
+      <nav className="tw-mt-1 tw-flex tw-h-[52px] tw-items-end tw-gap-4 tw-overflow-x-auto tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100" aria-label="Điều hướng quản lý bãi xe">
         {tabs.filter((tab) => canAccessAdminRoute(user, parkingWorkspaceHref(tab.id, parkingLot.parkingLotId).split("?")[0])).map((tab) => (
           <Link
             key={tab.id}
             to={parkingWorkspaceHref(tab.id, parkingLot.parkingLotId)}
             className={cn(
-              "tw-relative tw-inline-flex tw-h-[52px] tw-items-center tw-px-4 tw-text-[0.9rem] tw-font-bold tw-transition hover:tw-text-vm-primary hover:tw-no-underline",
+              "tw-relative tw-inline-flex tw-h-[52px] tw-flex-shrink-0 tw-items-center tw-whitespace-nowrap tw-px-4 tw-text-[0.9rem] tw-font-bold tw-transition hover:tw-text-vm-primary hover:tw-no-underline",
               activeTab === tab.id ? "tw-text-vm-primary" : "tw-text-vm-slate-500",
             )}
             aria-current={activeTab === tab.id ? "page" : undefined}

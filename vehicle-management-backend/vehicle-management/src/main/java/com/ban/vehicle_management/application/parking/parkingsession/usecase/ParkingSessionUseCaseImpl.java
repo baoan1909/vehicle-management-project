@@ -81,6 +81,7 @@ public class ParkingSessionUseCaseImpl implements ParkingSessionPortIn {
             String keyword,
             UUID parkingLotId
     ) {
+        DateTimeUtils.validateDateRange(fromDate, toDate);
         Instant checkInFrom = DateTimeUtils.startOfDayInVietnam(fromDate);
         Instant checkInTo = DateTimeUtils.startOfNextDayInVietnam(toDate);
         String normalizedKeyword = TextValidationUtils.normalizeNullableText(keyword, "keyword", 100);
@@ -125,6 +126,7 @@ public class ParkingSessionUseCaseImpl implements ParkingSessionPortIn {
     private List<ParkingSessionManagementResult> findOwnSessions(
             ParkingSessionStatus status, UUID vehicleTypeId, UUID zoneId, LocalDate fromDate,
             LocalDate toDate, String keyword, UUID parkingLotId, Integer limit) {
+        DateTimeUtils.validateDateRange(fromDate, toDate);
         UUID customerId = subscriptionAccessGuard.resolveCurrentApprovedCustomerId();
         List<UUID> customerVehicleIds = customerVehiclePortOut.findAll(customerId, null, null, null, null)
                 .stream()

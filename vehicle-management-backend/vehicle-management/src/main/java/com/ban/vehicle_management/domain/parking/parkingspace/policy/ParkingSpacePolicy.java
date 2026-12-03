@@ -7,8 +7,14 @@ import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatusS
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public class ParkingSpacePolicy {
+
+    public boolean supportsVehicleType(ParkingSpace space, UUID vehicleTypeId) {
+        return space != null && vehicleTypeId != null
+                && (space.getVehicleTypeId() == null || space.getVehicleTypeId().equals(vehicleTypeId));
+    }
 
     public void initialize(ParkingSpace parkingSpace) {
         requireParkingSpace(parkingSpace);

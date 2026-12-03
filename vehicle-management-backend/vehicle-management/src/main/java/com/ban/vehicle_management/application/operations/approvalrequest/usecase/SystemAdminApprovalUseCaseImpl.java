@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.operations.approvalrequest.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.operations.approvalrequest.authorization.SystemAdminApprovalAccessGuard;
 import com.ban.vehicle_management.application.operations.approvalrequest.model.command.ReviewInternalEmployeeApprovalCommand;
@@ -85,6 +86,8 @@ public class SystemAdminApprovalUseCaseImpl implements SystemAdminApprovalPortIn
                 .orElseThrow(() -> new NotFoundException("System admin approval request not found"));
         systemAdminApprovalAccessGuard.ensureNotSelfReview(currentAccount.accountId(), approvalRequest.getTargetId());
 
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         approvalRequestPolicy.approve(
                 approvalRequest,
                 currentAccount.accountId(),
@@ -114,6 +117,8 @@ public class SystemAdminApprovalUseCaseImpl implements SystemAdminApprovalPortIn
                 .orElseThrow(() -> new NotFoundException("System admin approval request not found"));
         systemAdminApprovalAccessGuard.ensureNotSelfReview(currentAccount.accountId(), approvalRequest.getTargetId());
 
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         approvalRequestPolicy.reject(approvalRequest, normalizeNote(command));
         systemAdminApprovalPortOut.saveSystemAdminApprovalDecision(
                 approvalRequest,

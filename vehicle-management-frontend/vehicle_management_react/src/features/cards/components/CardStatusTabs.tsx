@@ -9,5 +9,9 @@ interface CardStatusTabsProps {
 }
 
 export function CardStatusTabs({ activeValue, counts, tabs, onChange }: CardStatusTabsProps) {
-  return <StatusTabs activeValue={activeValue} ariaLabel="Card status tabs" className="tw-flex-1 tw-min-w-0" counts={counts} onChange={onChange} tabs={tabs} />;
+  return (
+    <div className="tw-min-w-0 tw-max-w-full tw-flex-1 tw-overflow-x-auto tw-py-1">
+      <StatusTabs activeValue={activeValue} ariaLabel="Card status tabs" className="tw-w-max tw-min-w-full [&_button]:tw-whitespace-nowrap" counts={counts} onChange={onChange} tabs={tabs} />
+    </div>
+  );
 }

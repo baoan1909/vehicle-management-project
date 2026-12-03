@@ -132,7 +132,7 @@ public class CustomerOnboardingApprovalPersistenceAdapter implements CustomerOnb
 
     @Override
     public Optional<ApprovalRequest> findCustomerOnboardingApprovalRequestByIdForUpdate(UUID approvalRequestId) {
-        return approvalRequestRepository.findCustomerOnboardingForUpdate(
+        return approvalRequestRepository.findOnboardingForUpdate(
                         approvalRequestId,
                         CustomerOnboardingApprovalAccessGuard.REQUEST_TYPE,
                         CustomerOnboardingApprovalAccessGuard.TARGET_SCHEMA,

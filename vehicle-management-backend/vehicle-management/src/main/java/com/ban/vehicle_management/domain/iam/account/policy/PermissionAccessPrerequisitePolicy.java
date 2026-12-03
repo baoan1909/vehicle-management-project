@@ -41,8 +41,7 @@ public final class PermissionAccessPrerequisitePolicy {
             "CHAT_ATTACHMENT_DELETE_OWN"
     );
     private static final Set<String> EMPLOYEE_PERMISSIONS = Set.of(
-            "EMPLOYEE_READ_OWN", "SHIFT_OPEN_OWN", "SHIFT_ASSIGNMENT_READ_OWN", "PARKING_SCOPE_ASSIGNED", "PARKING_SCOPE_SHIFT",
-            "SUPPORT_TICKET_CLAIM_OWN"
+            "EMPLOYEE_READ_OWN", "SHIFT_OPEN_OWN", "SHIFT_ASSIGNMENT_READ_OWN", "PARKING_SCOPE_ASSIGNED", "PARKING_SCOPE_SHIFT"
     );
     private static final Set<String> EMPLOYEE_OWN_PREFIXES = Set.of("EMPLOYEE_", "SHIFT_");
     private static final Set<String> PARTNER_MEMBERSHIP_PERMISSIONS = Set.of(
@@ -101,7 +100,8 @@ public final class PermissionAccessPrerequisitePolicy {
         if (permissionCode == null) {
             return PermissionPrerequisite.COMMON_ACCOUNT_ROLE;
         }
-        if (permissionCode.startsWith("BROADCAST_NOTIFICATION_")) {
+        if (permissionCode.startsWith("BROADCAST_NOTIFICATION_")
+                || "SUPPORT_TICKET_CLAIM_OWN".equals(permissionCode)) {
             return PermissionPrerequisite.SYSTEM_ADMINISTRATION;
         }
         if (PRE_APPROVAL_SUPPORT_PERMISSIONS.contains(permissionCode)) {

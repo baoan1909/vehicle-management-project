@@ -130,13 +130,9 @@ public class NotificationPersistenceAdapter implements NotificationPortOut {
     }
 
     @Override
-    public boolean existsAccountById(UUID accountId) {
+    public Optional<AccountStatus> findAccountStatusById(UUID accountId) {
         return accountRepository.findById(accountId)
-                // Pending customers are intentionally allowed to use the support
-                // flow before approval and must receive ticket/chat notifications.
-                .map(account -> account.getStatus() == AccountStatus.ACTIVE
-                        || account.getStatus() == AccountStatus.PENDING)
-                .orElse(false);
+                .map(account -> account.getStatus());
     }
 
     @Override

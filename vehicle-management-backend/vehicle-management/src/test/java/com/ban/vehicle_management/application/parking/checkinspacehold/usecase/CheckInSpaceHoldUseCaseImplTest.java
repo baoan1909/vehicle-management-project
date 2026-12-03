@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 
 import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
@@ -35,6 +37,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import com.ban.vehicle_management.shared.exception.ConflictException;
+import org.springframework.security.access.AccessDeniedException;
 
 @ExtendWith(MockitoExtension.class)
 class CheckInSpaceHoldUseCaseImplTest {
@@ -113,6 +119,79 @@ class CheckInSpaceHoldUseCaseImplTest {
         assertFalse(saved.getExpiresAt().isBefore(before.plusSeconds(120)));
         assertFalse(saved.getExpiresAt().isAfter(after.plusSeconds(120)));
     }
+
+    @Test
+    void shouldRejectRepeatedRequestIdOwnedByAnotherOperator() {
+        UUID requestId = UUID.randomUUID();
+        CheckInSpaceHold existing = new CheckInSpaceHold();
+        existing.setOperatorAccountId(UUID.randomUUID());
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        when(holdPortOut.findByRequestId(requestId)).thenReturn(Optional.of(existing));
+
+        assertThrows(AccessDeniedException.class, () -> useCase.create(new CreateCheckInSpaceHoldCommand(
+                requestId, null, UUID.randomUUID(), UUID.randomUUID(), "59A12345", "QA-QR", null)));
+        verifyNoInteractions(parkingSessionPortIn, cardPortOut, spacePortOut);
+        verify(holdPortOut, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void shouldHoldAllocatedSpaceForMatchingOrUnrestrictedVehicleType(boolean unrestricted) {
+        ReservedFixture fixture = reservedFixture();
+        if (unrestricted) fixture.space().setVehicleTypeId(null);
+        when(holdPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(spacePortOut.findById(fixture.space().getParkingSpaceId()))
+                .thenReturn(Optional.of(fixture.space()));
+
+        var result = useCase.create(fixture.command());
+
+        assertTrue(result.created());
+        assertEquals(fixture.space().getParkingSpaceId(), result.parkingSpaceId());
+        assertEquals(CheckInSpaceHoldStatus.HELD, result.status());
+        verify(holdPortOut).existsHeldByParkingSpaceId(fixture.space().getParkingSpaceId());
+        verifyNoInteractions(cardPortOut);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"wrong-type", "wrong-zone", "inactive", "occupied", "held"})
+    void shouldStillRejectIneligibleOrAlreadyHeldAllocatedSpace(String conflict) {
+        ReservedFixture fixture = reservedFixture();
+        switch (conflict) {
+            case "wrong-type" -> fixture.space().setVehicleTypeId(UUID.randomUUID());
+            case "wrong-zone" -> fixture.space().setZoneId(UUID.randomUUID());
+            case "inactive" -> fixture.space().setLifecycleStatus("INACTIVE");
+            case "occupied" -> fixture.space().setStatus(ParkingSpaceStatus.OCCUPIED);
+            case "held" -> when(holdPortOut.existsHeldByParkingSpaceId(fixture.space().getParkingSpaceId()))
+                    .thenReturn(true);
+            default -> throw new IllegalArgumentException(conflict);
+        }
+
+        assertThrows(ConflictException.class, () -> useCase.create(fixture.command()));
+        verify(holdPortOut, never()).save(any());
+    }
+
+    private ReservedFixture reservedFixture() {
+        UUID zoneId = UUID.randomUUID();
+        UUID vehicleTypeId = UUID.randomUUID();
+        ParkingSpace space = new ParkingSpace();
+        space.setParkingSpaceId(UUID.randomUUID());
+        space.setZoneId(zoneId);
+        space.setCode("A-01");
+        space.setVehicleTypeId(vehicleTypeId);
+        space.setStatus(ParkingSpaceStatus.RESERVED);
+        space.setLifecycleStatus("ACTIVE");
+        CheckInPreviewResult preview = new CheckInPreviewResult(
+                UUID.randomUUID(), zoneId, vehicleTypeId, TrackingMode.SPACE, "SUBSCRIPTION",
+                UUID.randomUUID(), null, 1, 0, false, space.getParkingSpaceId(),
+                List.of(new CheckInPreviewResult.EligibleSpace(space.getParkingSpaceId(), "A-01", ParkingSpaceStatus.RESERVED)));
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        when(parkingSessionPortIn.previewCheckIn(any())).thenReturn(preview);
+        when(spacePortOut.findByIdForUpdate(space.getParkingSpaceId())).thenReturn(Optional.of(space));
+        return new ReservedFixture(space, new CreateCheckInSpaceHoldCommand(
+                UUID.randomUUID(), null, UUID.randomUUID(), vehicleTypeId, "59A12345", "QA-QR", null));
+    }
+
+    private record ReservedFixture(ParkingSpace space, CreateCheckInSpaceHoldCommand command) {}
 
     @Test
     void shouldReturnOwnedHoldForRepeatedRequestIdWithoutAllocatingAgain() {

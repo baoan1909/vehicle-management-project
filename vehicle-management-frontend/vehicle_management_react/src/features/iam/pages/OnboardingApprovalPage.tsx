@@ -518,7 +518,7 @@ export function OnboardingApprovalWorkspace({
     setIsReviewSaving(true);
     setReviewError("");
     try {
-      await reviewOnboardingApproval(activeTab.kind, reviewModal.item.request.approvalRequestId, decision, reviewNote);
+      await reviewOnboardingApproval(activeTab.kind, reviewModal.item.request.approvalRequestId, decision, reviewNote, reviewModal.item.request.reviewRevision ?? 0);
       await invalidateAndRefreshAccess("onboarding-approval-transition");
       toast.success(decision === "approve" ? "Đã duyệt hồ sơ." : "Đã từ chối hồ sơ.", "Cập nhật thành công");
       setReviewModal(null);

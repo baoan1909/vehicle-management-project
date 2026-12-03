@@ -27,7 +27,7 @@ export type ProvisionedAccountResponse = {
     roleCode: ProvisionedAccountRoleCode;
     roleId: string;
     roleName: string;
-  };
+  } | null;
   lifecycle: {
     approvalState: string;
     effectivePermissionCount: number;

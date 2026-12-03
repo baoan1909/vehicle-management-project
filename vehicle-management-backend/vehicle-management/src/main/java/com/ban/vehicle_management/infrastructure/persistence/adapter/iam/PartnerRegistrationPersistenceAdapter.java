@@ -149,7 +149,9 @@ public class PartnerRegistrationPersistenceAdapter implements PartnerRegistratio
                 applicant.email(),
                 entity.getCreatedAt(),
                 entity.getStatus(),
-                entity.getNote()
+                entity.getNote(),
+                com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy.revision(data),
+                entity.getUpdatedAt()
         );
     }
 

@@ -272,7 +272,7 @@ export function PartnerRegistrationManagementPage({
     setIsReviewSaving(true);
     setReviewError("");
     try {
-      await reviewPartnerRegistration(selectedRegistration.approvalRequestId, decision, reviewNote);
+      await reviewPartnerRegistration(selectedRegistration.approvalRequestId, decision, reviewNote, selectedRegistration.reviewRevision ?? 0);
       await invalidateAndRefreshAccess("partner-registration-transition");
       toast.success(
         decision === "approve" ? "Đã tạo đơn vị và kích hoạt tài khoản quản trị viên đối tác." : "Đã từ chối yêu cầu đăng ký đối tác.",

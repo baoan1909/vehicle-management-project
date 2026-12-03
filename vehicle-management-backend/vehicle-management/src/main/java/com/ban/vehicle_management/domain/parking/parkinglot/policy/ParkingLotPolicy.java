@@ -2,6 +2,7 @@ package com.ban.vehicle_management.domain.parking.parkinglot.policy;
 
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotManagementState;
 import com.ban.vehicle_management.shared.enumeration.parking.AddressInputScheme;
 import com.ban.vehicle_management.shared.enumeration.parking.GeocodingStatus;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
@@ -22,6 +23,12 @@ public class ParkingLotPolicy {
         }
         if (parkingLot.getStatus() == null) {
             parkingLot.setStatus(ParkingLotStatus.SETUP);
+        }
+        if (parkingLot.getManagementState() == null) {
+            parkingLot.setManagementState(ParkingLotManagementState.PARTNER_SUPERVISED);
+        }
+        if (parkingLot.getManagementRevision() == null) {
+            parkingLot.setManagementRevision(0L);
         }
         if (parkingLot.getGeocodingStatus() == null) {
             parkingLot.setGeocodingStatus(
