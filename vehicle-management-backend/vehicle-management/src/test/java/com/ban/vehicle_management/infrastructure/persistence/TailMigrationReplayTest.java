@@ -21,7 +21,7 @@ import org.testcontainers.utility.DockerImageName;
 @Testcontainers(disabledWithoutDocker = true)
 @Isolated("Replay historical SQL only against a disposable PostgreSQL database")
 class TailMigrationReplayTest {
-    private static final Path MIGRATIONS = Path.of("src/main/resources/db/migration");
+    private static final Path MIGRATIONS = Path.of("src/test/resources/db/fixtures/legacy-migrations");
     private static final String FIRST_MIGRATION = "V20261116110000__";
 
     @Container

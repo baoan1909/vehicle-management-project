@@ -28,7 +28,7 @@ class GoogleOnlyAiMigrationTest {
     @Test
     void upgradesMixedDatabaseWithoutLosingGoogleKnowledgeOrReplayingLocalRequests() throws Exception {
         Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
-                .target("20261124170000").load().migrate();
+                .load().migrate();
         UUID localConfig = UUID.randomUUID(), googleConfig = UUID.randomUUID();
         UUID localIndex = UUID.randomUUID(), googleIndex = UUID.randomUUID();
         UUID source = UUID.randomUUID(), document = UUID.randomUUID(), chunk = UUID.randomUUID();
@@ -38,6 +38,8 @@ class GoogleOnlyAiMigrationTest {
         UUID pendingDocument = UUID.randomUUID(), pendingIngestion = UUID.randomUUID();
         String vector = "[" + "0,".repeat(767) + "1]";
         try (Connection db = connection(); var sql = db.createStatement()) {
+            // Recreate the retired provider schema only inside this disposable regression database.
+            sql.execute(Files.readString(Path.of("src/test/resources/db/fixtures/legacy-migrations/V20261124120000__strict_ai_runtime_provider_modes.sql")));
             sql.executeUpdate("""
                     INSERT INTO ai.ai_model_configurations(configuration_id, provider, use_case, model_id, status, output_dimension)
                     VALUES ('%s','LM_STUDIO','EMBEDDING','retired-embedding','ACTIVE',768),
@@ -91,6 +93,7 @@ class GoogleOnlyAiMigrationTest {
 
             String googleSnapshot = text(db, "SELECT to_jsonb(t)::text FROM ai.knowledge_index_versions t WHERE index_version_id='%s'".formatted(googleIndex));
             Flyway flyway = Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()).load();
+            sql.execute(Files.readString(Path.of("src/test/resources/db/fixtures/legacy-migrations/V20261126120000__retire_local_ai_provider.sql")));
             flyway.migrate();
             assertEquals(0, flyway.info().pending().length);
             flyway.validate();
@@ -118,7 +121,7 @@ class GoogleOnlyAiMigrationTest {
             db.setAutoCommit(false);
             try {
                 sql.execute(Files.readString(Path.of(
-                        "src/main/resources/db/migration/V20261126120000__retire_local_ai_provider.sql")));
+                        "src/test/resources/db/fixtures/legacy-migrations/V20261126120000__retire_local_ai_provider.sql")));
                 db.commit();
             } finally {
                 db.rollback();

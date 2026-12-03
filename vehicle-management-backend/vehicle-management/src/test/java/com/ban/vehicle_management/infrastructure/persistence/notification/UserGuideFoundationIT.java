@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,6 +55,7 @@ class UserGuideFoundationIT extends com.ban.vehicle_management.testsupport.Postg
     private final UserGuideUserStatePortOut statePortOut;
     private final UserGuideRepository guideRepository;
     private final PlatformTransactionManager transactionManager;
+    private List<UUID> existingFeatureIds;
 
     @Autowired
     UserGuideFoundationIT(
@@ -74,14 +76,27 @@ class UserGuideFoundationIT extends com.ban.vehicle_management.testsupport.Postg
         this.transactionManager = transactionManager;
     }
 
+    @BeforeEach
+    void rememberExistingFeatures() {
+        existingFeatureIds = jdbcTemplate.queryForList(
+                "SELECT feature_id FROM notification.user_guide_features", UUID.class);
+    }
+
     @AfterEach
     void cleanUserGuideData() {
-        jdbcTemplate.update("DELETE FROM notification.user_guide_user_states");
-        jdbcTemplate.update("DELETE FROM notification.user_guide_audiences");
-        jdbcTemplate.update("DELETE FROM notification.user_guide_steps");
-        jdbcTemplate.update("DELETE FROM notification.user_guide_versions");
-        jdbcTemplate.update("DELETE FROM notification.user_guides");
-        jdbcTemplate.update("DELETE FROM notification.user_guide_features");
+        var featureIds = jdbcTemplate.queryForList(
+                "SELECT feature_id FROM notification.user_guide_features", UUID.class);
+        for (UUID featureId : featureIds) {
+            if (existingFeatureIds.contains(featureId)) continue;
+            String guides = "SELECT guide_id FROM notification.user_guides WHERE feature_id=?";
+            String versions = "SELECT guide_version_id FROM notification.user_guide_versions WHERE guide_id IN (" + guides + ")";
+            jdbcTemplate.update("DELETE FROM notification.user_guide_user_states WHERE guide_id IN (" + guides + ")", featureId);
+            jdbcTemplate.update("DELETE FROM notification.user_guide_audiences WHERE guide_version_id IN (" + versions + ")", featureId);
+            jdbcTemplate.update("DELETE FROM notification.user_guide_steps WHERE guide_version_id IN (" + versions + ")", featureId);
+            jdbcTemplate.update("DELETE FROM notification.user_guide_versions WHERE guide_id IN (" + guides + ")", featureId);
+            jdbcTemplate.update("DELETE FROM notification.user_guides WHERE feature_id=?", featureId);
+            jdbcTemplate.update("DELETE FROM notification.user_guide_features WHERE feature_id=?", featureId);
+        }
     }
 
     @Test

@@ -163,7 +163,7 @@ class SupportCategoryCatalogIT extends PostgresIntegrationTestSupport {
         jdbc.update("update operations.support_ticket_categories set status='ACTIVE' where code='LOST_CARD'");
         jdbc.update("update operations.support_ticket_categories set status='ACTIVE', name='Danh mục đã tùy chỉnh' where code='OTHER'");
         jdbc.update("insert into operations.support_ticket_categories(code,name,priority,status,audience_type) values ('CUSTOM_LEGACY','Custom','NORMAL','ACTIVE','CUSTOMER')");
-        String migration = new ClassPathResource("db/migration/V20261119100000__standardize_support_category_catalog.sql")
+        String migration = new ClassPathResource("db/fixtures/legacy-migrations/V20261119100000__standardize_support_category_catalog.sql")
                 .getContentAsString(StandardCharsets.UTF_8);
         jdbc.execute(migration);
         assertEquals(legacyId, jdbc.queryForObject("select category_id from operations.support_tickets where support_ticket_id=?", UUID.class, historicalId));
@@ -206,7 +206,7 @@ class SupportCategoryCatalogIT extends PostgresIntegrationTestSupport {
                 insert into operations.support_ticket_categories(code,name,priority,status,audience_type)
                 values ('CUSTOMER_ACCOUNT_ACCESS','Custom reserved code','LOW','ACTIVE','CUSTOMER')
                 """);
-        String migration = new ClassPathResource("db/migration/V20261119100000__standardize_support_category_catalog.sql")
+        String migration = new ClassPathResource("db/fixtures/legacy-migrations/V20261119100000__standardize_support_category_catalog.sql")
                 .getContentAsString(StandardCharsets.UTF_8);
         var error = assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.execute(migration));
         assertTrue(error.getMostSpecificCause().getMessage().contains("code collision"));

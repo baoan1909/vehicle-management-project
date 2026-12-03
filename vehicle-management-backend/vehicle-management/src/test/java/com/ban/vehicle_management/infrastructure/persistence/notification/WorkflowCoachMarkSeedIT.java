@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 @ActiveProfiles("test")
 @Transactional
 class WorkflowCoachMarkSeedIT extends com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport {
-    private static final String SEED = "db/migration/V20261115120000__seed_workflow_coach_mark_coverage.sql";
+    private static final String SEED = "db/fixtures/legacy-migrations/V20261115120000__seed_workflow_coach_mark_coverage.sql";
     @Autowired JdbcTemplate jdbc;
 
     @Test

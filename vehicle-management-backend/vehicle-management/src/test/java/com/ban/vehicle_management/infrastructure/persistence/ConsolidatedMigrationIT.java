@@ -1,0 +1,112 @@
+package com.ban.vehicle_management.infrastructure.persistence;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport;
+import java.util.Map;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+
+/** Verifies the new installation without changing application mappings or business rules. */
+@SpringBootTest
+@ActiveProfiles("test")
+class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
+    @Autowired JdbcTemplate jdbc;
+    @Autowired Flyway flyway;
+
+    @Test
+    void installsExactlyTwentyEightMigrationsAndValidatesChecksums() {
+        flyway.validate();
+        assertEquals(28, flyway.info().applied().length);
+        assertEquals(0, flyway.info().pending().length);
+        assertEquals(0, flyway.migrate().migrationsExecuted);
+        assertEquals("Asia/Ho_Chi_Minh", jdbc.queryForObject("SHOW timezone", String.class));
+    }
+
+    @Test
+    void preservesTheHistoricalAuthorizationMatrixWhileFixingDisplayNames() {
+        // Fingerprint captured from a clean replay of all 169 pre-consolidation migrations.
+        assertEquals("d952dab077b14522f8b710c4fbce980f", jdbc.queryForObject("""
+                SELECT md5(string_agg(r.code || ':' || p.permission_code || ':' || rp.is_active::text,
+                    E'\n' ORDER BY r.code, p.permission_code))
+                FROM iam.role_permissions rp
+                JOIN iam.roles r USING(role_id)
+                JOIN iam.permissions p USING(permission_id)
+                """, String.class));
+        assertEquals(252, count("iam.permissions"));
+        assertEquals(514, count("iam.role_permissions"));
+        assertEquals(23, jdbc.queryForObject("""
+                SELECT count(*) FROM iam.permissions
+                WHERE left(permission_code, 7) = 'WALLET_'
+                """, Integer.class));
+        assertEquals(0, jdbc.queryForObject("""
+                SELECT count(*) FROM iam.permissions
+                WHERE btrim(name) = '' OR name = permission_code OR name ~ '^[A-Z][A-Z0-9_]+$'
+                """, Integer.class));
+        assertEquals("Xem ví của mình", jdbc.queryForObject("""
+                SELECT name FROM iam.permissions WHERE permission_code = 'WALLET_READ_OWN'
+                """, String.class));
+    }
+
+    @Test
+    void retainsOnlyBootstrapAccountsAndTheInternalCatalogTemplates() {
+        assertEquals(2, count("iam.accounts"));
+        assertEquals(1, count("people.user_profiles"));
+        assertEquals(1, jdbc.queryForObject("""
+                SELECT count(*) FROM iam.accounts a JOIN iam.roles r USING(role_id)
+                WHERE a.email = 'vehiclemanagement.noreply@gmail.com'
+                  AND a.keycloak_user_id = '54fd8e18-9f9d-4d93-8f63-f4f0374da001'
+                  AND a.status = 'ACTIVE' AND r.code = 'SYSTEM_ADMIN'
+                """, Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM iam.accounts WHERE username='SYSTEM'", Integer.class));
+        assertEquals(5, count("catalog.vehicle_types"));
+        assertEquals(5, count("catalog.ticket_types"));
+        assertEquals(2, count("catalog.card_types"));
+        assertEquals(2, count("catalog.price_plans"));
+        assertEquals(30, jdbc.queryForObject("""
+                SELECT count(*) FROM catalog.price_rules rule JOIN iam.organizations org USING(organization_id)
+                WHERE org.code = 'COPARKING_INTERNAL' AND rule.parking_lot_id IS NULL
+                  AND NOT rule.is_active AND rule.lifecycle_status = 'INACTIVE'
+                """, Integer.class));
+        assertEquals(0, count("parking.parking_lots"));
+        assertEquals(0, count("access_control.subscriptions"));
+        assertEquals(1, jdbc.queryForObject("""
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema='parking' AND table_name='parking_events'
+                  AND column_name='vehicle_match_status' AND character_maximum_length=20
+                """, Integer.class));
+    }
+
+    @Test
+    void preservesAddressesGuidesAndFunctionalReferenceData() {
+        Map.ofEntries(
+                Map.entry("reference.provinces", 34), Map.entry("reference.wards", 3321),
+                Map.entry("reference.legacy_provinces", 63), Map.entry("reference.legacy_districts", 696),
+                Map.entry("reference.legacy_wards", 10035), Map.entry("reference.gis_wards", 3321),
+                Map.entry("notification.user_guides", 49), Map.entry("notification.user_guide_versions", 51),
+                Map.entry("notification.user_guide_steps", 304), Map.entry("notification.user_guide_audiences", 75),
+                Map.entry("notification.user_guide_journey_step_configs", 36), Map.entry("billing.ledger_accounts", 9),
+                Map.entry("operations.support_ticket_categories", 41)
+        ).forEach((table, expected) -> assertEquals(expected, count(table), table));
+        assertEquals(24, jdbc.queryForObject("SELECT count(*) FROM notification.user_guides WHERE status='DRAFT'", Integer.class));
+        assertEquals(25, jdbc.queryForObject("SELECT count(*) FROM notification.user_guides WHERE status='PUBLISHED'", Integer.class));
+        assertEquals(23, jdbc.queryForObject("SELECT count(*) FROM operations.support_ticket_categories WHERE status='ACTIVE'", Integer.class));
+        assertEquals(0, jdbc.queryForObject("""
+                SELECT count(*) FROM reference.gis_wards
+                WHERE public.ST_SRID(geom) <> 4326 OR public.ST_IsEmpty(geom) OR NOT public.ST_IsValid(geom)
+                """, Integer.class));
+        assertFalse(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM information_schema.tables
+                WHERE table_schema='ai' AND table_name='runtime_mode')
+                """, Boolean.class));
+    }
+
+    private int count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+    }
+}

@@ -26,7 +26,7 @@ class InternalRolePermissionMigrationTest {
         try (var connection = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
              var statement = connection.createStatement()) {
             String migration = Files.readString(Path.of(
-                    "src/main/resources/db/migration/V20261128120000__harden_internal_role_permissions.sql"));
+                    "src/test/resources/db/fixtures/legacy-migrations/V20261128120000__harden_internal_role_permissions.sql"));
             for (int pass = 0; pass < 2; pass++) {
                 statement.execute(migration);
                 try (var result = statement.executeQuery("""

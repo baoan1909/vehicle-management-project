@@ -76,6 +76,8 @@ dist/
 **/test-results/
 **/playwright-report/
 *.tsbuildinfo
+# Editor recovery copies are not project source files.
+*~
 *.log
 hs_err_pid*
 replay_pid*
