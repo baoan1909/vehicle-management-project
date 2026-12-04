@@ -22,6 +22,7 @@ public class Shift extends AuditableDomainModel {
     private UUID shiftTemplateId;
     private UUID parkingLotId;
     private String shiftCode;
+    private String name;
     private LocalDate shiftDate;
     private ShiftType shiftType;
     private Integer targetStaffCount = 2;

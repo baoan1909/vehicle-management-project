@@ -21,6 +21,7 @@ import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.employee.port.out.EmployeePortOut;
 import com.ban.vehicle_management.application.people.employee.authorization.EmployeeOrganizationAccessGuard;
 import com.ban.vehicle_management.domain.operations.employeerosterrule.model.EmployeeRosterRule;
+import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.domain.parking.zone.model.Zone;
@@ -161,10 +162,8 @@ class EmployeeRosterRuleUseCaseImplTest {
         EmployeeRosterRule rule = fixedRule();
         UUID zoneId = UUID.randomUUID();
         stubValidCommonReferences(rule);
-        when(shiftTemplatePortOut.existsActiveByParkingLotIdAndShiftType(
-                rule.getParkingLotId(),
-                rule.getPreferredShiftType()
-        )).thenReturn(true);
+        when(shiftTemplatePortOut.findActiveByParkingLotId(rule.getParkingLotId()))
+                .thenReturn(List.of(new ShiftTemplate()));
         when(gatePortOut.findById(rule.getPreferredGateId()))
                 .thenReturn(Optional.of(gate(rule.getPreferredGateId(), zoneId)));
         when(zonePortOut.findById(zoneId))
@@ -351,10 +350,8 @@ class EmployeeRosterRuleUseCaseImplTest {
     private void stubValidFixedReferences(EmployeeRosterRule rule) {
         UUID zoneId = UUID.randomUUID();
         stubValidCommonReferences(rule);
-        when(shiftTemplatePortOut.existsActiveByParkingLotIdAndShiftType(
-                rule.getParkingLotId(),
-                rule.getPreferredShiftType()
-        )).thenReturn(true);
+        when(shiftTemplatePortOut.findActiveByParkingLotId(rule.getParkingLotId()))
+                .thenReturn(List.of(new ShiftTemplate()));
         when(gatePortOut.findById(rule.getPreferredGateId()))
                 .thenReturn(Optional.of(gate(rule.getPreferredGateId(), zoneId)));
         when(zonePortOut.findById(zoneId))

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -29,7 +28,6 @@ class ShiftTemplatePolicyTest {
     @Test
     void shouldAcceptOvernightEightHourShift() {
         ShiftTemplate template = validTemplate();
-        template.setShiftType(ShiftType.NIGHT);
         template.setStartLocalTime(LocalTime.of(22, 0));
         template.setEndLocalTime(LocalTime.of(6, 0));
 
@@ -160,7 +158,6 @@ class ShiftTemplatePolicyTest {
         ShiftTemplate template = new ShiftTemplate();
         template.setShiftTemplateId(UUID.randomUUID());
         template.setParkingLotId(UUID.randomUUID());
-        template.setShiftType(ShiftType.MORNING);
         template.setName("Ca sang");
         template.setStartLocalTime(start);
         template.setEndLocalTime(end);

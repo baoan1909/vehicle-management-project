@@ -50,8 +50,8 @@ public class ShiftController {
     public ResponseEntity<ApiResponse<ShiftAdminResponse>> create(
             @RequestBody CreateShiftRequest request
     ) {
-        Shift shift = shiftPortIn.createShift(request.parkingLotId(), request.shiftType(),
-                request.startTime(), request.endTime(), request.targetStaffCount(), request.note());
+        Shift shift = shiftPortIn.createShift(request.parkingLotId(), request.name(),
+                request.startTime(), request.endTime(), request.note());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(
                 "Shift draft created successfully", apiMapper.toAdminResponse(shift)));
     }
@@ -76,14 +76,14 @@ public class ShiftController {
             > generateWeek(
             @RequestBody GenerateWorkScheduleRequest request
     ) {
-        List<Shift> results = shiftPortIn.generateWeek(
+        List<Shift> results = shiftPortIn.generateDraftWeek(
                 request.parkingLotId(),
                 request.weekStartDate()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 ApiResponse.ok(
-                        "Weekly work schedule generated successfully",
+                        "Weekly shift drafts generated successfully",
                         apiMapper.toAdminResponses(results)
                 )
         );

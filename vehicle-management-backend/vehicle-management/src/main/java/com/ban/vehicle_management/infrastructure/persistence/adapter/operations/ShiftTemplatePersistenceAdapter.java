@@ -6,7 +6,6 @@ import com.ban.vehicle_management.infrastructure.mapper.operations.ShiftTemplate
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.operations.ShiftTemplateRepository;
 import com.ban.vehicle_management.infrastructure.persistence.database.specification.operations.ShiftTemplateSpecifications;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -43,14 +42,12 @@ public class ShiftTemplatePersistenceAdapter implements ShiftTemplatePortOut {
     @Override
     public List<ShiftTemplate> findAll(
             UUID parkingLotId,
-            ShiftType shiftType,
             ShiftTemplateStatus status,
             String keyword
     ) {
         return repository.findAll(
                         ShiftTemplateSpecifications.withFilters(
                                 parkingLotId,
-                                shiftType,
                                 status,
                                 keyword
                         )
@@ -71,30 +68,4 @@ public class ShiftTemplatePersistenceAdapter implements ShiftTemplatePortOut {
                 .toList();
     }
 
-    @Override
-    public boolean existsActiveByParkingLotIdAndShiftType(
-            UUID parkingLotId,
-            ShiftType shiftType
-    ) {
-        return repository.existsByParkingLotIdAndShiftTypeAndStatus(
-                parkingLotId,
-                shiftType,
-                ShiftTemplateStatus.ACTIVE
-        );
-    }
-
-    @Override
-    public boolean existsActiveByParkingLotIdAndShiftTypeAndIdNot(
-            UUID parkingLotId,
-            ShiftType shiftType,
-            UUID shiftTemplateId
-    ) {
-        return repository
-                .existsByParkingLotIdAndShiftTypeAndStatusAndShiftTemplateIdNot(
-                        parkingLotId,
-                        shiftType,
-                        ShiftTemplateStatus.ACTIVE,
-                        shiftTemplateId
-                );
-    }
 }

@@ -21,6 +21,14 @@ class ShiftPolicyTest {
     private final ShiftPolicy policy = new ShiftPolicy();
 
     @Test
+    void shouldRejectBlankShiftName() {
+        Shift shift = baseShift();
+        shift.setName("  ");
+
+        assertThrows(BadRequestException.class, () -> policy.initializeDraft(shift));
+    }
+
+    @Test
     void shouldInitializeDraftAndClearLifecycleData() {
         Shift shift = baseShift();
         shift.setShiftCode("  hcmute-20260706-morning  ");
@@ -256,6 +264,7 @@ class ShiftPolicyTest {
         shift.setShiftTemplateId(UUID.randomUUID());
         shift.setParkingLotId(UUID.randomUUID());
         shift.setShiftCode("HCMUTE-20260706-MORNING");
+        shift.setName("Ca trực");
         shift.setShiftDate(LocalDate.of(2026, 7, 6));
         shift.setShiftType(ShiftType.MORNING);
         shift.setStartTime(Instant.parse("2026-07-05T23:00:00Z"));

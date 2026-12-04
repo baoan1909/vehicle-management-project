@@ -10,7 +10,6 @@ import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTem
 import com.ban.vehicle_management.domain.operations.shifttemplate.policy.ShiftTemplatePolicy;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
@@ -80,7 +79,6 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
     @Transactional(readOnly = true)
     public List<ShiftTemplate> getShiftTemplates(
             UUID parkingLotId,
-            ShiftType shiftType,
             ShiftTemplateStatus status,
             String keyword
     ) {
@@ -88,18 +86,18 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         String normalizedKeyword = normalizeKeyword(keyword);
         if (parkingLotId != null) {
             requireLotScope(parkingLotId, false);
-            return shiftTemplatePortOut.findAll(parkingLotId, shiftType, status, normalizedKeyword);
+            return shiftTemplatePortOut.findAll(parkingLotId, status, normalizedKeyword);
         }
         ParkingLotAccessScope scope = organizationAccessGuard.resolveParkingLotAccessScope();
         if (scope.unrestricted()) {
-            return shiftTemplatePortOut.findAll(null, shiftType, status, normalizedKeyword);
+            return shiftTemplatePortOut.findAll(null, status, normalizedKeyword);
         }
         Set<UUID> lotIds = !scope.organizationIds().isEmpty()
                 ? parkingLotPortOut.findAll(null, null, scope.organizationIds(), null).stream()
                         .map(ParkingLot::getParkingLotId).collect(Collectors.toSet())
                 : scope.parkingLotIds();
         return lotIds.stream().flatMap(lotId -> shiftTemplatePortOut.findAll(
-                lotId, shiftType, status, normalizedKeyword).stream()).toList();
+                lotId, status, normalizedKeyword).stream()).toList();
     }
 
     @Override

@@ -12,6 +12,7 @@ import com.ban.vehicle_management.application.operations.shifttemplate.port.out.
 import com.ban.vehicle_management.application.notification.notification.model.SendNotificationCommand;
 import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
 import com.ban.vehicle_management.application.parking.gate.port.out.GatePortOut;
+import com.ban.vehicle_management.application.parking.lane.port.out.LanePortOut;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.employee.port.out.EmployeePortOut;
@@ -34,7 +35,9 @@ import com.ban.vehicle_management.shared.enumeration.operations.ShiftAssignmentS
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftStatus;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import com.ban.vehicle_management.shared.enumeration.parking.GateStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.LaneStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import com.ban.vehicle_management.shared.enumeration.people.EmployeeStatus;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
@@ -80,6 +83,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
     private final EmployeePortOut employeePortOut;
     private final EmployeeOrganizationAccessGuard employeeOrganizationAccessGuard;
     private final GatePortOut gatePortOut;
+    private final LanePortOut lanePortOut;
     private final ZonePortOut zonePortOut;
     private final NotificationPortIn notificationPortIn;
 
@@ -100,6 +104,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
             EmployeePortOut employeePortOut,
             EmployeeOrganizationAccessGuard employeeOrganizationAccessGuard,
             GatePortOut gatePortOut,
+            LanePortOut lanePortOut,
             ZonePortOut zonePortOut,
             NotificationPortIn notificationPortIn
     ) {
@@ -114,17 +119,18 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         this.employeePortOut = employeePortOut;
         this.employeeOrganizationAccessGuard = employeeOrganizationAccessGuard;
         this.gatePortOut = gatePortOut;
+        this.lanePortOut = lanePortOut;
         this.zonePortOut = zonePortOut;
         this.notificationPortIn = notificationPortIn;
     }
 
     @Override
     @Transactional
-    public Shift createShift(UUID parkingLotId, ShiftType shiftType,
-                             Instant startTime, Instant endTime, Integer targetStaffCount, String note) {
+    public Shift createShift(UUID parkingLotId, String name,
+                             Instant startTime, Instant endTime, String note) {
         currentAccountPortIn.requirePermission(CREATE_PERMISSION);
-        if (parkingLotId == null || shiftType == null || startTime == null || endTime == null) {
-            throw new BadRequestException("parkingLotId, shiftType, startTime and endTime are required");
+        if (parkingLotId == null || startTime == null || endTime == null) {
+            throw new BadRequestException("parkingLotId, startTime and endTime are required");
         }
         if (!endTime.isAfter(startTime)) {
             throw new BadRequestException("endTime must be after startTime");
@@ -143,8 +149,10 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         shift.setShiftId(shiftId);
         shift.setParkingLotId(parkingLotId);
         shift.setShiftDate(DateTimeUtils.toVietnamLocalDate(startTime));
+        shift.setName(name);
+        ShiftType shiftType = displayTypeForStart(startTime.atZone(DateTimeUtils.VIETNAM_ZONE).toLocalTime());
         shift.setShiftType(shiftType);
-        shift.setTargetStaffCount(targetStaffCount);
+        shift.setTargetStaffCount(requiredStaffCount(parkingLotId));
         String lotCode = lot.getCode().substring(0, Math.min(12, lot.getCode().length()));
         shift.setShiftCode(lotCode + "-" + shift.getShiftDate().format(
                 DateTimeFormatter.BASIC_ISO_DATE) + "-" + shiftType.name() + "-"
@@ -170,6 +178,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         }
         List<ShiftAssignment> assignments = assignmentPortOut.findByShiftId(
                 shiftId, ShiftAssignmentStatus.DRAFT);
+        shift.setTargetStaffCount(requiredStaffCount(shift.getParkingLotId()));
         if (assignments.size() < shift.getTargetStaffCount() && !acknowledgeStaffShortage) {
             throw new ConflictException("Acknowledge the staffing shortage before approval");
         }
@@ -212,28 +221,64 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         if (templates.isEmpty()) {
             throw new ConflictException("Create at least one active shift template first");
         }
+        int targetStaffCount = requiredStaffCount(parkingLotId);
         LocalDate weekEnd = weekStartDate.plusDays(6);
-        Set<String> existing = shiftPortOut.findByParkingLotAndDateRange(
+        Map<String, Shift> existing = shiftPortOut.findByParkingLotAndDateRange(
                 parkingLotId, weekStartDate, weekEnd).stream()
                 .filter(shift -> shift.getStatus() != ShiftStatus.CANCELLED)
                 .filter(shift -> shift.getShiftTemplateId() != null)
-                .map(shift -> shift.getShiftDate() + ":" + shift.getShiftTemplateId())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toMap(
+                        shift -> shift.getShiftDate() + ":" + shift.getShiftTemplateId(),
+                        shift -> shift,
+                        (first, ignored) -> first));
         Instant now = Instant.now();
         List<Shift> drafts = new ArrayList<>();
         for (int day = 0; day < 7; day++) {
             LocalDate date = weekStartDate.plusDays(day);
             for (ShiftTemplate template : templates) {
-                if (existing.contains(date + ":" + template.getShiftTemplateId())) {
+                Shift savedShift = existing.get(date + ":" + template.getShiftTemplateId());
+                if (savedShift != null) {
+                    if (savedShift.getStatus() == ShiftStatus.DRAFT
+                            && savedShift.getStartTime().isAfter(now)
+                            && synchronizeDraftWithTemplate(savedShift, template, targetStaffCount)) {
+                        drafts.add(savedShift);
+                    }
                     continue;
                 }
                 Shift shift = createDraftShift(lot, date, template);
+                shift.setTargetStaffCount(targetStaffCount);
                 if (shift.getStartTime().isAfter(now)) {
                     drafts.add(shift);
                 }
             }
         }
         return drafts.isEmpty() ? List.of() : shiftPortOut.saveAll(drafts);
+    }
+
+    private boolean synchronizeDraftWithTemplate(Shift shift, ShiftTemplate template, int targetStaffCount) {
+        boolean changed = !Objects.equals(shift.getTargetStaffCount(), targetStaffCount);
+        shift.setTargetStaffCount(targetStaffCount);
+        if (!Objects.equals(shift.getName(), template.getName())) {
+            shift.setName(template.getName());
+            changed = true;
+        }
+        ZonedDateTime start = shift.getShiftDate().atTime(template.getStartLocalTime())
+                .atZone(DateTimeUtils.VIETNAM_ZONE);
+        LocalDate endDate = endsNextDay(template) ? shift.getShiftDate().plusDays(1) : shift.getShiftDate();
+        ZonedDateTime end = endDate.atTime(template.getEndLocalTime())
+                .atZone(DateTimeUtils.VIETNAM_ZONE);
+        ShiftType type = displayTypeForStart(template.getStartLocalTime());
+        boolean timeChanged = !shift.getStartTime().equals(start.toInstant())
+                || !shift.getEndTime().equals(end.toInstant())
+                || shift.getShiftType() != type;
+        if (timeChanged && start.toInstant().isAfter(Instant.now())
+                && assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()).isEmpty()) {
+            shift.setStartTime(start.toInstant());
+            shift.setEndTime(end.toInstant());
+            shift.setShiftType(type);
+            changed = true;
+        }
+        return changed;
     }
 
     @Override
@@ -383,7 +428,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         currentAccountPortIn.requirePermission(READ_PERMISSION);
         Shift shift = findShift(shiftId);
         organizationAccessGuard.ensureCanAccessParkingLot(findParkingLot(shift.getParkingLotId()));
-        return shift;
+        return refreshDraftStaffTargets(List.of(shift)).getFirst();
     }
 
     @Override
@@ -402,21 +447,39 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         String normalizedKeyword = TextValidationUtils.normalizeNullableText(keyword, "keyword", 100);
         if (parkingLotId != null) {
             organizationAccessGuard.ensureCanAccessParkingLot(findParkingLot(parkingLotId));
-            return shiftPortOut.findAll(parkingLotId, fromDate, toDate, shiftType, status, employeeId, normalizedKeyword);
+            return refreshDraftStaffTargets(shiftPortOut.findAll(
+                    parkingLotId, fromDate, toDate, shiftType, status, employeeId, normalizedKeyword));
         }
         ParkingLotAccessScope scope = organizationAccessGuard.resolveParkingLotAccessScope();
         if (scope.unrestricted()) {
-            return shiftPortOut.findAll(null, fromDate, toDate, shiftType, status, employeeId, normalizedKeyword);
+            return refreshDraftStaffTargets(shiftPortOut.findAll(
+                    null, fromDate, toDate, shiftType, status, employeeId, normalizedKeyword));
         }
         Set<UUID> lotIds = !scope.organizationIds().isEmpty()
                 ? parkingLotPortOut.findAll(null, null, scope.organizationIds(), null).stream()
                         .map(ParkingLot::getParkingLotId).collect(Collectors.toSet())
                 : scope.parkingLotIds();
-        return lotIds.stream()
+        return refreshDraftStaffTargets(lotIds.stream()
                 .flatMap(lotId -> shiftPortOut.findAll(
                         lotId, fromDate, toDate, shiftType, status, employeeId, normalizedKeyword).stream())
                 .sorted(Comparator.comparing(Shift::getShiftDate).thenComparing(Shift::getStartTime))
-                .toList();
+                .toList());
+    }
+
+    private List<Shift> refreshDraftStaffTargets(List<Shift> shifts) {
+        Map<UUID, Integer> targetsByLot = new HashMap<>();
+        for (Shift shift : shifts) {
+            if (shift.getStatus() != ShiftStatus.DRAFT) {
+                continue;
+            }
+            try {
+                int target = targetsByLot.computeIfAbsent(shift.getParkingLotId(), this::requiredStaffCount);
+                shift.setTargetStaffCount(target);
+            } catch (ConflictException ignored) {
+                // Keep the stored target visible until the lot has a valid active-lane configuration.
+            }
+        }
+        return shifts;
     }
 
     @Override
@@ -757,7 +820,10 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                 parkingLot.getParkingLotId()
         );
         shift.setShiftDate(shiftDate);
-        shift.setShiftType(template.getShiftType());
+        shift.setName(template.getName());
+        // Shift records and the legacy weekly planner still use time-based categories.
+        ShiftType displayType = displayTypeForStart(template.getStartLocalTime());
+        shift.setShiftType(displayType);
 
         shift.setShiftCode(
                 parkingLot.getCode().substring(0, Math.min(12, parkingLot.getCode().length()))
@@ -766,7 +832,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                         DateTimeFormatter.BASIC_ISO_DATE
                 )
                         + "-"
-                        + template.getShiftType().name()
+                        + displayType.name()
                         + "-" + shift.getShiftId().toString().substring(0, 8).toUpperCase()
         );
 
@@ -792,6 +858,30 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         return shift;
     }
 
+    private int requiredStaffCount(UUID parkingLotId) {
+        int total = 0;
+        for (Zone zone : zonePortOut.findAll(parkingLotId, null, ZoneStatus.ACTIVE, null)) {
+            for (Gate gate : gatePortOut.findAll(zone.getZoneId(), GateStatus.ACTIVE, null)) {
+                int activeLanes = lanePortOut.findAll(gate.getGateId(), null, LaneStatus.ACTIVE, null).size();
+                total += (activeLanes + 1) / 2;
+            }
+        }
+        if (total == 0) {
+            throw new ConflictException("Parking lot has no active lanes to staff");
+        }
+        if (total > 100) {
+            throw new ConflictException("Required staff count exceeds the supported limit of 100");
+        }
+        return total;
+    }
+
+    private ShiftType displayTypeForStart(LocalTime start) {
+        if (start.isBefore(LocalTime.of(4, 0)) || !start.isBefore(LocalTime.of(18, 0))) {
+            return ShiftType.NIGHT;
+        }
+        return start.isBefore(LocalTime.NOON) ? ShiftType.MORNING : ShiftType.AFTERNOON;
+    }
+
     private List<ShiftTemplate> getValidTemplates(
             UUID parkingLotId
     ) {
@@ -807,11 +897,11 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         }
 
         if (templates.stream()
-                .map(ShiftTemplate::getShiftType)
+                .map(template -> displayTypeForStart(template.getStartLocalTime()))
                 .distinct()
                 .count() != 3) {
             throw new ConflictException(
-                    "Templates must have distinct shift types"
+                    "Legacy weekly generation needs templates in three distinct time periods"
             );
         }
 

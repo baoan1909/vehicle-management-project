@@ -35,7 +35,6 @@ public class ShiftTemplatePolicy {
         requireShiftTemplate(shiftTemplate);
 
         requireField(shiftTemplate.getParkingLotId(), "parkingLotId");
-        requireField(shiftTemplate.getShiftType(), "shiftType");
         requireField(shiftTemplate.getStartLocalTime(), "startLocalTime");
         requireField(shiftTemplate.getEndLocalTime(), "endLocalTime");
         requireField(shiftTemplate.getStatus(), "status");

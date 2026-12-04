@@ -12,7 +12,6 @@ import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTem
 import com.ban.vehicle_management.domain.operations.shifttemplate.policy.ShiftTemplatePolicy;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
@@ -120,7 +119,7 @@ class ShiftTemplateUseCaseImplTest {
     }
 
     @Test
-    void shouldAllowMultipleActiveTemplatesWithSameShiftType() {
+    void shouldAllowMultipleActiveTemplatesWithOverlappingHours() {
         UUID parkingLotId = UUID.randomUUID();
         ShiftTemplate request = morningTemplate(parkingLotId);
 
@@ -140,7 +139,6 @@ class ShiftTemplateUseCaseImplTest {
 
         ShiftTemplate overlapping = template(
                 parkingLotId,
-                ShiftType.AFTERNOON,
                 LocalTime.of(13, 0),
                 LocalTime.of(21, 0)
         );
@@ -192,14 +190,12 @@ class ShiftTemplateUseCaseImplTest {
 
         when(shiftTemplatePortOut.findAll(
                 parkingLotId,
-                ShiftType.MORNING,
                 ShiftTemplateStatus.ACTIVE,
                 "Ca sang"
         )).thenReturn(List.of(new ShiftTemplate()));
 
         List<ShiftTemplate> result = useCase.getShiftTemplates(
                 parkingLotId,
-                ShiftType.MORNING,
                 ShiftTemplateStatus.ACTIVE,
                 "  Ca sang  "
         );
@@ -233,7 +229,6 @@ class ShiftTemplateUseCaseImplTest {
 
         assertEquals("Ca sang moi", result.getName());
         assertEquals(parkingLotId, result.getParkingLotId());
-        assertEquals(ShiftType.MORNING, result.getShiftType());
         verify(currentAccountPortIn)
                 .requirePermission("SHIFT_UPDATE_ALL");
     }
@@ -298,7 +293,6 @@ class ShiftTemplateUseCaseImplTest {
     private ShiftTemplate morningTemplate(UUID parkingLotId) {
         return template(
                 parkingLotId,
-                ShiftType.MORNING,
                 LocalTime.of(6, 0),
                 LocalTime.of(14, 0)
         );
@@ -306,13 +300,11 @@ class ShiftTemplateUseCaseImplTest {
 
     private ShiftTemplate template(
             UUID parkingLotId,
-            ShiftType shiftType,
             LocalTime start,
             LocalTime end
     ) {
         ShiftTemplate template = new ShiftTemplate();
         template.setParkingLotId(parkingLotId);
-        template.setShiftType(shiftType);
         template.setName("Ca truc");
         template.setStartLocalTime(start);
         template.setEndLocalTime(end);

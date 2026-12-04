@@ -42,7 +42,6 @@ type TemplateFormState = {
   endLocalTime: string;
   name: string;
   parkingLotId: string;
-  shiftType: ShiftTypeApi;
   startLocalTime: string;
 };
 
@@ -126,7 +125,6 @@ function toTemplateForm(template: ShiftTemplateApiResponse | null, selectedLot: 
     endLocalTime: template?.endLocalTime?.slice(0, 5) ?? "14:00",
     name: template?.name ?? "",
     parkingLotId: template?.parkingLotId ?? (selectedLot === "all" ? "" : selectedLot),
-    shiftType: template?.shiftType ?? "MORNING",
     startLocalTime: template?.startLocalTime?.slice(0, 5) ?? "06:00",
   };
 }
@@ -249,7 +247,6 @@ export function ShiftConfigurationPanel({
           endLocalTime: templateForm.endLocalTime,
           name: templateForm.name.trim(),
           parkingLotId: templateForm.parkingLotId,
-          shiftType: templateForm.shiftType,
           startLocalTime: templateForm.startLocalTime,
         });
         toast.success("Đã tạo mẫu ca.");
@@ -373,15 +370,6 @@ export function ShiftConfigurationPanel({
                 onChange={(value) => setTemplateForm((current) => ({ ...current, parkingLotId: value }))}
               />
             </Field>
-            <Field label="Loại ca">
-              <SelectMenu
-                ariaLabel="Loại ca mẫu ca"
-                disabled={Boolean(editingTemplateId)}
-                options={shiftTypeOptions}
-                value={templateForm.shiftType}
-                onChange={(value) => setTemplateForm((current) => ({ ...current, shiftType: value as ShiftTypeApi }))}
-              />
-            </Field>
             <Field label="Tên mẫu ca">
               <TextInput value={templateForm.name} onChange={(event) => setTemplateForm((current) => ({ ...current, name: event.target.value }))} />
             </Field>
@@ -406,7 +394,6 @@ export function ShiftConfigurationPanel({
               <thead>
                 <tr>
                   <th>Bãi xe</th>
-                  <th>Loại ca</th>
                   <th>Tên mẫu</th>
                   <th>Khung giờ</th>
                   <th>Trạng thái</th>
@@ -421,7 +408,6 @@ export function ShiftConfigurationPanel({
                     setTemplateForm(toTemplateForm(template, selectedLot));
                   }}>
                     <td className="tw-font-bold tw-text-vm-slate-900">{getLotName(parkingLots, template.parkingLotId)}</td>
-                    <td>{shiftTypeLabels[template.shiftType]}</td>
                     <td>{template.name}</td>
                     <td>{template.startLocalTime?.slice(0, 5)} - {template.endLocalTime?.slice(0, 5)}</td>
                     <td><Badge tone={template.status === "ACTIVE" ? "success" : "neutral"}>{template.status === "ACTIVE" ? "Đang hoạt động" : "Ngưng"}</Badge></td>

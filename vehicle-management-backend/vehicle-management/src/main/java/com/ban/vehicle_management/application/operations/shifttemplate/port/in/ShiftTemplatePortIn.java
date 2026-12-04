@@ -2,7 +2,6 @@ package com.ban.vehicle_management.application.operations.shifttemplate.port.in;
 
 import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,7 +13,6 @@ public interface ShiftTemplatePortIn {
 
     List<ShiftTemplate> getShiftTemplates(
             UUID parkingLotId,
-            ShiftType shiftType,
             ShiftTemplateStatus status,
             String keyword
     );

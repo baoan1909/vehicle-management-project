@@ -55,6 +55,9 @@ public class ShiftEntity extends AuditableEntity {
     @Column(name = "shift_code", nullable = false, unique = true)
     private String shiftCode;
 
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
     @Column(name = "shift_date", nullable = false)
     private LocalDate shiftDate;
 

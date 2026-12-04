@@ -151,6 +151,9 @@ public class ShiftPolicy {
                 )
         );
 
+        shift.setName(TextValidationUtils.normalizeRequiredText(
+                shift.getName(), "name", 100));
+
         shift.setNote(
                 TextValidationUtils.normalizeNullableText(
                         shift.getNote(),

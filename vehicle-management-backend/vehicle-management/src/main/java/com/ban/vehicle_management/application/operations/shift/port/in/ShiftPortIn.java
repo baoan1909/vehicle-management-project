@@ -10,9 +10,9 @@ import java.util.UUID;
 
 public interface ShiftPortIn {
 
-    Shift createShift(UUID parkingLotId, ShiftType shiftType,
+    Shift createShift(UUID parkingLotId, String name,
                       java.time.Instant startTime, java.time.Instant endTime,
-                      Integer targetStaffCount, String note);
+                      String note);
 
     Shift approveShift(UUID shiftId, boolean acknowledgeStaffShortage);
 

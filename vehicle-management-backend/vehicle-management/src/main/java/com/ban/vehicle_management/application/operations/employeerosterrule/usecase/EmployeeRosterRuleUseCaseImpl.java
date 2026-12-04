@@ -228,8 +228,7 @@ public class EmployeeRosterRuleUseCaseImpl
 
         if (rule.getAssignmentMode() == AssignmentMode.FIXED) {
             ensureActiveShiftTemplate(
-                    rule.getParkingLotId(),
-                    rule.getPreferredShiftType()
+                    rule.getParkingLotId()
             );
 
             ensureGateValidForParkingLot(
@@ -279,18 +278,11 @@ public class EmployeeRosterRuleUseCaseImpl
     }
 
     private void ensureActiveShiftTemplate(
-            UUID parkingLotId,
-            ShiftType shiftType
+            UUID parkingLotId
     ) {
-        boolean exists = shiftTemplatePortOut
-                .existsActiveByParkingLotIdAndShiftType(
-                        parkingLotId,
-                        shiftType
-                );
-
-        if (!exists) {
+        if (shiftTemplatePortOut.findActiveByParkingLotId(parkingLotId).isEmpty()) {
             throw new ConflictException(
-                    "Active shift template not found for shift type"
+                    "Active shift template not found"
             );
         }
     }

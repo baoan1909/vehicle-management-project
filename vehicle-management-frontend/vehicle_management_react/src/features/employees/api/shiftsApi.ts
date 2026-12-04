@@ -38,6 +38,7 @@ export type ShiftApiResponse = {
   createdAt?: string | null;
   createdBy?: string | null;
   endTime?: string | null;
+  name?: string | null;
   note?: string | null;
   openedAt?: string | null;
   openedBy?: string | null;
@@ -48,7 +49,7 @@ export type ShiftApiResponse = {
   shiftId: string;
   shiftTemplateId?: string | null;
   shiftType: ShiftTypeApi;
-  targetStaffCount?: number;
+  targetStaffCount: number;
   startTime?: string | null;
   status: ShiftStatusApi;
   updatedAt?: string | null;
@@ -81,7 +82,6 @@ export type ShiftAssignmentApiResponse = {
 export type ShiftTemplateFilter = {
   keyword?: string;
   parkingLotId?: string;
-  shiftType?: ShiftTypeApi;
   status?: ShiftTemplateStatusApi;
 };
 
@@ -92,7 +92,6 @@ export type ShiftTemplateApiResponse = {
   name: string;
   parkingLotId: string;
   shiftTemplateId: string;
-  shiftType: ShiftTypeApi;
   startLocalTime: string;
   status: ShiftTemplateStatusApi;
   updatedAt?: string | null;
@@ -103,7 +102,6 @@ export type UpsertShiftTemplateRequest = {
   endLocalTime: string;
   name: string;
   parkingLotId?: string;
-  shiftType?: ShiftTypeApi;
   startLocalTime: string;
 };
 
@@ -264,10 +262,9 @@ export function openShift(shiftId: string, openingCash: number, note?: string) {
 
 export function createShiftDraft(payload: {
   parkingLotId: string;
-  shiftType: ShiftTypeApi;
+  name: string;
   startTime: string;
   endTime: string;
-  targetStaffCount: number;
   note?: string;
 }) {
   return apiClient<ApiResponse<ShiftApiResponse>>(apiEndpoints.operations.shifts, {
@@ -323,7 +320,7 @@ export function getShiftTemplates(filter: ShiftTemplateFilter = {}) {
   );
 }
 
-export function createShiftTemplate(payload: UpsertShiftTemplateRequest & { parkingLotId: string; shiftType: ShiftTypeApi }) {
+export function createShiftTemplate(payload: UpsertShiftTemplateRequest & { parkingLotId: string }) {
   return apiClient<ApiResponse<ShiftTemplateApiResponse>>(apiEndpoints.operations.shiftTemplates, {
     body: payload,
     method: "POST",
