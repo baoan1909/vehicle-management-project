@@ -1,0 +1,29 @@
+{
+  "method": "Reconstructed exact previous bytes by reversing only the recorded support clarification change; SHA256 checked against original frozen candidate03 plan. Current bytes match candidate04 plan.",
+  "snapshots": [
+    {
+      "sourcePath": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "version": "candidate03",
+      "snapshot": "AssistantOrchestrator.candidate03.java.txt",
+      "sha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e"
+    },
+    {
+      "sourcePath": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "version": "candidate04",
+      "snapshot": "AssistantOrchestrator.candidate04.java.txt",
+      "sha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0"
+    },
+    {
+      "sourcePath": "src/test/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestratorTest.java",
+      "version": "candidate03",
+      "snapshot": "AssistantOrchestratorTest.candidate03.java.txt",
+      "sha256": "63a884a17d26d37fe9001f482005d2dee07cf1d4628399509d76a886f3b2019a"
+    },
+    {
+      "sourcePath": "src/test/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestratorTest.java",
+      "version": "candidate04",
+      "snapshot": "AssistantOrchestratorTest.candidate04.java.txt",
+      "sha256": "cfcefbdfb1297044701f3d6620e3932cc53c50e330e2375b8dfdc1d056b40f67"
+    }
+  ]
+}

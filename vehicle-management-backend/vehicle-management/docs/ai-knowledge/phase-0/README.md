@@ -1,14 +1,14 @@
-> Đợt 7 — 30/11/2026: 32 nguồn DRAFT, 1.824 câu trong registry; main mới 240, holdout 40 và 4 generation probe giữ riêng. [Báo cáo đợt 7](authoring/evaluation/batch-07-report.md), [runbook](authoring/evaluation/batch-07-runbook.md). Chưa nghiệm thu; các mốc bên dưới là lịch sử.
+> Đợt 7 — 30/11/2026: 32 nguồn DRAFT, 1.824 câu trong registry; main mới 240, holdout 40 và 4 generation probe giữ riêng. [Báo cáo đợt 7](authoring/evaluation/EVALUATION.vi.md#batch-07-report), [runbook](authoring/evaluation/EVALUATION.vi.md#batch-07-runbook). Chưa nghiệm thu; các mốc bên dưới là lịch sử.
 
-> Đợt 6 — 29/11/2026: 26 nguồn DRAFT, 1.584 câu trong registry; 240 câu mới, 40 holdout và 4 probe mới giữ riêng. Xem [báo cáo đợt 6](authoring/evaluation/batch-06-report.md). Những mốc đợt trước bên dưới là lịch sử.
+> Đợt 6 — 29/11/2026: 26 nguồn DRAFT, 1.584 câu trong registry; 240 câu mới, 40 holdout và 4 probe mới giữ riêng. Xem [báo cáo đợt 6](authoring/evaluation/EVALUATION.vi.md#batch-06-report). Những mốc đợt trước bên dưới là lịch sử.
 
-> Đợt 5 — 27/11/2026: 21 tài liệu DRAFT, registry 1.344 câu (1.104 cũ + 240 mới); holdout 40, bổ sung cũ 24 và 4 probe giữ riêng. Xem [báo cáo đợt 5](authoring/evaluation/batch-05-report.md). Các mốc đợt 4 bên dưới là lịch sử.
+> Đợt 5 — 27/11/2026: 21 tài liệu DRAFT, registry 1.344 câu (1.104 cũ + 240 mới); holdout 40, bổ sung cũ 24 và 4 probe giữ riêng. Xem [báo cáo đợt 5](authoring/evaluation/EVALUATION.vi.md#batch-05-report). Các mốc đợt 4 bên dưới là lịch sử.
 
 # Bộ tri thức chatbot CoParking — Phase 0
 
-Thư mục này chứa bộ tài liệu soạn thảo và bản xuất để quản trị viên upload vào RAG qua luồng `/admin/ai-knowledge`. Đợt 1 xác minh ngày 19/11/2026; xem [báo cáo](authoring/evaluation/batch-01-report.md).
+Thư mục này chứa bộ tài liệu soạn thảo và bản xuất để quản trị viên upload vào RAG qua luồng `/admin/ai-knowledge`. Đợt 1 xác minh ngày 19/11/2026; xem [báo cáo](authoring/evaluation/EVALUATION.vi.md#batch-01-report).
 
-> Đợt 4 ngày 23/11/2026: 16 tài liệu và 1.104 câu tích lũy. Bốn nguồn mới/làm mới vẫn DRAFT; xem [báo cáo đợt 4](authoring/evaluation/batch-04-report.md).
+> Đợt 4 ngày 23/11/2026: 16 tài liệu và 1.104 câu tích lũy. Bốn nguồn mới/làm mới vẫn DRAFT; xem [báo cáo đợt 4](authoring/evaluation/EVALUATION.vi.md#batch-04-report).
 
 ## Cấu trúc
 
@@ -62,7 +62,7 @@ Upload các file này vào source RAG có access scope `CUSTOMER`.
 
 Không seed nội dung tài liệu trực tiếp bằng Flyway và không đặt secret, token hoặc dữ liệu cá nhân thật trong các file này.
 
-Đợt 3 ngày 20/11/2026 có bốn tài liệu về giá, thanh toán, ưu đãi và đặt chỗ; tổng dataset tích lũy 840 câu. Xem [báo cáo và giới hạn kiểm chứng](authoring/evaluation/batch-03-report.md).
+Đợt 3 ngày 20/11/2026 có bốn tài liệu về giá, thanh toán, ưu đãi và đặt chỗ; tổng dataset tích lũy 840 câu. Xem [báo cáo và giới hạn kiểm chứng](authoring/evaluation/EVALUATION.vi.md#batch-03-report).
 
 ### Trạng thái rà soát ngày 24/11/2026
-Mốc lịch sử trước đợt 5: corpus có 16 nguồn DRAFT, 1.104 câu trong registry (baseline120 và bốn đợt). Đợt4 có264 câu/44 tình huống; chưa có holdout mù. Kết quả có tính nghiệm thu phải lấy từ [báo cáo đợt 4](authoring/evaluation/batch-04-report.md), không suy từ số test hoặc nhãn APPROVED của tài liệu quản trị cũ. Chưa nạp/publish corpus vào DB dev.
+Mốc lịch sử trước đợt 5: corpus có 16 nguồn DRAFT, 1.104 câu trong registry (baseline120 và bốn đợt). Đợt4 có264 câu/44 tình huống; chưa có holdout mù. Kết quả có tính nghiệm thu phải lấy từ [báo cáo đợt 4](authoring/evaluation/EVALUATION.vi.md#batch-04-report), không suy từ số test hoặc nhãn APPROVED của tài liệu quản trị cũ. Chưa nạp/publish corpus vào DB dev.

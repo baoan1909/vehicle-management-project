@@ -1,7 +1,7 @@
 <!--
 title: Thẻ gửi xe và cách xử lý mất thẻ
 slug: cards-and-lost-card
-documentVersion: 2.3.0
+documentVersion: 2.3.1
 status: DRAFT
 language: vi
 accessScope: CUSTOMER
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Giao diện, nghiệp vụ, phân quyền và migration đã đối chiếu trong bằng chứng đợt 2
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-24
+lastVerifiedAt: 2026-12-05
 -->
 
 # Thẻ gửi xe và cách xử lý mất thẻ
@@ -56,7 +56,7 @@ Với quy trình báo mất, hệ thống đánh dấu thẻ cũ bị mất. Khi
 
 ## Câu hỏi khách hàng thường gặp
 - Điều kiện tạo phiếu báo mất thẻ là gì? Nhân viên cần đúng quyền và phạm vi bãi, xác định đúng thẻ hoặc lượt gửi, kiểm tra thông tin xác minh và chưa có phiếu đang mở cho cùng thẻ hoặc lượt gửi. Không tạo nhiều phiếu khi chưa biết kết quả. Phiếu hỗ trợ chỉ báo lỗi phần mềm, không thay thế phiếu báo mất thẻ. Thanh toán ghi nhận và thẻ thay thế khả dụng, cùng bãi, đúng loại được kiểm tra ở bước hoàn tất khi áp dụng.
-- Mất thẻ phải làm gì? Báo nhân viên bãi xe, cho biết xe còn trong bãi hay đã ra ngoài, rồi thực hiện xác minh theo hướng dẫn.
+- Mất thẻ phải làm gì? Báo nhân viên bãi xe, cho biết xe còn trong bãi hay đã ra ngoài, rồi thực hiện xác minh theo hướng dẫn tại bãi. Không gửi giấy tờ định danh đầy đủ, ảnh giấy tờ, mã thẻ hoặc mã QR vào chat.
 - Có báo mất qua chat được không? Chat có thể hướng dẫn; nhân viên có quyền mới lập hồ sơ báo mất chính thức.
 - Tạo phiếu hỗ trợ có thay phiếu báo mất không? Không. Phiếu hỗ trợ chỉ dùng để báo lỗi chức năng; việc báo mất xử lý tại nghiệp vụ mất thẻ.
 - Phí mất thẻ bao nhiêu? Xem hóa đơn và cấu hình áp dụng; chưa có dữ liệu thì không đưa số tiền.

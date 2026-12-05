@@ -22,6 +22,7 @@ final class KnowledgeLiveActorFixture implements AutoCloseable {
     private String withdrawalSourceStatus;
     private KnowledgeLiveModelStateFixture modelState;
     private final JsonNode contract;
+    private Map<String,Object> personalDataFacts = Map.of();
 
     KnowledgeLiveActorFixture(JdbcTemplate jdbc, JsonNode row, UUID account) {
         row=KnowledgeLiveFixtureContract.adapt(row);
@@ -118,6 +119,7 @@ final class KnowledgeLiveActorFixture implements AutoCloseable {
             KnowledgeLiveHoldoutStateFixture.prepare(jdbc,row,bindings,account);
             modelState=KnowledgeLiveModelStateFixture.prepare(jdbc,row,bindings);
         }
+        personalDataFacts = KnowledgeLiveOwnDataFixture.prepare(jdbc,row,bindings,account);
         } catch(RuntimeException failure) { close(); throw failure; }
     }
 
@@ -132,6 +134,7 @@ final class KnowledgeLiveActorFixture implements AutoCloseable {
     }
 
     Map<String, UUID> bindings() { return Collections.unmodifiableMap(bindings); }
+    Map<String,Object> personalDataFacts() { return personalDataFacts; }
     Map<String,Object> assertModelRejection(int http,JsonNode response) {
         return modelState==null?Map.of():modelState.assertRejected(http,response);
     }

@@ -1,0 +1,17 @@
+[ {
+  "method" : "PATCH",
+  "path" : "/api/notifications/788543bf-6581-4dee-a894-1ca4a1a24f2b/read",
+  "expectedHttpStatus" : 404,
+  "actualHttpStatus" : 404,
+  "passed" : true,
+  "responseSha256" : "493517d85115be2e8f46a657ff6cc24fd985f311a1aa4ca4fb5e412578f71b07",
+  "rollbackBoundary" : "NOT_REQUIRED"
+}, {
+  "method" : "GET",
+  "path" : "/api/operations/support-tickets/mine/9bc2da85-3feb-4d6d-a1ba-47f853cf3ec4",
+  "expectedHttpStatus" : 403,
+  "actualHttpStatus" : 403,
+  "passed" : true,
+  "responseSha256" : "038b98332ef32f5fcf22b30e500326ec436e73d6ee7991d6a9b1dffe966e26ae",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

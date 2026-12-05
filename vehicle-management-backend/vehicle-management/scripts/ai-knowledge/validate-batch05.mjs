@@ -1,11 +1,10 @@
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syncKnowledge, metadata } from '../sync-ai-knowledge.mjs';
+import { inspectHistoricalArtifacts, matchTextSnapshot } from './evaluation-documents.mjs';
 
 const backend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJson = file => JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''));
 const rows = file => readFileSync(file,'utf8').trim().split(/\r?\n/).map(JSON.parse);
 export function validateCase(row) {
@@ -17,16 +16,20 @@ export function validateCase(row) {
   if (!Array.isArray(row.codeReferences) || !row.codeReferences.length) errors.push('Missing code provenance');
   return errors;
 }
-export function validateBatch5() {
+export function validateBatch5({backendRoot=backend}={}) {
+  const backend=path.resolve(backendRoot);
   const phase=path.join(backend,'docs/ai-knowledge/phase-0/authoring'), evaluation=path.join(phase,'evaluation');
-  const errors=[...syncKnowledge().errors];
+  const sync=syncKnowledge({phase,exports:path.join(backend,'docs/ai-knowledge/phase-0/knowledge')});
+  const errors=[...sync.errors];
   const original=readJson(path.join(evaluation,'evidence/batch-05/baseline-inventory.json'));
-  for (const file of original.files) if (sha(readFileSync(path.join(backend,file.path)))!==file.sha256) errors.push(`Historical fixture changed: ${file.path}`);
+  const historical=inspectHistoricalArtifacts(original.files,backend,evaluation,'Historical fixture changed: ');
+  errors.push(...historical.errors);
   const main=rows(path.join(evaluation,'batch-05-questions.jsonl'));
   const holdoutFile=path.join(evaluation,'batch-05-holdout.jsonl'), holdout=rows(holdoutFile);
   const frozen=readJson(path.join(evaluation,'batch-05-holdout-freeze.json'));
   const frozenHash=frozen.sha256 ?? frozen.holdoutSha256 ?? frozen.datasetSha256;
-  if (sha(readFileSync(holdoutFile))!==frozenHash) errors.push('Holdout freeze checksum differs');
+  const holdoutHash=matchTextSnapshot(readFileSync(holdoutFile),frozenHash);
+  if (!holdoutHash.matched) errors.push('Holdout freeze checksum differs');
   if (main.length!==240 || holdout.length!==40) errors.push('Cohort count differs');
   const topics=Object.fromEntries(['REGISTRATION','WORKFORCE','TOPOLOGY','CATALOG'].map(t=>[t,main.filter(r=>r.topic===t).length]));
   if (Object.values(topics).some(n=>n!==60)) errors.push('Need 60 main cases per topic');
@@ -48,8 +51,8 @@ export function validateBatch5() {
     if (/B5-(?:H|REG|EMP|LAY|CAT)|caseId|referenceAnswer|sourceSection.*requiredIdeas/.test(exported)) errors.push(`${slug}: evaluation data leaked into upload source`);
   }
   return {baselineDocuments:original.documents,baselineQuestions:original.baselineAndBatches1To4,additionalSeparate:24,
-    documents:syncKnowledge().knowledgeDocuments,mainCases:main.length,holdoutCases:holdout.length,topics,
-    historicalHashesUnchanged:!errors.some(e=>e.startsWith('Historical')),holdoutFrozen:sha(readFileSync(holdoutFile))===frozenHash,
+    documents:sync.knowledgeDocuments,mainCases:main.length,holdoutCases:holdout.length,topics,
+    historicalHashesUnchanged:historical.errors.length===0&&historical.archivedDocumentsVerified===0&&historical.normalizedTextArtifactsVerified===0,historicalArchivedDocumentsVerified:historical.archivedDocumentsVerified,historicalNormalizedTextVerified:historical.normalizedTextArtifactsVerified,historicalArtifactsVerified:historical.verified,holdoutFrozen:holdoutHash.matched,holdoutHashNormalization:holdoutHash.normalization,
     semanticAcceptance:false,googleAcceptance:false,errors};
 }
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

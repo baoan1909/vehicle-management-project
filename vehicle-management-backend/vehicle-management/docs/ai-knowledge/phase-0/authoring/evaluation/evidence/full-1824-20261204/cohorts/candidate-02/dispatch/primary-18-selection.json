@@ -1,0 +1,12 @@
+{
+  "cohortId": "full-1824-20261204-candidate-02",
+  "planSha256": "04763a1816f24f27f8fdbd75d29fae4f0f336b107bdd407d435020892ae5864e",
+  "segment": "primary-18",
+  "selectedCaseCount": 1314,
+  "selectionSha256": "1ce3f0a6f68401c7f5e8df59450f602aa72cba1a650387ed2fc1324692067a4d",
+  "order": "Original frozen case order, never-attempted first",
+  "deferredErrorsArePass": false,
+  "runtimeCodeDocsOracleModelPolicyChanged": false,
+  "reason": "Avoid head-of-line INVALID_GROUNDED_RESPONSE/TOOL_CALL_REQUIRED retries while preserving recorded errors and pending recovery",
+  "createdAtUtc": "2026-12-04T18:37:46.9861365Z"
+}

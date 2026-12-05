@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { writeEvaluationDocument } from './evaluation-documents.mjs';
 
 const backend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const authoring = path.join(backend, 'docs/ai-knowledge/phase-0/authoring');
@@ -169,5 +170,5 @@ config.batches=config.batches.filter(x=>x.batch!==5);
 config.batches.push({batch:5,documentSlugs:Object.keys(sources),dataset:'batch-05-questions.jsonl',scenarios:'batch-05-scenarios.json',scenarioCount:40,variantsPerScenario:6,holdout:'batch-05-holdout.jsonl',holdoutExpectedCount:40});
 writeFileSync(batchFile,JSON.stringify(config,null,2)+'\n');
 const trace = `# Đối chiếu đợt 5 — 2026-11-27\n\n40 scenario × 6 cách hỏi = 240 câu; 60 câu mỗi chủ đề. Đăng ký/tổ chức tách hai nguồn PUBLIC và EMPLOYEE, tổng kho 21 tài liệu.\n\n| Scenario | Chủ đề / nguồn | Ý bắt buộc | Code đối chiếu |\n|---|---|---|---|\n${items.map(x=>`| B5-${x.key} | ${x.slug} | ${x.ideas.join('; ')} | ${x.refs.map(y=>'`'+y.path+'` — '+y.symbol).join('; ')} |`).join('\n')}\n\nNguồn code cụ thể và tên UI nằm trong từng tài liệu authoring; bản upload-safe bỏ phần nội bộ authoring-only. Đáp án chuẩn không được dùng làm bộ định tuyến runtime. Holdout do agent khác biên soạn độc lập và đóng băng riêng; đây chưa phải review của người trong team.\n`;
-writeFileSync(path.join(evaluation,'batch-05-traceability.md'),trace);
+writeEvaluationDocument(path.join(evaluation,'batch-05-traceability.md'),trace);
 console.log(JSON.stringify({documents:Object.keys(sources).length,scenarios:items.length,cases:cases.length,byTopic:Object.fromEntries(['REGISTRATION','WORKFORCE','TOPOLOGY','CATALOG'].map(t=>[t,cases.filter(x=>x.topic===t).length])),databaseTouched:false}));

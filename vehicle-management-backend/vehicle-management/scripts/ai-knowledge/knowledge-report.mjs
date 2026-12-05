@@ -1,11 +1,12 @@
 /** Evidence-only report for registry batches. Execution is never a semantic grade. */
+import { rewriteEvaluationLinks } from './evaluation-documents.mjs';
 export function renderKnowledgeReport({tag,batch,validation,totals,runs,legacy}) {
     const table=Object.entries(totals).map(([name,value])=>`| ${name} | ${value.planned} | ${value.observed} | ${value.completedUngraded} | ${value.graded} / ${value.pass} |`).join('\n');
-  return `# Báo cáo ${tag}
+  return rewriteEvaluationLinks(`# Báo cáo ${tag}
 
 ## 1. Tài liệu và dữ liệu
 
-${validation.documents} tài liệu mới DRAFT; toàn kho ${validation.totalDocuments}. Main ${validation.mainCases}, holdout ${validation.holdoutCases}; ${validation.historicalArtifactsUnchanged} artifact lịch sử giữ nguyên checksum. Tập nền và các đợt trước có ${legacy} câu, không được thừa hưởng kết quả của cohort khác.
+${validation.documents} tài liệu mới DRAFT; toàn kho ${validation.totalDocuments}. Main ${validation.mainCases}, holdout ${validation.holdoutCases}; ${validation.historicalArtifactsUnchanged} artifact lịch sử giữ nguyên tại đường dẫn cũ, ${validation.historicalArchivedDocumentsVerified??0} bản gốc Markdown đã xác minh trong kho lịch sử, ${validation.historicalNormalizedTextVerified??0} artifact khớp hash sau chuyển đổi LF/CRLF. Tập nền và các đợt trước có ${legacy} câu, không được thừa hưởng kết quả của cohort khác.
 
 | Tập | Dự kiến | Có transcript | Hoàn thành chưa chấm | Đã chấm / PASS |
 |---|---:|---:|---:|---:|
@@ -42,5 +43,5 @@ Batch ${batch} không thay gold hoặc bằng chứng lịch sử. [Phân tích 
 ## 6. Tiếp tục, giới hạn và artifact
 
 [Runbook](${tag}-runbook.md), [traceability](${tag}-traceability.md), [validation](evidence/${tag}/offline-validation.json), [cohort summary](evidence/${tag}/cohort-summary.json), [ca chưa hoàn tất](evidence/${tag}/pending-case-ids.txt). Raw/private/cache nằm ở target được ignore; manifest có checksum và đường dẫn để tiếp tục. Chỉ dọn file một lần theo inventory, giữ lỗi/checkpoint và công cụ dùng lại. Không commit, push hoặc publish DB dùng chung.
-`;
+`);
 }

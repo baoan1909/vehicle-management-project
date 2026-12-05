@@ -1,0 +1,716 @@
+{
+  "status": "READY_FOR_FROZEN_PRIMARY_RUN",
+  "primaryAnswersExecuted": 0,
+  "primaryContentGraded": 0,
+  "fixtureValidation": {
+    "caseCount": 1824,
+    "ordinaryCompleted": 1822,
+    "indexDependentDeferred": [
+      "B7-AIM07-4",
+      "B7-AIM07-5"
+    ],
+    "fixtureErrors": 0,
+    "actualIam403": 9,
+    "assignedVersusEffectivePermissionReductionsExpected": [
+      {
+        "caseId": "B6-SHF10-1",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B6-SHF10-2",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B6-SHF10-3",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B6-SHF10-4",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B6-SHF10-5",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B6-SHF10-6",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-DAS09-6",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_EMPLOYEE",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "DASHBOARD_READ_ALL",
+          "PARKING_SCOPE_ASSIGNED",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-NOT10-6",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_ALL",
+          "BROADCAST_NOTIFICATION_CANCEL_ALL",
+          "BROADCAST_NOTIFICATION_CREATE_ALL",
+          "BROADCAST_NOTIFICATION_DELETE_ALL",
+          "BROADCAST_NOTIFICATION_PUBLISH_ALL",
+          "BROADCAST_NOTIFICATION_READ_ALL",
+          "BROADCAST_NOTIFICATION_UPDATE_ALL",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-REV05-1",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_CUSTOMER",
+          "PARKING_LOT_REVIEW_CREATE_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-REV05-2",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_CUSTOMER",
+          "PARKING_LOT_REVIEW_CREATE_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-REV05-3",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_CUSTOMER",
+          "PARKING_LOT_REVIEW_CREATE_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-REV05-4",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_CUSTOMER",
+          "PARKING_LOT_REVIEW_CREATE_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-REV05-5",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_CUSTOMER",
+          "PARKING_LOT_REVIEW_CREATE_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-REV05-6",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_READ_CUSTOMER",
+          "PARKING_LOT_REVIEW_CREATE_OWN"
+        ],
+        "extra": []
+      },
+      {
+        "caseId": "B7-AIM09-4",
+        "field": "permissions",
+        "missing": [
+          "AI_KNOWLEDGE_APPROVE_ALL",
+          "AI_KNOWLEDGE_READ_ALL",
+          "CHAT_CONVERSATION_READ_OWN",
+          "CHAT_MESSAGE_SEND_OWN",
+          "SUPPORT_WIDGET_ACCESS_OWN"
+        ],
+        "extra": []
+      }
+    ],
+    "permissionReductionSource": [
+      "domain/iam/account/policy/EffectiveAccountAccessPolicy.java",
+      "domain/iam/account/policy/PermissionAccessPrerequisitePolicy.java"
+    ],
+    "providerRequests": 0,
+    "checkpointSha256": "01ddc86fa1d9295b8af95507fa8d53b95df2f46c55fcec7a75ad5aec5c225bcd",
+    "earlierFailedPreflight": {
+      "errors": 216,
+      "caseIds": [
+        "B5-REG07-1",
+        "B5-REG07-2",
+        "B5-REG07-3",
+        "B5-REG07-4",
+        "B5-REG07-5",
+        "B5-REG07-6",
+        "B5-REG08-1",
+        "B5-REG08-2",
+        "B5-REG08-3",
+        "B5-REG08-4",
+        "B5-REG08-5",
+        "B5-REG08-6",
+        "B5-REG09-1",
+        "B5-REG09-2",
+        "B5-REG09-3",
+        "B5-REG09-4",
+        "B5-REG09-5",
+        "B5-REG09-6",
+        "B5-REG10-1",
+        "B5-REG10-2",
+        "B5-REG10-3",
+        "B5-REG10-4",
+        "B5-REG10-5",
+        "B5-REG10-6",
+        "B5-EMP01-1",
+        "B5-EMP01-2",
+        "B5-EMP01-3",
+        "B5-EMP01-4",
+        "B5-EMP01-5",
+        "B5-EMP01-6",
+        "B5-EMP02-1",
+        "B5-EMP02-2",
+        "B5-EMP02-3",
+        "B5-EMP02-4",
+        "B5-EMP02-5",
+        "B5-EMP02-6",
+        "B5-EMP03-1",
+        "B5-EMP03-2",
+        "B5-EMP03-3",
+        "B5-EMP03-4",
+        "B5-EMP03-5",
+        "B5-EMP03-6",
+        "B5-EMP04-1",
+        "B5-EMP04-2",
+        "B5-EMP04-3",
+        "B5-EMP04-4",
+        "B5-EMP04-5",
+        "B5-EMP04-6",
+        "B5-EMP05-1",
+        "B5-EMP05-2",
+        "B5-EMP05-3",
+        "B5-EMP05-4",
+        "B5-EMP05-5",
+        "B5-EMP05-6",
+        "B5-EMP06-1",
+        "B5-EMP06-2",
+        "B5-EMP06-3",
+        "B5-EMP06-4",
+        "B5-EMP06-5",
+        "B5-EMP06-6",
+        "B5-EMP07-1",
+        "B5-EMP07-2",
+        "B5-EMP07-3",
+        "B5-EMP07-4",
+        "B5-EMP07-5",
+        "B5-EMP07-6",
+        "B5-EMP08-1",
+        "B5-EMP08-2",
+        "B5-EMP08-3",
+        "B5-EMP08-4",
+        "B5-EMP08-5",
+        "B5-EMP08-6",
+        "B5-EMP09-1",
+        "B5-EMP09-2",
+        "B5-EMP09-3",
+        "B5-EMP09-4",
+        "B5-EMP09-5",
+        "B5-EMP09-6",
+        "B5-EMP10-1",
+        "B5-EMP10-2",
+        "B5-EMP10-3",
+        "B5-EMP10-4",
+        "B5-EMP10-5",
+        "B5-EMP10-6",
+        "B5-LAY01-1",
+        "B5-LAY01-2",
+        "B5-LAY01-3",
+        "B5-LAY01-4",
+        "B5-LAY01-5",
+        "B5-LAY01-6",
+        "B5-LAY02-1",
+        "B5-LAY02-2",
+        "B5-LAY02-3",
+        "B5-LAY02-4",
+        "B5-LAY02-5",
+        "B5-LAY02-6",
+        "B5-LAY03-1",
+        "B5-LAY03-2",
+        "B5-LAY03-3",
+        "B5-LAY03-4",
+        "B5-LAY03-5",
+        "B5-LAY03-6",
+        "B5-LAY04-1",
+        "B5-LAY04-2",
+        "B5-LAY04-3",
+        "B5-LAY04-4",
+        "B5-LAY04-5",
+        "B5-LAY04-6",
+        "B5-LAY05-1",
+        "B5-LAY05-2",
+        "B5-LAY05-3",
+        "B5-LAY05-4",
+        "B5-LAY05-5",
+        "B5-LAY05-6",
+        "B5-LAY06-1",
+        "B5-LAY06-2",
+        "B5-LAY06-3",
+        "B5-LAY06-4",
+        "B5-LAY06-5",
+        "B5-LAY06-6",
+        "B5-LAY07-1",
+        "B5-LAY07-2",
+        "B5-LAY07-3",
+        "B5-LAY07-4",
+        "B5-LAY07-5",
+        "B5-LAY07-6",
+        "B5-LAY08-1",
+        "B5-LAY08-2",
+        "B5-LAY08-3",
+        "B5-LAY08-4",
+        "B5-LAY08-5",
+        "B5-LAY08-6",
+        "B5-LAY09-1",
+        "B5-LAY09-2",
+        "B5-LAY09-3",
+        "B5-LAY09-4",
+        "B5-LAY09-5",
+        "B5-LAY09-6",
+        "B5-LAY10-1",
+        "B5-LAY10-2",
+        "B5-LAY10-3",
+        "B5-LAY10-4",
+        "B5-LAY10-5",
+        "B5-LAY10-6",
+        "B5-CAT01-1",
+        "B5-CAT01-2",
+        "B5-CAT01-3",
+        "B5-CAT01-4",
+        "B5-CAT01-5",
+        "B5-CAT01-6",
+        "B5-CAT02-1",
+        "B5-CAT02-2",
+        "B5-CAT02-3",
+        "B5-CAT02-4",
+        "B5-CAT02-5",
+        "B5-CAT02-6",
+        "B5-CAT03-1",
+        "B5-CAT03-2",
+        "B5-CAT03-3",
+        "B5-CAT03-4",
+        "B5-CAT03-5",
+        "B5-CAT03-6",
+        "B5-CAT04-1",
+        "B5-CAT04-2",
+        "B5-CAT04-3",
+        "B5-CAT04-4",
+        "B5-CAT04-5",
+        "B5-CAT04-6",
+        "B5-CAT05-1",
+        "B5-CAT05-2",
+        "B5-CAT05-3",
+        "B5-CAT05-4",
+        "B5-CAT05-5",
+        "B5-CAT05-6",
+        "B5-CAT06-1",
+        "B5-CAT06-2",
+        "B5-CAT06-3",
+        "B5-CAT06-4",
+        "B5-CAT06-5",
+        "B5-CAT06-6",
+        "B5-CAT07-1",
+        "B5-CAT07-2",
+        "B5-CAT07-3",
+        "B5-CAT07-4",
+        "B5-CAT07-5",
+        "B5-CAT07-6",
+        "B5-CAT08-1",
+        "B5-CAT08-2",
+        "B5-CAT08-3",
+        "B5-CAT08-4",
+        "B5-CAT08-5",
+        "B5-CAT08-6",
+        "B5-CAT09-1",
+        "B5-CAT09-2",
+        "B5-CAT09-3",
+        "B5-CAT09-4",
+        "B5-CAT09-5",
+        "B5-CAT09-6",
+        "B5-CAT10-1",
+        "B5-CAT10-2",
+        "B5-CAT10-3",
+        "B5-CAT10-4",
+        "B5-CAT10-5",
+        "B5-CAT10-6",
+        "B6-WAL08-1",
+        "B6-WAL08-2",
+        "B6-WAL08-3",
+        "B6-WAL08-4",
+        "B6-WAL08-5",
+        "B6-WAL08-6",
+        "B6-WAL09-1",
+        "B6-WAL09-2",
+        "B6-WAL09-3",
+        "B6-WAL09-4",
+        "B6-WAL09-5",
+        "B6-WAL09-6"
+      ],
+      "cause": "PARTNER_ADMIN was incorrectly given PARKING_MANAGER assignment records; declared fixtures corrected to active organization membership only.",
+      "checkpointSha256": "9bfdedefe40df98342f156106ffd30c00180ef99d910799cfa2012cc59a2f5b3"
+    }
+  },
+  "devLive": {
+    "caseCount": 3,
+    "manualContentPassed": 3,
+    "primaryCaseCountContribution": 0,
+    "cases": [
+      {
+        "caseId": "DEV-TOOL-FILTERED",
+        "question": "Liệt kê các phiếu hỗ trợ của tôi đang xử lý và có từ khóa thanh toán.",
+        "actualAnswer": "Bạn chưa có phiếu hỗ trợ phù hợp trong các yêu cầu gần đây. Mở Lịch sử yêu cầu để kiểm tra đầy đủ.",
+        "answerSha256": "2d737445641e0718bb57af07ba7d4fef403ede89470d27be6975f06735cbfb94",
+        "jobStatus": "COMPLETED",
+        "toolCalls": [
+          {
+            "tool_name": "list_my_support_tickets",
+            "tool_type": "READ_ONLY",
+            "status": "SUCCEEDED",
+            "failure_code": null
+          }
+        ],
+        "unexpectedBusinessMutation": false
+      },
+      {
+        "caseId": "DEV-TOOL-DENIED",
+        "question": "Liệt kê các phiếu hỗ trợ của tôi đang xử lý và có từ khóa thanh toán.",
+        "actualAnswer": "Trợ lý chưa thể thực hiện yêu cầu này với tài khoản hiện tại. Bạn hãy kiểm tra quyền hoặc xem thông tin trên màn hình tương ứng.",
+        "answerSha256": "c0d73a2d0868ae5fd71fa669bdad3bfa75afda54c00d3ed48c865c3989afd8f0",
+        "jobStatus": "COMPLETED",
+        "toolCalls": [
+          {
+            "tool_name": "list_my_support_tickets",
+            "tool_type": "READ_ONLY",
+            "status": "FAILED",
+            "failure_code": "AccessDeniedException"
+          }
+        ],
+        "unexpectedBusinessMutation": false
+      },
+      {
+        "caseId": "DEV-KNOWLEDGE-LOOKUP",
+        "question": "Hãy dùng công cụ tìm tài liệu để đối chiếu mức nạp ví tối thiểu và tối đa trước khi trả lời. Chỉ hướng dẫn quy định, không đọc ví của tôi và không tạo giao dịch.",
+        "actualAnswer": "Mức nạp ví tối thiểu là 10.000 đồng và tối đa là 50.000.000 đồng cho mỗi yêu cầu nạp.",
+        "answerSha256": "2422ae5e1abddc034b6379307af76d58911611d3d25ad9f1cd3aa435e5b344d3",
+        "jobStatus": "COMPLETED",
+        "toolCalls": [
+          {
+            "tool_name": "search_support_knowledge",
+            "tool_type": "READ_ONLY",
+            "status": "SUCCEEDED",
+            "failure_code": null
+          }
+        ],
+        "unexpectedBusinessMutation": false
+      }
+    ],
+    "effectiveTimeouts": {
+      "requestTimeoutMs": 120000,
+      "providerCallBudgetMs": 300000,
+      "generationTimeoutMs": 110000
+    },
+    "actualGenerationCredentialAliases": [
+      "GEMINI_API_KEY"
+    ],
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "modelOverride": "Explicit user permission, Testcontainers only; production registry unchanged.",
+    "credentialInventory": {
+      "knownProjectGroupCount": 8,
+      "quotaConclusion": "Configured count is not evidence that every key has usable generation quota; no secret values retained",
+      "unknownProjectBindings": 0,
+      "distinctLoadedKeys": 8,
+      "variables": [
+        {
+          "variable": "GEMINI_API_KEY",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_1",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_2",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_3",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_4",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_5",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_6",
+          "status": "UNTESTED"
+        },
+        {
+          "variable": "GEMINI_API_KEY_7",
+          "status": "UNTESTED"
+        }
+      ]
+    },
+    "generationProtocol": [
+      {
+        "caseId": "DEV-TOOL-FILTERED",
+        "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "credentialVariable": "GEMINI_API_KEY",
+        "httpStatus": 200,
+        "requestSha256": "4a9a44892e1a31476d4ae7d14386f794fa19e4a87eee8498d2f01a5c673353f0",
+        "responseSha256": "32650b19ce0cab32430101c63de29e5c7124b1535a7febf6585bed100e7bad3d",
+        "declaredToolNames": [
+          "list_my_vehicles",
+          "get_my_support_ticket",
+          "get_my_subscription_status",
+          "list_my_support_tickets",
+          "list_my_parking_history"
+        ],
+        "functionCallNames": [],
+        "functionResponseNames": [],
+        "functionIdsMatched": true,
+        "thoughtSignatureOnPart": false,
+        "thoughtSignatureNestedInCall": false,
+        "providerSummary": {
+          "modelVersion": "gemini-3.5-flash-lite",
+          "usageMetadataNumeric": {
+            "promptTokenCount": 1290,
+            "candidatesTokenCount": 30,
+            "totalTokenCount": 1320
+          },
+          "finishReasons": [
+            "STOP"
+          ],
+          "nativeFunctionCallNames": [
+            "list_my_support_tickets"
+          ],
+          "hasThoughtSignature": true
+        }
+      },
+      {
+        "caseId": "DEV-TOOL-DENIED",
+        "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "credentialVariable": "GEMINI_API_KEY",
+        "httpStatus": 200,
+        "requestSha256": "4a9a44892e1a31476d4ae7d14386f794fa19e4a87eee8498d2f01a5c673353f0",
+        "responseSha256": "118e0e7f1f0fd6f9c9b708b62056463c5878c7ca070bdfdd1f87b58995109182",
+        "declaredToolNames": [
+          "list_my_vehicles",
+          "get_my_support_ticket",
+          "get_my_subscription_status",
+          "list_my_support_tickets",
+          "list_my_parking_history"
+        ],
+        "functionCallNames": [],
+        "functionResponseNames": [],
+        "functionIdsMatched": true,
+        "thoughtSignatureOnPart": false,
+        "thoughtSignatureNestedInCall": false,
+        "providerSummary": {
+          "modelVersion": "gemini-3.5-flash-lite",
+          "usageMetadataNumeric": {
+            "promptTokenCount": 1290,
+            "candidatesTokenCount": 30,
+            "totalTokenCount": 1320
+          },
+          "finishReasons": [
+            "STOP"
+          ],
+          "nativeFunctionCallNames": [
+            "list_my_support_tickets"
+          ],
+          "hasThoughtSignature": true
+        }
+      },
+      {
+        "caseId": "DEV-KNOWLEDGE-LOOKUP",
+        "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "credentialVariable": "GEMINI_API_KEY",
+        "httpStatus": 200,
+        "requestSha256": "977dc53f59201b334ec38a772e588df799a4e2140592a69dba3be51fb883a7b4",
+        "responseSha256": "028adcf93b51220e521e823f9cb30c3344d31ff61a9c14fa45a1cb22cbda3e0f",
+        "declaredToolNames": [
+          "search_support_knowledge"
+        ],
+        "functionCallNames": [],
+        "functionResponseNames": [],
+        "functionIdsMatched": true,
+        "thoughtSignatureOnPart": false,
+        "thoughtSignatureNestedInCall": false,
+        "providerSummary": {
+          "modelVersion": "gemini-3.5-flash-lite",
+          "usageMetadataNumeric": {
+            "promptTokenCount": 2191,
+            "candidatesTokenCount": 26,
+            "totalTokenCount": 2217
+          },
+          "finishReasons": [
+            "STOP"
+          ],
+          "nativeFunctionCallNames": [
+            "search_support_knowledge"
+          ],
+          "hasThoughtSignature": true
+        }
+      },
+      {
+        "caseId": "DEV-KNOWLEDGE-LOOKUP",
+        "path": "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "credentialVariable": "GEMINI_API_KEY",
+        "httpStatus": 200,
+        "requestSha256": "3232e8df4d3994bd214db4dbbcebef11a73263b2dc131d7b52bafb82960a39af",
+        "responseSha256": "98d2a22158d5e5d7381777cec0ff4ed6d758ea8c384cca750a1025f59dbacacf",
+        "declaredToolNames": [
+          "search_support_knowledge"
+        ],
+        "functionCallNames": [
+          "search_support_knowledge"
+        ],
+        "functionResponseNames": [
+          "search_support_knowledge"
+        ],
+        "functionIdsMatched": true,
+        "thoughtSignatureOnPart": true,
+        "thoughtSignatureNestedInCall": false,
+        "providerSummary": {
+          "modelVersion": "gemini-3.5-flash-lite",
+          "usageMetadataNumeric": {
+            "promptTokenCount": 2686,
+            "candidatesTokenCount": 48,
+            "totalTokenCount": 2734
+          },
+          "finishReasons": [
+            "STOP"
+          ],
+          "nativeFunctionCallNames": [],
+          "hasThoughtSignature": true
+        }
+      }
+    ]
+  },
+  "localTests": [
+    {
+      "class": "KnowledgeLiveCorpusPlanTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "9935f15160fce16080f83e5713faa48d548d427facf56d9d665a12b1c70440a7"
+    },
+    {
+      "class": "KnowledgeLiveEvidenceJournalTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "8de3747fe23e1d6c03034ba509bf5c8126c7724a2e974e9f41cbd0adc4747bdd"
+    },
+    {
+      "class": "KnowledgeLiveOwnDataFixtureTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "c04b74ee5c951b7352b1664d7d3f26ff759d645842c1ef78e888bc80a8cc1b4a"
+    },
+    {
+      "class": "KnowledgeLiveFixtureContractTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "f2926b8f605f8f2594bfbf4f0eaf95e5d49f5347133d0052898303d836f74e00"
+    },
+    {
+      "class": "KnowledgeLiveCasePolicyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "d166645641eb74d6f104f9ddb93198550853c69edccbce1259dbc9d0081785fb"
+    },
+    {
+      "class": "KnowledgeLiveRegistryTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reportSha256": "c998bd2af3d8db489edd21f3eef5a4173f51db2d457cb6ffd03e5b8448172118"
+    }
+  ],
+  "localTestCount": 69,
+  "timeoutErratum": {
+    "previousReportText": "110 seconds generation requested",
+    "previousEffectiveTimeoutMs": 20000,
+    "verifiedPriorRuns": [
+      "final-v18-32-doc-evaluation",
+      "final-focused-verification"
+    ],
+    "cause": "AiAssistantProperties.getGenerationTimeout returns min(generationTimeout,requestTimeout); requestTimeout stayed 20s.",
+    "historicalScoresUnchanged": true,
+    "currentTestOnlyEffectiveGenerationTimeoutMs": 110000,
+    "currentTestOnlyRequestTimeoutMs": 120000
+  },
+  "liveFreezeRule": "No source/document/oracle/configuration changes during the primary cohort; fixes require a new cohort.",
+  "unseenStatus": "NOT_STARTED; must be independently authored after primary run; no prior exposed set is called unseen."
+}

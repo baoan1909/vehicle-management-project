@@ -1,7 +1,7 @@
 ---
 title: Ví đối tác, phân bổ doanh thu và yêu cầu rút tiền
 slug: partner-wallets-and-settlement
-documentVersion: 1.0.0
+documentVersion: 1.0.1
 status: DRAFT
 language: vi
 accessScope: EMPLOYEE
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Controller, use case, policy, repository, migration, test và giao diện đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 ---
 
 ## Mục đích
@@ -22,10 +22,20 @@ Nhân sự được quyền đọc hướng dẫn nội bộ về ví tổ chứ
 Cần quyền ví đối tác/lịch sử/phân bổ/rút tương ứng và một đơn vị đang hoạt động được xác định hợp lệ. Có tên vai trò đối tác không cho xem mọi ví tổ chức. Quyền đọc nguồn hướng dẫn không tự cho quyền đọc số dư hoặc duyệt rút tiền.
 
 ## Luồng chính
+### Xem đúng ví tổ chức và số dư khả dụng
+
 1. Mở Ví đối tác, kiểm tra đúng đơn vị; xem Số dư khả dụng, Bảng phân bổ doanh thu và Trạng thái rút tiền gần đây nếu có quyền. Không cộng khoản chờ hoặc đang giữ vào số được rút.
+### Phân bổ doanh thu và chuyển khoản chờ sang khả dụng
+
 2. Khoản thu được xử lý theo bên đang giữ tiền, ghi nhận phí nền tảng và điều kiện phân bổ. Với khoản do nền tảng giữ, phần phải trả đối tác có thể vào số dư chờ trước, rồi chuyển khả dụng khi tới hạn đối soát và qua kiểm tra. Không coi mọi khoản khách trả đều vào ví đối tác ngay.
+### Tạo yêu cầu rút tiền và giữ lại số tiền yêu cầu
+
 3. Ở Yêu cầu rút tiền, chọn tài khoản ngân hàng thuộc đúng đơn vị đã được xác minh và số tiền nguyên dương không vượt số khả dụng; hệ thống chuyển phần yêu cầu sang giữ lại khi tạo yêu cầu chờ.
+### Duyệt hoặc từ chối là xử lý sổ và trạng thái nội bộ
+
 4. Người có quyền phê duyệt kiểm tra yêu cầu. Code ghi giảm khoản giữ và ghi hoàn tất theo luồng duyệt; từ chối đúng điều kiện giải phóng tiền giữ về khả dụng. Không coi chatbot hoặc tài liệu là người đã duyệt và không coi trạng thái nội bộ là bằng chứng độc lập ngân hàng đã chuyển tiền.
+### Hoàn tiền và đảo phân bổ theo khoản gốc
+
 5. Hoàn tiền có thể đảo phân bổ và phần phí đã ghi; số đã hoàn phải được đối chiếu với khoản gốc. Chưa đủ dữ liệu thì chuyển người phụ trách đối soát, không sửa tay số dư.
 
 ## Luồng lỗi
@@ -82,12 +92,12 @@ Keyword ngắn như “phí”, “ví”, “nạp tiền”, “lỗi” chưa
 - [RevenueAllocationRepository.java](../../../../../src/main/java/com/ban/vehicle_management/infrastructure/persistence/database/repository/billing/RevenueAllocationRepository.java) — find and lock due allocations
 - [AiToolRegistry.java](../../../../../src/main/java/com/ban/vehicle_management/domain/ai/policy/AiToolRegistry.java) — registered tools
 - [PartnerWalletPage.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/billing/pages/PartnerWalletPage.tsx)
-- [V20261014010300__create_settlement_payout.sql](../../../../../src/main/resources/db/migration/V20261014010300__create_settlement_payout.sql)
-- [V20261110100001__generalize_platform_fee_scope.sql](../../../../../src/main/resources/db/migration/V20261110100001__generalize_platform_fee_scope.sql)
+- [Schema tài chính hiện hành](../../../../../src/main/resources/db/migration/V20261203160900__billing_and_finance.sql) — ví, sổ giao dịch, yêu cầu nạp/rút, phương thức thanh toán và phí nền tảng; đối chiếu điều kiện thực thi tại use case/policy bên trên.
 
 ## Review và bằng chứng
 Đáp án được soạn từ code, chưa phải nghiệm thu model. Root chạy test nghiệp vụ/financial oracle riêng trước live. Callback/cổng thanh toán phải sandbox hoặc giả lập; Google embedding/generation khi đo chất lượng phải thật. Không thử giao dịch tiền thật. Chưa công nhận kiểm thử đồng thời DB chỉ từ unit test.
 
 ## Lịch sử phiên bản
+- 1.0.1, 2026-12-04: tách khả dụng/chờ/giữ, phân bổ, yêu cầu rút và duyệt/từ chối thành mục riêng để truy xuất đúng bước; giữ nguyên điều kiện, EMPLOYEE và DRAFT.
 - 1.0.0 — 2026-11-29: đối chiếu code, tách scope tài chính cá nhân/tổ chức/quản trị phí và giữ DRAFT.
 <!-- authoring-only:end -->

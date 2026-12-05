@@ -8,6 +8,36 @@ import org.junit.jupiter.api.Test;
 class KnowledgeLiveFixtureContractTest {
     private final ObjectMapper json = new ObjectMapper();
 
+    @Test void appliesOnlyLiteralEmbeddedTurnsWithoutChangingOriginalInput() throws Exception {
+        var row = json.readTree("""
+                {"question":"Lượt 1: Tôi đã gửi hồ sơ. Lượt 2: Kiểm tra trạng thái nào.","context":[]}
+                """);
+        String original = row.toString();
+        assertEquals("Kiểm tra trạng thái nào.",KnowledgeLiveFixtureContract.chatQuestion(row));
+        assertEquals("Tôi đã gửi hồ sơ.",KnowledgeLiveFixtureContract.chatHistory(row).getFirst().asText());
+        assertEquals(original,row.toString());
+        var ambiguous = json.readTree("{\"question\":\"Tiếp theo làm gì?\",\"scenarioId\":\"PAYMENT\",\"context\":[]}");
+        assertEquals("Tiếp theo làm gì?",KnowledgeLiveFixtureContract.chatQuestion(ambiguous));
+        assertTrue(KnowledgeLiveFixtureContract.chatHistory(ambiguous).isEmpty());
+    }
+
+    @Test
+    void legacyKnowledgeScopeUsesDeclaredPersonaNeverTheDesiredDocument() throws Exception {
+        var requester = json.readTree("{\"persona\":\"AUTHENTICATED_REQUESTER\",\"question\":\"unchanged\"}");
+        String frozen = requester.toString();
+        assertEquals("CUSTOMER", KnowledgeLiveFixtureContract.knowledgeScope(requester));
+        assertEquals(frozen, requester.toString());
+        assertEquals("PUBLIC", KnowledgeLiveFixtureContract.knowledgeScope(json.readTree(
+                "{\"persona\":\"PUBLIC\",\"documentSlug\":\"support-ticket-and-escalation\"}")));
+        assertEquals("PUBLIC", KnowledgeLiveFixtureContract.knowledgeScope(json.readTree(
+                "{\"persona\":\"AUTHENTICATED_REQUESTER\",\"expectedAccessScope\":\"PUBLIC\"}")));
+        assertEquals("PUBLIC", KnowledgeLiveFixtureContract.knowledgeScope(json.readTree("{}")));
+        assertThrows(IllegalArgumentException.class, () -> KnowledgeLiveFixtureContract.knowledgeScope(
+                json.readTree("{\"persona\":\"UNKNOWN\"}")));
+        assertThrows(IllegalArgumentException.class, () -> KnowledgeLiveFixtureContract.knowledgeScope(
+                json.readTree("{\"expectedAccessScope\":\"INTERNAL\"}")));
+    }
+
     @Test
     void translatesRuntimeScopeWithoutChangingFrozenQuestionOrOracle() throws Exception {
         var original = json.readTree("""

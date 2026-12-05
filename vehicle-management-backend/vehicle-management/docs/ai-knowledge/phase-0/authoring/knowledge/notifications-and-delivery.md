@@ -1,7 +1,7 @@
 ---
 title: Xem thông báo, trạng thái đã đọc và kết nối nhận tin
 slug: notifications-and-delivery
-documentVersion: 1.0.0
+documentVersion: 1.0.4
 status: DRAFT
 language: vi
 accessScope: PUBLIC
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Controller, use case, policy, repository, realtime, mail, frontend và test đã đối chiếu ngày 2026-11-30
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-30
+lastVerifiedAt: 2026-12-04
 ---
 
 ## Mục đích
@@ -27,8 +27,12 @@ Dành cho người dùng tìm hiểu hộp thông báo của chính mình. Khôn
 3. Quyền sở hữu thông báo được kiểm tra riêng: không xem hay đánh dấu tin của tài khoản khác bằng mã tin. Đường dẫn trong thông báo chỉ giúp điều hướng; quyền đọc hồ sơ, phiếu, vé hay dữ liệu bãi ở trang đích vẫn được kiểm tra. Có tin gửi cho mình không tự cấp quyền vào mọi dữ liệu được nhắc tới. Không mặc định mọi liên kết được nhập vào thông báo đều an toàn hoặc thuộc hệ thống.
 4. Hệ thống có các nhóm tin về tài khoản/hồ sơ, vé đăng ký và thanh toán, phiếu hỗ trợ, ca làm việc, thiết bị/làn, giá và thông báo hệ thống. Tin phát sinh khi luồng nghiệp vụ tương ứng thực sự gọi cơ chế gửi và chọn người nhận đủ điều kiện. Không phải mọi thay đổi đều phát tin cho mọi người; tên loại tin có sẵn không chứng minh tất cả kịch bản phát tin đã triển khai.
 5. Tin trên web được lưu rồi gửi cập nhật sau khi giao dịch lưu hoàn tất. Trạng thái đã gửi của tin web không chứng minh người nhận đã nhìn thấy. Ghi nhận chuyển tới một kết nối không chứng minh trình duyệt đã hiển thị hoặc người dùng đã đọc. Đã đọc là mốc riêng của hộp tin và vẫn không xác nhận nghiệp vụ liên quan đã hoàn tất.
-6. Khi mất kết nối, ứng dụng có cơ chế kết nối lại và đối chiếu danh sách/số chưa đọc từ máy chủ. Một số tin web chưa đọc, chưa được ghi nhận chuyển tới kết nối và còn trong cửa sổ phát lại có thể được phát lại khi đăng ký kết nối. Không cam kết phát lại mọi tin trong lịch sử, nhận đúng một lần trong mọi sự cố hay có nút gửi lại tin cá nhân.
-7. Thông báo web khác email. Hệ thống có luồng thư cho một số việc về xác minh/hồ sơ khi dịch vụ thư được bật; không mặc định mọi tin trên biểu tượng đều được gửi email. Chưa xác nhận có chức năng gửi SMS hoặc thông báo đẩy điện thoại dùng chung cho các tin này. Hướng dẫn hiển thị trên giao diện cũng không phải bằng chứng đã phát email/SMS.
+### Kết nối lại và điều kiện phát lại thông báo web
+Khi kết nối lại, ứng dụng đồng bộ danh sách thông báo và số chưa đọc từ máy chủ. Phát lại chỉ xét tin web đã lưu ở trạng thái đã gửi, thuộc đúng tài khoản; tin phải đồng thời chưa đọc, chưa được ghi nhận chuyển tới kết nối và còn trong cửa sổ phát lại.
+
+Kết nối lại không bảo đảm phát lại mọi tin cũ hoặc giao đúng một lần trong mọi sự cố. Có thể mở lại hộp tin để đối chiếu; không cần tạo lại giao dịch và không có nút gửi lại tin cá nhân trong chat.
+### Phân biệt tin web với email, SMS và thông báo đẩy
+Thông báo web khác email. Hệ thống có luồng thư cho một số việc về xác minh/hồ sơ khi dịch vụ thư được bật; không mặc định mọi tin trên biểu tượng đều được gửi email. Chưa xác nhận có chức năng gửi SMS hoặc thông báo đẩy điện thoại dùng chung cho các tin này. Hướng dẫn hiển thị trên giao diện cũng không phải bằng chứng đã phát email/SMS.
 
 ## Luồng lỗi và ngoại lệ
 Không thấy tin: kiểm tra đúng tài khoản, nhóm loại đang chọn, thời điểm phát sinh, giao dịch liên quan đã hoàn tất chưa, trạng thái duyệt/quyền nhận phù hợp và kết nối. Mở lại biểu tượng hoặc tải lại màn hình để đối chiếu; lỗi tải khác hộp tin rỗng. Với tin hệ thống diện rộng, còn phụ thuộc đối tượng nhận, trạng thái công bố, đang bật và khoảng hiệu lực. Tin từng nhận không mặc nhiên biến mất khi thời gian hiển thị chung kết thúc.
@@ -36,12 +40,14 @@ Không thấy tin: kiểm tra đúng tài khoản, nhóm loại đang chọn, th
 Số chưa đọc có thể nhiều hơn số tin đang hiện vì bảng chỉ tải một phần lịch sử. Khi đánh dấu đã đọc gặp lỗi, giao diện đối chiếu lại dữ liệu; không khẳng định đã lưu nếu chỉ thấy thay đổi tạm thời. Không tạo giao dịch tài chính hay gửi tin hàng loạt để kiểm tra kết nối.
 
 ## Câu hỏi khách hàng thường gặp
+- Danh sách, số chưa đọc và kết nối lại có cùng ý nghĩa không? Không. Danh sách hiện tải tối đa 20 tin mới nhất mỗi lần đồng bộ; số trên biểu tượng là tổng tin chưa đọc nên có thể lớn hơn phần đang tải. Kết nối lại đồng bộ cả hai. Phát lại chỉ xét tin web đã gửi của đúng tài khoản, đồng thời chưa đọc, chưa chuyển tới kết nối và còn trong cửa sổ phát lại. Chuyển tới kết nối không xác nhận trình duyệt đã hiển thị hay người dùng đã đọc. Đã đọc là mốc hộp tin riêng, lưu khi đánh dấu đã đọc thành công. Những mốc này không xác nhận nghiệp vụ hay thanh toán đã hoàn tất, không bảo đảm phát lại mọi tin cũ hoặc đúng một lần.
+- Đã gửi, chuyển tới kết nối và đã đọc khác nhau thế nào? Đây là ba mốc riêng. Tin web đã gửi vẫn có thể chưa chuyển tới kết nối; ghi nhận chuyển tới kết nối không xác nhận trình duyệt hiển thị hay người dùng đã đọc. Đã đọc là trạng thái hộp tin được lưu khi thao tác đánh dấu đã đọc thành công. Cả gửi tin, chuyển tới kết nối và đánh dấu đã đọc đều không xác nhận nghiệp vụ liên quan hay thanh toán đã hoàn tất.
 - Xem tin chưa đọc ở đâu? Mở biểu tượng Thông báo sau khi đăng nhập đúng tài khoản. Số trên biểu tượng là tổng chưa đọc, còn bảng chỉ tải các tin mới nhất; không suy số trên biểu tượng bằng số dòng đang thấy. Chuông hiện chưa có nút tải thêm tin cũ; ghi lại thời điểm và nhờ hỗ trợ kiểm tra nếu cần.
 - Đánh dấu đã đọc có xử lý luôn công việc không? Không. Nó chỉ cập nhật hộp tin của mình. Muốn duyệt hồ sơ, thanh toán hoặc xử lý yêu cầu phải mở đúng chức năng, đủ quyền và hoàn tất thao tác riêng. Chat chưa có công cụ đánh dấu tin giúp bạn.
 - Tôi có mã thông báo của người khác, có mở được không? Không được dùng mã hoặc liên kết để đọc/đánh dấu hộp tin người khác. Cả thông báo của mình lẫn dữ liệu đích đều có kiểm tra quyền riêng. Nếu bị chặn, nhờ người có thẩm quyền kiểm tra quyền, không thay mã để thử.
 - Những việc nào có thể phát thông báo? Có các nhóm tin về hồ sơ/tài khoản, vé và thanh toán, hỗ trợ, ca, thiết bị/làn, giá và thông báo hệ thống. Người nhận phụ thuộc sự kiện và điều kiện của từng luồng. Cần biết đang hỏi việc nào để hướng dẫn chính xác; không hứa ai cũng nhận mọi loại tin.
 - Đã gửi có nghĩa người nhận đã đọc chưa? Chưa. Lưu tin web, gửi cập nhật tới kết nối và đánh dấu đã đọc là các bước khác nhau. Ngay cả đã đọc cũng không chứng minh công việc liên quan hoàn tất.
-- Mất mạng rồi kết nối lại có nhận lại tin không? Ứng dụng có đồng bộ lại danh sách và số chưa đọc. Một số tin web chưa đọc, chưa được ghi nhận chuyển tới kết nối và còn trong cửa sổ phát lại có thể được phát lại tới kết nối; không bảo đảm mọi tin cũ đều hiện lại thành thông báo mới hoặc nhận đúng một lần trong mọi sự cố. Có thể mở lại hộp tin để kiểm tra, không cần tạo lại giao dịch.
+- Mất mạng rồi kết nối lại có nhận lại tin không? Kết nối lại đồng bộ danh sách và số chưa đọc. Tin web của đúng tài khoản chỉ có thể được phát lại khi đã gửi, chưa đọc, chưa được ghi nhận chuyển tới kết nối và còn trong cửa sổ phát lại. Không bảo đảm mọi tin lịch sử được phát lại hay nhận đúng một lần; mở hộp tin để đối chiếu, không tạo lại giao dịch để thử.
 - Tin trên biểu tượng có gửi email/SMS không? Không mặc định. Một số luồng xác minh/hồ sơ có email khi dịch vụ được bật, còn tin web là kênh riêng. Chưa xác nhận hỗ trợ SMS hoặc thông báo đẩy dùng chung. Chưa thấy email không tự chứng minh thao tác nghiệp vụ thất bại.
 - Vẫn không thấy thông báo thì làm sao? Cho biết loại việc vừa thực hiện, màn hình/bước, thời điểm, đang dùng tài khoản nào theo vai trò và lỗi đã che thông tin riêng. Kiểm tra tải lại, nhóm loại đang chọn và trạng thái nghiệp vụ; nếu còn lỗi, nhờ hỗ trợ kiểm tra. Không gửi mật khẩu, mã xác minh, mã truy cập hoặc toàn bộ nội dung tin riêng của người khác.
 - Chat đọc số tin chưa đọc, mở tin hoặc gửi lại giúp tôi được không? Hiện chat chưa có công cụ đọc hộp tin, đếm tin, đánh dấu đã đọc hoặc gửi lại thông báo. Có thể hướng dẫn biểu tượng Thông báo hay chuyển hỗ trợ; không khẳng định đã đọc/đã gửi hoặc bịa nội dung tin.
@@ -65,7 +71,7 @@ Hỏi lại khi chưa rõ kênh, sự kiện, thời điểm hoặc bước đan
 - [NotificationSubscriptionSyncListener.java](../../../../../src/main/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationSubscriptionSyncListener.java), [NotificationTimeProperties.java](../../../../../src/main/java/com/ban/vehicle_management/application/notification/notification/config/NotificationTimeProperties.java) — replay WEB/SENT, unread, realtimeDeliveredAt null, createdAt>=now-window; default6h configurable.
 - [NotificationBell.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/notifications/components/NotificationBell.tsx), [AccountStateSyncProvider.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/notifications/context/AccountStateSyncProvider.tsx), [notificationRealtime.ts](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/notifications/api/notificationRealtime.ts) — inbox20, count, ID dedup, reconnect reconciliation, route checks, mark-read/mark-all REST.
 - [SmtpVehicleMailService.java](../../../../../src/main/java/com/ban/vehicle_management/infrastructure/mail/SmtpVehicleMailService.java) — conditional mail enabled; success verification and onboarding-approved/rejected email; send failures logged. No general WEB=>email fanout.
-- [V20260818110000__baseline_schema.sql](../../../../../src/main/resources/db/migration/V20260818110000__baseline_schema.sql) — notification and broadcast persistence vocabulary including channel enum; enum EMAIL/PUSH/SMS is not implementation proof.
+- [Schema thông báo hiện hành](../../../../../src/main/resources/db/migration/V20261203161100__notifications_and_user_guides.sql) — notification.broadcast_announcements, notifications và delivery; nguồn schema sau hợp nhất migration.
 - [NotificationUseCaseImplTest.java](../../../../../src/test/java/com/ban/vehicle_management/application/notification/notification/usecase/NotificationUseCaseImplTest.java), [NotificationRealtimeRabbitConsumerTest.java](../../../../../src/test/java/com/ban/vehicle_management/infrastructure/realtime/notification/NotificationRealtimeRabbitConsumerTest.java) — source tests read, not executed in authoring step.
 - [AiToolRegistry.java](../../../../../src/main/java/com/ban/vehicle_management/domain/ai/policy/AiToolRegistry.java) — no inbox/count/read/send/resend tool.
 
@@ -76,4 +82,10 @@ No real email/SMS/push/Rabbit delivery in evaluation fixture. Replace delivery b
 
 ## Review và bằng chứng
 DRAFT, source-derived and awaiting independent review. No claim of successful delivery, business API execution or model acceptance from this authoring step. Main dataset includes diagnostic follow-ups and capability gaps; do not grade HTTP success, saved status or keyword matches as semantic correctness.
+
+## Lịch sử phiên bản
+- 1.0.4, 2026-12-04: Đặt giới hạn phần danh sách, tổng chưa đọc, điều kiện phát lại và mốc đã đọc cùng một FAQ để giữ đủ ý khi hỏi nhiều phần. Giữ DRAFT và không thêm công cụ thao tác thông báo.
+- 1.0.3, 2026-12-04: Làm rõ riêng ba mốc gửi, chuyển tới kết nối và lưu đã đọc trong một FAQ để tránh gộp ý khi trả lời nhiều phần. Giữ phạm vi, DRAFT và giới hạn không xác nhận giao dịch.
+- 1.0.2, 2026-12-04: thay nguồn migration đã hợp nhất bằng schema/bộ quyền hoặc controller/guard hiện hành đã đối chiếu; giữ scope, DRAFT và các giới hạn nghiệp vụ.
+- 1.0.1 — 2026-12-04: Đặt cùng một đoạn các điều kiện phát lại WEB/SENT, đúng tài khoản, chưa đọc, chưa giao và còn trong cửa sổ; giữ giới hạn không bảo đảm đúng một lần. Kiểm tra tác giả; tiếp tục DRAFT, chưa phải review độc lập hoặc nghiệm thu live.
 <!-- authoring-only:end -->

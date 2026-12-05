@@ -53,6 +53,36 @@ class AiToolExecutionServiceTest {
     }
 
     @Test
+    void typedKnowledgeLookupChecksPermissionBeforeRetrieval() throws Exception {
+        doThrow(new AccessDeniedException("revoked")).when(currentAccountPortIn).requirePermission("SUPPORT_WIDGET_ACCESS_OWN");
+        var arguments = objectMapper.readTree("{\"query\":\"quy trình xe vào\"}");
+        assertThrows(AccessDeniedException.class, () -> service.searchKnowledgeForAssistant(arguments,
+                com.ban.vehicle_management.domain.ai.model.KnowledgeRetrievalContext.global()));
+        verifyNoInteractions(retrievalService, accessContextResolver);
+    }
+
+    @Test
+    void modelArgumentsCannotSupplyTheirOwnKnowledgeScope() throws Exception {
+        var arguments = objectMapper.readTree("{\"query\":\"quy trình xe vào\",\"scope\":\"ADMIN\"}");
+        assertThrows(BadRequestException.class, () -> service.searchKnowledgeForAssistant(arguments,
+                com.ban.vehicle_management.domain.ai.model.KnowledgeRetrievalContext.global()));
+        verifyNoInteractions(retrievalService, accessContextResolver);
+    }
+
+    @Test
+    void typedKnowledgeLookupPreservesContextAndServerResolvedScopes() throws Exception {
+        var context = new com.ban.vehicle_management.domain.ai.model.KnowledgeRetrievalContext(
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null);
+        var expected = com.ban.vehicle_management.domain.ai.model.KnowledgeRetrievalResult.empty("NO_MATCH");
+        when(accessContextResolver.resolveScopes()).thenReturn(List.of("PUBLIC"));
+        when(retrievalService.search(context, "quy trình xe vào", List.of("PUBLIC"), 5)).thenReturn(expected);
+        org.junit.jupiter.api.Assertions.assertSame(expected, service.searchKnowledgeForAssistant(
+                objectMapper.readTree("{\"query\":\"quy trình xe vào\"}"), context));
+        verify(currentAccountPortIn).requirePermission("SUPPORT_WIDGET_ACCESS_OWN");
+        verify(retrievalService).search(context, "quy trình xe vào", List.of("PUBLIC"), 5);
+    }
+
+    @Test
     void assistantWorkerShouldExecuteAuthorizedPersonalReadTool() throws Exception {
         when(supportTicketPortIn.getMyTickets(null, null, 20)).thenReturn(List.of());
 

@@ -22,7 +22,8 @@ $requiredMetadata = @('title','slug','documentVersion','status','language','acce
 
 $knowledgePath = Join-Path $PhaseRoot 'knowledge'
 $datasetPath = Join-Path $PSScriptRoot 'golden-questions.jsonl'
-$intentPath = Join-Path $PhaseRoot 'intent-routing-matrix.md'
+$intentPath = Join-Path $PhaseRoot 'AUTHORING_GUIDE.vi.md'
+$intentReader = Join-Path $PSScriptRoot '../../../../../scripts/ai-knowledge/authoring-documents.mjs'
 $knowledgeFiles = @(Get-ChildItem -LiteralPath $knowledgePath -Filter '*.md' -File)
 $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PhaseRoot 'knowledge-manifest.json') | ConvertFrom-Json
 if ($knowledgeFiles.Count -ne @($manifest.documents).Count) { $errors.Add("Knowledge count differs from manifest") }
@@ -40,11 +41,14 @@ foreach ($file in $knowledgeFiles) {
     if ($slugMatch.Success) { $slugs[$slugMatch.Groups[1].Value] = $file.Name }
 }
 
-$intentContent = Get-Content -Raw -Encoding UTF8 -LiteralPath $intentPath
+# authoring-intent-reader:start
+$intentContent = (& $NodeExecutable $intentReader $intentPath 'intent-routing-matrix.md') -join "`n"
+if ($LASTEXITCODE -ne 0) { throw 'Unable to read the consolidated intent matrix' }
 $intentSet = [Collections.Generic.HashSet[string]]::new()
 foreach ($match in [regex]::Matches($intentContent, '(?m)^\|\s*([A-Z][A-Z0-9_]+)\s*\|')) {
     [void]$intentSet.Add($match.Groups[1].Value)
 }
+# authoring-intent-reader:end
 
 $lines = @(Get-Content -Encoding UTF8 -LiteralPath $datasetPath | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 $rows = [Collections.Generic.List[object]]::new()

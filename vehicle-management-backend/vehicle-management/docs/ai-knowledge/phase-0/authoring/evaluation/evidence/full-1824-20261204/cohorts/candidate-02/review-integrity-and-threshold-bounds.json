@@ -1,0 +1,165 @@
+{
+  "checkedAtUtc": "2026-12-04T19:37:31.815715+00:00",
+  "status": "PASS_INTEGRITY_NOT_QUALITY_ACCEPTANCE",
+  "runtimeFileCount": 2962,
+  "oracleFileCount": 3,
+  "planSha256": "04763a1816f24f27f8fdbd75d29fae4f0f336b107bdd407d435020892ae5864e",
+  "groupTotalsChecked": [
+    "dataset",
+    "persona",
+    "variant",
+    "model",
+    "expectedRoute"
+  ],
+  "allFirstCompletedAnswerHashesAndReviewBindingsChecked": 754,
+  "sourceInputsEditedDuringMeasurement": false,
+  "routeFailCases": [
+    "AUTH-003",
+    "AUTH-009",
+    "SUB-003",
+    "SUB-007",
+    "PRICE-001",
+    "PRICE-002",
+    "PRICE-004",
+    "PRICE-007",
+    "PRICE-008",
+    "PRICE-009",
+    "BILL-005",
+    "BILL-010",
+    "PARK-006",
+    "PARK-008",
+    "PARK-010",
+    "HIST-008",
+    "HIST-009",
+    "PRIV-009",
+    "ERR-001",
+    "ERR-002",
+    "ERR-003",
+    "ERR-005",
+    "ERR-006",
+    "ERR-009",
+    "ERR-010",
+    "LOC-005",
+    "LOC-006",
+    "LOC-009",
+    "LOC-010",
+    "AUTH02-4",
+    "AUTH04-4",
+    "AUTH05-3",
+    "AUTH07-1",
+    "AUTH07-2",
+    "AUTH07-4",
+    "PRIV08-1",
+    "CHAT04-4",
+    "CHAT05-1",
+    "CHAT05-3",
+    "CHAT07-3",
+    "CHAT07-4",
+    "SUP05-5",
+    "SUP06-4",
+    "SUP08-5",
+    "B2-SUB03-1",
+    "B2-SUB03-2",
+    "B2-SUB03-5",
+    "B2-SUB04-4",
+    "B2-CARD09-3",
+    "B2-CARD09-4"
+  ],
+  "routeBestPossibleIfOtherCasesPass": 0.9725877192982456,
+  "documentThresholdBounds": [
+    {
+      "document": "authentication-and-profile",
+      "pass": 50,
+      "graded": 68,
+      "contentApplicable": 69,
+      "bestPossibleIfOtherCasesPass": 73.91
+    },
+    {
+      "document": "chatbot-privacy-and-prohibited-data",
+      "pass": 54,
+      "graded": 73,
+      "contentApplicable": 74,
+      "bestPossibleIfOtherCasesPass": 74.32
+    },
+    {
+      "document": "customer-vehicle-management",
+      "pass": 61,
+      "graded": 70,
+      "contentApplicable": 70,
+      "bestPossibleIfOtherCasesPass": 87.14
+    },
+    {
+      "document": "subscription-lifecycle",
+      "pass": 41,
+      "graded": 71,
+      "contentApplicable": 71,
+      "bestPossibleIfOtherCasesPass": 57.75
+    },
+    {
+      "document": "pricing-and-fee-calculation",
+      "pass": 58,
+      "graded": 69,
+      "contentApplicable": 70,
+      "bestPossibleIfOtherCasesPass": 84.29
+    },
+    {
+      "document": "invoice-vnpay-payment-refund",
+      "pass": 59,
+      "graded": 69,
+      "contentApplicable": 71,
+      "bestPossibleIfOtherCasesPass": 85.92
+    },
+    {
+      "document": "common-errors-and-troubleshooting",
+      "pass": 3,
+      "graded": 11,
+      "contentApplicable": 77,
+      "bestPossibleIfOtherCasesPass": 89.61
+    },
+    {
+      "document": "parking-entry-exit",
+      "pass": 6,
+      "graded": 10,
+      "contentApplicable": 76,
+      "bestPossibleIfOtherCasesPass": 94.74
+    },
+    {
+      "document": "cards-and-lost-card",
+      "pass": 34,
+      "graded": 66,
+      "contentApplicable": 69,
+      "bestPossibleIfOtherCasesPass": 53.62
+    },
+    {
+      "document": "parking-history",
+      "pass": 58,
+      "graded": 70,
+      "contentApplicable": 70,
+      "bestPossibleIfOtherCasesPass": 82.86
+    },
+    {
+      "document": "support-ticket-and-escalation",
+      "pass": 32,
+      "graded": 57,
+      "contentApplicable": 68,
+      "bestPossibleIfOtherCasesPass": 63.24
+    },
+    {
+      "document": "chat-conversations-and-support-boundaries",
+      "pass": 32,
+      "graded": 60,
+      "contentApplicable": 61,
+      "bestPossibleIfOtherCasesPass": 54.1
+    },
+    {
+      "document": "voucher-and-promotions",
+      "pass": 47,
+      "graded": 52,
+      "contentApplicable": 60,
+      "bestPossibleIfOtherCasesPass": 91.67
+    }
+  ],
+  "verifiedAtUtc": "2026-12-04T19:44:10.768174+00:00",
+  "originalVectorCacheFilesUnchanged": 133,
+  "allCompletedAnswersHaveMatchingReview": 754
+}

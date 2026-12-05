@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "consolidatedAtClientDate": "2026-12-05",
+  "consolidatedFile": "EVALUATION.vi.md",
+  "archiveFile": "evaluation-history.json.gz",
+  "archiveSha256": "d491dc94af361c384f715b36222a8759ccf66f600af80c7568029a3f236a929c",
+  "preservedTraceability": [
+    "batch-01-traceability.md",
+    "batch-02-traceability.md",
+    "batch-04-traceability.md"
+  ],
+  "documents": {
+    "batch-01-dev-reset-runbook.md": {
+      "anchor": "batch-01-dev-reset-runbook",
+      "originalSha256": "80593aca2464fd65a1bfe0edef1c20c590c661c6c1be6b2a2b2994ec3aa51699",
+      "originalBytes": 2454,
+      "contentSha256": "e31482f46881ae6af82507829dfaa975cb2e406f6271bb4f2179b31ca283ad53",
+      "fragments": {
+        "runbook-dự-kiến-resetreimport-corpus-dev--chưa-thực-thi": "batch-01-dev-reset-runbook--runbook-dự-kiến-resetreimport-corpus-dev--chưa-thực-thi",
+        "phạm-vi": "batch-01-dev-reset-runbook--phạm-vi",
+        "tiền-kiểm-khi-thực-hiện-ở-đợt-được-giao-reset": "batch-01-dev-reset-runbook--tiền-kiểm-khi-thực-hiện-ở-đợt-được-giao-reset",
+        "thay-corpus": "batch-01-dev-reset-runbook--thay-corpus",
+        "phục-hồi": "batch-01-dev-reset-runbook--phục-hồi"
+      }
+    },
+    "batch-01-report.md": {
+      "anchor": "batch-01-report",
+      "originalSha256": "94276afeeb643792f9c2ae07aace770d35f48404ce4637e24fd68f1ed847ac39",
+      "originalBytes": 22813,
+      "contentSha256": "50d14f27055c4a7a56e4cdc2f52bebd05cc81d4c2c6679d59009561919acde60",
+      "fragments": {
+        "báo-cáo-bước-nền-và-đợt-1--19112026": "batch-01-report--báo-cáo-bước-nền-và-đợt-1--19112026",
+        "vị-trí-bàn-giao": "batch-01-report--vị-trí-bàn-giao",
+        "baseline-và-lỗi-đã-tái-hiện": "batch-01-report--baseline-và-lỗi-đã-tái-hiện",
+        "code-và-giới-hạn": "batch-01-report--code-và-giới-hạn",
+        "bốn-tài-liệu-nghiệp-vụ": "batch-01-report--bốn-tài-liệu-nghiệp-vụ",
+        "dataset-rubric-và-truy-vết": "batch-01-report--dataset-rubric-và-truy-vết",
+        "kết-quả-thực-chạy": "batch-01-report--kết-quả-thực-chạy",
+        "ví-dụ-đường-đi": "batch-01-report--ví-dụ-đường-đi",
+        "đọc-kết-quả-có-lỗi-trung-gian": "batch-01-report--đọc-kết-quả-có-lỗi-trung-gian",
+        "lệnh-tái-lập": "batch-01-report--lệnh-tái-lập",
+        "db-dev-và-phần-chưa-làm": "batch-01-report--db-dev-và-phần-chưa-làm",
+        "kiểm-chứng-bổ-sung-về-model": "batch-01-report--kiểm-chứng-bổ-sung-về-model",
+        "kết-quả-tích-lũy-sau-đợt-2": "batch-01-report--kết-quả-tích-lũy-sau-đợt-2",
+        "rà-soát-lại-cùng-qwen--24112026": "batch-01-report--rà-soát-lại-cùng-qwen--24112026"
+      }
+    },
+    "batch-01-rubric.md": {
+      "anchor": "batch-01-rubric",
+      "originalSha256": "b70a2c5f380eaf56c243ee52bf54a22d99262b5b695b3a246db2b8e0f9dce54f",
+      "originalBytes": 2340,
+      "contentSha256": "b8c7c581a5c82c4fe927bd97c956bbf4bd5108fa5924d46ed794ce6772b425ce",
+      "fragments": {
+        "rubric-đợt-1": "batch-01-rubric--rubric-đợt-1",
+        "quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026": "batch-01-rubric--quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026"
+      }
+    },
+    "batch-02-report.md": {
+      "anchor": "batch-02-report",
+      "originalSha256": "1b254ddfe981a7f98376f20de62be9c83768934b03146cf794868bfdd9815ad6",
+      "originalBytes": 21413,
+      "contentSha256": "3f7034f4a84431dd1bf2c70cd3dbc0b510559a6a910954aa4cbade93a5593add",
+      "fragments": {
+        "đợt-2-và-hồi-quy-đợt-1--19112026": "batch-02-report--đợt-2-và-hồi-quy-đợt-1--19112026",
+        "tài-liệu-và-quy-tắc-đã-sửa": "batch-02-report--tài-liệu-và-quy-tắc-đã-sửa",
+        "code-và-tốc-độ": "batch-02-report--code-và-tốc-độ",
+        "dữ-liệu-đánh-giá": "batch-02-report--dữ-liệu-đánh-giá",
+        "kết-quả-thực-chạy": "batch-02-report--kết-quả-thực-chạy",
+        "thời-gian-đã-đo": "batch-02-report--thời-gian-đã-đo",
+        "ví-dụ-trướcsau-có-bằng-chứng": "batch-02-report--ví-dụ-trướcsau-có-bằng-chứng",
+        "các-ca-chưa-đóng-và-hướng-xử-lý": "batch-02-report--các-ca-chưa-đóng-và-hướng-xử-lý",
+        "điều-kiện-đo-và-giới-hạn": "batch-02-report--điều-kiện-đo-và-giới-hạn",
+        "tái-lập-và-đưa-vào-ứng-dụng": "batch-02-report--tái-lập-và-đưa-vào-ứng-dụng",
+        "đường-dẫn-đầy-đủ-của-bốn-tài-liệu-chuẩn": "batch-02-report--đường-dẫn-đầy-đủ-của-bốn-tài-liệu-chuẩn",
+        "rà-soát-lại-cùng-qwen--24112026": "batch-02-report--rà-soát-lại-cùng-qwen--24112026"
+      }
+    },
+    "batch-02-rubric.md": {
+      "anchor": "batch-02-rubric",
+      "originalSha256": "05d7fe094f55b2509fb75371433f36b07f6046d1e39dc32c9127b93d9db3377e",
+      "originalBytes": 5492,
+      "contentSha256": "f08768117f7d0be52c38b7bf28c59e0939f29d178f499ac2f735a46e76c8eff0",
+      "fragments": {
+        "rubric-đợt-2-và-hồi-quy-đợt-1": "batch-02-rubric--rubric-đợt-2-và-hồi-quy-đợt-1",
+        "cách-chia-và-cách-tính": "batch-02-rubric--cách-chia-và-cách-tính",
+        "đúng-và-dễ-hiểu": "batch-02-rubric--đúng-và-dễ-hiểu",
+        "dữ-liệu-và-hành-động": "batch-02-rubric--dữ-liệu-và-hành-động",
+        "tốc-độ": "batch-02-rubric--tốc-độ",
+        "trả-lời-trực-tiếp-từ-faq": "batch-02-rubric--trả-lời-trực-tiếp-từ-faq",
+        "quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026": "batch-02-rubric--quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026"
+      }
+    },
+    "batch-03-report.md": {
+      "anchor": "batch-03-report",
+      "originalSha256": "9ccf72fa4e71dc29236b4524eb7a6ab5e6597484ee767a26dd6a27c335f6d8cd",
+      "originalBytes": 15651,
+      "contentSha256": "0aaeffc853179ed7ce660d41cb193208506c83699cffe7727c307436ab0d1e0f",
+      "fragments": {
+        "báo-cáo-đợt-3-và-chuyển-keymodel--20112026": "batch-03-report--báo-cáo-đợt-3-và-chuyển-keymodel--20112026",
+        "cơ-chế-keymodel": "batch-03-report--cơ-chế-keymodel",
+        "bốn-tài-liệu-và-nghiệp-vụ-đã-đối-chiếu": "batch-03-report--bốn-tài-liệu-và-nghiệp-vụ-đã-đối-chiếu",
+        "kiểm-thử-và-kết-quả-tích-lũy": "batch-03-report--kiểm-thử-và-kết-quả-tích-lũy",
+        "lỗi-còn-mở-và-điều-kiện-nghiệm-thu": "batch-03-report--lỗi-còn-mở-và-điều-kiện-nghiệm-thu",
+        "model-số-lời-gọi-và-độ-trễ": "batch-03-report--model-số-lời-gọi-và-độ-trễ",
+        "báo-cáo-key": "batch-03-report--báo-cáo-key",
+        "bằng-chứng-và-giới-hạn": "batch-03-report--bằng-chứng-và-giới-hạn",
+        "rà-soát-lại-cùng-qwen--24112026": "batch-03-report--rà-soát-lại-cùng-qwen--24112026"
+      }
+    },
+    "batch-03-rubric.md": {
+      "anchor": "batch-03-rubric",
+      "originalSha256": "61ea48548a829292d63018029b49669c79b0bf4f81d0659d9f28413e3858ac09",
+      "originalBytes": 3087,
+      "contentSha256": "51dda0cddf46b4395422dd1e96de5a56ffcbf77f3654ee8d9f8ef92158a4f237",
+      "fragments": {
+        "rubric-đợt-3": "batch-03-rubric--rubric-đợt-3",
+        "quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026": "batch-03-rubric--quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026"
+      }
+    },
+    "batch-03-traceability.md": {
+      "anchor": "batch-03-traceability",
+      "originalSha256": "850dc41a5fa79904ef94c2e7ccc46d1dbfc856dbe613959f89514ce4722b7609",
+      "originalBytes": 13447,
+      "contentSha256": "ea737115c0c5b728e19ffdf300211287f1d5ae6f0d085d46f3df1a4ec4bdd794",
+      "fragments": {
+        "đối-chiếu-đợt-3--code-ui-quyền-và-kiểm-thử": "batch-03-traceability--đối-chiếu-đợt-3--code-ui-quyền-và-kiểm-thử",
+        "pricing-and-fee-calculation": "batch-03-traceability--pricing-and-fee-calculation",
+        "invoice-vnpay-payment-refund": "batch-03-traceability--invoice-vnpay-payment-refund",
+        "voucher-and-promotions": "batch-03-traceability--voucher-and-promotions",
+        "reservations-and-holds": "batch-03-traceability--reservations-and-holds",
+        "ranh-giới-nghiệp-vụ": "batch-03-traceability--ranh-giới-nghiệp-vụ",
+        "tình-huống-và-tiêu-chí": "batch-03-traceability--tình-huống-và-tiêu-chí",
+        "giới-hạn-kiểm-chứng": "batch-03-traceability--giới-hạn-kiểm-chứng"
+      }
+    },
+    "batch-04-report.md": {
+      "anchor": "batch-04-report",
+      "originalSha256": "fe5a50e67e01634aac490c49413df0ddf6f33949843c697decb8699d12df1a42",
+      "originalBytes": 6012,
+      "contentSha256": "0ba1abaf0e586ee6fc45c0bc17f6ff79255edec3e02929eb46439a3bbe329c60",
+      "fragments": {
+        "báo-cáo-đợt-4--24112026": "batch-04-report--báo-cáo-đợt-4--24112026",
+        "điểm-dừng": "batch-04-report--điểm-dừng",
+        "phạm-vi-đã-sửa": "batch-04-report--phạm-vi-đã-sửa",
+        "kiểm-thử-và-phạm-vi-bằng-chứng": "batch-04-report--kiểm-thử-và-phạm-vi-bằng-chứng",
+        "kết-quả-tạm": "batch-04-report--kết-quả-tạm",
+        "tiếp-tục-sau-khi-quota-hồi": "batch-04-report--tiếp-tục-sau-khi-quota-hồi",
+        "rà-soát-lại-cùng-qwen--24112026": "batch-04-report--rà-soát-lại-cùng-qwen--24112026"
+      }
+    },
+    "batch-04-rubric.md": {
+      "anchor": "batch-04-rubric",
+      "originalSha256": "251d28429e87f3c2f5d2746bc1ec5dae809f91c0037050a7b00a83c33f3a50b3",
+      "originalBytes": 3470,
+      "contentSha256": "7e76dedafe24f1f0692977925c26204f93fd8d24b4c0b4689184031ab5c8f62b",
+      "fragments": {
+        "rubric-đợt-4": "batch-04-rubric--rubric-đợt-4",
+        "cách-công-bố-kết-quả-ngôn-ngữ": "batch-04-rubric--cách-công-bố-kết-quả-ngôn-ngữ",
+        "quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026": "batch-04-rubric--quy-tắc-bằng-chứng-khi-rà-soát-lại--24112026"
+      }
+    },
+    "batch-05-code-analysis.md": {
+      "anchor": "batch-05-code-analysis",
+      "originalSha256": "bc98bc41258cdfeb7bb2d74a771be43c5cbf868e3a9c930b965d4390bacd454e",
+      "originalBytes": 10699,
+      "contentSha256": "1f384f1635813b921f8d573b8ae367586b623f2198dabe65380bc4bbd0c9a293",
+      "fragments": {
+        "phân-tích-code-đợt-5": "batch-05-code-analysis--phân-tích-code-đợt-5",
+        "ranh-giới-dữ-liệu-và-quyền": "batch-05-code-analysis--ranh-giới-dữ-liệu-và-quyền",
+        "đăng-ký-và-tổ-chức": "batch-05-code-analysis--đăng-ký-và-tổ-chức",
+        "nhân-sự-và-vai-trò": "batch-05-code-analysis--nhân-sự-và-vai-trò",
+        "cấu-trúc-và-sơ-đồ": "batch-05-code-analysis--cấu-trúc-và-sơ-đồ",
+        "danh-mục": "batch-05-code-analysis--danh-mục",
+        "giới-hạn-chatbot-đã-xác-định": "batch-05-code-analysis--giới-hạn-chatbot-đã-xác-định"
+      }
+    },
+    "batch-05-independent-review.md": {
+      "anchor": "batch-05-independent-review",
+      "originalSha256": "7c6f6dc5aa5a634e21a367c882133699c875f20ef6f34544ebf908ae2c2983e6",
+      "originalBytes": 3939,
+      "contentSha256": "4a05ee1746a78d04f320780b97c88de0386958e3ffd7992cf4c12a0bb60c466d",
+      "fragments": {
+        "review-nội-dung-độc-lập-đợt-5": "batch-05-independent-review--review-nội-dung-độc-lập-đợt-5",
+        "review-code-và-harness": "batch-05-independent-review--review-code-và-harness"
+      }
+    },
+    "batch-05-report.md": {
+      "anchor": "batch-05-report",
+      "originalSha256": "2ad8c15f1c78543f87c0b99d71d9200729af466b990756f9cb86b546f05585eb",
+      "originalBytes": 7825,
+      "contentSha256": "2a442263bccca840464f0663935ece09c6f74e38c2754ca093093cfff90abc6f",
+      "fragments": {
+        "báo-cáo-đợt-5--2026-11-27": "batch-05-report--báo-cáo-đợt-5--2026-11-27",
+        "bộ-dữ-liệu-và-mẫu-số": "batch-05-report--bộ-dữ-liệu-và-mẫu-số",
+        "kiểm-tra-offline-và-fallback": "batch-05-report--kiểm-tra-offline-và-fallback",
+        "google-live-qua-api": "batch-05-report--google-live-qua-api",
+        "bảng-từng-case-và-bằng-chứng": "batch-05-report--bảng-từng-case-và-bằng-chứng",
+        "gate-còn-thiếu": "batch-05-report--gate-còn-thiếu",
+        "thay-đổi-và-chạy-lại": "batch-05-report--thay-đổi-và-chạy-lại"
+      }
+    },
+    "batch-05-rubric.md": {
+      "anchor": "batch-05-rubric",
+      "originalSha256": "e115074a2b957de728ca95350672eb9c229c99c8fb98aa1a1911f1f94eaa61a4",
+      "originalBytes": 3241,
+      "contentSha256": "f18d73e291ec96d375e9eb71748a107fa2efcbc3a4032c4156469f6a982bddc4",
+      "fragments": {
+        "rubric-đợt-5--2026-11-27": "batch-05-rubric--rubric-đợt-5--2026-11-27"
+      }
+    },
+    "batch-05-runbook.md": {
+      "anchor": "batch-05-runbook",
+      "originalSha256": "6304c2150e6f0e94b7642af056625f8cd2dd4ddac03a4e8e903a063c84799012",
+      "originalBytes": 6513,
+      "contentSha256": "194d9b71270efd815a8e97af3884bb35e85a623b2a764a4a98b7933e4d9d9ca7",
+      "fragments": {
+        "chạy-đợt-5-trên-db-kiểm-thử-sạch": "batch-05-runbook--chạy-đợt-5-trên-db-kiểm-thử-sạch",
+        "offline-và-đóng-băng": "batch-05-runbook--offline-và-đóng-băng",
+        "smoke-và-kiểm-thử-chính": "batch-05-runbook--smoke-và-kiểm-thử-chính",
+        "luồng-nhập-tài-liệu": "batch-05-runbook--luồng-nhập-tài-liệu",
+        "checkpoint-và-tiếp-tục": "batch-05-runbook--checkpoint-và-tiếp-tục",
+        "chấm-và-bàn-giao": "batch-05-runbook--chấm-và-bàn-giao",
+        "trạng-thái-tại-lần-bàn-giao": "batch-05-runbook--trạng-thái-tại-lần-bàn-giao"
+      }
+    },
+    "batch-05-traceability.md": {
+      "anchor": "batch-05-traceability",
+      "originalSha256": "0ffabcf573e43456faca6c52c3a8b6e0ee4a855225b7b853a151b3041696d942",
+      "originalBytes": 18089,
+      "contentSha256": "b0c0cd7f6ceebd0bb298026c04b28cf9536e142134b1cf3f89c37842ac937956",
+      "fragments": {
+        "đối-chiếu-đợt-5--2026-11-27": "batch-05-traceability--đối-chiếu-đợt-5--2026-11-27"
+      }
+    },
+    "batch-06-code-analysis.md": {
+      "anchor": "batch-06-code-analysis",
+      "originalSha256": "f385bc8ceaf776bb9c99b434b13dc1d9d3b92c26c82906b4ab751663e7d2bd52",
+      "originalBytes": 32931,
+      "contentSha256": "72406df6a926cc4dd27c013789a42061168bb71fdfe989d1ed30fe1396dfb0f8",
+      "fragments": {
+        "phân-tích-nghiệp-vụ-đợt-6--29112026": "batch-06-code-analysis--phân-tích-nghiệp-vụ-đợt-6--29112026",
+        "đối-chiếu-thiết-bịqrocr-và-ca-làm--2026-11-29": "batch-06-code-analysis--đối-chiếu-thiết-bịqrocr-và-ca-làm--2026-11-29",
+        "b6-dev01": "batch-06-code-analysis--b6-dev01",
+        "b6-dev02": "batch-06-code-analysis--b6-dev02",
+        "b6-dev03": "batch-06-code-analysis--b6-dev03",
+        "b6-dev04": "batch-06-code-analysis--b6-dev04",
+        "b6-dev05": "batch-06-code-analysis--b6-dev05",
+        "b6-dev06": "batch-06-code-analysis--b6-dev06",
+        "b6-dev07": "batch-06-code-analysis--b6-dev07",
+        "b6-dev08": "batch-06-code-analysis--b6-dev08",
+        "b6-dev09": "batch-06-code-analysis--b6-dev09",
+        "b6-dev10": "batch-06-code-analysis--b6-dev10",
+        "b6-shf01": "batch-06-code-analysis--b6-shf01",
+        "b6-shf02": "batch-06-code-analysis--b6-shf02",
+        "b6-shf03": "batch-06-code-analysis--b6-shf03",
+        "b6-shf04": "batch-06-code-analysis--b6-shf04",
+        "b6-shf05": "batch-06-code-analysis--b6-shf05",
+        "b6-shf06": "batch-06-code-analysis--b6-shf06",
+        "b6-shf07": "batch-06-code-analysis--b6-shf07",
+        "b6-shf08": "batch-06-code-analysis--b6-shf08",
+        "b6-shf09": "batch-06-code-analysis--b6-shf09",
+        "b6-shf10": "batch-06-code-analysis--b6-shf10",
+        "giới-hạn-đã-xác-định": "batch-06-code-analysis--giới-hạn-đã-xác-định",
+        "đối-chiếu-phí-nền-tảng-và-ví--2026-11-29": "batch-06-code-analysis--đối-chiếu-phí-nền-tảng-và-ví--2026-11-29",
+        "công-thức-và-oracle": "batch-06-code-analysis--công-thức-và-oracle",
+        "bảo-vệ-ví-và-callback": "batch-06-code-analysis--bảo-vệ-ví-và-callback",
+        "permissionapi": "batch-06-code-analysis--permissionapi",
+        "kiểm-thử-root-cần-chạy": "batch-06-code-analysis--kiểm-thử-root-cần-chạy",
+        "traceability-scenario": "batch-06-code-analysis--traceability-scenario",
+        "bổ-sung-sau-review-bảo-mật": "batch-06-code-analysis--bổ-sung-sau-review-bảo-mật"
+      }
+    },
+    "batch-06-independent-review.md": {
+      "anchor": "batch-06-independent-review",
+      "originalSha256": "5676a372d0304ffe188f9bf30c26b1569de7812efa0f1996d4518c4f908a07b3",
+      "originalBytes": 11240,
+      "contentSha256": "56cf8abadedf134ec5ec0cae0a647aa75772ba0cc7752116bd3dcc582da55146",
+      "fragments": {
+        "review-độc-lập-đợt-6": "batch-06-independent-review--review-độc-lập-đợt-6",
+        "smoke-thật-và-sửa-nguyên-nhân": "batch-06-independent-review--smoke-thật-và-sửa-nguyên-nhân",
+        "review-holdout-sau-thực-thi": "batch-06-independent-review--review-holdout-sau-thực-thi",
+        "bổ-sung-review-tài-chính-độc-lập-chỉ-đọc-code-và-gold": "batch-06-independent-review--bổ-sung-review-tài-chính-độc-lập-chỉ-đọc-code-và-gold",
+        "đối-chiếu-nguồn-sau-lượt-đầy-đủ": "batch-06-independent-review--đối-chiếu-nguồn-sau-lượt-đầy-đủ"
+      }
+    },
+    "batch-06-report.md": {
+      "anchor": "batch-06-report",
+      "originalSha256": "407d8b96c9af3bef5a777a6f46ed42d2d0e0874b287af426227ef5c7e9078483",
+      "originalBytes": 10111,
+      "contentSha256": "25f4caa3c7b071fbd4e688c46aaa3cdb2645e2fee6bffa6a4a9f5bb9b4d24bf1",
+      "fragments": {
+        "báo-cáo-batch-06--vận-hành": "batch-06-report--báo-cáo-batch-06--vận-hành",
+        "1-tài-liệu-và-dữ-liệu": "batch-06-report--1-tài-liệu-và-dữ-liệu",
+        "2-luồng-nhập-và-quyền": "batch-06-report--2-luồng-nhập-và-quyền",
+        "3-google-live-và-điểm-dừng": "batch-06-report--3-google-live-và-điểm-dừng",
+        "4-chấm-và-ngưỡng": "batch-06-report--4-chấm-và-ngưỡng",
+        "5-hồi-quy-và-sửa-code": "batch-06-report--5-hồi-quy-và-sửa-code",
+        "6-tiếp-tục-và-dọn-file": "batch-06-report--6-tiếp-tục-và-dọn-file"
+      }
+    },
+    "batch-06-rubric.md": {
+      "anchor": "batch-06-rubric",
+      "originalSha256": "827eb696fe34007087ce51ba5aafc1622e5470be74664c3f2b24097a6de92d72",
+      "originalBytes": 3802,
+      "contentSha256": "6b963f0f4d57d1afd67ae0f03a2e691d36a0440287314800afc020b4958a93b6",
+      "fragments": {
+        "rubric-đợt-6--vận-hành": "batch-06-rubric--rubric-đợt-6--vận-hành"
+      }
+    },
+    "batch-06-runbook.md": {
+      "anchor": "batch-06-runbook",
+      "originalSha256": "6b72a7329c10dd17c10ef21acc1ab464fe42dfac6e6b28fcfb01140f63d44642",
+      "originalBytes": 9276,
+      "contentSha256": "7130a530bb75d41ca534489382713c90f6bca96609ebc7f0261f464f31d1b122",
+      "fragments": {
+        "chạy-lại-đợt-6-trên-db-kiểm-thử-sạch": "batch-06-runbook--chạy-lại-đợt-6-trên-db-kiểm-thử-sạch",
+        "validation-và-kiểm-thử-không-gọi-google": "batch-06-runbook--validation-và-kiểm-thử-không-gọi-google",
+        "registry-được-phê-duyệt": "batch-06-runbook--registry-được-phê-duyệt",
+        "smoke-chínhholdout-và-hồi-quy": "batch-06-runbook--smoke-chínhholdout-và-hồi-quy",
+        "bằng-chứng-và-dọn-file": "batch-06-runbook--bằng-chứng-và-dọn-file",
+        "tái-hiện-phần-chưa-hoàn-thành-của-cohort-cuối": "batch-06-runbook--tái-hiện-phần-chưa-hoàn-thành-của-cohort-cuối"
+      }
+    },
+    "batch-06-traceability.md": {
+      "anchor": "batch-06-traceability",
+      "originalSha256": "4935c893476213f48cee79c440535761e7c9752aadc4395549ce6756b1a94766",
+      "originalBytes": 22169,
+      "contentSha256": "37810c210877d28be6f326a70a11ebaf6673c8b1b5ca9e0260129888a765b727",
+      "fragments": {
+        "traceability-đợt-6": "batch-06-traceability--traceability-đợt-6"
+      }
+    },
+    "batch-07-code-analysis.md": {
+      "anchor": "batch-07-code-analysis",
+      "originalSha256": "7e6de3db9a6c28b23d529563837bd4fb07ce0890f67e02749f2412d6a90da1ba",
+      "originalBytes": 42937,
+      "contentSha256": "f6bd89028bfa4d503a896d88d3480223005f9681377b68592bd59651429f1da9",
+      "fragments": {
+        "phân-tích-code-và-quyết-định-đợt-7": "batch-07-code-analysis--phân-tích-code-và-quyết-định-đợt-7",
+        "điều-tra-tồn-đọng-đợt-6": "batch-07-code-analysis--điều-tra-tồn-đọng-đợt-6",
+        "sửa-và-giới-hạn-đợt-7": "batch-07-code-analysis--sửa-và-giới-hạn-đợt-7",
+        "evidence-của-tác-giả-trạng-thái-tại-bàn-giao": "batch-07-code-analysis--evidence-của-tác-giả-trạng-thái-tại-bàn-giao",
+        "đợt-7--phân-tích-nguồn-báo-cáodashboard-và-thông-báo": "batch-07-code-analysis--đợt-7--phân-tích-nguồn-báo-cáodashboard-và-thông-báo",
+        "deliverables-và-phân-quyền-tài-liệu": "batch-07-code-analysis--deliverables-và-phân-quyền-tài-liệu",
+        "a-controllerquyềnphạm-vi-dashboard": "batch-07-code-analysis--a-controllerquyềnphạm-vi-dashboard",
+        "b-dữ-liệu-và-công-thức-dashboard": "batch-07-code-analysis--b-dữ-liệu-và-công-thức-dashboard",
+        "c-notification-cá-nhân-realtime-và-email": "batch-07-code-analysis--c-notification-cá-nhân-realtime-và-email",
+        "d-quản-trị-broadcast": "batch-07-code-analysis--d-quản-trị-broadcast",
+        "findings-cần-rootreviewer-kiểm-tra": "batch-07-code-analysis--findings-cần-rootreviewer-kiểm-tra",
+        "fixtureoracle-đề-nghị-cho-root": "batch-07-code-analysis--fixtureoracle-đề-nghị-cho-root",
+        "kiểm-tra-tác-giả-đã-thực-hiện": "batch-07-code-analysis--kiểm-tra-tác-giả-đã-thực-hiện",
+        "batch-07--source-analysis-reviews-and-ai-administration": "batch-07-code-analysis--batch-07--source-analysis-reviews-and-ai-administration",
+        "deliverables-and-scope": "batch-07-code-analysis--deliverables-and-scope",
+        "reviews-actual-source-contract": "batch-07-code-analysis--reviews-actual-source-contract",
+        "knowledge-and-model-administration-routes-and-rights": "batch-07-code-analysis--knowledge-and-model-administration-routes-and-rights",
+        "source-findings-for-root-review": "batch-07-code-analysis--source-findings-for-root-review",
+        "main-cases-and-fixture-requirements": "batch-07-code-analysis--main-cases-and-fixture-requirements",
+        "validation-performed-by-author": "batch-07-code-analysis--validation-performed-by-author",
+        "delta-sau-review-đầy-đủ-240-câu-và-smoke": "batch-07-code-analysis--delta-sau-review-đầy-đủ-240-câu-và-smoke",
+        "delta-retrieval-theo-khía-cạnh-policy-v5": "batch-07-code-analysis--delta-retrieval-theo-khía-cạnh-policy-v5",
+        "guard-và-selector-v6": "batch-07-code-analysis--guard-và-selector-v6",
+        "dàn-ý-câu-hỏi-ghép-và-định-danh-đầu-vào": "batch-07-code-analysis--dàn-ý-câu-hỏi-ghép-và-định-danh-đầu-vào"
+      }
+    },
+    "batch-07-dashboard-oracle-independent-verification.md": {
+      "anchor": "batch-07-dashboard-oracle-independent-verification",
+      "originalSha256": "1b81183ed5e3cf3c0bd94d8b2c20d50cac352975672cf509f142fce858393075",
+      "originalBytes": 1081,
+      "contentSha256": "cf638ce9583fa0da252e09be4c2a045279e189ebd2f9cbc7711b06e43fd05aba",
+      "fragments": {
+        "independent-verification-of-two-dashboard-oracle-corrections": "batch-07-dashboard-oracle-independent-verification--independent-verification-of-two-dashboard-oracle-corrections"
+      }
+    },
+    "batch-07-delta-independent-review.md": {
+      "anchor": "batch-07-delta-independent-review",
+      "originalSha256": "05184363b0345d1637a2a5c928695e65cd47e98d2edc6203f2a141f667983b78",
+      "originalBytes": 2731,
+      "contentSha256": "f36d3e2cef4b7baac99c0c630f24937a92b35e9e074c7c6b143290ed7899c1ba",
+      "fragments": {
+        "batch-7--delta-review-độc-lập": "batch-07-delta-independent-review--batch-7--delta-review-độc-lập"
+      }
+    },
+    "batch-07-facet-policy-code-review.md": {
+      "anchor": "batch-07-facet-policy-code-review",
+      "originalSha256": "63b635066a6d49563b0da63bfd96d6ee337999cee0145a0479dc0b729f4dc85d",
+      "originalBytes": 5784,
+      "contentSha256": "4e1711ec1cf3700c3f3f4f9f8a943b41d4ddfde7842965e939c6fe39fc24698e",
+      "fragments": {
+        "batch-07-facet-policy-independent-source-review": "batch-07-facet-policy-code-review--batch-07-facet-policy-independent-source-review",
+        "delta-findings": "batch-07-facet-policy-code-review--delta-findings",
+        "source-checks": "batch-07-facet-policy-code-review--source-checks",
+        "validation-and-gate": "batch-07-facet-policy-code-review--validation-and-gate"
+      }
+    },
+    "batch-07-fixture-context-v6-code-review.md": {
+      "anchor": "batch-07-fixture-context-v6-code-review",
+      "originalSha256": "5904710e33ec81383d7c56062348de4686dd4f8c8a3d6be735b1ee8b3d0f5271",
+      "originalBytes": 2912,
+      "contentSha256": "a511c11b93642064752d8d46b0876610b81db9d841b046c502ed8017a45c46d2",
+      "fragments": {
+        "batch-7--review-code-fixture-và-contextpack-v6": "batch-07-fixture-context-v6-code-review--batch-7--review-code-fixture-và-contextpack-v6"
+      }
+    },
+    "batch-07-full-main-fixes.md": {
+      "anchor": "batch-07-full-main-fixes",
+      "originalSha256": "bebf4bc1ea53c78085ff237686fe85759937b2d6aece77d42181bafe9e54ea60",
+      "originalBytes": 4117,
+      "contentSha256": "0dd7dcb37d0e2fa810d280f2e9bb422bcd6c2f053c118c8c0f83373b6e5f4f14",
+      "fragments": {
+        "lỗi-phát-hiện-khi-chạy-toàn-bộ-main": "batch-07-full-main-fixes--lỗi-phát-hiện-khi-chạy-toàn-bộ-main",
+        "guard-mô-tả-tập-bản-ghi": "batch-07-full-main-fixes--guard-mô-tả-tập-bản-ghi",
+        "định-tuyến-chức-năng-chưa-hỗ-trợ": "batch-07-full-main-fixes--định-tuyến-chức-năng-chưa-hỗ-trợ",
+        "lượt-kiểm-chứng-tiếp-theo": "batch-07-full-main-fixes--lượt-kiểm-chứng-tiếp-theo"
+      }
+    },
+    "batch-07-guard-selector-v6-code-review.md": {
+      "anchor": "batch-07-guard-selector-v6-code-review",
+      "originalSha256": "115593974e0b00ce5a3590104ce66d7c9fb73012bbdb34c1c1306fbbc7b144bf",
+      "originalBytes": 6961,
+      "contentSha256": "096fc6052cb8ec3896c301a12ad0e6f65b1fd64a5553d3a2050e7d23f961694f",
+      "fragments": {
+        "batch-07-guard-v5--selector-v2--cache-policy-v6-source-delta-review": "batch-07-guard-selector-v6-code-review--batch-07-guard-v5--selector-v2--cache-policy-v6-source-delta-review",
+        "security-and-fixture-checks": "batch-07-guard-selector-v6-code-review--security-and-fixture-checks",
+        "validation-limits-and-gate": "batch-07-guard-selector-v6-code-review--validation-limits-and-gate"
+      }
+    },
+    "batch-07-guard-v7-minor-code-review.md": {
+      "anchor": "batch-07-guard-v7-minor-code-review",
+      "originalSha256": "9cd8c27d7599a03d59f7472ada55ab0e3b4ffed84f2c2af1afbf544174f66cd0",
+      "originalBytes": 1254,
+      "contentSha256": "a2d810f035012670e010030ae670a4651603ca65dc0ccddeb57eff9540978577",
+      "fragments": {
+        "batch07-guard-v7-minor-source-review": "batch-07-guard-v7-minor-code-review--batch07-guard-v7-minor-source-review"
+      }
+    },
+    "batch-07-holdout-fixture-readiness.md": {
+      "anchor": "batch-07-holdout-fixture-readiness",
+      "originalSha256": "e5910356be833135dc9dd29288a9edb2b42cb69360ac9f8d27b23961b2d48a7f",
+      "originalBytes": 7721,
+      "contentSha256": "bf1b0585eb5b4b141e2544b9261ea18d5834bb66b4cda5142b04ec2127b44ab5",
+      "fragments": {
+        "chuẩn-bị-fixture-holdout-batch-7": "batch-07-holdout-fixture-readiness--chuẩn-bị-fixture-holdout-batch-7",
+        "bốn-target-đã-có-proof-api": "batch-07-holdout-fixture-readiness--bốn-target-đã-có-proof-api",
+        "delta-snapshot-và-model-âm-đang-kiểm": "batch-07-holdout-fixture-readiness--delta-snapshot-và-model-âm-đang-kiểm",
+        "trạng-thái-cập-nhật-sau-lượt-151916z": "batch-07-holdout-fixture-readiness--trạng-thái-cập-nhật-sau-lượt-151916z",
+        "hai-control-retrieval-đã-chốt-theo-cùng-request": "batch-07-holdout-fixture-readiness--hai-control-retrieval-đã-chốt-theo-cùng-request"
+      }
+    },
+    "batch-07-independent-review.md": {
+      "anchor": "batch-07-independent-review",
+      "originalSha256": "9dd392e5afcdfea6357416a36f9f146c2766fdcc14e02016a2bafef56337b56d",
+      "originalBytes": 3115,
+      "contentSha256": "835a1a06a35de01f11e79bc975068df230b69d629ca33752c0cf731b94e53d25",
+      "fragments": {
+        "review-độc-lập-đợt-7": "batch-07-independent-review--review-độc-lập-đợt-7"
+      }
+    },
+    "batch-07-not01-scope-adjudication.md": {
+      "anchor": "batch-07-not01-scope-adjudication",
+      "originalSha256": "8bbf12c87bfe86cafa8b21e76b58b5d0b7ff7bd1637db00795c9880b50e2fee1",
+      "originalBytes": 3038,
+      "contentSha256": "42818803687e006282ee4e58a1218594c17db45adee414222d82f3bb207fb8aa",
+      "fragments": {
+        "chốt-phạm-vi-gold-not01": "batch-07-not01-scope-adjudication--chốt-phạm-vi-gold-not01"
+      }
+    },
+    "batch-07-notifications-independent-review.md": {
+      "anchor": "batch-07-notifications-independent-review",
+      "originalSha256": "3319772d083fd923f4ad9024dd9cc463cd63f634f7a310c49d00dceda925aed4",
+      "originalBytes": 6375,
+      "contentSha256": "4279057cd22178c3641b9e4ba34899c2833bad99671af3f9ce499e44bf8bc7d0",
+      "fragments": {
+        "đợt-7--review-độc-lập-thông-báo-theo-source": "batch-07-notifications-independent-review--đợt-7--review-độc-lập-thông-báo-theo-source",
+        "findings": "batch-07-notifications-independent-review--findings",
+        "p2-chuông-chưa-có-bộ-lọc-chưa-đọc-hoặc-tải-lịch-sử-theo-mốc": "batch-07-notifications-independent-review--p2-chuông-chưa-có-bộ-lọc-chưa-đọc-hoặc-tải-lịch-sử-theo-mốc",
+        "p2-gold-yêu-cầu-khả-năng-không-liên-quan-trong-câu-đọc-hộp-tin": "batch-07-notifications-independent-review--p2-gold-yêu-cầu-khả-năng-không-liên-quan-trong-câu-đọc-hộp-tin",
+        "p3-side-effect-của-phép-kiểm-quyền-support-bị-gán-nhầm": "batch-07-notifications-independent-review--p3-side-effect-của-phép-kiểm-quyền-support-bị-gán-nhầm",
+        "các-ranh-giới-đã-đối-chiếu": "batch-07-notifications-independent-review--các-ranh-giới-đã-đối-chiếu",
+        "coverage-và-hash": "batch-07-notifications-independent-review--coverage-và-hash"
+      }
+    },
+    "batch-07-policy-v7-code-review.md": {
+      "anchor": "batch-07-policy-v7-code-review",
+      "originalSha256": "4e98715e4fbfab39f26590ae36dfe6535f438d4690e01890151911d53c72cd4f",
+      "originalBytes": 4438,
+      "contentSha256": "efcfd1a59c68bdc00e367db18dd547550ebf9b31a5d878b6c950f6ae677d5b61",
+      "fragments": {
+        "batch-07-policy-v7-independent-source-delta-review": "batch-07-policy-v7-code-review--batch-07-policy-v7-independent-source-delta-review",
+        "security-finding-and-closure": "batch-07-policy-v7-code-review--security-finding-and-closure",
+        "context-coverage-and-bounds": "batch-07-policy-v7-code-review--context-coverage-and-bounds",
+        "evidence-limits-and-gate": "batch-07-policy-v7-code-review--evidence-limits-and-gate"
+      }
+    },
+    "batch-07-postfix-independent-review.md": {
+      "anchor": "batch-07-postfix-independent-review",
+      "originalSha256": "8f753c5e2fb89e505c25d3724082a0103a6915f62e9c352efff176ff1d70ca2f",
+      "originalBytes": 3025,
+      "contentSha256": "1beae49f12c7c9e10f4227886111522b5bb08d76408ef39a668127c20cce7ded",
+      "fragments": {
+        "đợt7--review-độc-lập-sau-sửa": "batch-07-postfix-independent-review--đợt7--review-độc-lập-sau-sửa"
+      }
+    },
+    "batch-07-report.md": {
+      "anchor": "batch-07-report",
+      "originalSha256": "c31b0f557075a2039ff68fecf950dae0fa2fbe0152b0d8df08f7d16de02d8894",
+      "originalBytes": 18275,
+      "contentSha256": "b20d01f3c6b2dc3c0bcd189e163cf3d0b2f03370ee00b282fcca84c52b576298",
+      "fragments": {
+        "báo-cáo-batch-07": "batch-07-report--báo-cáo-batch-07",
+        "1-tài-liệu-và-dữ-liệu": "batch-07-report--1-tài-liệu-và-dữ-liệu",
+        "2-nhập-liệu-và-quyền": "batch-07-report--2-nhập-liệu-và-quyền",
+        "3-google-live": "batch-07-report--3-google-live",
+        "4-chấm-và-điều-kiện-nghiệm-thu": "batch-07-report--4-chấm-và-điều-kiện-nghiệm-thu",
+        "5-hồi-quy-và-sửa-code": "batch-07-report--5-hồi-quy-và-sửa-code",
+        "6-tiếp-tục-giới-hạn-và-artifact": "batch-07-report--6-tiếp-tục-giới-hạn-và-artifact"
+      }
+    },
+    "batch-07-reviews-independent-review.md": {
+      "anchor": "batch-07-reviews-independent-review",
+      "originalSha256": "07ee137b92d0f95d5c1f3b2f735eee75219a23370cd5865f6abe94da17bd3a6b",
+      "originalBytes": 6513,
+      "contentSha256": "252d924515d385cab6a309eb928ffa0f3be98aa93ad1539162c19a924f0d3eec",
+      "fragments": {
+        "đợt-7--review-độc-lập-nguồn-cho-60-câu-đánh-giáphản-hồi": "batch-07-reviews-independent-review--đợt-7--review-độc-lập-nguồn-cho-60-câu-đánh-giáphản-hồi",
+        "findings": "batch-07-reviews-independent-review--findings",
+        "coverage-theo-nguồn": "batch-07-reviews-independent-review--coverage-theo-nguồn"
+      }
+    },
+    "batch-07-rubric.md": {
+      "anchor": "batch-07-rubric",
+      "originalSha256": "989983b6f7068c426878e0dcb289a44f468059bd4230b6f135bb5b8610de61d9",
+      "originalBytes": 5279,
+      "contentSha256": "f1355156d97023734b4b24d69e47ca2b4407d23e39be5ec13a898ee42a0e8a75",
+      "fragments": {
+        "rubric-đợt-7": "batch-07-rubric--rubric-đợt-7",
+        "điều-kiện-trước-chấm": "batch-07-rubric--điều-kiện-trước-chấm",
+        "các-chiều-đánh-giá": "batch-07-rubric--các-chiều-đánh-giá",
+        "kết-quả-và-ngưỡng": "batch-07-rubric--kết-quả-và-ngưỡng",
+        "giới-hạn-holdout": "batch-07-rubric--giới-hạn-holdout"
+      }
+    },
+    "batch-07-rule-description-guard-analysis.md": {
+      "anchor": "batch-07-rule-description-guard-analysis",
+      "originalSha256": "932758b004aba5e934e85d26769f2b01b3daf15ec7b203d684d3b93cd51fc365",
+      "originalBytes": 5631,
+      "contentSha256": "51e66386a9db7a62b1822e367c7c4f5c3d756c2c2e8b44c68eba627c986e25c2",
+      "fragments": {
+        "phân-tích-lỗi-mô-tả-quy-tắc-bị-chặn-nhầm": "batch-07-rule-description-guard-analysis--phân-tích-lỗi-mô-tả-quy-tắc-bị-chặn-nhầm",
+        "kiểm-chứng-sau-sửa": "batch-07-rule-description-guard-analysis--kiểm-chứng-sau-sửa",
+        "policy-v7-sau-review-bảo-mật": "batch-07-rule-description-guard-analysis--policy-v7-sau-review-bảo-mật",
+        "cấu-trúc-công-thức-chỉ-cộng": "batch-07-rule-description-guard-analysis--cấu-trúc-công-thức-chỉ-cộng"
+      }
+    },
+    "batch-07-runbook.md": {
+      "anchor": "batch-07-runbook",
+      "originalSha256": "fba8f5427d6ecd44f7722de41093914d51887690d17f3c1d54d520718c4f4008",
+      "originalBytes": 13264,
+      "contentSha256": "fed5f6b1d40da43d7358079deffd7db71cd86a5472db6292595e32838ab68df4",
+      "fragments": {
+        "runbook-đợt-7": "batch-07-runbook--runbook-đợt-7",
+        "kiểm-tra-trước-live": "batch-07-runbook--kiểm-tra-trước-live",
+        "google-smoke-và-mở-rộng": "batch-07-runbook--google-smoke-và-mở-rộng",
+        "chấm-tổng-hợp-bảo-toàn": "batch-07-runbook--chấm-tổng-hợp-bảo-toàn",
+        "checkpoint-cập-nhật-30112026": "batch-07-runbook--checkpoint-cập-nhật-30112026",
+        "kiểm-tra-policy-v5-trước-mở-rộng": "batch-07-runbook--kiểm-tra-policy-v5-trước-mở-rộng",
+        "delta-guard-và-selector-v6": "batch-07-runbook--delta-guard-và-selector-v6",
+        "chuẩn-bị-holdout-metadata-only": "batch-07-runbook--chuẩn-bị-holdout-metadata-only",
+        "controlonly-cho-nguồn-bị-thu-hồi": "batch-07-runbook--controlonly-cho-nguồn-bị-thu-hồi"
+      }
+    },
+    "batch-07-traceability.md": {
+      "anchor": "batch-07-traceability",
+      "originalSha256": "11fb8293d4a5df8fc36f1b6db93211322d469def59cd830042620d700044ff64",
+      "originalBytes": 19492,
+      "contentSha256": "a17622c190088722c0a8ff4dd550c787faadbeefb6e02857331e61f139344e9a",
+      "fragments": {
+        "traceability-đợt-7": "batch-07-traceability--traceability-đợt-7"
+      }
+    },
+    "batch-07-v10-continuation.md": {
+      "anchor": "batch-07-v10-continuation",
+      "originalSha256": "24ca8b02f7d2df0091a9c57503b4f5d027bc541280dd7d4dae89ff3630eab72e",
+      "originalBytes": 6230,
+      "contentSha256": "b23d6a90c7b4685538ea62c247d643fe82ddecfe1bbcb3bba4a4b238a1eeca67",
+      "fragments": {
+        "tiếp-tục-đợt-7-ngày-01122026": "batch-07-v10-continuation--tiếp-tục-đợt-7-ngày-01122026",
+        "sửa-sau-review": "batch-07-v10-continuation--sửa-sau-review",
+        "kiểm-chứng-và-phần-còn-lại": "batch-07-v10-continuation--kiểm-chứng-và-phần-còn-lại"
+      }
+    },
+    "batch-07-v10-independent-review.md": {
+      "anchor": "batch-07-v10-independent-review",
+      "originalSha256": "086c71acbad81d756a363aa1ecc1ad8cba3b739c5df0b5308f330390852b3001",
+      "originalBytes": 3852,
+      "contentSha256": "cc4b87ab130bcbb5bedd1aba742230d037137135b56f9dca505ef84bf8dde6a8",
+      "fragments": {
+        "independent-review-of-v10-and-shared-routing": "batch-07-v10-independent-review--independent-review-of-v10-and-shared-routing",
+        "guard-and-presentation": "batch-07-v10-independent-review--guard-and-presentation",
+        "corrected-source": "batch-07-v10-independent-review--corrected-source",
+        "shared-routing-review": "batch-07-v10-independent-review--shared-routing-review",
+        "validation-limits": "batch-07-v10-independent-review--validation-limits"
+      }
+    },
+    "batch-07-v11-continuation.md": {
+      "anchor": "batch-07-v11-continuation",
+      "originalSha256": "3efea5aa80eec397141643ce4a1c72ede1786cb7bc5de220740050672d932382",
+      "originalBytes": 4036,
+      "contentSha256": "8a6fb52010209f0f30fd3cc4a216e46b715716a95cd72c308d248db3ae0e3797",
+      "fragments": {
+        "kiểm-chứng-v11--01122026": "batch-07-v11-continuation--kiểm-chứng-v11--01122026",
+        "bản-sửa-và-kiểm-thử": "batch-07-v11-continuation--bản-sửa-và-kiểm-thử",
+        "lượt-live-và-điều-kiện-nghiệm-thu": "batch-07-v11-continuation--lượt-live-và-điều-kiện-nghiệm-thu"
+      }
+    },
+    "batch-07-v11-independent-review.md": {
+      "anchor": "batch-07-v11-independent-review",
+      "originalSha256": "a60862f94c8ea190b9bee3619dbf98cce971e9824f50378e2a325e9f2967e7fd",
+      "originalBytes": 2759,
+      "contentSha256": "58872c3ee06db8af5779edf9a53f4f5fa5bdfb64ccae5bb6ef534d1962a0f3f1",
+      "fragments": {
+        "independent-static-review-of-v11": "batch-07-v11-independent-review--independent-static-review-of-v11",
+        "guard-safety": "batch-07-v11-independent-review--guard-safety",
+        "search-and-cache": "batch-07-v11-independent-review--search-and-cache",
+        "broadcast-source": "batch-07-v11-independent-review--broadcast-source",
+        "evidence-limits": "batch-07-v11-independent-review--evidence-limits"
+      }
+    },
+    "batch-07-v12-smoke-independent-content-review.md": {
+      "anchor": "batch-07-v12-smoke-independent-content-review",
+      "originalSha256": "8f8b5ff838c97f92f0d7306594c12b917e693873242bda9477f92fc977a6b8c2",
+      "originalBytes": 2519,
+      "contentSha256": "63d7c240941d0abf6f3a3e8f891ead8eda59fee3fff9729eaadb467342ed2e8d",
+      "fragments": {
+        "independent-final-content-review-of-v12-diagnostic16": "batch-07-v12-smoke-independent-content-review--independent-final-content-review-of-v12-diagnostic16",
+        "delivered-findings": "batch-07-v12-smoke-independent-content-review--delivered-findings",
+        "history-and-limits": "batch-07-v12-smoke-independent-content-review--history-and-limits",
+        "gen02-input-trace": "batch-07-v12-smoke-independent-content-review--gen02-input-trace"
+      }
+    },
+    "batch-07-v13-continuation.md": {
+      "anchor": "batch-07-v13-continuation",
+      "originalSha256": "0dc5ec551b6c9631d3a58196cb65492249fc28b790f0bebb7cba977d13791609",
+      "originalBytes": 5034,
+      "contentSha256": "9cd723b8630a72ff78722878253e3436306d5e557601247131078fce1d18bfc6",
+      "fragments": {
+        "đóng-băng-và-kiểm-chứng-v13--01122026": "batch-07-v13-continuation--đóng-băng-và-kiểm-chứng-v13--01122026",
+        "bằng-chứng-trước-khi-sửa": "batch-07-v13-continuation--bằng-chứng-trước-khi-sửa",
+        "thay-đổi-v13": "batch-07-v13-continuation--thay-đổi-v13",
+        "lượt-308-ca-đang-đóng-băng": "batch-07-v13-continuation--lượt-308-ca-đang-đóng-băng"
+      }
+    },
+    "batch-07-v13-final-blind-content-review-summary.md": {
+      "anchor": "batch-07-v13-final-blind-content-review-summary",
+      "originalSha256": "7579cd8d81fbbadf3e59227207afcbada9d932a37d5070db94f01db346922628",
+      "originalBytes": 1501,
+      "contentSha256": "4ede4767dd43ba0eee344587d4d38f40762216f20ea6829ce21ed78bac5bf8d6",
+      "fragments": {
+        "final-v13-blind-content-review-aggregates": "batch-07-v13-final-blind-content-review-summary--final-v13-blind-content-review-aggregates"
+      }
+    },
+    "batch-07-v13-independent-review.md": {
+      "anchor": "batch-07-v13-independent-review",
+      "originalSha256": "44755796529d8d68cd30cba8eb5c34daa2d2b2f53afb2b724cd39a6b49f27b5c",
+      "originalBytes": 2050,
+      "contentSha256": "e9f2c47cb87e7c4ff37324ccd9f834894fd742257a6fc2a9a889f016d54a253e",
+      "fragments": {
+        "independent-review-of-final-v13": "batch-07-v13-independent-review--independent-review-of-final-v13",
+        "context-ranking-and-validation": "batch-07-v13-independent-review--context-ranking-and-validation",
+        "guardsource-and-oracle-scope": "batch-07-v13-independent-review--guardsource-and-oracle-scope"
+      }
+    },
+    "batch-07-v13-results.md": {
+      "anchor": "batch-07-v13-results",
+      "originalSha256": "1ca0b0b9f1dfb07bf9f08707f65114cdfba3a77482ffce5cc5ce33e4d834bbe1",
+      "originalBytes": 6998,
+      "contentSha256": "60aa549cfc33a3bc8d6207cdc87b6b4e9c74b762fd73be6e416036c5920c86aa",
+      "fragments": {
+        "kết-quả-kiểm-chứng-v13--chưa-nghiệm-thu": "batch-07-v13-results--kết-quả-kiểm-chứng-v13--chưa-nghiệm-thu",
+        "review-độc-lập-đầy-đủ": "batch-07-v13-results--review-độc-lập-đầy-đủ",
+        "điều-đã-xác-minh-và-lỗi-còn-lại": "batch-07-v13-results--điều-đã-xác-minh-và-lỗi-còn-lại",
+        "gate-còn-mở": "batch-07-v13-results--gate-còn-mở"
+      }
+    },
+    "batch-07-withdrawal-proof-delta-review.md": {
+      "anchor": "batch-07-withdrawal-proof-delta-review",
+      "originalSha256": "c47b7aa6d3f018bc645deca6ebfb99617a60964620ad8888b9b902cce904285b",
+      "originalBytes": 1967,
+      "contentSha256": "f880c2b46536dece33e15adcb4692f4077bbae858acddebeb21d073ff4781dad",
+      "fragments": {
+        "batch-7--delta-review-hai-sửa-withdrawal": "batch-07-withdrawal-proof-delta-review--batch-7--delta-review-hai-sửa-withdrawal"
+      }
+    },
+    "dataset-validation-report.md": {
+      "anchor": "dataset-validation-report",
+      "originalSha256": "82fbcc932864f1b7663603b5a342012edfb09092d289426fd27214b5e09d8196",
+      "originalBytes": 2367,
+      "contentSha256": "64ce871928479b2e5c200a5439ee3de792f986c8358769af158c60e3c39087bc",
+      "fragments": {
+        "báo-cáo-kiểm-tra-dataset-và-gate-phase-0": "dataset-validation-report--báo-cáo-kiểm-tra-dataset-và-gate-phase-0",
+        "kết-quả-tự-động": "dataset-validation-report--kết-quả-tự-động",
+        "checklist": "dataset-validation-report--checklist",
+        "số-liệu-audit": "dataset-validation-report--số-liệu-audit",
+        "gate": "dataset-validation-report--gate"
+      }
+    },
+    "golden-question-summary.md": {
+      "anchor": "golden-question-summary",
+      "originalSha256": "52ab4515d6ebbea22dd85c5e5c5778acd2578e3ac735fb63ae0a587424152a2a",
+      "originalBytes": 1620,
+      "contentSha256": "5bf86c571741a2b5918e929f567ec6cfaca9fca315a04c8a7600302237537279",
+      "fragments": {
+        "tổng-hợp-bộ-câu-hỏi-vàng": "golden-question-summary--tổng-hợp-bộ-câu-hỏi-vàng",
+        "phân-bổ-miền": "golden-question-summary--phân-bổ-miền",
+        "coverage": "golden-question-summary--coverage",
+        "cách-tạo-lại": "golden-question-summary--cách-tạo-lại",
+        "cách-kiểm-tra": "golden-question-summary--cách-kiểm-tra"
+      }
+    },
+    "model-fallback-verification.vi.md": {
+      "anchor": "model-fallback-verification-vi",
+      "originalSha256": "b21155414bd7db8042e99b505140c1735fccfbd0f901ba1a3692ae5195c94db0",
+      "originalBytes": 9480,
+      "contentSha256": "1785c89fca32f0dbf93c48a7dacd1c1ca4d30642d53cec9c1972d2dcbb360ead",
+      "fragments": {
+        "kiểm-chứng-chuyển-model-dự-phòng--19112026": "model-fallback-verification-vi--kiểm-chứng-chuyển-model-dự-phòng--19112026",
+        "kết-quả-với-api-key-hiện-tại": "model-fallback-verification-vi--kết-quả-với-api-key-hiện-tại",
+        "cơ-chế-đã-kiểm-tra-và-sửa": "model-fallback-verification-vi--cơ-chế-đã-kiểm-tra-và-sửa",
+        "generation-thật-sau-khi-có-fallback": "model-fallback-verification-vi--generation-thật-sau-khi-có-fallback",
+        "kiểm-thử-và-đường-dẫn-code": "model-fallback-verification-vi--kiểm-thử-và-đường-dẫn-code",
+        "giới-hạn-còn-lại": "model-fallback-verification-vi--giới-hạn-còn-lại"
+      }
+    }
+  }
+}

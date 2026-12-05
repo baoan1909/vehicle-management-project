@@ -1,7 +1,7 @@
 <!--
 title: Ca làm, phân công và quyền vận hành bãi
 slug: shifts-and-operational-workflows
-documentVersion: 1.0.0
+documentVersion: 1.0.2
 status: DRAFT
 language: vi
 accessScope: EMPLOYEE
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code backend, policy, repository, migration, test và giao diện đã đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 -->
 
 # Ca làm, phân công và quyền vận hành bãi
@@ -37,7 +37,7 @@ Tài khoản/nhân viên ngừng hoạt động, bãi hoặc cổng không phù 
 
 ## Câu hỏi khách hàng thường gặp
 
-- Mẫu ca, lịch ca và phân công nhân sự khác nhau như thế nào? Mẫu ca quy định khung giờ lặp lại; quy tắc phân công khai báo nhân sự cố định/dự phòng, cổng và thời gian áp dụng; lịch tuần là các ca theo ngày; phân công gắn người với ca và cổng cụ thể. Tại Ca trực & Phân công, chuẩn bị mẫu và quy tắc rồi Sinh lịch tuần, kiểm tra trước khi Duyệt lịch. Có mẫu chưa đồng nghĩa đã có lịch hoặc đủ quyền vận hành.
+- Mẫu ca, lịch ca và phân công nhân sự khác nhau như thế nào? Mẫu ca là khung giờ lặp; quy tắc phân công xác định nhân sự cố định/dự phòng, cổng và thời gian áp dụng. Lịch tuần là các ca theo ngày; phân công gắn người, ca và cổng. Tại Ca trực & Phân công, cần chuẩn bị mẫu và quy tắc, Sinh lịch tuần, kiểm tra rồi Duyệt lịch; có mẫu chưa có nghĩa đã có lịch hay đủ quyền vận hành.
 
   **Cách hỏi tương đương:** Muốn chuẩn bị lịch làm việc cho bãi thì cần làm gì trước?
 

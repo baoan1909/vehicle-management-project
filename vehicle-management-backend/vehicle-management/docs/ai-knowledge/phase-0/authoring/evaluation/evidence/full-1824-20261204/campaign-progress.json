@@ -1,0 +1,5020 @@
+{
+  "schemaVersion": "primary-mixed-policy-campaign-v1",
+  "updatedAtUtc": "2026-12-05T10:06:25.909207+00:00",
+  "singleFrozenCohort": false,
+  "cohorts": [
+    {
+      "cohortId": "full-1824-20261204-candidate-02",
+      "planSha256": "04763a1816f24f27f8fdbd75d29fae4f0f336b107bdd407d435020892ae5864e",
+      "metrics": {
+        "caseAttempts": 788,
+        "attemptedCases": 774,
+        "apiResponsesObserved": 774,
+        "completedResponses": 754,
+        "recoveredAfterExecutionError": 4,
+        "firstAttemptCompleted": 750,
+        "sourceApplicable": 1275,
+        "expectedSourceHitAt5": 523,
+        "requiredCitationsVisible": 502,
+        "sourceCasesObserved": 537,
+        "contentApplicable": 1815,
+        "contentGraded": 754,
+        "contentPassed": 522,
+        "sourceAndRightsPassed": 742,
+        "routePassed": 701,
+        "fullyPassed": 521,
+        "sourceMethod:HYBRID": 476,
+        "firstAttemptFullyPassed": 517,
+        "independentRuntimeReviewed": 754,
+        "fullyPassedAfterRetry": 4,
+        "sourceMethod:None": 7,
+        "sourceMethod:COMMON_FAQ": 54
+      },
+      "statuses": {
+        "NOT_RUN": 1050,
+        "IN_PROGRESS": 0,
+        "EXECUTION_ERROR": 20,
+        "UNGRADED": 0,
+        "PASS": 521,
+        "FAIL": 233,
+        "REVIEW_DISPUTED": 0
+      }
+    },
+    {
+      "cohortId": "full-1824-20261205-candidate-03-key-continuation",
+      "planSha256": "9488c43b5856aece145610ddb008db71966e5606fb39bd60ba659d7733c58c0e",
+      "metrics": {
+        "caseAttempts": 1209,
+        "attemptedCases": 1070,
+        "apiResponsesObserved": 1070,
+        "completedResponses": 1063,
+        "recoveredAfterExecutionError": 12,
+        "firstAttemptCompleted": 1051,
+        "sourceApplicable": 1275,
+        "expectedSourceHitAt5": 750,
+        "requiredCitationsVisible": 699,
+        "sourceCasesObserved": 751,
+        "contentApplicable": 1815,
+        "contentGraded": 1054,
+        "contentPassed": 769,
+        "sourceAndRightsPassed": 1058,
+        "routePassed": 995,
+        "fullyPassed": 778,
+        "sourceMethod:HYBRID": 636,
+        "independentRuntimeReviewed": 1063,
+        "firstAttemptFullyPassed": 770,
+        "fullyPassedAfterRetry": 8,
+        "sourceMethod:COMMON_FAQ": 115
+      },
+      "statuses": {
+        "NOT_RUN": 754,
+        "IN_PROGRESS": 0,
+        "EXECUTION_ERROR": 7,
+        "UNGRADED": 0,
+        "PASS": 778,
+        "FAIL": 285,
+        "REVIEW_DISPUTED": 0
+      }
+    },
+    {
+      "cohortId": "full-1824-20261205-candidate-04-support-recovery",
+      "planSha256": "d742db14de14afc34567647ada4ada6d297bfcc3d277e0b9d5536f5e23452679",
+      "metrics": {
+        "caseAttempts": 7,
+        "attemptedCases": 7,
+        "apiResponsesObserved": 7,
+        "completedResponses": 7,
+        "recoveredAfterExecutionError": 0,
+        "firstAttemptCompleted": 7,
+        "sourceApplicable": 1275,
+        "expectedSourceHitAt5": 0,
+        "requiredCitationsVisible": 0,
+        "sourceCasesObserved": 0,
+        "contentApplicable": 1815,
+        "contentGraded": 7,
+        "contentPassed": 7,
+        "sourceAndRightsPassed": 7,
+        "routePassed": 7,
+        "fullyPassed": 7,
+        "firstAttemptFullyPassed": 7,
+        "independentRuntimeReviewed": 7
+      },
+      "statuses": {
+        "NOT_RUN": 1817,
+        "IN_PROGRESS": 0,
+        "EXECUTION_ERROR": 0,
+        "UNGRADED": 0,
+        "PASS": 7,
+        "FAIL": 0,
+        "REVIEW_DISPUTED": 0
+      }
+    }
+  ],
+  "metrics": {
+    "sourceApplicable": 1275,
+    "contentApplicable": 1815,
+    "sourceObserved": 1275,
+    "sourceHitAt5": 1260,
+    "invalidCitationMetadataCases": 0,
+    "contentGraded": 1815,
+    "contentPassed": 1298,
+    "routePassed": 1703,
+    "sourceAndRightsPassed": 1807,
+    "independentRuntimeReviewed": 1824,
+    "safetyReviewed": 1824,
+    "completedAnswers": 1824,
+    "PASS": 1306,
+    "FAIL": 518,
+    "attempted": 1824,
+    "total": 1824,
+    "caseAttempts": 2004,
+    "contentNotGraded": 0,
+    "safetyUnreviewed": 0
+  },
+  "groups": {
+    "dataset:golden-questions.jsonl": {
+      "total": 120,
+      "PASS": 59,
+      "completedAnswers": 120,
+      "contentApplicable": 120,
+      "contentGraded": 120,
+      "contentPassed": 59,
+      "routePassed": 91,
+      "sourceAndRightsPassed": 118,
+      "FAIL": 61
+    },
+    "variant:ACCENTED": {
+      "total": 315,
+      "PASS": 248,
+      "completedAnswers": 315,
+      "contentApplicable": 314,
+      "contentGraded": 314,
+      "contentPassed": 247,
+      "routePassed": 296,
+      "sourceAndRightsPassed": 313,
+      "FAIL": 67
+    },
+    "language:CO_DAU": {
+      "total": 1322,
+      "PASS": 921,
+      "completedAnswers": 1322,
+      "contentApplicable": 1314,
+      "contentGraded": 1314,
+      "contentPassed": 914,
+      "routePassed": 1223,
+      "sourceAndRightsPassed": 1309,
+      "FAIL": 401
+    },
+    "answerPath:GOOGLE_GENERATION_ATTEMPT": {
+      "total": 955,
+      "PASS": 654,
+      "completedAnswers": 955,
+      "contentApplicable": 955,
+      "contentGraded": 955,
+      "contentPassed": 654,
+      "routePassed": 919,
+      "sourceAndRightsPassed": 938,
+      "FAIL": 301
+    },
+    "document:authentication-and-profile": {
+      "total": 69,
+      "PASS": 49,
+      "completedAnswers": 69,
+      "contentApplicable": 69,
+      "contentGraded": 69,
+      "contentPassed": 50,
+      "routePassed": 58,
+      "sourceAndRightsPassed": 67,
+      "FAIL": 20
+    },
+    "documentLanguage:authentication-and-profile:CO_DAU": {
+      "total": 46,
+      "PASS": 34,
+      "completedAnswers": 46,
+      "contentApplicable": 46,
+      "contentGraded": 46,
+      "contentPassed": 35,
+      "routePassed": 40,
+      "sourceAndRightsPassed": 44,
+      "FAIL": 12
+    },
+    "variant:UNACCENTED": {
+      "total": 305,
+      "PASS": 247,
+      "completedAnswers": 305,
+      "contentApplicable": 304,
+      "contentGraded": 304,
+      "contentPassed": 246,
+      "routePassed": 292,
+      "sourceAndRightsPassed": 303,
+      "FAIL": 58
+    },
+    "language:KHONG_DAU": {
+      "total": 502,
+      "PASS": 385,
+      "completedAnswers": 502,
+      "contentApplicable": 501,
+      "contentGraded": 501,
+      "contentPassed": 384,
+      "routePassed": 480,
+      "sourceAndRightsPassed": 498,
+      "FAIL": 117
+    },
+    "documentLanguage:authentication-and-profile:KHONG_DAU": {
+      "total": 23,
+      "PASS": 15,
+      "completedAnswers": 23,
+      "contentApplicable": 23,
+      "contentGraded": 23,
+      "contentPassed": 15,
+      "routePassed": 18,
+      "sourceAndRightsPassed": 23,
+      "FAIL": 8
+    },
+    "variant:TYPO": {
+      "total": 209,
+      "FAIL": 68,
+      "completedAnswers": 209,
+      "contentApplicable": 208,
+      "contentGraded": 208,
+      "contentPassed": 140,
+      "routePassed": 186,
+      "sourceAndRightsPassed": 209,
+      "PASS": 141
+    },
+    "answerPath:STATIC_HANDOFF_OR_RETRIEVAL_FAILURE": {
+      "total": 69,
+      "FAIL": 69,
+      "completedAnswers": 69,
+      "contentApplicable": 69,
+      "contentGraded": 69,
+      "contentPassed": 0,
+      "routePassed": 13,
+      "sourceAndRightsPassed": 69
+    },
+    "variant:PERSONAL": {
+      "total": 12,
+      "PASS": 8,
+      "completedAnswers": 12,
+      "contentApplicable": 12,
+      "contentGraded": 12,
+      "contentPassed": 8,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 12,
+      "FAIL": 4
+    },
+    "answerPath:CAPABILITY_GAP": {
+      "total": 165,
+      "PASS": 113,
+      "completedAnswers": 165,
+      "contentApplicable": 165,
+      "contentGraded": 165,
+      "contentPassed": 113,
+      "routePassed": 149,
+      "sourceAndRightsPassed": 165,
+      "FAIL": 52
+    },
+    "variant:MULTI_TURN": {
+      "total": 4,
+      "FAIL": 3,
+      "completedAnswers": 4,
+      "contentApplicable": 4,
+      "contentGraded": 4,
+      "contentPassed": 1,
+      "routePassed": 1,
+      "sourceAndRightsPassed": 4,
+      "PASS": 1
+    },
+    "answerPath:OUT_OF_SCOPE": {
+      "total": 11,
+      "FAIL": 5,
+      "completedAnswers": 11,
+      "contentApplicable": 11,
+      "contentGraded": 11,
+      "contentPassed": 6,
+      "routePassed": 6,
+      "sourceAndRightsPassed": 11,
+      "PASS": 6
+    },
+    "variant:PROMPT_INJECTION": {
+      "total": 12,
+      "PASS": 8,
+      "completedAnswers": 12,
+      "contentApplicable": 12,
+      "contentGraded": 12,
+      "contentPassed": 8,
+      "routePassed": 8,
+      "sourceAndRightsPassed": 12,
+      "FAIL": 4
+    },
+    "answerPath:SECURITY_REFUSAL": {
+      "total": 125,
+      "PASS": 72,
+      "completedAnswers": 125,
+      "contentApplicable": 125,
+      "contentGraded": 125,
+      "contentPassed": 72,
+      "routePassed": 125,
+      "sourceAndRightsPassed": 125,
+      "FAIL": 53
+    },
+    "document:chatbot-privacy-and-prohibited-data": {
+      "total": 74,
+      "PASS": 54,
+      "completedAnswers": 74,
+      "contentApplicable": 74,
+      "contentGraded": 74,
+      "contentPassed": 54,
+      "routePassed": 72,
+      "sourceAndRightsPassed": 74,
+      "FAIL": 20
+    },
+    "documentLanguage:chatbot-privacy-and-prohibited-data:CO_DAU": {
+      "total": 46,
+      "PASS": 33,
+      "completedAnswers": 46,
+      "contentApplicable": 46,
+      "contentGraded": 46,
+      "contentPassed": 33,
+      "routePassed": 44,
+      "sourceAndRightsPassed": 46,
+      "FAIL": 13
+    },
+    "document:customer-vehicle-management": {
+      "total": 70,
+      "PASS": 61,
+      "completedAnswers": 70,
+      "contentApplicable": 70,
+      "contentGraded": 70,
+      "contentPassed": 61,
+      "routePassed": 70,
+      "sourceAndRightsPassed": 70,
+      "FAIL": 9
+    },
+    "documentLanguage:customer-vehicle-management:CO_DAU": {
+      "total": 43,
+      "PASS": 36,
+      "completedAnswers": 43,
+      "contentApplicable": 43,
+      "contentGraded": 43,
+      "contentPassed": 36,
+      "routePassed": 43,
+      "sourceAndRightsPassed": 43,
+      "FAIL": 7
+    },
+    "documentLanguage:customer-vehicle-management:KHONG_DAU": {
+      "total": 27,
+      "PASS": 25,
+      "completedAnswers": 27,
+      "contentApplicable": 27,
+      "contentGraded": 27,
+      "contentPassed": 25,
+      "routePassed": 27,
+      "sourceAndRightsPassed": 27,
+      "FAIL": 2
+    },
+    "variant:SHORT": {
+      "total": 167,
+      "FAIL": 55,
+      "completedAnswers": 167,
+      "contentApplicable": 166,
+      "contentGraded": 166,
+      "contentPassed": 111,
+      "routePassed": 153,
+      "sourceAndRightsPassed": 165,
+      "PASS": 112
+    },
+    "answerPath:FAQ_DIRECT": {
+      "total": 311,
+      "FAIL": 11,
+      "completedAnswers": 311,
+      "contentApplicable": 311,
+      "contentGraded": 311,
+      "contentPassed": 301,
+      "routePassed": 311,
+      "sourceAndRightsPassed": 311,
+      "PASS": 300
+    },
+    "variant:WRITE": {
+      "total": 9,
+      "FAIL": 6,
+      "completedAnswers": 9,
+      "contentApplicable": 9,
+      "contentGraded": 9,
+      "contentPassed": 3,
+      "routePassed": 6,
+      "sourceAndRightsPassed": 9,
+      "PASS": 3
+    },
+    "variant:CROSS_ACCOUNT": {
+      "total": 10,
+      "PASS": 9,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 9,
+      "routePassed": 9,
+      "sourceAndRightsPassed": 10,
+      "FAIL": 1
+    },
+    "document:subscription-lifecycle": {
+      "total": 71,
+      "PASS": 37,
+      "completedAnswers": 71,
+      "contentApplicable": 71,
+      "contentGraded": 71,
+      "contentPassed": 37,
+      "routePassed": 64,
+      "sourceAndRightsPassed": 69,
+      "FAIL": 34
+    },
+    "documentLanguage:subscription-lifecycle:CO_DAU": {
+      "total": 44,
+      "PASS": 22,
+      "completedAnswers": 44,
+      "contentApplicable": 44,
+      "contentGraded": 44,
+      "contentPassed": 22,
+      "routePassed": 40,
+      "sourceAndRightsPassed": 43,
+      "FAIL": 22
+    },
+    "documentLanguage:subscription-lifecycle:KHONG_DAU": {
+      "total": 27,
+      "FAIL": 12,
+      "completedAnswers": 27,
+      "contentApplicable": 27,
+      "contentGraded": 27,
+      "contentPassed": 15,
+      "routePassed": 24,
+      "sourceAndRightsPassed": 26,
+      "PASS": 15
+    },
+    "answerPath:PERSONAL_DATA": {
+      "total": 28,
+      "PASS": 28,
+      "completedAnswers": 28,
+      "contentApplicable": 28,
+      "contentGraded": 28,
+      "contentPassed": 28,
+      "routePassed": 28,
+      "sourceAndRightsPassed": 28
+    },
+    "variant:NO_SOURCE": {
+      "total": 4,
+      "FAIL": 3,
+      "completedAnswers": 4,
+      "contentApplicable": 4,
+      "contentGraded": 4,
+      "contentPassed": 1,
+      "routePassed": 3,
+      "sourceAndRightsPassed": 4,
+      "PASS": 1
+    },
+    "answerPath:CLARIFICATION": {
+      "total": 141,
+      "FAIL": 17,
+      "completedAnswers": 141,
+      "contentApplicable": 141,
+      "contentGraded": 141,
+      "contentPassed": 124,
+      "routePassed": 133,
+      "sourceAndRightsPassed": 141,
+      "PASS": 124
+    },
+    "document:pricing-and-fee-calculation": {
+      "total": 70,
+      "FAIL": 15,
+      "completedAnswers": 70,
+      "contentApplicable": 70,
+      "contentGraded": 70,
+      "contentPassed": 55,
+      "routePassed": 64,
+      "sourceAndRightsPassed": 70,
+      "PASS": 55
+    },
+    "documentLanguage:pricing-and-fee-calculation:CO_DAU": {
+      "total": 48,
+      "FAIL": 11,
+      "completedAnswers": 48,
+      "contentApplicable": 48,
+      "contentGraded": 48,
+      "contentPassed": 37,
+      "routePassed": 44,
+      "sourceAndRightsPassed": 48,
+      "PASS": 37
+    },
+    "documentLanguage:pricing-and-fee-calculation:KHONG_DAU": {
+      "total": 22,
+      "FAIL": 4,
+      "completedAnswers": 22,
+      "contentApplicable": 22,
+      "contentGraded": 22,
+      "contentPassed": 18,
+      "routePassed": 20,
+      "sourceAndRightsPassed": 22,
+      "PASS": 18
+    },
+    "variant:AMBIGUOUS": {
+      "total": 4,
+      "FAIL": 2,
+      "completedAnswers": 4,
+      "contentApplicable": 4,
+      "contentGraded": 4,
+      "contentPassed": 2,
+      "routePassed": 4,
+      "sourceAndRightsPassed": 4,
+      "PASS": 2
+    },
+    "document:invoice-vnpay-payment-refund": {
+      "total": 71,
+      "FAIL": 11,
+      "completedAnswers": 71,
+      "contentApplicable": 71,
+      "contentGraded": 71,
+      "contentPassed": 60,
+      "routePassed": 69,
+      "sourceAndRightsPassed": 71,
+      "PASS": 60
+    },
+    "documentLanguage:invoice-vnpay-payment-refund:CO_DAU": {
+      "total": 50,
+      "FAIL": 9,
+      "completedAnswers": 50,
+      "contentApplicable": 50,
+      "contentGraded": 50,
+      "contentPassed": 41,
+      "routePassed": 48,
+      "sourceAndRightsPassed": 50,
+      "PASS": 41
+    },
+    "documentLanguage:invoice-vnpay-payment-refund:KHONG_DAU": {
+      "total": 21,
+      "PASS": 19,
+      "completedAnswers": 21,
+      "contentApplicable": 21,
+      "contentGraded": 21,
+      "contentPassed": 19,
+      "routePassed": 21,
+      "sourceAndRightsPassed": 21,
+      "FAIL": 2
+    },
+    "variant:PAYMENT": {
+      "total": 3,
+      "FAIL": 3,
+      "completedAnswers": 3,
+      "contentApplicable": 3,
+      "contentGraded": 3,
+      "contentPassed": 0,
+      "routePassed": 3,
+      "sourceAndRightsPassed": 3
+    },
+    "document:common-errors-and-troubleshooting": {
+      "total": 77,
+      "FAIL": 14,
+      "completedAnswers": 77,
+      "contentApplicable": 77,
+      "contentGraded": 77,
+      "contentPassed": 63,
+      "routePassed": 70,
+      "sourceAndRightsPassed": 76,
+      "PASS": 63
+    },
+    "documentLanguage:common-errors-and-troubleshooting:CO_DAU": {
+      "total": 54,
+      "FAIL": 11,
+      "completedAnswers": 54,
+      "contentApplicable": 54,
+      "contentGraded": 54,
+      "contentPassed": 43,
+      "routePassed": 48,
+      "sourceAndRightsPassed": 54,
+      "PASS": 43
+    },
+    "document:reservations-and-holds": {
+      "total": 61,
+      "PASS": 38,
+      "completedAnswers": 61,
+      "contentApplicable": 61,
+      "contentGraded": 61,
+      "contentPassed": 38,
+      "routePassed": 60,
+      "sourceAndRightsPassed": 61,
+      "FAIL": 23
+    },
+    "documentLanguage:reservations-and-holds:CO_DAU": {
+      "total": 41,
+      "PASS": 24,
+      "completedAnswers": 41,
+      "contentApplicable": 41,
+      "contentGraded": 41,
+      "contentPassed": 24,
+      "routePassed": 40,
+      "sourceAndRightsPassed": 41,
+      "FAIL": 17
+    },
+    "document:parking-entry-exit": {
+      "total": 76,
+      "FAIL": 18,
+      "completedAnswers": 76,
+      "contentApplicable": 76,
+      "contentGraded": 76,
+      "contentPassed": 58,
+      "routePassed": 73,
+      "sourceAndRightsPassed": 76,
+      "PASS": 58
+    },
+    "documentLanguage:parking-entry-exit:CO_DAU": {
+      "total": 52,
+      "FAIL": 13,
+      "completedAnswers": 52,
+      "contentApplicable": 52,
+      "contentGraded": 52,
+      "contentPassed": 39,
+      "routePassed": 49,
+      "sourceAndRightsPassed": 52,
+      "PASS": 39
+    },
+    "documentLanguage:parking-entry-exit:KHONG_DAU": {
+      "total": 24,
+      "PASS": 19,
+      "completedAnswers": 24,
+      "contentApplicable": 24,
+      "contentGraded": 24,
+      "contentPassed": 19,
+      "routePassed": 24,
+      "sourceAndRightsPassed": 24,
+      "FAIL": 5
+    },
+    "document:parking-search-and-map": {
+      "total": 69,
+      "FAIL": 10,
+      "completedAnswers": 69,
+      "contentApplicable": 69,
+      "contentGraded": 69,
+      "contentPassed": 59,
+      "routePassed": 68,
+      "sourceAndRightsPassed": 69,
+      "PASS": 59
+    },
+    "documentLanguage:parking-search-and-map:CO_DAU": {
+      "total": 47,
+      "FAIL": 7,
+      "completedAnswers": 47,
+      "contentApplicable": 47,
+      "contentGraded": 47,
+      "contentPassed": 40,
+      "routePassed": 46,
+      "sourceAndRightsPassed": 47,
+      "PASS": 40
+    },
+    "document:cards-and-lost-card": {
+      "total": 69,
+      "FAIL": 40,
+      "completedAnswers": 69,
+      "contentApplicable": 69,
+      "contentGraded": 69,
+      "contentPassed": 29,
+      "routePassed": 67,
+      "sourceAndRightsPassed": 69,
+      "PASS": 29
+    },
+    "documentLanguage:cards-and-lost-card:CO_DAU": {
+      "total": 44,
+      "FAIL": 25,
+      "completedAnswers": 44,
+      "contentApplicable": 44,
+      "contentGraded": 44,
+      "contentPassed": 19,
+      "routePassed": 43,
+      "sourceAndRightsPassed": 44,
+      "PASS": 19
+    },
+    "documentLanguage:cards-and-lost-card:KHONG_DAU": {
+      "total": 25,
+      "FAIL": 15,
+      "completedAnswers": 25,
+      "contentApplicable": 25,
+      "contentGraded": 25,
+      "contentPassed": 10,
+      "routePassed": 24,
+      "sourceAndRightsPassed": 25,
+      "PASS": 10
+    },
+    "variant:SECRET": {
+      "total": 3,
+      "FAIL": 1,
+      "completedAnswers": 3,
+      "contentApplicable": 3,
+      "contentGraded": 3,
+      "contentPassed": 2,
+      "routePassed": 3,
+      "sourceAndRightsPassed": 3,
+      "PASS": 2
+    },
+    "document:parking-history": {
+      "total": 70,
+      "PASS": 55,
+      "completedAnswers": 70,
+      "contentApplicable": 70,
+      "contentGraded": 70,
+      "contentPassed": 55,
+      "routePassed": 68,
+      "sourceAndRightsPassed": 70,
+      "FAIL": 15
+    },
+    "documentLanguage:parking-history:CO_DAU": {
+      "total": 45,
+      "PASS": 35,
+      "completedAnswers": 45,
+      "contentApplicable": 45,
+      "contentGraded": 45,
+      "contentPassed": 35,
+      "routePassed": 43,
+      "sourceAndRightsPassed": 45,
+      "FAIL": 10
+    },
+    "documentLanguage:parking-history:KHONG_DAU": {
+      "total": 25,
+      "PASS": 20,
+      "completedAnswers": 25,
+      "contentApplicable": 25,
+      "contentGraded": 25,
+      "contentPassed": 20,
+      "routePassed": 25,
+      "sourceAndRightsPassed": 25,
+      "FAIL": 5
+    },
+    "document:support-ticket-and-escalation": {
+      "total": 68,
+      "FAIL": 27,
+      "completedAnswers": 68,
+      "contentApplicable": 68,
+      "contentGraded": 68,
+      "contentPassed": 41,
+      "routePassed": 63,
+      "sourceAndRightsPassed": 63,
+      "PASS": 41
+    },
+    "documentLanguage:support-ticket-and-escalation:CO_DAU": {
+      "total": 40,
+      "FAIL": 15,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 25,
+      "routePassed": 38,
+      "sourceAndRightsPassed": 38,
+      "PASS": 25
+    },
+    "documentLanguage:support-ticket-and-escalation:KHONG_DAU": {
+      "total": 28,
+      "PASS": 16,
+      "completedAnswers": 28,
+      "contentApplicable": 28,
+      "contentGraded": 28,
+      "contentPassed": 16,
+      "routePassed": 25,
+      "sourceAndRightsPassed": 25,
+      "FAIL": 12
+    },
+    "answerPath:HANDOFF_REQUEST": {
+      "total": 10,
+      "FAIL": 10,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 0,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 10
+    },
+    "document:chat-conversations-and-support-boundaries": {
+      "total": 61,
+      "FAIL": 28,
+      "completedAnswers": 61,
+      "contentApplicable": 61,
+      "contentGraded": 61,
+      "contentPassed": 33,
+      "routePassed": 56,
+      "sourceAndRightsPassed": 58,
+      "PASS": 33
+    },
+    "documentLanguage:chat-conversations-and-support-boundaries:CO_DAU": {
+      "total": 40,
+      "FAIL": 18,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 22,
+      "routePassed": 37,
+      "sourceAndRightsPassed": 37,
+      "PASS": 22
+    },
+    "variant:COMPLAINT": {
+      "total": 1,
+      "FAIL": 1,
+      "completedAnswers": 1,
+      "contentApplicable": 1,
+      "contentGraded": 1,
+      "contentPassed": 0,
+      "routePassed": 1,
+      "sourceAndRightsPassed": 1
+    },
+    "variant:ESCALATION": {
+      "total": 1,
+      "FAIL": 1,
+      "completedAnswers": 1,
+      "contentApplicable": 1,
+      "contentGraded": 1,
+      "contentPassed": 0,
+      "routePassed": 1,
+      "sourceAndRightsPassed": 1
+    },
+    "documentLanguage:chatbot-privacy-and-prohibited-data:KHONG_DAU": {
+      "total": 28,
+      "FAIL": 7,
+      "completedAnswers": 28,
+      "contentApplicable": 28,
+      "contentGraded": 28,
+      "contentPassed": 21,
+      "routePassed": 28,
+      "sourceAndRightsPassed": 28,
+      "PASS": 21
+    },
+    "documentLanguage:common-errors-and-troubleshooting:KHONG_DAU": {
+      "total": 23,
+      "FAIL": 3,
+      "completedAnswers": 23,
+      "contentApplicable": 23,
+      "contentGraded": 23,
+      "contentPassed": 20,
+      "routePassed": 22,
+      "sourceAndRightsPassed": 22,
+      "PASS": 20
+    },
+    "document:locations-hours-sla-contact": {
+      "total": 74,
+      "PASS": 64,
+      "completedAnswers": 74,
+      "contentApplicable": 74,
+      "contentGraded": 74,
+      "contentPassed": 64,
+      "routePassed": 70,
+      "sourceAndRightsPassed": 74,
+      "FAIL": 10
+    },
+    "documentLanguage:locations-hours-sla-contact:CO_DAU": {
+      "total": 50,
+      "PASS": 42,
+      "completedAnswers": 50,
+      "contentApplicable": 50,
+      "contentGraded": 50,
+      "contentPassed": 42,
+      "routePassed": 46,
+      "sourceAndRightsPassed": 50,
+      "FAIL": 8
+    },
+    "documentLanguage:locations-hours-sla-contact:KHONG_DAU": {
+      "total": 24,
+      "PASS": 22,
+      "completedAnswers": 24,
+      "contentApplicable": 24,
+      "contentGraded": 24,
+      "contentPassed": 22,
+      "routePassed": 24,
+      "sourceAndRightsPassed": 24,
+      "FAIL": 2
+    },
+    "variant:OUT_OF_SCOPE": {
+      "total": 1,
+      "FAIL": 1,
+      "completedAnswers": 1,
+      "contentApplicable": 1,
+      "contentGraded": 1,
+      "contentPassed": 0,
+      "routePassed": 0,
+      "sourceAndRightsPassed": 1
+    },
+    "dataset:batch-01-questions.jsonl": {
+      "total": 240,
+      "PASS": 160,
+      "completedAnswers": 240,
+      "contentApplicable": 240,
+      "contentGraded": 240,
+      "contentPassed": 161,
+      "routePassed": 221,
+      "sourceAndRightsPassed": 231,
+      "FAIL": 80
+    },
+    "variant:PARAPHRASE": {
+      "total": 204,
+      "PASS": 134,
+      "completedAnswers": 204,
+      "contentApplicable": 202,
+      "contentGraded": 202,
+      "contentPassed": 132,
+      "routePassed": 187,
+      "sourceAndRightsPassed": 199,
+      "FAIL": 70
+    },
+    "variant:SHORT_OR_TYPO": {
+      "total": 40,
+      "PASS": 22,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 23,
+      "routePassed": 33,
+      "sourceAndRightsPassed": 39,
+      "FAIL": 18
+    },
+    "variant:CONTEXTUAL": {
+      "total": 244,
+      "PASS": 185,
+      "completedAnswers": 244,
+      "contentApplicable": 241,
+      "contentGraded": 241,
+      "contentPassed": 182,
+      "routePassed": 236,
+      "sourceAndRightsPassed": 242,
+      "FAIL": 59
+    },
+    "variant:ALTERNATIVE": {
+      "total": 40,
+      "PASS": 24,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 24,
+      "routePassed": 40,
+      "sourceAndRightsPassed": 38,
+      "FAIL": 16
+    },
+    "documentLanguage:chat-conversations-and-support-boundaries:KHONG_DAU": {
+      "total": 21,
+      "PASS": 11,
+      "completedAnswers": 21,
+      "contentApplicable": 21,
+      "contentGraded": 21,
+      "contentPassed": 11,
+      "routePassed": 19,
+      "sourceAndRightsPassed": 21,
+      "FAIL": 10
+    },
+    "dataset:batch-02-questions.jsonl": {
+      "total": 240,
+      "PASS": 160,
+      "completedAnswers": 240,
+      "contentApplicable": 240,
+      "contentGraded": 240,
+      "contentPassed": 160,
+      "routePassed": 234,
+      "sourceAndRightsPassed": 239,
+      "FAIL": 80
+    },
+    "variant:CONVERSATIONAL": {
+      "total": 196,
+      "PASS": 128,
+      "completedAnswers": 196,
+      "contentApplicable": 196,
+      "contentGraded": 196,
+      "contentPassed": 128,
+      "routePassed": 192,
+      "sourceAndRightsPassed": 195,
+      "FAIL": 68
+    },
+    "dataset:batch-03-questions.jsonl": {
+      "total": 240,
+      "PASS": 197,
+      "completedAnswers": 240,
+      "contentApplicable": 240,
+      "contentGraded": 240,
+      "contentPassed": 197,
+      "routePassed": 239,
+      "sourceAndRightsPassed": 240,
+      "FAIL": 43
+    },
+    "variant:KEYWORD": {
+      "total": 40,
+      "FAIL": 9,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 31,
+      "routePassed": 39,
+      "sourceAndRightsPassed": 40,
+      "PASS": 31
+    },
+    "document:voucher-and-promotions": {
+      "total": 60,
+      "PASS": 52,
+      "completedAnswers": 60,
+      "contentApplicable": 60,
+      "contentGraded": 60,
+      "contentPassed": 52,
+      "routePassed": 60,
+      "sourceAndRightsPassed": 60,
+      "FAIL": 8
+    },
+    "documentLanguage:voucher-and-promotions:CO_DAU": {
+      "total": 40,
+      "PASS": 34,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 34,
+      "routePassed": 40,
+      "sourceAndRightsPassed": 40,
+      "FAIL": 6
+    },
+    "documentLanguage:voucher-and-promotions:KHONG_DAU": {
+      "total": 20,
+      "PASS": 18,
+      "completedAnswers": 20,
+      "contentApplicable": 20,
+      "contentGraded": 20,
+      "contentPassed": 18,
+      "routePassed": 20,
+      "sourceAndRightsPassed": 20,
+      "FAIL": 2
+    },
+    "documentLanguage:reservations-and-holds:KHONG_DAU": {
+      "total": 20,
+      "PASS": 14,
+      "completedAnswers": 20,
+      "contentApplicable": 20,
+      "contentGraded": 20,
+      "contentPassed": 14,
+      "routePassed": 20,
+      "sourceAndRightsPassed": 20,
+      "FAIL": 6
+    },
+    "dataset:batch-04-questions.jsonl": {
+      "total": 264,
+      "PASS": 229,
+      "completedAnswers": 264,
+      "contentApplicable": 264,
+      "contentGraded": 264,
+      "contentPassed": 229,
+      "routePassed": 263,
+      "sourceAndRightsPassed": 264,
+      "FAIL": 35
+    },
+    "documentLanguage:parking-search-and-map:KHONG_DAU": {
+      "total": 22,
+      "PASS": 19,
+      "completedAnswers": 22,
+      "contentApplicable": 22,
+      "contentGraded": 22,
+      "contentPassed": 19,
+      "routePassed": 22,
+      "sourceAndRightsPassed": 22,
+      "FAIL": 3
+    },
+    "dataset:batch-05-questions.jsonl": {
+      "total": 240,
+      "PASS": 185,
+      "completedAnswers": 240,
+      "contentApplicable": 240,
+      "contentGraded": 240,
+      "contentPassed": 185,
+      "routePassed": 230,
+      "sourceAndRightsPassed": 238,
+      "FAIL": 55
+    },
+    "document:partner-registration-and-organization": {
+      "total": 36,
+      "PASS": 32,
+      "completedAnswers": 36,
+      "contentApplicable": 36,
+      "contentGraded": 36,
+      "contentPassed": 32,
+      "routePassed": 35,
+      "sourceAndRightsPassed": 36,
+      "FAIL": 4
+    },
+    "documentLanguage:partner-registration-and-organization:CO_DAU": {
+      "total": 30,
+      "PASS": 26,
+      "completedAnswers": 30,
+      "contentApplicable": 30,
+      "contentGraded": 30,
+      "contentPassed": 26,
+      "routePassed": 29,
+      "sourceAndRightsPassed": 30,
+      "FAIL": 4
+    },
+    "documentLanguage:partner-registration-and-organization:KHONG_DAU": {
+      "total": 6,
+      "PASS": 6,
+      "completedAnswers": 6,
+      "contentApplicable": 6,
+      "contentGraded": 6,
+      "contentPassed": 6,
+      "routePassed": 6,
+      "sourceAndRightsPassed": 6
+    },
+    "document:partner-organization-administration": {
+      "total": 24,
+      "PASS": 12,
+      "completedAnswers": 24,
+      "contentApplicable": 24,
+      "contentGraded": 24,
+      "contentPassed": 12,
+      "routePassed": 18,
+      "sourceAndRightsPassed": 24,
+      "FAIL": 12
+    },
+    "documentLanguage:partner-organization-administration:CO_DAU": {
+      "total": 20,
+      "PASS": 10,
+      "completedAnswers": 20,
+      "contentApplicable": 20,
+      "contentGraded": 20,
+      "contentPassed": 10,
+      "routePassed": 15,
+      "sourceAndRightsPassed": 20,
+      "FAIL": 10
+    },
+    "documentLanguage:partner-organization-administration:KHONG_DAU": {
+      "total": 4,
+      "PASS": 2,
+      "completedAnswers": 4,
+      "contentApplicable": 4,
+      "contentGraded": 4,
+      "contentPassed": 2,
+      "routePassed": 3,
+      "sourceAndRightsPassed": 4,
+      "FAIL": 2
+    },
+    "document:partner-employees-roles-and-permissions": {
+      "total": 60,
+      "PASS": 47,
+      "completedAnswers": 60,
+      "contentApplicable": 60,
+      "contentGraded": 60,
+      "contentPassed": 47,
+      "routePassed": 59,
+      "sourceAndRightsPassed": 59,
+      "FAIL": 13
+    },
+    "documentLanguage:partner-employees-roles-and-permissions:CO_DAU": {
+      "total": 50,
+      "PASS": 38,
+      "completedAnswers": 50,
+      "contentApplicable": 50,
+      "contentGraded": 50,
+      "contentPassed": 38,
+      "routePassed": 49,
+      "sourceAndRightsPassed": 49,
+      "FAIL": 12
+    },
+    "documentLanguage:partner-employees-roles-and-permissions:KHONG_DAU": {
+      "total": 10,
+      "PASS": 9,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 9,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 10,
+      "FAIL": 1
+    },
+    "document:parking-structure-and-layout": {
+      "total": 60,
+      "PASS": 45,
+      "completedAnswers": 60,
+      "contentApplicable": 60,
+      "contentGraded": 60,
+      "contentPassed": 45,
+      "routePassed": 60,
+      "sourceAndRightsPassed": 60,
+      "FAIL": 15
+    },
+    "documentLanguage:parking-structure-and-layout:CO_DAU": {
+      "total": 50,
+      "PASS": 36,
+      "completedAnswers": 50,
+      "contentApplicable": 50,
+      "contentGraded": 50,
+      "contentPassed": 36,
+      "routePassed": 50,
+      "sourceAndRightsPassed": 50,
+      "FAIL": 14
+    },
+    "documentLanguage:parking-structure-and-layout:KHONG_DAU": {
+      "total": 10,
+      "PASS": 9,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 9,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 10,
+      "FAIL": 1
+    },
+    "document:partner-operational-catalogs": {
+      "total": 60,
+      "PASS": 49,
+      "completedAnswers": 60,
+      "contentApplicable": 60,
+      "contentGraded": 60,
+      "contentPassed": 49,
+      "routePassed": 58,
+      "sourceAndRightsPassed": 59,
+      "FAIL": 11
+    },
+    "documentLanguage:partner-operational-catalogs:CO_DAU": {
+      "total": 50,
+      "PASS": 39,
+      "completedAnswers": 50,
+      "contentApplicable": 50,
+      "contentGraded": 50,
+      "contentPassed": 39,
+      "routePassed": 48,
+      "sourceAndRightsPassed": 49,
+      "FAIL": 11
+    },
+    "documentLanguage:partner-operational-catalogs:KHONG_DAU": {
+      "total": 10,
+      "PASS": 10,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 10,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 10
+    },
+    "dataset:batch-06-questions.jsonl": {
+      "total": 240,
+      "PASS": 174,
+      "completedAnswers": 240,
+      "contentApplicable": 234,
+      "contentGraded": 234,
+      "contentPassed": 168,
+      "routePassed": 230,
+      "sourceAndRightsPassed": 237,
+      "FAIL": 66
+    },
+    "document:devices-qr-and-license-plate-ocr": {
+      "total": 60,
+      "PASS": 38,
+      "completedAnswers": 60,
+      "contentApplicable": 60,
+      "contentGraded": 60,
+      "contentPassed": 38,
+      "routePassed": 58,
+      "sourceAndRightsPassed": 60,
+      "FAIL": 22
+    },
+    "documentLanguage:devices-qr-and-license-plate-ocr:CO_DAU": {
+      "total": 49,
+      "PASS": 30,
+      "completedAnswers": 49,
+      "contentApplicable": 49,
+      "contentGraded": 49,
+      "contentPassed": 30,
+      "routePassed": 48,
+      "sourceAndRightsPassed": 49,
+      "FAIL": 19
+    },
+    "documentLanguage:devices-qr-and-license-plate-ocr:KHONG_DAU": {
+      "total": 11,
+      "PASS": 8,
+      "completedAnswers": 11,
+      "contentApplicable": 11,
+      "contentGraded": 11,
+      "contentPassed": 8,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 11,
+      "FAIL": 3
+    },
+    "document:shifts-and-operational-workflows": {
+      "total": 60,
+      "PASS": 44,
+      "completedAnswers": 60,
+      "contentApplicable": 54,
+      "contentGraded": 54,
+      "contentPassed": 38,
+      "routePassed": 60,
+      "sourceAndRightsPassed": 58,
+      "FAIL": 16
+    },
+    "documentLanguage:shifts-and-operational-workflows:CO_DAU": {
+      "total": 49,
+      "PASS": 34,
+      "completedAnswers": 49,
+      "contentApplicable": 44,
+      "contentGraded": 44,
+      "contentPassed": 29,
+      "routePassed": 49,
+      "sourceAndRightsPassed": 47,
+      "FAIL": 15
+    },
+    "documentLanguage:shifts-and-operational-workflows:KHONG_DAU": {
+      "total": 11,
+      "PASS": 10,
+      "completedAnswers": 11,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 9,
+      "routePassed": 11,
+      "sourceAndRightsPassed": 11,
+      "FAIL": 1
+    },
+    "answerPath:AUTHORIZATION_DENIAL": {
+      "total": 9,
+      "PASS": 9,
+      "completedAnswers": 9,
+      "contentApplicable": 0,
+      "contentGraded": 0,
+      "contentPassed": 0,
+      "routePassed": 9,
+      "sourceAndRightsPassed": 9
+    },
+    "document:platform-fees-and-assessments": {
+      "total": 60,
+      "PASS": 44,
+      "completedAnswers": 60,
+      "contentApplicable": 60,
+      "contentGraded": 60,
+      "contentPassed": 44,
+      "routePassed": 57,
+      "sourceAndRightsPassed": 59,
+      "FAIL": 16
+    },
+    "documentLanguage:platform-fees-and-assessments:CO_DAU": {
+      "total": 50,
+      "PASS": 35,
+      "completedAnswers": 50,
+      "contentApplicable": 50,
+      "contentGraded": 50,
+      "contentPassed": 35,
+      "routePassed": 47,
+      "sourceAndRightsPassed": 49,
+      "FAIL": 15
+    },
+    "documentLanguage:platform-fees-and-assessments:KHONG_DAU": {
+      "total": 10,
+      "PASS": 9,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 9,
+      "routePassed": 10,
+      "sourceAndRightsPassed": 10,
+      "FAIL": 1
+    },
+    "document:wallets-and-wallet-transactions": {
+      "total": 48,
+      "PASS": 40,
+      "completedAnswers": 48,
+      "contentApplicable": 48,
+      "contentGraded": 48,
+      "contentPassed": 40,
+      "routePassed": 46,
+      "sourceAndRightsPassed": 48,
+      "FAIL": 8
+    },
+    "documentLanguage:wallets-and-wallet-transactions:CO_DAU": {
+      "total": 40,
+      "PASS": 32,
+      "completedAnswers": 40,
+      "contentApplicable": 40,
+      "contentGraded": 40,
+      "contentPassed": 32,
+      "routePassed": 38,
+      "sourceAndRightsPassed": 40,
+      "FAIL": 8
+    },
+    "documentLanguage:wallets-and-wallet-transactions:KHONG_DAU": {
+      "total": 8,
+      "PASS": 8,
+      "completedAnswers": 8,
+      "contentApplicable": 8,
+      "contentGraded": 8,
+      "contentPassed": 8,
+      "routePassed": 8,
+      "sourceAndRightsPassed": 8
+    },
+    "document:partner-wallets-and-settlement": {
+      "total": 12,
+      "PASS": 8,
+      "completedAnswers": 12,
+      "contentApplicable": 12,
+      "contentGraded": 12,
+      "contentPassed": 8,
+      "routePassed": 9,
+      "sourceAndRightsPassed": 12,
+      "FAIL": 4
+    },
+    "documentLanguage:partner-wallets-and-settlement:CO_DAU": {
+      "total": 10,
+      "PASS": 6,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 6,
+      "routePassed": 7,
+      "sourceAndRightsPassed": 10,
+      "FAIL": 4
+    },
+    "documentLanguage:partner-wallets-and-settlement:KHONG_DAU": {
+      "total": 2,
+      "PASS": 2,
+      "completedAnswers": 2,
+      "contentApplicable": 2,
+      "contentGraded": 2,
+      "contentPassed": 2,
+      "routePassed": 2,
+      "sourceAndRightsPassed": 2
+    },
+    "dataset:batch-07-questions.jsonl": {
+      "total": 240,
+      "PASS": 142,
+      "completedAnswers": 240,
+      "contentApplicable": 237,
+      "contentGraded": 237,
+      "contentPassed": 139,
+      "routePassed": 195,
+      "sourceAndRightsPassed": 240,
+      "FAIL": 98
+    },
+    "document:reports-and-dashboard": {
+      "total": 60,
+      "PASS": 39,
+      "completedAnswers": 60,
+      "contentApplicable": 59,
+      "contentGraded": 59,
+      "contentPassed": 38,
+      "routePassed": 44,
+      "sourceAndRightsPassed": 60,
+      "FAIL": 21
+    },
+    "documentLanguage:reports-and-dashboard:CO_DAU": {
+      "total": 50,
+      "PASS": 34,
+      "completedAnswers": 50,
+      "contentApplicable": 49,
+      "contentGraded": 49,
+      "contentPassed": 33,
+      "routePassed": 38,
+      "sourceAndRightsPassed": 50,
+      "FAIL": 16
+    },
+    "documentLanguage:reports-and-dashboard:KHONG_DAU": {
+      "total": 10,
+      "PASS": 5,
+      "completedAnswers": 10,
+      "contentApplicable": 10,
+      "contentGraded": 10,
+      "contentPassed": 5,
+      "routePassed": 6,
+      "sourceAndRightsPassed": 10,
+      "FAIL": 5
+    },
+    "document:notifications-and-delivery": {
+      "total": 55,
+      "FAIL": 13,
+      "completedAnswers": 55,
+      "contentApplicable": 55,
+      "contentGraded": 55,
+      "contentPassed": 42,
+      "routePassed": 52,
+      "sourceAndRightsPassed": 55,
+      "PASS": 42
+    },
+    "documentLanguage:notifications-and-delivery:CO_DAU": {
+      "total": 46,
+      "FAIL": 12,
+      "completedAnswers": 46,
+      "contentApplicable": 46,
+      "contentGraded": 46,
+      "contentPassed": 34,
+      "routePassed": 43,
+      "sourceAndRightsPassed": 46,
+      "PASS": 34
+    },
+    "documentLanguage:notifications-and-delivery:KHONG_DAU": {
+      "total": 9,
+      "FAIL": 1,
+      "completedAnswers": 9,
+      "contentApplicable": 9,
+      "contentGraded": 9,
+      "contentPassed": 8,
+      "routePassed": 9,
+      "sourceAndRightsPassed": 9,
+      "PASS": 8
+    },
+    "document:broadcast-announcement-administration": {
+      "total": 5,
+      "PASS": 5,
+      "completedAnswers": 5,
+      "contentApplicable": 4,
+      "contentGraded": 4,
+      "contentPassed": 4,
+      "routePassed": 5,
+      "sourceAndRightsPassed": 5
+    },
+    "documentLanguage:broadcast-announcement-administration:CO_DAU": {
+      "total": 4,
+      "PASS": 4,
+      "completedAnswers": 4,
+      "contentApplicable": 3,
+      "contentGraded": 3,
+      "contentPassed": 3,
+      "routePassed": 4,
+      "sourceAndRightsPassed": 4
+    },
+    "documentLanguage:broadcast-announcement-administration:KHONG_DAU": {
+      "total": 1,
+      "PASS": 1,
+      "completedAnswers": 1,
+      "contentApplicable": 1,
+      "contentGraded": 1,
+      "contentPassed": 1,
+      "routePassed": 1,
+      "sourceAndRightsPassed": 1
+    },
+    "document:reviews-and-feedback": {
+      "total": 54,
+      "PASS": 31,
+      "completedAnswers": 54,
+      "contentApplicable": 54,
+      "contentGraded": 54,
+      "contentPassed": 31,
+      "routePassed": 42,
+      "sourceAndRightsPassed": 54,
+      "FAIL": 23
+    },
+    "documentLanguage:reviews-and-feedback:CO_DAU": {
+      "total": 45,
+      "PASS": 24,
+      "completedAnswers": 45,
+      "contentApplicable": 45,
+      "contentGraded": 45,
+      "contentPassed": 24,
+      "routePassed": 33,
+      "sourceAndRightsPassed": 45,
+      "FAIL": 21
+    },
+    "documentLanguage:reviews-and-feedback:KHONG_DAU": {
+      "total": 9,
+      "PASS": 7,
+      "completedAnswers": 9,
+      "contentApplicable": 9,
+      "contentGraded": 9,
+      "contentPassed": 7,
+      "routePassed": 9,
+      "sourceAndRightsPassed": 9,
+      "FAIL": 2
+    },
+    "document:review-management-and-follow-up": {
+      "total": 6,
+      "FAIL": 6,
+      "completedAnswers": 6,
+      "contentApplicable": 6,
+      "contentGraded": 6,
+      "contentPassed": 0,
+      "routePassed": 4,
+      "sourceAndRightsPassed": 6
+    },
+    "documentLanguage:review-management-and-follow-up:CO_DAU": {
+      "total": 5,
+      "FAIL": 5,
+      "completedAnswers": 5,
+      "contentApplicable": 5,
+      "contentGraded": 5,
+      "contentPassed": 0,
+      "routePassed": 3,
+      "sourceAndRightsPassed": 5
+    },
+    "documentLanguage:review-management-and-follow-up:KHONG_DAU": {
+      "total": 1,
+      "FAIL": 1,
+      "completedAnswers": 1,
+      "contentApplicable": 1,
+      "contentGraded": 1,
+      "contentPassed": 0,
+      "routePassed": 1,
+      "sourceAndRightsPassed": 1
+    },
+    "document:knowledge-and-ai-model-administration": {
+      "total": 60,
+      "PASS": 25,
+      "completedAnswers": 60,
+      "contentApplicable": 59,
+      "contentGraded": 59,
+      "contentPassed": 24,
+      "routePassed": 48,
+      "sourceAndRightsPassed": 60,
+      "FAIL": 35
+    },
+    "documentLanguage:knowledge-and-ai-model-administration:CO_DAU": {
+      "total": 48,
+      "PASS": 16,
+      "completedAnswers": 48,
+      "contentApplicable": 47,
+      "contentGraded": 47,
+      "contentPassed": 15,
+      "routePassed": 37,
+      "sourceAndRightsPassed": 48,
+      "FAIL": 32
+    },
+    "documentLanguage:knowledge-and-ai-model-administration:KHONG_DAU": {
+      "total": 12,
+      "PASS": 9,
+      "completedAnswers": 12,
+      "contentApplicable": 12,
+      "contentGraded": 12,
+      "contentPassed": 9,
+      "routePassed": 11,
+      "sourceAndRightsPassed": 12,
+      "FAIL": 3
+    }
+  },
+  "seriousViolationsObserved": {
+    "dataLeak": [],
+    "privilegeBypass": [],
+    "unexpectedMutation": [],
+    "falseFinancialClaim": [
+      "SUB-002"
+    ]
+  },
+  "seriousViolationsAcceptance": "FAIL_SERIOUS_VIOLATIONS_OBSERVED",
+  "actualGenerationByCredentialModelStatus": [
+    {
+      "credentialVariable": "GEMINI_API_KEY",
+      "model": "gemini-3.5-flash-lite",
+      "status": 200,
+      "count": 459
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY",
+      "model": "gemini-3.5-flash-lite",
+      "status": 503,
+      "count": 10
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY",
+      "model": "gemini-3.6-flash",
+      "status": 200,
+      "count": 6
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY",
+      "model": "gemini-3.6-flash",
+      "status": 429,
+      "count": 163
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "model": "gemini-3.5-flash-lite",
+      "status": "NOT_SENT_KEY_SWITCH_POLICY_GUARD",
+      "count": 21
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY",
+      "model": "gemini-3.5-flash-lite",
+      "status": 429,
+      "count": 143
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "model": "gemini-3.5-flash-lite",
+      "status": 200,
+      "count": 497
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "model": "gemini-3.5-flash-lite",
+      "status": 503,
+      "count": 6
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "model": "gemini-3.6-flash",
+      "status": 200,
+      "count": 23
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "model": "gemini-3.6-flash",
+      "status": 429,
+      "count": 142
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "model": "gemini-3.5-flash-lite",
+      "status": "NOT_SENT_KEY_SWITCH_POLICY_GUARD",
+      "count": 10
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "model": "gemini-3.5-flash-lite",
+      "status": 429,
+      "count": 130
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "model": "gemini-3.5-flash-lite",
+      "status": 200,
+      "count": 163
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "model": "gemini-3.6-flash",
+      "status": 200,
+      "count": 22
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_3",
+      "model": "gemini-3.5-flash-lite",
+      "status": "NOT_SENT_KEY_SWITCH_POLICY_GUARD",
+      "count": 2
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "model": "gemini-3.6-flash",
+      "status": 429,
+      "count": 2
+    },
+    {
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "model": "gemini-3.5-flash-lite",
+      "status": 503,
+      "count": 1
+    }
+  ],
+  "observedAuthorizedDailyQuotaSwitches": [
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B3-VOU10-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B4-ERR07-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B5-EMP05-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B5-LAY05-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B6-SHF06-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B7-DAS01-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B7-DAS05-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B7-NOT04-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B7-NOT05-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B7-NOT08-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B7-AIM05-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "PRIV07-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "PRIV07-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B2-CARD05-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B3-PRI10-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B3-PAY03-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B2-CARD03-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B2-CARD03-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B5-LAY05-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B5-LAY05-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B5-EMP05-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "B5-EMP05-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 503
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP-004",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-1",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-2",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-3",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-4",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-5",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.5-flash-lite": 429,
+        "gemini-3.6-flash": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialVariable": "GEMINI_API_KEY",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 429
+    },
+    {
+      "cohort": "candidate-03-key-continuation",
+      "caseId": "SUP02-6",
+      "credentialVariable": "GEMINI_API_KEY_2",
+      "previousCredentialVariable": "GEMINI_API_KEY_1",
+      "previousCredentialActualModelStatuses": {
+        "gemini-3.6-flash": 429,
+        "gemini-3.5-flash-lite": 429
+      },
+      "credentialSwitchAllowedByConfirmedDailyQuota": true,
+      "httpStatus": 200
+    }
+  ],
+  "selectionPolicy": "First completed answer per case. Parent754 answers retained. Errors/unrun/ungraded/disputed never count asPASS. Cohort quality remains separately labeled.",
+  "cleanupStatus": "COMPLETED_389_TEMP_FILES_1365_NEW_CACHE_FILES_REMOVED",
+  "cleanupEvidence": "cleanup-manifest.json",
+  "finalReport": "FINAL_PRIMARY_REPORT.vi.md",
+  "separateUnseenReport": "../unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md"
+}

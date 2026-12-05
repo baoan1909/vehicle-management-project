@@ -1,0 +1,10 @@
+{
+  "status": "FROZEN_NOT_YET_EXECUTED",
+  "parentAttempted": 774,
+  "parentCompletedAnswers": 754,
+  "continuationAttempted": 0,
+  "unrun": 1050,
+  "recoveryPending": 20,
+  "newAnswersUngraded": 0,
+  "planSha256": "9488c43b5856aece145610ddb008db71966e5606fb39bd60ba659d7733c58c0e"
+}

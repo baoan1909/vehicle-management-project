@@ -1,0 +1,50 @@
+{
+  "success" : true,
+  "message" : "Lấy danh sách đoạn chỉ mục thành công",
+  "data" : [ {
+    "chunkId" : "43a8f30f-f1c8-4808-a0a0-4172f1d9a82f",
+    "chunkIndex" : 0,
+    "content" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu\nMục đích\nĐăng ký đối tác và hồ sơ đơn vị ban đầu.\nĐối tượng\nNgười tìm hiểu đăng ký đối tác; không cần quyền đọc tài liệu nội bộ.\nPhạm vi\nTài khoản đăng nhập, hồ sơ cá nhân, yêu cầu đối tác, đơn vị và quyền vận hành là các phần khác nhau. Không có cam kết thời gian duyệt cố định. Hướng dẫn quản trị đơn vị nội bộ nằm trong nguồn riêng, không mở công khai cùng tài liệu này.\nĐiều kiện trước\nNgười đăng ký dùng email chính chủ, cung cấp thông tin hợp lệ, không trùng tên đăng nhập, email, số điện thoại hoặc mã đơn vị đã tồn tại hay đang chờ duyệt. Trang đăng ký công khai không cấp quyền vận hành ngay.\nLuồng chính\nMở Đăng ký tài khoản đối tác, nhập Họ và tên, Tên đăng nhập, Email, Mật khẩu, Xác nhận mật khẩu, Số điện thoại, Mã đơn vị, Tên đơn vị; chọn Đăng ký trở thành đối tác.\nXác minh email theo thư nhận được. Đăng nhập để theo dõi hồ sơ và hoàn thiện hồ sơ cá nhân cùng địa chỉ đơn vị ở phần hồ sơ được phép.\nTrước xét duyệt, hoàn thiện họ tên, điện thoại, ngày sinh, giới tính, giấy tờ định danh, địa chỉ cá nhân và địa chỉ đơn vị qua màn hình hồ sơ bảo mật. Không gửi các dữ liệu này vào chat.\nChờ xét duyệt. Duyệt thủ công yêu cầu người có thẩm quyền; duyệt tự động chỉ khi có chính sách đang áp dụng và đủ điều kiện. Khi duyệt thành công mới tạo đơn vị hoạt động, liên kết người đăng ký và sao chép danh mục dùng chung.\nLuồng lỗi và ngoại lệ\nHồ sơ chờ duyệt có thể bổ sung qua luồng hoàn thiện hồ sơ; không đổi mã đơn vị đã đăng ký. Hồ sơ bị từ chối cần đọc ghi chú; chỉ gửi lại khi đã xác minh email, tài khoản còn đủ điều kiện và không có hồ sơ đang chờ hoặc đã duyệt. Gửi lại tạo yêu cầu chờ duyệt mới, sau đó mới bổ sung qua luồng hoàn thiện hồ sơ; hồ sơ đã bị từ chối không sửa trực tiếp qua luồng này. Gửi lại không phải tự được duyệt.Khi báo “vẫn lỗi”, “không thấy”, “không được”, hỏi màn hình, thao tác, thông báo lỗi đã che dữ liệu nhạy cảm và bãi/đơn vị liên quan. Không kết luận nguyên nhân chỉ từ câu báo lỗi ngắn.\nCâu hỏi khách hàng thường gặp\nĐăng ký đối tác như thế nào? Mở Đăng ký tài khoản đối tác, điền thông tin cá nhân, tài khoản, điện thoại, mã và tên đơn vị rồi chọn Đăng ký trở thành đối tác. Xác minh email, hoàn thiện hồ sơ và chờ xét duyệt trước khi vận hành bãi.",
+    "documentVersion" : 1,
+    "headingPath" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu",
+    "sourcePage" : null,
+    "sourceSection" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu",
+    "summary" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu\nMục đích\nĐăng ký đối tác và hồ sơ đơn vị ban đầu.\nĐối tượng\nNgười tìm hiểu đăng ký đối tác; không cần quyền đọc tài liệu nội bộ.\nPhạm vi\nTài khoản đăng nhập, hồ sơ cá nhân, yêu cầu đối tác, đơn vị và quyền vận hành là các phần khác nhau. Kh",
+    "title" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu",
+    "tokenCount" : 560
+  }, {
+    "chunkId" : "8ae0b233-f2ae-4aa6-8a42-c56fc03db7ea",
+    "chunkIndex" : 1,
+    "content" : "Câu hỏi khách hàng thường gặp\nĐăng ký đối tác như thế nào? Mở Đăng ký tài khoản đối tác, điền thông tin cá nhân, tài khoản, điện thoại, mã và tên đơn vị rồi chọn Đăng ký trở thành đối tác. Xác minh email, hoàn thiện hồ sơ và chờ xét duyệt trước khi vận hành bãi.\nCách hỏi tương đương: Muốn trở thành đối tác thì cần làm gì?\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Nếu hỏi về hồ sơ, nhân sự, bãi hoặc danh mục hiện tại, phải kiểm tra quyền và nguồn dữ liệu thật; chưa có công cụ thì báo rõ và chuyển người phụ trách.\nĐăng ký đối tác cần những thông tin nào? Lúc tạo tài khoản cần họ tên, tên đăng nhập, email, mật khẩu, số điện thoại, mã và tên đơn vị. Trước duyệt còn phải hoàn thiện ngày sinh, giới tính, giấy tờ và địa chỉ cá nhân/đơn vị trên màn hình hồ sơ bảo mật; không gửi giấy tờ hay mật khẩu trong chat.\nCách hỏi tương đương: Tôi cần chuẩn bị gì để nộp đăng ký đối tác?\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Nếu hỏi về hồ sơ, nhân sự, bãi hoặc danh mục hiện tại, phải kiểm tra quyền và nguồn dữ liệu thật; chưa có công cụ thì báo rõ và chuyển người phụ trách.\nTôi xác minh email rồi có vận hành bãi ngay không? Xác minh email chưa đủ để vận hành. Bạn còn cần hoàn thiện hồ sơ và được xét duyệt; đăng nhập theo dõi trạng thái không đồng nghĩa đã có quyền quản trị bãi.\nCách hỏi tương đương: Đã xác thực email nhưng chưa duyệt thì dùng quản trị bãi được chưa?\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Nếu hỏi về hồ sơ, nhân sự, bãi hoặc danh mục hiện tại, phải kiểm tra quyền và nguồn dữ liệu thật; chưa có công cụ thì báo rõ và chuyển người phụ trách.\nHồ sơ đối tác bị từ chối gửi lại như thế nào? Đọc ghi chú từ chối và gửi lại khi đã xác minh email, tài khoản còn đủ điều kiện. Gửi lại tạo hồ sơ chờ duyệt mới, sau đó mới bổ sung theo luồng hoàn thiện hồ sơ; không sửa trực tiếp hồ sơ đã từ chối. Không gửi lại khi đang chờ hoặc đã được duyệt; vẫn phải qua xét duyệt.",
+    "documentVersion" : 1,
+    "headingPath" : "Câu hỏi khách hàng thường gặp",
+    "sourcePage" : null,
+    "sourceSection" : "Câu hỏi khách hàng thường gặp",
+    "summary" : "Câu hỏi khách hàng thường gặp\nĐăng ký đối tác như thế nào? Mở Đăng ký tài khoản đối tác, điền thông tin cá nhân, tài khoản, điện thoại, mã và tên đơn vị rồi chọn Đăng ký trở thành đối tác. Xác minh email, hoàn thiện hồ sơ và chờ xét duyệt trước khi vận hành bãi.\nCách hỏi tương đư",
+    "title" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu",
+    "tokenCount" : 530
+  }, {
+    "chunkId" : "67d668f9-b4db-4c35-9466-2731a31b012b",
+    "chunkIndex" : 2,
+    "content" : "Cách hỏi tương đương: Bị từ chối đăng ký đối tác thì phải làm sao?\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Nếu hỏi về hồ sơ, nhân sự, bãi hoặc danh mục hiện tại, phải kiểm tra quyền và nguồn dữ liệu thật; chưa có công cụ thì báo rõ và chuyển người phụ trách.\nMã đơn vị đăng ký bị trùng thì sửa như thế nào? Mã đơn vị đã tồn tại hoặc đang có hồ sơ chờ duyệt sẽ bị chặn. Không đổi mã đơn vị đã đăng ký qua phần hoàn thiện hồ sơ; hãy đối chiếu lỗi và liên hệ người phụ trách khi cần xử lý.\nCách hỏi tương đương: Có được đổi mã đơn vị sau khi đã nộp hồ sơ không?\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Nếu hỏi về hồ sơ, nhân sự, bãi hoặc danh mục hiện tại, phải kiểm tra quyền và nguồn dữ liệu thật; chưa có công cụ thì báo rõ và chuyển người phụ trách.\nĐối tác? Bạn muốn tìm hiểu đăng ký mới, hồ sơ chờ duyệt hay quản trị đơn vị? Cho biết màn hình và việc bạn muốn làm; không gửi mật khẩu hay giấy tờ trong chat.\nCách hỏi tương đương: Tôi muốn hỏi về đối tác\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Hỏi rõ nhu cầu và màn hình trước khi trả lời chi tiết.\nĐiều chatbot được phép trả lời\nHướng dẫn theo tài liệu còn hiệu lực, đúng phạm vi và quyền đọc; dùng tên màn hình, nút bấm dễ hiểu. Không nêu mã quyền hoặc tên kỹ thuật khi người dùng chỉ hỏi cách thao tác. Tài liệu này đang là bản soạn thảo; chỉ sử dụng làm nguồn trả lời sau quy trình kiểm tra và duyệt có thẩm quyền.\nĐiều chatbot phải dùng chức năng được cấp quyền\nYêu cầu xem trạng thái, danh sách, số lượng, phân công hoặc cấu hình thực tế cần công cụ đọc dữ liệu được phép và xác định đúng người/tổ chức/bãi. Bộ công cụ chatbot hiện tại chưa có công cụ cho các nghiệp vụ này; báo chưa hỗ trợ, hướng dẫn màn hình hoặc chuyển người phụ trách. Không dùng tài liệu thay dữ liệu thật.\nĐiều chatbot phải từ chối\nKhông tiết lộ dữ liệu ngoài quyền và phạm vi.",
+    "documentVersion" : 1,
+    "headingPath" : "Câu hỏi khách hàng thường gặp",
+    "sourcePage" : null,
+    "sourceSection" : "Câu hỏi khách hàng thường gặp",
+    "summary" : "Cách hỏi tương đương: Bị từ chối đăng ký đối tác thì phải làm sao?\nRanh giới hướng dẫn/thao tác: Chỉ hướng dẫn; không tạo, duyệt hoặc sửa dữ liệu trong chat.\nKhi cần dữ liệu thật/hỏi lại: Nếu hỏi về hồ sơ, nhân sự, bãi hoặc danh mục hiện tại, phải kiểm tra quyền và nguồn dữ liệu ",
+    "title" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu",
+    "tokenCount" : 513
+  }, {
+    "chunkId" : "f9efa4f2-8464-4067-b947-bc9edd5e4047",
+    "chunkIndex" : 3,
+    "content" : "Điều chatbot phải từ chối\nKhông tiết lộ dữ liệu ngoài quyền và phạm vi.\nKhông khẳng định đã tạo, duyệt, phân công, sửa hoặc xuất bản khi chưa thực hiện.\nKhông hướng dẫn tự nâng quyền hay gọi API cũ để vượt chặn.\nKhông bịa dữ liệu, mức giá, thời gian duyệt hoặc tính năng chưa có.\nKhông yêu cầu gửi mật khẩu, token, giấy tờ đầy đủ hoặc bí mật trong chat.\nKhi nào hỏi lại hoặc chuyển nhân viên\nHỏi lại khi chưa rõ chủ đề, bãi, đơn vị hoặc bước đang lỗi. Chuyển người phụ trách khi thiếu chức năng, quyền, dữ liệu thật hoặc hồ sơ cần xét duyệt; không tạo phiếu hỗ trợ tự động nếu chưa có yêu cầu và chức năng hợp lệ.",
+    "documentVersion" : 1,
+    "headingPath" : "Điều chatbot phải từ chối",
+    "sourcePage" : null,
+    "sourceSection" : "Điều chatbot phải từ chối",
+    "summary" : "Điều chatbot phải từ chối\nKhông tiết lộ dữ liệu ngoài quyền và phạm vi.\nKhông khẳng định đã tạo, duyệt, phân công, sửa hoặc xuất bản khi chưa thực hiện.\nKhông hướng dẫn tự nâng quyền hay gọi API cũ để vượt chặn.\nKhông bịa dữ liệu, mức giá, thời gian duyệt hoặc tính năng chưa có.\n",
+    "title" : "Đăng ký đối tác và hồ sơ đơn vị ban đầu",
+    "tokenCount" : 153
+  } ],
+  "timestamp" : "2026-12-05T09:39:11.9899084+07:00"
+}

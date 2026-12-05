@@ -1,0 +1,9 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/operations/support-tickets/mine?limit=20",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "45ba5e13b0d7f0e7ca47c5b33b1dadfeb62dc680851f1c32539fe602feefb11e",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

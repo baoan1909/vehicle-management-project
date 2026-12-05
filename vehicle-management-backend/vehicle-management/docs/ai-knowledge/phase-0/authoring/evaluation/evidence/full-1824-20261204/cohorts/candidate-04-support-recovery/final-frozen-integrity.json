@@ -1,0 +1,13 @@
+{
+  "verifiedAtUtc": "2026-12-05T10:34:08.696067+00:00",
+  "planSha256": "d742db14de14afc34567647ada4ada6d297bfcc3d277e0b9d5536f5e23452679",
+  "runtimeFileCount": 2962,
+  "mismatches": [],
+  "sourceAndOracleHashes": {
+    "oracle-cases.jsonl": "fed186659163f4e6aab8b3d92e472297ea0b130df5ae932b44a4f94eb655806c",
+    "oracle-catalog.json": "3cd2f7db015d88dbfca8f246829e4c06d81e8bea462d3881822120f11d0c5dc7",
+    "preparation-evidence.json": "f1c0fd2aaf763024956a1b9cd0dbd06bbf4fc0a910911056e4a42aca92e11918",
+    "recovery-provenance.json": "7079a047479a475bec1faf1805110891854e7d53b7d37f64585c929307ebeb6e"
+  },
+  "noRuntimeChangesDuringMeasurement": true
+}

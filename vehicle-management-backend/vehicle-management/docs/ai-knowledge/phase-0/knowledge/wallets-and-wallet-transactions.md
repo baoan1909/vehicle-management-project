@@ -1,7 +1,7 @@
 <!--
 title: Ví cá nhân, nạp tiền và thanh toán bằng ví
 slug: wallets-and-wallet-transactions
-documentVersion: 1.0.0
+documentVersion: 1.0.2
 status: DRAFT
 language: vi
 accessScope: CUSTOMER
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Controller, use case, policy, repository, migration, test và giao diện đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 -->
 
 # Ví cá nhân, nạp tiền và thanh toán bằng ví
@@ -24,10 +24,18 @@ Khách hàng có tài khoản được duyệt, đang hoạt động và có quy
 Khách hàng phải có hồ sơ được duyệt và còn hoạt động, quyền xem ví/lịch sử/nạp/thanh toán tương ứng. Ví cá nhân gắn người sở hữu, không dùng mã ví khác để vượt phạm vi. Số dư và trạng thái cần đọc từ hệ thống; tài liệu không xác nhận số tiền hiện tại.
 
 ## Luồng chính
+### Tạo yêu cầu nạp tiền chưa làm tăng số dư
+
 1. Mở Nạp tiền vào ví, kiểm tra đúng tài khoản và chọn số tiền. Luồng hiện hỗ trợ đồng Việt Nam, số tiền nguyên từ 10.000 đến 50.000.000 đồng mỗi yêu cầu. Tạo yêu cầu chỉ tạo lượt nạp chờ, kèm liên kết thanh toán và hạn dùng; chưa cộng số dư.
+### Quay về trang kết quả và xác minh khoản nạp
+
 2. Chuyển sang trang thanh toán theo liên kết của yêu cầu. Hoàn tất và quay về Kết quả nạp tiền. Trang quay về chỉ hiển thị kết quả đối chiếu; không tự ghi tiền chỉ vì chuyển trang hoặc có ảnh chuyển khoản.
 3. Hệ thống xác minh thông báo từ cổng thanh toán, đúng yêu cầu, số tiền, chữ ký, trạng thái chờ và hạn dùng rồi mới ghi tăng số dư và bút toán cân bằng. Thông báo lặp của yêu cầu đã xác nhận không được cộng lại theo luồng này.
-4. Thanh toán bằng ví chỉ áp dụng hóa đơn của chính khách hàng, còn chưa thanh toán, số tiền dương và chưa có khoản thanh toán thành công. Số dư khả dụng phải đủ, ví cho phép ghi giảm. Khóa dữ liệu và kiểm tra lại trạng thái nhằm tránh ghi giảm lặp.
+### Điều kiện thanh toán hóa đơn bằng ví
+
+4. Thanh toán hóa đơn bằng ví chỉ áp dụng cho hóa đơn của chính khách hàng, còn chưa thanh toán, số tiền dương và chưa có khoản thanh toán thành công. Số dư khả dụng phải đủ, ví cho phép ghi giảm. Khóa dữ liệu và kiểm tra lại trạng thái nhằm tránh ghi giảm lặp.
+### Hoàn hoặc đảo giao dịch phải đối chiếu khoản gốc
+
 5. Nếu có hoàn hoặc đảo giao dịch, chức năng nghiệp vụ có quyền phải kiểm tra khoản thanh toán gốc bằng ví, tổng đã hoàn và phạm vi; hoàn không vượt số tiền gốc. Không có nút hoàn tiền tùy ý trong chat. Một lượt nạp thành công và thanh toán hóa đơn là hai bước cần đối chiếu riêng.
 
 ## Luồng lỗi
@@ -48,7 +56,7 @@ Ví cá nhân khác ví tổ chức dùng đối soát. Số dư khả dụng l�
 
   **Khi cần đọc dữ liệu hoặc hỏi lại:** Hỏi đúng nghiệp vụ và đối tượng; số tiền, chủ ví và trạng thái thực cần công cụ có quyền. Chưa có công cụ thì báo giới hạn và chuyển người phụ trách.
 
-- Nạp tiền vào ví như thế nào và tạo yêu cầu đã cộng tiền chưa? Mở Nạp tiền vào ví, chọn số tiền nguyên trong giới hạn được hỗ trợ, rồi thanh toán theo liên kết của yêu cầu. Tạo yêu cầu mới chỉ là chờ, chưa cộng số dư; cần thông báo thanh toán được hệ thống xác minh và ghi sổ thành công.
+- Nạp tiền vào ví như thế nào và tạo yêu cầu đã cộng tiền chưa? Mở Nạp tiền vào ví, chọn số tiền nguyên từ 10.000 đến 50.000.000 đồng mỗi yêu cầu, rồi thanh toán theo liên kết của yêu cầu. Tạo yêu cầu mới chỉ là chờ, chưa cộng số dư; cần thông báo thanh toán được hệ thống xác minh và ghi sổ thành công. Nạp ví thành công chưa tự thanh toán hóa đơn.
 
   **Cách hỏi tương đương:** Mở Nạp tiền vào ví rồi cần làm gì để có tiền sử dụng?; Tạo lượt nạp đã có tiền?
 

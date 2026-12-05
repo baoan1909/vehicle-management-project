@@ -1,0 +1,10 @@
+{
+  "mode": "UNCHANGED_UNSEEN_ERROR_RECOVERY_NOT_TUNING",
+  "selected": [
+    "UNS04-02",
+    "UNS30-02"
+  ],
+  "maxAttemptsPerCase": 2,
+  "completedAnswersRegenerated": false,
+  "frozenCodeDocsOracleModelPolicyChanged": false
+}

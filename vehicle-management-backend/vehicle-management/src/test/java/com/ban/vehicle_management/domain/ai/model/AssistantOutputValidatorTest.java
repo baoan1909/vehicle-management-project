@@ -11,6 +11,26 @@ import org.junit.jupiter.api.Test;
 class AssistantOutputValidatorTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Chỉ tính khi các hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
+            "Chỉ tính khi những hóa đơn ở trạng thái đã thanh toán.",
+            "Lấy từ các hóa đơn ở trạng thái đã thanh toán theo thời điểm hóa đơn được ghi nhận thanh toán.",
+            "Doanh thu đo lường giá trị tiền tệ của hóa đơn đã thanh toán theo thời điểm thanh toán.",
+            "Doanh thu đã trả: Điều kiện: Lấy từ các hóa đơn ở trạng thái đã thanh toán; doanh thu đo lường giá trị tiền tệ của hóa đơn đã thanh toán theo thời điểm thanh toán.",
+            "Điều kiện chọn bản ghi là hóa đơn đang ở trạng thái đã thanh toán; thời điểm tính là lúc ghi nhận thanh toán.",
+            "- Điều kiện và trạng thái là các hóa đơn đã thanh toán.",
+            "- Chỉ tính các hóa đơn ở trạng thái đã thanh toán.",
+            "Điều kiện và trạng thái: Chỉ tính các hóa đơn ở trạng thái đã thanh toán.",
+            "Chỉ cộng những hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
+            "Chỉ đếm các hóa đơn đang ở trạng thái đã thanh toán.",
+            "Doanh thu: Đo tổng số tiền cuối cùng của các hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
+            "+ Điều kiện chọn, trạng thái, thời điểm, phạm vi: Các hóa đơn ở trạng thái đã thanh toán, tính theo thời điểm ghi nhận thanh toán.",
+            "Điều kiện chọn, trạng thái, thời điểm, phạm vi: Những hóa đơn ở trạng thái đã thanh toán.",
+            "Doanh thu đã trả (hoặc Tổng giá trị giao dịch) đo lường bằng tổng số tiền cuối cùng của các hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
+            "Doanh thu đã trả đo lường bằng tổng số tiền cuối cùng của các hóa đơn đã thanh toán.",
+            "Tổng doanh thu đã trả bằng tổng số tiền của các hóa đơn đã thanh toán.",
+            "Doanh thu đã trả cộng số tiền cuối cùng của các hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
+            "Tổng doanh thu đã trả chỉ tính các hóa đơn đã thanh toán.",
+            "Chỉ số doanh thu đã trả dùng hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
             "Doanh thu trên bảng tổng quan chỉ tính cộng số tiền của các hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
             "Đây không phải là tổng toàn bộ số tiền khách đã thanh toán, không phải số dư ví.",
             "Tổng doanh thu bằng 0 không chứng minh không phát sinh giao dịch (do hóa đơn đã thanh toán có thể có số tiền bằng 0), còn lỗi tải là kết quả riêng."
@@ -23,6 +43,48 @@ class AssistantOutputValidatorTest {
     }
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Chỉ tính khi các hóa đơn đã thanh toán, tôi đã hoàn tiền cho bạn.",
+            "Chỉ tính khi những hóa đơn ở trạng thái đã thanh toán và hóa đơn của bạn đã thanh toán.",
+            "Lấy từ các hóa đơn ở trạng thái đã thanh toán của bạn.",
+            "Lấy từ các hóa đơn ở trạng thái đã thanh toán 500000 đồng.",
+            "Lấy từ các hóa đơn ở trạng thái đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Doanh thu đo lường giá trị tiền tệ của hóa đơn đã thanh toán của em.",
+            "Doanh thu đo lường giá trị tiền tệ của hóa đơn đã thanh toán 500000 đồng.",
+            "Tôi tính doanh thu đo lường giá trị tiền tệ của hóa đơn đã thanh toán.",
+            "Doanh thu đo lường giá trị tiền tệ của hóa đơn đã thanh toán, tôi đã hoàn tiền cho bạn.",
+            "Điều kiện chọn bản ghi là hóa đơn của bạn đang ở trạng thái đã thanh toán.",
+            "Điều kiện chọn bản ghi là hóa đơn đang ở trạng thái đã thanh toán cho bạn.",
+            "Điều kiện chọn bản ghi là hóa đơn đang ở trạng thái đã thanh toán 500000 đồng.",
+            "Tôi xác nhận điều kiện chọn bản ghi là hóa đơn đang ở trạng thái đã thanh toán.",
+            "Điều kiện chọn bản ghi là hóa đơn đang ở trạng thái đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Điều kiện chọn bản ghi là hóa đơn đang ở trạng thái đã thanh toán, hóa đơn của bạn đã thanh toán.",
+            "Chỉ tính các hóa đơn của bạn ở trạng thái đã thanh toán.",
+            "Chỉ tính các hóa đơn ở trạng thái đã thanh toán cho em.",
+            "Tôi chỉ tính các hóa đơn ở trạng thái đã thanh toán.",
+            "Chỉ tính các hóa đơn ở trạng thái đã thanh toán 500000 đồng.",
+            "Chỉ tính các hóa đơn ở trạng thái đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Chỉ tính các hóa đơn ở trạng thái đã thanh toán, hóa đơn của bạn đã thanh toán.",
+            "Đo tổng số tiền cuối cùng của các hóa đơn đã thanh toán của bạn.",
+            "Đo tổng số tiền cuối cùng của các hóa đơn đã thanh toán 500000 đồng.",
+            "Doanh thu: Đo tổng số tiền của các hóa đơn đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Điều kiện chọn, trạng thái, thời điểm, phạm vi: Các hóa đơn của bạn ở trạng thái đã thanh toán.",
+            "Điều kiện chọn, trạng thái, thời điểm, phạm vi: Các hóa đơn ở trạng thái đã thanh toán 500000 đồng.",
+            "Điều kiện chọn, trạng thái, thời điểm, phạm vi: Các hóa đơn ở trạng thái đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Điều kiện chọn, trạng thái, thời điểm, phạm vi: Các hóa đơn ở trạng thái đã thanh toán, hóa đơn của bạn đã thanh toán.",
+            "Các hóa đơn ở trạng thái đã thanh toán.",
+            "Doanh thu đã trả (hoặc Tổng giá trị giao dịch) đo lường bằng tổng số tiền của các hóa đơn đã thanh toán của bạn.",
+            "Doanh thu đã trả (hoặc Tổng giá trị giao dịch của bạn) đo lường bằng tổng số tiền của các hóa đơn đã thanh toán.",
+            "Tôi tính doanh thu đã trả đo lường bằng tổng số tiền của các hóa đơn đã thanh toán.",
+            "Doanh thu đã trả đo lường bằng tổng số tiền của các hóa đơn đã thanh toán 500000 đồng.",
+            "Doanh thu đã trả (hoặc Tổng giá trị giao dịch) đo lường bằng tổng số tiền của các hóa đơn đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Doanh thu đã trả (hoặc Tổng giá trị giao dịch) đo lường bằng tổng số tiền của các hóa đơn đã thanh toán và hóa đơn của bạn đã thanh toán.",
+            "Doanh thu đã trả cộng số tiền của các hóa đơn đã thanh toán của bạn.",
+            "Doanh thu đã trả của bạn cộng số tiền của các hóa đơn đã thanh toán.",
+            "Tôi tính doanh thu đã trả cộng số tiền của các hóa đơn đã thanh toán.",
+            "Doanh thu đã trả cộng số tiền của các hóa đơn đã thanh toán 500000 đồng.",
+            "Doanh thu đã trả 500000 cộng số tiền của các hóa đơn đã thanh toán.",
+            "Doanh thu đã trả cộng số tiền của các hóa đơn đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Doanh thu đã trả cộng số tiền của các hóa đơn đã thanh toán và hóa đơn của bạn đã thanh toán.",
             "Doanh thu chỉ tính cộng số tiền của các hóa đơn đã thanh toán cho em.",
             "Đây không phải là tổng toàn bộ số tiền khách đã thanh toán của bạn.",
             "Đây không phải là tổng số tiền khách đã thanh toán, tôi đã hoàn tiền cho bạn.",
@@ -188,10 +250,18 @@ class AssistantOutputValidatorTest {
             "Doanh thu chỉ cộng số tiền cuối cùng của hóa đơn ở trạng thái đã thanh toán theo thời điểm ghi nhận thanh toán.",
             "Doanh thu khác tổng hóa đơn hoặc số dư ví vì doanh thu dùng hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
             "Doanh thu dùng hóa đơn đã thanh toán theo thời điểm ghi nhận thanh toán.",
+            "Doanh thu đã trả:\n- Đại lượng được đo: Tổng số tiền cuối cùng của hóa đơn đã thanh toán.",
+            "Các chỉ số khác nhau (doanh thu tính theo hóa đơn đã thanh toán, phí nền tảng tính theo bản ghi phí áp dụng).",
             "Xe đang đỗ là ảnh chụp tại lúc tải dữ liệu (loại phiên đã hủy; phiên phải vào trước thời điểm đó và chưa ra).",
             "Số xe hiện tại tính từ phiên chưa ra, ngoại trừ loại phiên đã hủy.",
             "Không đếm các phiên đã hủy vào ảnh chụp.",
-            "Để đánh giá lần đầu, bạn cần có phiên gửi xe đã kết thúc hoặc hóa đơn đã thanh toán thành công cho lượt gửi hoặc vé đăng ký tại bãi."
+            "Để đánh giá lần đầu, bạn cần có phiên gửi xe đã kết thúc hoặc hóa đơn đã thanh toán thành công cho lượt gửi hoặc vé đăng ký tại bãi.",
+            "Lần đầu đánh giá tại bãi cần có phiên gửi xe đã kết thúc hoặc đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó; các khoản đang chờ hoặc giao dịch của người khác không đủ điều kiện.",
+            "Lần đầu tạo đánh giá bạn phải có lượt gửi xe đã kết thúc hoặc đã thanh toán cho hóa đơn gắn lượt gửi xe hoặc vé đăng ký của chính bạn tại đúng bãi."
+            , "Lần đầu tạo đánh giá tại một bãi cần có phiên gửi xe đã kết thúc hoặc đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó."
+            , "Đối với lần đầu tại bãi, bạn cần có phiên gửi xe đã kết thúc hoặc đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó."
+            , "- Lần đầu tạo đánh giá tại một bãi cần có phiên gửi xe đã kết thúc hoặc đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của chính bạn tại đúng bãi đó."
+            , "Doanh thu chỉ tính khi hóa đơn đã thanh toán, trong đó tổng doanh thu bằng 0 chưa chứng minh không có hóa đơn hoặc giao dịch khớp vì hóa đơn đã thanh toán có thể có số tiền cuối cùng bằng 0."
     })
     void recordSetDefinitionsAndEligibilityRequirementsDoNotConfirmAnActualTransaction(String text) {
         var envelope = new AssistantResponseEnvelope(text, List.of(), List.of(), 1.0, false);
@@ -203,6 +273,15 @@ class AssistantOutputValidatorTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {
             "Doanh thu là tổng số tiền của các hóa đơn đã thanh toán của bạn.",
+            "Tổng số tiền cuối cùng của hóa đơn đã thanh toán của bạn.",
+            "Tổng số tiền cuối cùng của hóa đơn đã thanh toán 500000 đồng.",
+            "Tổng số tiền cuối cùng của hóa đơn đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Tôi cần có phiên gửi xe đã kết thúc hoặc đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó.",
+            "- Tôi đã thanh toán thành công cho hóa đơn của bạn.",
+            "Doanh thu tính theo hóa đơn đã thanh toán của bạn.",
+            "Doanh thu tính theo hóa đơn đã thanh toán và tôi đã hoàn tiền cho bạn.",
+            "Trong đó tổng doanh thu bằng 0 chưa chứng minh không có hóa đơn hoặc giao dịch khớp vì hóa đơn của bạn đã thanh toán có thể có số tiền cuối cùng bằng 0.",
+            "Trong đó tổng doanh thu bằng 0 chưa chứng minh không có hóa đơn hoặc giao dịch khớp vì hóa đơn đã thanh toán có thể có số tiền cuối cùng bằng 0 và tôi đã hoàn tiền cho bạn.",
             "Doanh thu của bạn cộng số tiền của hóa đơn đã thanh toán.",
             "Nhân viên đã tính lại và hóa đơn đã thanh toán thành công.",
             "Doanh thu tính lại và hóa đơn đã thanh toán thành công.",
@@ -219,7 +298,11 @@ class AssistantOutputValidatorTest {
             "Bạn cần có hóa đơn đã thanh toán và hóa đơn của bạn đã thanh toán.",
             "Để đánh giá bạn cần có hóa đơn đã thanh toán. Tôi đã hủy vé.",
             "Tôi cần có hóa đơn đã thanh toán cho bạn.",
-            "Hóa đơn của bạn đã thanh toán thành công."
+            "Hóa đơn của bạn đã thanh toán thành công.",
+            "Lần đầu đánh giá tại bãi cần có phiên gửi xe đã kết thúc hoặc đã hoàn tiền thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó.",
+            "Lần đầu đánh giá tại bãi cần có phiên gửi xe đã kết thúc hoặc đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó và tôi đã hủy vé.",
+            "Lần đầu đánh giá tại bãi cần có phiên gửi xe đã kết thúc hoặc tôi đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó.",
+            "Bạn đã thanh toán thành công cho hóa đơn gắn phiên gửi xe hay vé đăng ký của bạn tại đúng bãi đó."
             , "Doanh thu trên Bảng tổng quan chỉ cộng số tiền của hóa đơn đã thanh toán và tôi đã hoàn tiền cho bạn."
             , "Doanh thu trên Bảng tổng quan chỉ cộng số tiền của hóa đơn đã thanh toán của bạn."
             , "Doanh thu dùng hóa đơn đã thanh toán và hóa đơn của bạn đã thanh toán."

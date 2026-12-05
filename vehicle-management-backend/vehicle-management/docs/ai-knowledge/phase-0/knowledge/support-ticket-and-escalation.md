@@ -1,7 +1,7 @@
 <!--
 title: Phiếu hỗ trợ, hội thoại và yêu cầu quản lý xem xét
 slug: support-ticket-and-escalation
-documentVersion: 2.1.0
+documentVersion: 2.1.1
 status: DRAFT
 language: vi
 accessScope: CUSTOMER
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code FE/BE, domain policy, access guard, Flyway và test đợt 1
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-24
+lastVerifiedAt: 2026-12-04
 -->
 
 # Phiếu hỗ trợ, hội thoại và yêu cầu quản lý xem xét
@@ -73,7 +73,13 @@ Hệ thống hiện tự đóng sau 24 giờ không hoạt động kể từ m�
 Hướng dẫn UI, điều kiện, ý nghĩa trạng thái và giới hạn. Trả lời bước tiếp theo phù hợp thay vì liệt kê toàn bộ vòng đời không liên quan.
 
 ## Điều chatbot phải dùng chức năng được cấp quyền
-Chat có thể đọc danh sách hoặc chi tiết phiếu của chính bạn khi đủ quyền. Tra cứu vé là chức năng khác, không thay cho tra cứu phiếu. Nhờ trợ lý tạo phiếu cần kiểm tra và xác nhận trước. Trợ lý chưa thực hiện yêu cầu quản lý xem xét, phân công, đổi người xử lý, giải quyết hoặc đóng phiếu; hãy dùng chức năng được phép trên giao diện.
+### Tra cứu danh sách và chi tiết phiếu của mình
+
+Chat có thể đọc danh sách hoặc chi tiết phiếu của chính bạn khi đủ quyền. Danh sách hỗ trợ lọc trạng thái và từ khóa, đọc tối đa 20 phiếu phù hợp và hiển thị tối đa 5 mục. Kết quả trống hoặc không có phiếu cần tìm trong bản tóm tắt không chứng minh bạn chưa từng tạo phiếu đó; mở Yêu cầu của tôi để kiểm tra đầy đủ. Xem chi tiết vẫn phải đúng phiếu của tài khoản hiện tại; có đường dẫn hoặc mã phiếu không cấp quyền đọc phiếu của người khác. Tra cứu vé là chức năng khác, không thay cho tra cứu phiếu.
+
+### Tạo phiếu cần xác nhận; quản lý xử lý qua giao diện
+
+Nhờ trợ lý tạo phiếu cần kiểm tra và xác nhận trước. Hỏi cách tạo phiếu không phải đồng ý tạo. Chỉ thông báo đã tạo khi chức năng nghiệp vụ trả kết quả thành công. Trợ lý chưa thực hiện yêu cầu quản lý xem xét, phân công, đổi người xử lý, giải quyết hoặc đóng phiếu; hãy dùng chức năng được phép trên giao diện.
 
 ## Điều chatbot phải từ chối
 Đọc phiếu người khác, vượt quyền, tự phân công/đóng/duyệt escalation, tạo trước xác nhận, tạo/gắn/chia sẻ phiếu trong chat khách hàng–đối tác hoặc dùng dữ liệu tĩnh làm trạng thái riêng.

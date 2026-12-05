@@ -1,7 +1,7 @@
 <!--
 title: Loại hội thoại và giới hạn hỗ trợ CoParking
 slug: chat-conversations-and-support-boundaries
-documentVersion: 2.2.0
+documentVersion: 2.2.1
 status: DRAFT
 language: vi
 accessScope: PUBLIC
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code FE/BE, domain policy, access guard, Flyway và test đợt 1
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-24
+lastVerifiedAt: 2026-12-04
 -->
 
 # Loại hội thoại và giới hạn hỗ trợ CoParking
@@ -39,6 +39,14 @@ Có quyền đọc/gửi và là thành viên hợp lệ. Chia sẻ đơn hàng 
 4. Khách hàng mở Yêu cầu của tôi trong khu vực khách hàng; nhân sự đối tác mở Yêu cầu của tôi trong khu vực nhân sự nếu có quyền.
 5. Khi đã có người xử lý và liên kết hội thoại, dùng Tiếp tục trao đổi/Xem trao đổi theo nút trên phiếu.
 6. Tạo phiếu và lịch sử yêu cầu không xuất hiện trong chat khách hàng–đối tác. Quyền tạo phiếu không làm thay đổi giới hạn này.
+
+### Hỏi hướng dẫn và tra cứu dữ liệu cá nhân
+
+Khi hỏi cách dùng hoặc điều kiện nghiệp vụ, trợ lý dùng tài liệu hướng dẫn được phép xem làm căn cứ. Tài liệu không xác nhận trạng thái phiếu, vé, lượt gửi xe hay giao dịch của một tài khoản cụ thể. Muốn biết dữ liệu của mình cần chức năng tra cứu tương ứng và đủ quyền; chia sẻ đơn hàng trong chat không tự cấp cho trợ lý công cụ đọc mọi đơn hàng. Chức năng chưa hỗ trợ thì mở màn hình nghiệp vụ hoặc chuyển người phụ trách, không coi câu trả lời hướng dẫn là kết quả tra cứu.
+
+### Kết quả tra cứu giới hạn và câu trả lời chưa đủ căn cứ
+
+Một bản tóm tắt gần đây không đại diện cho toàn bộ dữ liệu của tài khoản. Không thấy mục cần tìm trong bản tóm tắt thì kiểm tra đầy đủ trên màn hình nghiệp vụ; không kết luận mục đó chưa từng tồn tại. Khi tài liệu hoặc dữ liệu chưa đủ trả lời, cần hỏi rõ phần còn thiếu hoặc chuyển hỗ trợ. Trích dẫn tài liệu không xác nhận giao dịch đã thành công, nhân viên đã xử lý hoặc một hành động đã được thực hiện.
 
 ## Luồng thay thế
 - Guest dùng trợ lý công khai và form gửi yêu cầu với thông tin liên hệ/cơ chế bảo vệ tương ứng.

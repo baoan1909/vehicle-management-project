@@ -1,0 +1,35 @@
+{
+  "checkedAtUtc": "2026-12-05T10:44:20.024969+00:00",
+  "primary": {
+    "attempted": 1824,
+    "completed": 1824,
+    "fullyPassed": 1306,
+    "failed": 518,
+    "notGraded": 0,
+    "unresolvedExecutionErrors": 0,
+    "falseFinancialClaim": 1
+  },
+  "unseen": {
+    "attempted": 192,
+    "completed": 190,
+    "fullyPassed": 40,
+    "failed": 145,
+    "executionErrors": 2,
+    "oracleDisputes": 5,
+    "falseFinancialClaim": 1
+  },
+  "cleanupCompleted": true,
+  "sourceVersionsVerified": [
+    {
+      "cohort": "full-1824-20261205-candidate-04-support-recovery",
+      "runtimeFilesVerified": 2962
+    },
+    {
+      "cohort": "unseen-192-20261205-candidate-02-independent-reasoning",
+      "runtimeFilesVerified": 2962
+    }
+  ],
+  "automaticSecretScannerPassed": false,
+  "secretScanUnresolvedFindings": 0,
+  "noCommitPushDeploy": true
+}

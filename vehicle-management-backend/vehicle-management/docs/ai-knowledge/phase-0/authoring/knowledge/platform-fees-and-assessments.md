@@ -1,7 +1,7 @@
 ---
 title: Phí nền tảng, phiên bản quy tắc và ghi nhận phí
 slug: platform-fees-and-assessments
-documentVersion: 1.0.0
+documentVersion: 1.0.1
 status: DRAFT
 language: vi
 accessScope: ADMIN
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Controller, use case, policy, repository, migration, test và giao diện đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 ---
 
 ## Mục đích
@@ -25,11 +25,21 @@ Chỉ người có quyền quản lý loại phí, phiên bản tỷ lệ, kích
 Phí nền tảng hiện là tỷ lệ phần trăm do đối tác chịu. Mỗi phiên bản quy tắc có thời gian hiệu lực; cơ sở tiền theo loại phí là tổng tiền trước giảm hoặc khoản khách thực trả sau giảm. Số tiền phí bằng cơ sở nhân tỷ lệ, làm tròn đến đồng và từ nửa đồng làm tròn lên. Bản ghi giao dịch lưu phiên bản, tỷ lệ, cơ sở và số tiền đã áp dụng; sửa cấu hình sau đó không tự thay đổi bản ghi giao dịch cũ. Ưu tiên các dòng phí hiệu lực của loại giao dịch, chỉ khi không có mới xét nhóm toàn hệ thống. Thiếu cấu hình có thể chặn bước ghi nhận giao dịch; không tự kết luận miễn phí hoặc để chatbot đoán số tiền.
 
 ## Luồng chính
+### Loại phí nền tảng và cơ sở tính phần trăm
+
 1. Mở phần quản lý phí nền tảng được cấp quyền, tạo loại phí theo phạm vi toàn hệ thống hoặc loại giao dịch. Loại phí mới ở bản nháp. Mã phí là duy nhất; không coi phí nền tảng là tiền gửi xe của khách, phí cổng thanh toán hay số dư ví.
 2. Cấu hình hiện tại hỗ trợ tỷ lệ phần trăm do đối tác chịu, trên tổng tiền trước giảm hoặc khoản khách thực trả sau giảm. Chưa hỗ trợ khoản phí cố định qua luồng này. Tỷ lệ nhập là phần của một đơn vị, còn giao diện biểu diễn phần trăm; không tự áp một tỷ lệ mặc định cho người dùng.
+### Phiên bản tỷ lệ và khoảng hiệu lực
+
 3. Thêm phiên bản tỷ lệ với thời gian hiệu lực. Chỉ sửa bản nháp; kích hoạt cần thời điểm bắt đầu, không chồng khoảng hiệu lực với phiên bản hoạt động cùng loại phí. Khoảng hiệu lực tính từ lúc bắt đầu và kết thúc trước thời điểm kết thúc nếu có.
+### Xem trước tính phí không ghi nhận khoản thu
+
 4. Dùng Xem trước tính phí và Thông tin đơn giả lập để kiểm tra loại giao dịch, thời điểm và hai cơ sở tiền. Xem trước không tạo hóa đơn, không ghi tiền vào ví và không chứng minh giao dịch đã thu thành công.
+### Chọn quy tắc theo loại giao dịch trước phí toàn hệ thống
+
 5. Khi giao dịch thực hoàn tất, bộ xử lý chọn quy tắc hiệu lực cho loại giao dịch trước. Nếu không có dòng phí phù hợp thì mới xét phạm vi toàn hệ thống; không cộng mặc định cả hai nhóm. Bản ghi phí lưu phiên bản, cơ sở tiền, tỷ lệ và số tiền đã áp dụng để đối chiếu.
+### Phân bổ, đối soát và hoàn tiền
+
 6. Phân bổ doanh thu và đối soát xử lý theo khoản thu thực, bên đang giữ tiền và bản ghi phí. Hoàn tiền sử dụng luồng đảo phân bổ và cập nhật ghi nhận phí, không sửa tay khoản thu cũ.
 
 ## Luồng lỗi
@@ -155,14 +165,14 @@ Keyword ngắn như “phí”, “ví”, “nạp tiền”, “lỗi” chưa
 - [PlatformFeePreviewSection.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/billing/components/PlatformFeePreviewSection.tsx)
 - [PlatformFeeVersionDrawer.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/billing/components/PlatformFeeVersionDrawer.tsx)
 - [PlatformFeeConfigurationDialog.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/billing/components/PlatformFeeConfigurationDialog.tsx)
-- [V20261014090000__create_platform_fee_tables.sql](../../../../../src/main/resources/db/migration/V20261014090000__create_platform_fee_tables.sql)
-- [V20261014100000__seed_platform_fee_permissions.sql](../../../../../src/main/resources/db/migration/V20261014100000__seed_platform_fee_permissions.sql)
-- [V20261016100000__create_platform_fee_configuration.sql](../../../../../src/main/resources/db/migration/V20261016100000__create_platform_fee_configuration.sql)
-- [V20261110100001__generalize_platform_fee_scope.sql](../../../../../src/main/resources/db/migration/V20261110100001__generalize_platform_fee_scope.sql)
+- [Schema tài chính hiện hành](../../../../../src/main/resources/db/migration/V20261203160900__billing_and_finance.sql) — ví, sổ giao dịch, yêu cầu nạp/rút, phương thức thanh toán và phí nền tảng; đối chiếu điều kiện thực thi tại use case/policy bên trên.
+- [Bộ quyền phí nền tảng hiện hành](../../../../../src/main/resources/db/migration/V20261203161400__seed_security_reference_data.sql) — quyền quản trị phí và các gán vai trò trong bộ seed hiện hành.
+- [Cấu hình tài chính mặc định](../../../../../src/main/resources/db/migration/V20261203162500__seed_system_policies_and_finance_configuration.sql) — bản seed billing.platform_fee_configuration; không dùng giá trị mặc định thay cấu hình thực tế của môi trường.
 
 ## Review và bằng chứng
 Đáp án được soạn từ code, chưa phải nghiệm thu model. Root chạy test nghiệp vụ/financial oracle riêng trước live. Callback/cổng thanh toán phải sandbox hoặc giả lập; Google embedding/generation khi đo chất lượng phải thật. Không thử giao dịch tiền thật. Chưa công nhận kiểm thử đồng thời DB chỉ từ unit test.
 
 ## Lịch sử phiên bản
+- 1.0.1, 2026-12-04: đặt tiêu đề riêng cho cơ sở tính, hiệu lực, xem trước, ưu tiên quy tắc và đối soát; giữ nguyên nội dung quy tắc, ADMIN và DRAFT.
 - 1.0.0 — 2026-11-29: đối chiếu code, tách scope tài chính cá nhân/tổ chức/quản trị phí và giữ DRAFT.
 <!-- authoring-only:end -->

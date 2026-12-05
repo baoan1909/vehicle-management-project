@@ -1,0 +1,22 @@
+{
+  "status": "RUNNING_MIXED_POLICY_CAMPAIGN",
+  "updatedAtUtc": "2026-12-05T07:55:54.8266353Z",
+  "total": 1824,
+  "parentAttempted": 774,
+  "parentCompleted": 754,
+  "attempted": 1824,
+  "completedAnswers": 1817,
+  "unrun": 0,
+  "executionErrorsPending": 7,
+  "pendingErrorIds": [
+    "SUP-004",
+    "SUP02-1",
+    "SUP02-2",
+    "SUP02-3",
+    "SUP02-4",
+    "SUP02-5",
+    "SUP02-6"
+  ],
+  "newAnswersAreGraded": false,
+  "singleFrozenCohort": false
+}

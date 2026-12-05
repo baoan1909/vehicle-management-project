@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateDocumentBundle } from "./ai-knowledge/evaluation-documents.mjs";
 
 const backend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = file => readFileSync(file, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
@@ -121,6 +122,8 @@ export function syncKnowledge({ write = false, phase = path.join(backend, "docs/
   }
   if (new Set(questions.map(row => row.caseId)).size !== questions.length) errors.push("Duplicate caseId across datasets");
   let localLinks = 0;
+  try { validateDocumentBundle(evaluation); }
+  catch (error) { errors.push(`Evaluation document integrity: ${error.message}`); }
   const markdown = [...files(phase).filter(file => file.endsWith(".md")), ...(existsSync(exports) ? files(exports).filter(file => file.endsWith(".md")) : [])];
   for (const document of markdown) for (const match of read(document).matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     if (/^(?:https?:|mailto:|#)/.test(match[1])) continue;

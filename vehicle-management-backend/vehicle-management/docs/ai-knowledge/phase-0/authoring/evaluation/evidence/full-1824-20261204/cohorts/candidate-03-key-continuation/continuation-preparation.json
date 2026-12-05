@@ -1,0 +1,26 @@
+{
+  "status": "READY_FOR_FROZEN_CONTINUATION",
+  "createdAtUtc": "2026-12-05T00:52:22.068123+00:00",
+  "targetedTests": {
+    "KnowledgeLiveRegistryTest": {
+      "tests": 12,
+      "reportSha256": "6025f737c741c5c626e3908171a345a828764784de1391f3317da71f0e9a1080"
+    },
+    "KnowledgeLiveEvidenceJournalTest": {
+      "tests": 6,
+      "reportSha256": "3866b02c3976f448ce3f11e635ff291b86b29a83a6947d1ca64d7c0cd993df97"
+    }
+  },
+  "changedRuntimeFiles": [
+    "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeChatboxGoogleLiveIT.java",
+    "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveEvidenceJournal.java",
+    "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveEvidenceJournalTest.java",
+    "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveRegistry.java",
+    "src/test/java/com/ban/vehicle_management/ai/golden/KnowledgeLiveRegistryTest.java"
+  ],
+  "scope": "Only test proxy guard, quota policy helper, safe evidence fields and related tests changed.",
+  "productionCodeDocsOracleModelSettingsChanged": false,
+  "full1824FixtureEvidence": "preparation-evidence.json (unchanged inherited fixture/oracle validation)",
+  "firstSegmentInheritsOldCheckpoint": false,
+  "remainingUniqueQuestions": 1070
+}

@@ -1,7 +1,7 @@
 <!--
 title: Phí nền tảng, phiên bản quy tắc và ghi nhận phí
 slug: platform-fees-and-assessments
-documentVersion: 1.0.0
+documentVersion: 1.0.1
 status: DRAFT
 language: vi
 accessScope: ADMIN
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Controller, use case, policy, repository, migration, test và giao diện đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 -->
 
 # Phí nền tảng, phiên bản quy tắc và ghi nhận phí
@@ -27,11 +27,21 @@ Chỉ người có quyền quản lý loại phí, phiên bản tỷ lệ, kích
 Phí nền tảng hiện là tỷ lệ phần trăm do đối tác chịu. Mỗi phiên bản quy tắc có thời gian hiệu lực; cơ sở tiền theo loại phí là tổng tiền trước giảm hoặc khoản khách thực trả sau giảm. Số tiền phí bằng cơ sở nhân tỷ lệ, làm tròn đến đồng và từ nửa đồng làm tròn lên. Bản ghi giao dịch lưu phiên bản, tỷ lệ, cơ sở và số tiền đã áp dụng; sửa cấu hình sau đó không tự thay đổi bản ghi giao dịch cũ. Ưu tiên các dòng phí hiệu lực của loại giao dịch, chỉ khi không có mới xét nhóm toàn hệ thống. Thiếu cấu hình có thể chặn bước ghi nhận giao dịch; không tự kết luận miễn phí hoặc để chatbot đoán số tiền.
 
 ## Luồng chính
+### Loại phí nền tảng và cơ sở tính phần trăm
+
 1. Mở phần quản lý phí nền tảng được cấp quyền, tạo loại phí theo phạm vi toàn hệ thống hoặc loại giao dịch. Loại phí mới ở bản nháp. Mã phí là duy nhất; không coi phí nền tảng là tiền gửi xe của khách, phí cổng thanh toán hay số dư ví.
 2. Cấu hình hiện tại hỗ trợ tỷ lệ phần trăm do đối tác chịu, trên tổng tiền trước giảm hoặc khoản khách thực trả sau giảm. Chưa hỗ trợ khoản phí cố định qua luồng này. Tỷ lệ nhập là phần của một đơn vị, còn giao diện biểu diễn phần trăm; không tự áp một tỷ lệ mặc định cho người dùng.
+### Phiên bản tỷ lệ và khoảng hiệu lực
+
 3. Thêm phiên bản tỷ lệ với thời gian hiệu lực. Chỉ sửa bản nháp; kích hoạt cần thời điểm bắt đầu, không chồng khoảng hiệu lực với phiên bản hoạt động cùng loại phí. Khoảng hiệu lực tính từ lúc bắt đầu và kết thúc trước thời điểm kết thúc nếu có.
+### Xem trước tính phí không ghi nhận khoản thu
+
 4. Dùng Xem trước tính phí và Thông tin đơn giả lập để kiểm tra loại giao dịch, thời điểm và hai cơ sở tiền. Xem trước không tạo hóa đơn, không ghi tiền vào ví và không chứng minh giao dịch đã thu thành công.
+### Chọn quy tắc theo loại giao dịch trước phí toàn hệ thống
+
 5. Khi giao dịch thực hoàn tất, bộ xử lý chọn quy tắc hiệu lực cho loại giao dịch trước. Nếu không có dòng phí phù hợp thì mới xét phạm vi toàn hệ thống; không cộng mặc định cả hai nhóm. Bản ghi phí lưu phiên bản, cơ sở tiền, tỷ lệ và số tiền đã áp dụng để đối chiếu.
+### Phân bổ, đối soát và hoàn tiền
+
 6. Phân bổ doanh thu và đối soát xử lý theo khoản thu thực, bên đang giữ tiền và bản ghi phí. Hoàn tiền sử dụng luồng đảo phân bổ và cập nhật ghi nhận phí, không sửa tay khoản thu cũ.
 
 ## Luồng lỗi

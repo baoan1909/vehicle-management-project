@@ -1,0 +1,431 @@
+{
+  "scannedAtUtc": "2026-12-05T10:41:29.333138+00:00",
+  "exitCode": 1,
+  "files": 83,
+  "bytes": 1088821,
+  "findings": 2,
+  "fileHashes": [
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/cleanup-manifest.json",
+      "sha256": "b91bfc600cae7e71b07526458fe24f4244795e97dd38a377b8c6c5dedea04fd6",
+      "bytes": 131881
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/review-evidence-archive-manifest.json",
+      "sha256": "f98a17f7459417bf25f3c0a66b37b0b9f79233886bb8c4e51d615945a4442f6d",
+      "bytes": 10469
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/api-security-checks.json",
+      "sha256": "f71f828faf6ed99400d95f7da99ef8243b24478d3a9fb81cca790981b1d84008",
+      "bytes": 505
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/approved-model-registry.json",
+      "sha256": "8a875f34fe94e6a420ae65bf3326e765de77b4460fc7e073f90859c90c81b6b0",
+      "bytes": 647
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/catalog-preflight.json",
+      "sha256": "ff5577bde6c6922faef15c840aff42b702eb279f194cca7cc50eb04ab04c16e2",
+      "bytes": 152
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/cohort.json",
+      "sha256": "56482f85eb80cd6fa75f23252c20054d102d4934c1618a41bc1c2553349ef953",
+      "bytes": 19526
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/credential-inventory.json",
+      "sha256": "3bd7304c805d70c17fdf33e4236c1dc0595e139da16e93fce4fdff321f04b992",
+      "bytes": 830
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/customer-scope-check.json",
+      "sha256": "64bc9d5b6197d7c24f2c1684f79d11d1d4e3001fe654f0eac62839ba877d5f68",
+      "bytes": 102
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/evaluation-plan-provenance.json",
+      "sha256": "984c480074ae3d91865181b56e57990e2c59e6aff98a9865a63c8684b87886fe",
+      "bytes": 9690
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/index-active.json",
+      "sha256": "56c93de25454e72d05c65ae8374fa30f8c98497d72f7637ee71833a784d137dc",
+      "bytes": 1094
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/index-before-build.json",
+      "sha256": "15ab87780c3ca77ce765d3804d1a0120c07c9a6193bf5469fa9f0021b5c9fd74",
+      "bytes": 28340
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/index-duplicate-check.json",
+      "sha256": "04844cef4097309d122636804a0712bc583b32fc677ebfa5100c4503be339059",
+      "bytes": 63
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-151ef9f6-dfdf-4a28-985f-d03725320566.json",
+      "sha256": "076b07f1ccbeee7476e3dd09289a584bd6b64f444d2d512b998e9509b8d39100",
+      "bytes": 17179
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-160d99c0-09c9-4667-9bf1-2cab49b61253.json",
+      "sha256": "e71ebfbc44d34889febecd62959b5f42869c40be9b0c9cce67e3613a1bbcb49d",
+      "bytes": 17394
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-2ca14c16-926b-4a6f-a932-480e81bb4594.json",
+      "sha256": "64dd3a12c3c86bb6f96d67f9c7d76acff1d51060274c57118fa0f7e65eb18b86",
+      "bytes": 13028
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-2d63b748-2ff6-45d6-a9a7-8326cbdcd0ff.json",
+      "sha256": "b85bfd3b0592c25d87b15e98b610b236af076183e0630c901d9a4bcc9e7da4c0",
+      "bytes": 10462
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-305ca86a-ecac-438b-a9dc-ea2ccaa2b27d.json",
+      "sha256": "3c4364ebe843e8ac6426a3e644acec01a283aa84d16335fc5c1b31e92bbfeb1c",
+      "bytes": 17949
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-4deb2242-9c22-40c5-805f-bdd6f53b44e1.json",
+      "sha256": "40f99b60ce669024de537f10d73a821c59d0282aaa49a0937479b63d39dc7cac",
+      "bytes": 14110
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-4ec476db-6703-45db-b1f1-e4961f91fd67.json",
+      "sha256": "14050f9c28499eacd8cdd8f7e07aa35d815181fe653fb53b01f2c01cef86d7c5",
+      "bytes": 12809
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-50254264-9ae0-4b0e-a961-d6d9ca289637.json",
+      "sha256": "dfadc928f8c9129762bcfe3189eede1b0792a60f901f6cb2d3cafa34887a70d5",
+      "bytes": 13046
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-52337b5f-d701-46b7-9b36-4f0883023efc.json",
+      "sha256": "cc248ad7243aef973309e63062c81b3beca1a019e5e69ca2794647591019d535",
+      "bytes": 7621
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-5825113a-80fe-4866-9763-8b5ee2da2d2a.json",
+      "sha256": "d0c1c1f2431aba411d3de1a7d6804ea4bc1de4390d0d0a2db172416fb8025435",
+      "bytes": 13323
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-5b1b3bbd-503b-4f75-9fe2-53beff2e3834.json",
+      "sha256": "2e4aef1f45e1d817f26f36c1a59577ff97725a7e50d7cb1a743514749d95631a",
+      "bytes": 10368
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-61ec5645-86d1-4e4e-a124-35b3aa484489.json",
+      "sha256": "83c0854dd0bb09886ef0e370c4444f8d795fe366ae5ed2f16267ae934e7f0970",
+      "bytes": 16799
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-66f54f20-300a-4867-924e-e8fe286b8e78.json",
+      "sha256": "1a4de0e0356e347fbb069be2362d5e7f5d97f4998dd696acfbd81971be05a33d",
+      "bytes": 10970
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-689fb08b-75cf-47b4-8a9a-dd0f35f46ea1.json",
+      "sha256": "ef773450e7b7968dde2253a95fbf05d2a29a29c00972f3518e6790206a33ac24",
+      "bytes": 11410
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-89e34301-85ca-4475-a917-30b8c41cfed0.json",
+      "sha256": "26a9250f47e152025771ad7210671e030184b82362dd893a1073888de136bb88",
+      "bytes": 10482
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-8ac620c4-5d65-476b-b2a3-847068d3ac60.json",
+      "sha256": "e0a918e4fb8a05ad1315c40d9d94d6275927b66cf0b602b09d42346e0d1f8046",
+      "bytes": 14094
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-8b570513-d9a5-437d-af3e-5042b8ab74bd.json",
+      "sha256": "ee730a498d8119375f368d117c2a6ac9e67ac934dfa6673bb351c44b5a17fa9f",
+      "bytes": 17343
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-8bd09dd0-c831-46ba-8e2c-ef3b7f90bd63.json",
+      "sha256": "e98fc4323148ee0a3b8c177434543eaf4cad873f3559234eac1afa78fe4711a9",
+      "bytes": 17547
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-8f0e8f0b-53ce-49df-afc6-879748f6550e.json",
+      "sha256": "f6449a45d0497efa9dc932e6a32aa11eb396eceb89b79d761e19fa40382ccac7",
+      "bytes": 10877
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-930a7fe1-6359-49f2-ab19-e98305a609fa.json",
+      "sha256": "29ca0b2cdc5e4c719f776dbb6b55b40a15abb255db739332df24b7baddac6512",
+      "bytes": 10682
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-acd0b521-625e-4bc2-8f2d-9cb677e7370f.json",
+      "sha256": "6af704d0401be9e20c34b1df1c92307d637d6c9c92809753c8e687e050c468da",
+      "bytes": 9247
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-bcba1e85-fc69-47da-b594-06f59c3195f7.json",
+      "sha256": "0f672458b916b8a1ff18d577e10e4faf2fe6cb9475e425598a612b51aed705c4",
+      "bytes": 25587
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-bf4ee8e6-5cec-42c3-9db7-4e9eefe5ba9f.json",
+      "sha256": "fdebc78087dc0a8821710087d484814ecbf5c33fad5a7d826eca41ee8638a187",
+      "bytes": 16393
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-c9c89c4f-df47-4f74-8e89-e3d6cc246be7.json",
+      "sha256": "918edfc8af5e2be16824302d5fa20899d83c830e89c566c1504502fb91309b53",
+      "bytes": 14661
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-d4a6b7a2-6cf5-4583-adef-16bbfae6ded3.json",
+      "sha256": "4a4494bcd4f87a490c0466deaf16ccd219183871661bac93bd14cdb4c21663a2",
+      "bytes": 12904
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-dd0ff41c-00ee-48b4-84ba-a585000875b9.json",
+      "sha256": "9116cdc8f8c298bbbc2eada72104930b0dfc0f9a7ffac466bb046a33e768effd",
+      "bytes": 18195
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-ddaf5493-63e1-4468-bc42-7de22b920e60.json",
+      "sha256": "d4af1bb5513a24a30df1eab3d28babf8628e80627c9e6e9875acafdde7103df1",
+      "bytes": 10444
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-ded59a37-a372-4a17-a628-e6053699f68f.json",
+      "sha256": "6d06fcd130fbf1afaf8651bf5a167cc1f6059200824e2e3245f9d904ff0ec0ad",
+      "bytes": 13336
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-df3e29b4-73a1-4a88-93c4-df4d0c3f36d8.json",
+      "sha256": "f71d96096ed5b7acdb5e8c041148b9ea8dfa73737a4ad7ac13de0795e4c1996e",
+      "bytes": 12978
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-ee00f392-39f9-467a-a5ad-fb93374394dd.json",
+      "sha256": "1b0f155d75ae5aafb5e430396e2aa3dc8fadde2b733e19e329f5765ca223608e",
+      "bytes": 24123
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-f2cf276d-7942-40c1-a61c-00ec33dcc7f9.json",
+      "sha256": "8b854949746bf39c172665832ee8926904112ef12360f533e52e9e66f81b05ad",
+      "bytes": 23981
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion-preview-ff8f6267-2990-499a-a51b-1579465be9ef.json",
+      "sha256": "7c6f6cdef62e2eaeb3e151e0f956bab480c3cbf5b8aa62bae5a9a87c0f312b40",
+      "bytes": 22516
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/ingestion.json",
+      "sha256": "7ea6763636540b2dd2c1a62b0c4c49bcf02016742070e07ee99a4441904dd00c",
+      "bytes": 18764
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/model-catalog.json",
+      "sha256": "5a97d82bfcc23181c6b6cb691a62aa30e33467dce84cfb9654782494f9e4a94b",
+      "bytes": 19944
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/model-key-attempt-plan.json",
+      "sha256": "94b18d6e251851951f3403fe5b09acad07cfeb0ba800db4beeab05590234999b",
+      "bytes": 1484
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/06e2c3d1-73dd-43a3-a1db-9e7d7e2210c4.md",
+      "sha256": "5c6ad4585d1b67220279c955951681f31f34e5f6a11fcc306d60d0f583bf266a",
+      "bytes": 12412
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/0d3b7f97-25f1-47af-a155-45b35644a3d2.md",
+      "sha256": "f10bfcfebd352cd9cf93f261144fab7eefd048159e5b5fe03c431cda160e190e",
+      "bytes": 10238
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/10108722-f71e-481d-a236-f6ad5284dda8.md",
+      "sha256": "cbac6b0e5a126b02e7c7d2a771253b155273a679363d22f5faffdf819aa900d8",
+      "bytes": 11428
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/1e4c4104-de09-4e81-a9d5-1787b5ea1756.md",
+      "sha256": "71ebaee56d7a070cff37952be75158288d76eebe54f47c1bf76665878fcc886d",
+      "bytes": 9713
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/20a3a599-7fae-49c7-bf2c-b0908275c7c7.md",
+      "sha256": "115605255c38400f3a94566683682141b7fb92f97c13fcf04f1374e9a9fea78f",
+      "bytes": 12886
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/305ab216-3a79-4250-adde-0fc24be9721a.md",
+      "sha256": "868c12d2e31496e293352ebf45db37d2e035179f23c9464f9cc0fcf0a76e1354",
+      "bytes": 8194
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/311d675f-7f48-4c93-aca3-853bf5333d74.md",
+      "sha256": "07a68e8ed514c917948caf3f5be81641e13eed513ff5e61fc5eb11aa6ada3fd1",
+      "bytes": 18093
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/40e50072-2ba2-4d6f-9c4d-4601d175ce70.md",
+      "sha256": "47a903252b8ae9b9163be7e407621adff355585bca8a5673a02dff7fd4185b02",
+      "bytes": 17140
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/48c00bce-c01f-479d-9f35-98579fc81cef.md",
+      "sha256": "df681cf525df34fbe04de54d02edaefc851e31f4744c52eeb583190a114974b1",
+      "bytes": 9854
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/54781487-a1ef-4b48-a5c7-0d300fb0e12b.md",
+      "sha256": "53082f91328c3d8035e76e25dbbfa3fdf239f48532377243c69307c563ec48c3",
+      "bytes": 11245
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/59840e4f-c557-4f75-b8e8-fd96d282813f.md",
+      "sha256": "1b845afd6cd3731502d105d728dee9e706cec2bb22657b3ac109307cc5117dc8",
+      "bytes": 9676
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/65af068a-efe7-4601-a9fe-99ee562c4055.md",
+      "sha256": "abc18300429fdf002785990ddc16b93d3f91cd55f6a164f6014aef92d930d881",
+      "bytes": 13393
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/68ec0cdb-1d03-4491-b81c-7aa0026d7d56.md",
+      "sha256": "54ea0474a0a52c32ea56f4cad824b325189a4f65cb2a2e393ab0bf6a062e15a8",
+      "bytes": 12536
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/6a1c21e3-8d40-40b6-b6d8-5320955c10a2.md",
+      "sha256": "415ecab6d5d075c7b956590e2af5e19a5a6e8500919985fd5d12b56ff0654f7c",
+      "bytes": 7785
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/6c0acf01-b97a-4f26-a4ce-29f719ad6377.md",
+      "sha256": "8049a682e15f749b4313694b2dce066fedb78dfdb8a9e824f7267fcc50b56dec",
+      "bytes": 13354
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/7ac31900-8431-443a-8329-f73919d1bd8e.md",
+      "sha256": "e60ab37c64f77871aeebde36543ae7e41dfaeb3350472e06181e56bf677e4307",
+      "bytes": 6057
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/7d951c45-3630-457c-8dab-60cca8a945d9.md",
+      "sha256": "1f893036dd56b076c78273d68c85f02768b8401eccaa21d3329fabcd6855b15f",
+      "bytes": 11361
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/7ee30fe0-1751-403a-81fd-2e4b3b2e5c55.md",
+      "sha256": "6dcb9c47ad84c8eb3f27fe7d3cbd0960939794c12c556c1998efc3d62eb94ac7",
+      "bytes": 9637
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/940b0cb4-27bd-4ee3-9227-f5875b9375dd.md",
+      "sha256": "da1c388fdc7095042955ac6af1f0ca5ca09026c91fbabac65bd494651a099c98",
+      "bytes": 17836
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/a215d0d4-3992-4977-aded-c0785181a7ae.md",
+      "sha256": "8b072e74c3a896b5225dbd36a030af4f9c193851d457a5cfc92100a57fa8ac0c",
+      "bytes": 6718
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/a977c477-ec07-4cef-8298-1417c1785eae.md",
+      "sha256": "708a7c3cd5a8024c0b97d4bf141955788ea9473d6bdb9bd6eb014c8a1446bfcd",
+      "bytes": 20401
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/a9b329a0-739f-4112-a75c-18d02ca6db3f.md",
+      "sha256": "6fa1979e4d1359c4eee9bda9a983f52e1c1087f46632f7ad3e2f2140783e8102",
+      "bytes": 8377
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/aeb5d349-4302-49b3-9a1d-5b146a09e90c.md",
+      "sha256": "81ea238ab5dcd4d8e3efd36911d97dbae58730a77e163f797569eac808e10d87",
+      "bytes": 8045
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/b02f11cf-abd6-4cfb-b911-ca3cab88b75e.md",
+      "sha256": "75ee1d0491fbbeeeaea7261822017e9103875db8aaf6212e1dfd1a0a3d340e20",
+      "bytes": 9904
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/b1db84ed-b2a8-41da-bb93-f629116957fc.md",
+      "sha256": "43db90b77a032311260bba06f80b55f2ee13800300139d8103199391121b3d17",
+      "bytes": 14468
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/cb57998a-c433-49b3-bd39-254a542e741a.md",
+      "sha256": "aecb3424421501cbb9c8b912aa063db3b5e8ac9647ec2f492ca5eca7892ae22e",
+      "bytes": 7861
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/d58affb8-ff61-4aaf-ab02-75d32ddf2388.md",
+      "sha256": "d7ddbf3048c0422c016d92897b2508440e1eed3ead3be6154bbc0e97b6a72c5f",
+      "bytes": 8062
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/d65b21b4-92af-49e7-b005-676f811673f6.md",
+      "sha256": "d60c054598fa034e32e02752b55db9f48ffdcb031cd6834a16c28a38b9b0baaa",
+      "bytes": 9935
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/dda1fa3b-9a18-4ed6-ae6f-4d7a793b1e09.md",
+      "sha256": "8e05ce4259072b566aca928d405fd5941a55bbc857777c059d9bc8e7c2b7ca66",
+      "bytes": 10662
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/e597b108-7c4e-45a4-bcbc-2045f7bd4099.md",
+      "sha256": "6d0ffd3264fef7ab142bbe97c2686c7937ff3c95cbd434e79205eeaae294d058",
+      "bytes": 13423
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/efcbeda5-7286-418e-9695-1326f5ab826a.md",
+      "sha256": "7f92845c7c3857cab1210ef410896631e4462c9e6c4f5672f1a43553526fc5cf",
+      "bytes": 8524
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/private-upload-objects/feff8a70-9dbf-4aa2-b14b-b263aad5d7c6.md",
+      "sha256": "630273662370b5116827a034fdfeea10864911d096d8639eacb98ce81ac6ae06",
+      "bytes": 9135
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/progress.json",
+      "sha256": "3dd94635f4b6047cd53760ebe8013b18298f4714ef019c857eeaf66612c52796",
+      "bytes": 159
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/test-runtime-overrides.json",
+      "sha256": "07e265f363b6fc3ecee0be1d9fc0982568d8a5170869f980b76bc00a56f3086a",
+      "bytes": 1044
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/transcript.jsonl",
+      "sha256": "344ba4e2bb2e8e9df1fce50b741b469c984014821a3414b8432d6e90ea198efe",
+      "bytes": 11566
+    },
+    {
+      "path": "vehicle-management-backend/vehicle-management/docs/ai-knowledge/phase-0/authoring/evaluation/evidence/full-1824-20261204/runs/primary-02/wire-attempts.jsonl",
+      "sha256": "a7d872858f22865e26c2ba08a27a2f896a3e950df3f8672cfa430af7c2f28f5f",
+      "bytes": 2350
+    }
+  ],
+  "filesChangedDuringScan": [],
+  "activeRunFilesExcluded": 0,
+  "old81UnfinalizedHistoricalFilesNowIncluded": 81,
+  "configAndAllowlistChanged": false,
+  "disposableStagingRemoved": true,
+  "generatedScanReportsExcludedAsSanitizedMetadata": true,
+  "rawReportSha256": "7fb849e6008c1d3ae30e13f10c2ecf19eb898a8a4202a3c8ef491145e83199b5"
+}

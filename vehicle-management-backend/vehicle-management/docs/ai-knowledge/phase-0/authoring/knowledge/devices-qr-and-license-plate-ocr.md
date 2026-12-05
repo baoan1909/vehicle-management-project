@@ -1,7 +1,7 @@
 ---
 title: Thiết bị, mã QR và nhận diện biển số trong vận hành
 slug: devices-qr-and-license-plate-ocr
-documentVersion: 1.0.0
+documentVersion: 1.0.1
 status: DRAFT
 language: vi
 accessScope: EMPLOYEE
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code backend, policy, repository, migration, test và giao diện đã đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 ---
 
 ## Mục đích
@@ -161,13 +161,14 @@ Hỏi rõ loại QR, màn hình, bãi, ca/ngày và bước lỗi khi thiếu ng
 - [ParkingQrImageUseCaseImpl.java](../../../../../src/main/java/com/ban/vehicle_management/application/parking/parkingsession/usecase/ParkingQrImageUseCaseImpl.java) — decodeForOperation
 - [DeviceManagementPage.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/hardware/pages/DeviceManagementPage.tsx)
 - [SubscriptionQrScannerModal.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/parking/components/SubscriptionQrScannerModal.tsx)
-- [V20260926110000__grant_partner_admin_scoped_device_operations.sql](../../../../../src/main/resources/db/migration/V20260926110000__grant_partner_admin_scoped_device_operations.sql)
-- [V20261029110000__add_subscription_qr_credentials.sql](../../../../../src/main/resources/db/migration/V20261029110000__add_subscription_qr_credentials.sql)
-- [V20261029130000__allow_subscription_qr_parking_sessions.sql](../../../../../src/main/resources/db/migration/V20261029130000__allow_subscription_qr_parking_sessions.sql)
+- [DeviceController.java](../../../../../src/main/java/com/ban/vehicle_management/entrypoint/controller/hardware/DeviceController.java) — quyền tạo/đọc/sửa/trạng thái/xóa thiết bị hiện hành; phạm vi bãi còn được kiểm tra trong use case.
+- [Schema thẻ và vé hiện hành](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql) — subscriptions.qr_access_token, qr_issued_at và qr_revoked_at.
+- [Schema phiên gửi xe hiện hành](../../../../../src/main/resources/db/migration/V20261203160700__parking_operations_and_reservations.sql) — parking_sessions và customer_reservations; điều kiện sử dụng QR đối chiếu các use case vào/ra bên trên.
 
 ## Nội dung cần review
 Chưa có review con người độc lập. Nguồn kỹ thuật mô tả mã vé/đặt chỗ như thông tin đối chiếu với DB, không cam kết QR có chữ ký số, tự hết hạn sau phút cố định hoặc dùng một lần nếu code không có. Số tám giờ là cấu hình hiện hành mặc định; cần đối chiếu cấu hình triển khai.
 
 ## Lịch sử phiên bản
+- 1.0.1, 2026-12-04: thay nguồn migration đã hợp nhất bằng schema/bộ quyền hoặc controller/guard hiện hành đã đối chiếu; giữ scope, DRAFT và các giới hạn nghiệp vụ.
 - 1.0.0 — 2026-11-29: biên soạn từ code và UI, giữ DRAFT; không phát hành lên DB dùng chung.
 <!-- authoring-only:end -->

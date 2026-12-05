@@ -1,0 +1,43 @@
+{
+  "currentCohort": "full-1824-20261204-candidate-02",
+  "currentPath": "cohorts/candidate-02",
+  "status": "WAITING_PROVIDER_QUOTA_OR_USER_POLICY_DECISION",
+  "priorCohorts": [
+    {
+      "cohortId": "full-1824-20261204-candidate-01",
+      "path": ".",
+      "status": "INVALIDATED_FIXTURE_CONFIGURATION",
+      "evidence": "invalidation.json",
+      "scoreTransfer": false
+    }
+  ],
+  "finalAcceptance": "NOT_COMPLETED",
+  "unseen": "192_AUTHORED_FIXTURE192_PASS_NOT_FROZEN_NOT_ANSWER_RUN",
+  "updatedAtUtc": "2026-12-04T19:50:14.617268+00:00",
+  "currentReport": "cohorts/candidate-02/REPORT.vi.md",
+  "currentMeasurement": "cohorts/candidate-02/measurement-progress.json",
+  "currentCounts": {
+    "attempted": 774,
+    "completed": 754,
+    "executionErrors": 20,
+    "notRun": 1050,
+    "independentRuntimeReviewed": 407
+  },
+  "currentCampaign": {
+    "status": "COMPLETED_GRADED_NOT_ACCEPTED",
+    "report": "FINAL_PRIMARY_REPORT.vi.md",
+    "metrics": "campaign-progress.json",
+    "cases": 1824,
+    "singleFrozenCohort": false,
+    "updatedAtUtc": "2026-12-05T10:06:25.909207+00:00"
+  },
+  "newUnseenEvaluation": {
+    "cohort": "unseen-192-20261205\\cohorts\\candidate-02-independent-reasoning",
+    "attempted": 192,
+    "completed": 190,
+    "fullyPassed": 40,
+    "executionErrors": 2,
+    "oracleDisputes": 5,
+    "report": "unseen-192-20261205\\cohorts\\candidate-02-independent-reasoning\\REPORT.vi.md"
+  }
+}

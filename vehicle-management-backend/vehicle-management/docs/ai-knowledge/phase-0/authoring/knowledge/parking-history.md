@@ -1,7 +1,7 @@
 ---
 title: Xem lịch sử gửi xe của tôi
 slug: parking-history
-documentVersion: 2.2.0
+documentVersion: 2.2.1
 status: DRAFT
 language: vi
 accessScope: CUSTOMER
@@ -9,11 +9,11 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Giao diện, nghiệp vụ, phân quyền và migration đã đối chiếu trong bằng chứng đợt 2
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-24
+lastVerifiedAt: 2026-12-05
 ---
 
 ## Mục đích
-Hướng dẫn xem lượt xe vào, xe ra, thời gian và phí đã ghi nhận; xử lý khi lịch sử thiếu hoặc không khớp.
+Xem lịch sử gửi xe của mình tại màn hình Lịch sử gửi xe: chọn Khoảng ngày để lọc, chọn lượt rồi mở Xem chi tiết để xem giờ vào/ra và phí đã ghi nhận. Tài liệu hướng dẫn đối chiếu khi lịch sử thiếu hoặc không khớp; không dùng hướng dẫn thay dữ liệu thật.
 
 ## Đối tượng
 Khách hàng đã đăng nhập, được duyệt và có quyền xem lịch sử của mình. Nhân sự chỉ xem dữ liệu tại bãi và đơn vị thuộc quyền phụ trách.
@@ -54,7 +54,7 @@ Chat không chuyển trạng thái hoặc tự sửa giờ vào, giờ ra. Có g
 
 ## Câu hỏi khách hàng thường gặp
 - Tìm lịch sử gửi xe theo ngày như thế nào? Mở Lịch sử gửi xe, chọn Khoảng ngày, nhập ngày bắt đầu và ngày kết thúc rồi kiểm tra bộ lọc phương tiện và trạng thái. Ngày kết thúc không được trước ngày bắt đầu. Xóa lọc chỉ bỏ bộ lọc cũ không phù hợp; không thay thế việc chọn ngày cần tìm. Nếu vẫn thiếu lượt, nhờ nhân viên đối chiếu.
-- Xem lịch sử ở đâu? Mở Lịch sử gửi xe, chọn khoảng ngày và Xem chi tiết.
+- Xem lịch sử ở đâu? Mở Lịch sử gửi xe của chính tài khoản, chọn Khoảng ngày để lọc, chọn lượt cần xem rồi mở Xem chi tiết để đọc giờ vào/ra và phí đã ghi nhận.
 - Không dấu “xem lich su gui xe o dau” có hiểu không? Có cùng ý nghĩa hướng dẫn mở màn hình; không tự đọc dữ liệu khi chỉ hỏi cách xem.
 - Xe tôi đã ra chưa? Cần dữ liệu được phép và thông tin đủ để xác định lượt; không khẳng định dựa vào tài liệu hướng dẫn.
 - Không thấy lượt gửi hôm qua thì sao? Kiểm tra khoảng ngày, phương tiện, trạng thái và Xóa lọc; nếu vẫn thiếu, nhờ nhân viên đối chiếu.
@@ -93,6 +93,7 @@ Danh sách trống sau khi lọc khác với lỗi không tải được dữ li
 Quy trình xuất dữ liệu, lưu trữ lâu dài và giải quyết tranh chấp chưa được mở rộng. Chat chưa lọc theo ngày hoặc biển số; hướng dẫn dùng giao diện thay vì giả vờ đã áp dụng bộ lọc.
 
 ## Lịch sử phiên bản
+- 2.2.1, 2026-12-04: Gắn Khoảng ngày và Xem chi tiết ngay trong hướng dẫn mở lịch sử, giữ phạm vi chính tài khoản. Giữ DRAFT. Rà soát metadata ngày 2026-12-05: đối chiếu phần thay đổi hướng dẫn giao diện và cập nhật lastVerifiedAt; không đổi điều kiện nghiệp vụ hoặc trạng thái phê duyệt.
 - 2.2.0, 2026-11-24: rà soát lại với code hiện tại; làm rõ điều kiện và giới hạn trả lời, chuẩn hóa ngôn ngữ; tiếp tục DRAFT. Kiểm thử và giới hạn bằng chứng tại báo cáo ALL_BATCHES_REVIEW_STATUS.vi.md.
 - 2.1.0, 2026-11-23: bổ sung phân biệt điều kiện và hướng xử lý theo lỗi hồi quy đợt 4; giữ DRAFT.
 - 2.0.0, 2026-11-19: xác minh dữ liệu cá nhân, bộ lọc giao diện, tra cứu gần đây, che biển số và cấm ảnh riêng tư trong chat.

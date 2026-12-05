@@ -20,6 +20,11 @@ public class CommonKnowledgePersistenceAdapter implements CommonKnowledgePortOut
         if (scopes.isEmpty() || query.isBlank()) return List.of();
         return repository.commonFaqRows(tenantId, scopes, query, Math.min(65, Math.max(1, limit))).stream().map(mapper::toDomain).toList();
     }
+    @Override @Transactional(readOnly = true)
+    public List<CommonKnowledgeCandidate> findReviewedFaqs(UUID tenantId, List<String> scopes, List<UUID> chunkIds) {
+        if (scopes.isEmpty() || chunkIds.isEmpty()) return List.of();
+        return repository.reviewedFaqRows(tenantId, scopes, chunkIds).stream().map(mapper::toDomain).toList();
+    }
     @Override @Transactional
     public List<CommonKnowledgeCandidate> lockReviewedFaqs(UUID tenantId, List<String> scopes, List<UUID> chunkIds) {
         if (scopes.isEmpty() || chunkIds.isEmpty()) return List.of();

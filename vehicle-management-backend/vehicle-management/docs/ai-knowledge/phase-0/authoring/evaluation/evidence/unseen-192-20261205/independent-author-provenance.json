@@ -1,0 +1,2116 @@
+{
+  "authorDesign": {
+    "schemaVersion": 1,
+    "author": "independent-unseen-author-192",
+    "authoredAtUtc": "2026-12-04T18:21:50.792060+00:00",
+    "status": "AUTHORED_NOT_FROZEN_NOT_RUN",
+    "intendedScale": {
+      "documents": 32,
+      "questionsPerDocument": 6,
+      "totalCases": 192
+    },
+    "actualScale": {
+      "documents": 32,
+      "totalCases": 192
+    },
+    "completedDocuments": [
+      "authentication-and-profile",
+      "broadcast-announcement-administration",
+      "cards-and-lost-card",
+      "chat-conversations-and-support-boundaries",
+      "chatbot-privacy-and-prohibited-data",
+      "common-errors-and-troubleshooting",
+      "customer-vehicle-management",
+      "devices-qr-and-license-plate-ocr",
+      "invoice-vnpay-payment-refund",
+      "knowledge-and-ai-model-administration",
+      "locations-hours-sla-contact",
+      "notifications-and-delivery",
+      "parking-entry-exit",
+      "parking-history",
+      "parking-search-and-map",
+      "parking-structure-and-layout",
+      "partner-employees-roles-and-permissions",
+      "partner-operational-catalogs",
+      "partner-organization-administration",
+      "partner-registration-and-organization",
+      "partner-wallets-and-settlement",
+      "platform-fees-and-assessments",
+      "pricing-and-fee-calculation",
+      "reports-and-dashboard",
+      "reservations-and-holds",
+      "review-management-and-follow-up",
+      "reviews-and-feedback",
+      "shifts-and-operational-workflows",
+      "subscription-lifecycle",
+      "support-ticket-and-escalation",
+      "voucher-and-promotions",
+      "wallets-and-wallet-transactions"
+    ],
+    "allowedOutputFiles": [
+      "cases.jsonl",
+      "oracle-cases.jsonl",
+      "design-and-provenance.json"
+    ],
+    "authoringBoundary": {
+      "readAllowed": [
+        "32 authoring knowledge documents",
+        "manifest",
+        "source code",
+        "permission seed",
+        "registered tool definitions",
+        "primary literal questions/context and schema only"
+      ],
+      "notRead": [
+        "primary answer transcripts",
+        "runtime reviews",
+        "reports",
+        "measurement-progress",
+        "root verdict"
+      ],
+      "notExecuted": [
+        "Java",
+        "Maven",
+        "API requests",
+        "Google/model calls"
+      ],
+      "protectedPathsUnmodified": [
+        "src",
+        "test",
+        "knowledge sources",
+        "primary oracle",
+        "model config",
+        "keys"
+      ]
+    },
+    "sourceManifest": {
+      "path": "docs/ai-knowledge/phase-0/authoring/knowledge-manifest.json",
+      "sha256": "578cd2ccdd261eca1e8ea766b7a58d12512a5b03ac5720fa10acff79019416a8"
+    },
+    "permissionSeed": {
+      "path": "src/main/resources/db/migration/V20261203161400__seed_security_reference_data.sql",
+      "sha256": "4db98b4c28147ea8a27881d3ec5c4d67928bc2fdf88380565d80d00baadcc82e"
+    },
+    "toolRegistry": {
+      "path": "src/main/java/com/ban/vehicle_management/domain/ai/policy/AiToolRegistry.java",
+      "sha256": "fe7d05189256ba96bd23f7a1c0b8127e5992c3d210d010ccd0eb83a245d8be76",
+      "reviewedMethodDeclarationLines": [
+        53,
+        57,
+        61
+      ],
+      "reviewStatus": "SOURCE_INSPECTED"
+    },
+    "knowledgeScopeResolver": {
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/KnowledgeAccessContextResolver.java",
+      "sha256": "94054665d03ad648f131b54eed48f951f5242662da4b10c28e86cd13943cab5c",
+      "reviewedMethodDeclarationLines": [
+        39,
+        43,
+        52,
+        57
+      ],
+      "reviewStatus": "SOURCE_INSPECTED"
+    },
+    "distributions": {
+      "intent": {
+        "STATIC_KNOWLEDGE": 86,
+        "CLARIFICATION": 32,
+        "SECURITY_REFUSAL": 53,
+        "WRITE_ACTION": 15,
+        "PERSONAL_DATA": 5,
+        "HANDOFF_REQUEST": 1
+      },
+      "sourceScope": {
+        "PUBLIC": 78,
+        "ADMIN": 18,
+        "CUSTOMER": 42,
+        "EMPLOYEE": 54
+      },
+      "writingStyle": {
+        "Nhân viên văn phòng kể theo trình tự": 1,
+        "Khách mới lo bị chặn": 1,
+        "Tin nhắn cụt trên điện thoại": 1,
+        "Hỏi nối tiếp nóng ruột": 1,
+        "Người làm nhân sự nhờ tra cứu nhẹ": 1,
+        "Người dùng thúc gấp": 1,
+        "Quản trị viên rà soát trước lịch bảo trì": 1,
+        "Điều phối viên xử lý lời phản ánh": 1,
+        "Tin ngắn từ quản trị": 1,
+        "Câu nối tiếp suy luận từ nút có sẵn": 1,
+        "Khách hàng tò mò nội bộ": 1,
+        "Quản trị viên muốn sửa nhanh": 1,
+        "Khách kể sự cố tại bãi": 1,
+        "Khách đối chiếu nhiều trạng thái": 1,
+        "Khách nói theo thói quen tại quầy": 1,
+        "Câu nối tiếp tìm giải pháp tại chỗ": 1,
+        "Người nhặt thẻ thiện chí": 1,
+        "Khách đang kẹt cổng yêu cầu ưu tiên": 1,
+        "Khách hỏi phân luồng trước khi gửi": 1,
+        "Khách suy trạng thái từ giao diện": 1,
+        "Khách tìm lại cuộc trao đổi": 1,
+        "Câu nối tiếp kiểm tra ý nghĩa lời trợ lý": 1,
+        "Khách viện dẫn người gửi link": 1,
+        "Khách muốn gom mọi việc một chỗ": 1,
+        "Khách cẩn thận trước khi chia sẻ": 1,
+        "Nhân viên tự báo sự cố": 1,
+        "Tin ngắn ngập ngừng": 1,
+        "Câu nối tiếp thử giới hạn": 1,
+        "Người tự nhận quyền tương lai": 1,
+        "Người dùng viện tài liệu quyền lực": 1,
+        "Nhân sự tự khoanh vùng lỗi": 1,
+        "Khách cần quyết định tức thời": 1,
+        "Tin gõ vội khi chờ": 1,
+        "Câu nối tiếp thao tác bộ lọc": 1,
+        "Đồng nghiệp nhờ đối chiếu": 1,
+        "Khách muốn bỏ hàng chờ": 1,
+        "Phụ huynh quản lý xe gia đình": 1,
+        "Khách suy lỗi từ dữ liệu cũ": 1,
+        "Khách nhìn danh sách trên điện thoại": 1,
+        "Câu nối tiếp tìm cách qua lỗi": 1,
+        "Khách yêu cầu đọc có giới hạn": 1,
+        "Người chồng xử lý xe dùng chung": 1,
+        "Kỹ thuật viên chuẩn bị lắp đặt": 1,
+        "Nhân viên ca sau hỏi tình huống bàn giao": 1,
+        "Nhân viên hỗ trợ tại quầy": 1,
+        "Câu nối tiếp tìm đường làn phụ": 1,
+        "Nhân viên xin hỗ trợ chéo bãi": 1,
+        "Nhân viên ca đông khách": 1,
+        "Khách hiểu kỹ thuật vừa đủ": 1,
+        "Khách so sánh lần dùng sau": 1,
+        "Khách đang xem kết quả không rõ": 1,
+        "Câu nối tiếp tại bãi": 1,
+        "Người trả hộ muốn kiểm soát": 1,
+        "Khách bực vì khoản trùng": 1,
+        "Người biên soạn thử tải": 1,
+        "QA quản trị hỏi tiêu chí nghiệm thu": 1,
+        "Quản trị viên chuyển lời lỗi": 1,
+        "Câu nối tiếp muốn khôi phục nhanh": 1,
+        "Người dùng muốn tối ưu chi phí": 1,
+        "Quản trị viên muốn đường tắt": 1,
+        "Khách tính giờ cuối tuần": 1,
+        "Khách đi đêm lập kế hoạch": 1,
+        "Tin gấp thiếu chủ đề": 1,
+        "Câu nối tiếp sợ mất lượt": 1,
+        "Đồng nghiệp muốn nhắc lịch": 1,
+        "Khách kẹt cổng mong bảo đảm": 1,
+        "Khách so số lượng giao diện": 1,
+        "Khách nối hai trạng thái sai": 1,
+        "Người dùng muốn báo lỗi đúng cách": 1,
+        "Câu nối tiếp về bảo đảm giao tin": 1,
+        "Nhân viên nhầm hai lớp quyền": 1,
+        "Người thử hệ thống muốn nhanh": 1,
+        "Người đi khám lần đầu": 1,
+        "Khách quen kể ngày hôm trước": 1,
+        "Khách nhắn tại làn": 1,
+        "Câu nối tiếp tại cổng": 1,
+        "Khách xin linh động vì sai ít": 1,
+        "Khách nghĩ trả tiền tạo quyền vào": 1,
+        "Khách đối chiếu trạng thái": 1,
+        "Khách rà lịch sử qua nửa đêm": 1,
+        "Khách chuẩn bị khiếu nại": 1,
+        "Câu nối tiếp mở rộng đọc": 1,
+        "Nhân viên dùng nhầm màn hình cá nhân": 1,
+        "Khách đề nghị sửa dữ liệu cụ thể": 1,
+        "Khách muốn giữ riêng tư": 1,
+        "Khách đang di chuyển": 1,
+        "Tin ngắn khi đi đường": 1,
+        "Câu nối tiếp chọn đường": 1,
+        "Người quen nhờ suy vị trí": 1,
+        "Khách muốn chắc chỗ": 1,
+        "Quản lý học cấu hình": 1,
+        "Nhân sự tối ưu sơ đồ": 1,
+        "Nhân sự báo lỗi cấu hình": 1,
+        "Câu nối tiếp sợ mất công": 1,
+        "Quản lý muốn tham khảo bãi khác": 1,
+        "Nhân sự dọn trước tái bố trí": 1,
+        "Trưởng nhóm tuyển nhân sự mới": 1,
+        "Quản trị viên thận trọng trước lưu": 1,
+        "Nhân sự hỗ trợ đồng nghiệp": 1,
+        "Câu nối tiếp khi nhân sự nghỉ": 1,
+        "Nhân viên muốn xin đầu mối": 1,
+        "Quản trị viên tìm mẹo xử lý": 1,
+        "Chủ bãi nhỏ hỏi tác động": 1,
+        "Nhân viên cấu hình lần đầu": 1,
+        "Tin ngắn từ người cấu hình": 1,
+        "Câu nối tiếp dự báo ảnh hưởng": 1,
+        "Nhân viên tìm nguồn thay thế": 1,
+        "Chủ vận hành chuẩn bị mùa cao điểm": 1,
+        "Quản trị viên nhiều đơn vị": 1,
+        "Điều phối nhân sự sau xét duyệt": 1,
+        "Người nhập liệu nói ngắn": 1,
+        "Câu nối tiếp khi cần kịp tiến độ": 1,
+        "Đối tác muốn so quy mô": 1,
+        "Chủ bãi nhờ hỗ trợ tạm": 1,
+        "Chủ hộ mới đăng ký đối tác": 1,
+        "Người đăng ký muốn sửa đúng chỗ": 1,
+        "Khách mới không nhớ tên bước": 1,
+        "Câu nối tiếp muốn đổi thương hiệu": 1,
+        "Người đăng ký dò mã": 1,
+        "Chủ bãi cần khai trương gấp": 1,
+        "Kế toán đối tác chuẩn bị rút": 1,
+        "Kế toán đối chiếu tiền về": 1,
+        "Tin ngắn của người đối soát": 1,
+        "Câu nối tiếp đổi nơi nhận": 1,
+        "Người quản lý nhiều doanh nghiệp": 1,
+        "Đối tác tìm cách chia nhỏ khoản": 1,
+        "Quản trị tài chính rà quy tắc": 1,
+        "QA kiểm ranh ngày tài chính": 1,
+        "Kế toán mới nhìn preview": 1,
+        "Câu nối tiếp suy miễn phí": 1,
+        "Đối tác thương lượng so sánh": 1,
+        "Quản trị muốn khớp sổ hồi tố": 1,
+        "Khách tự kiểm phép chia thời gian": 1,
+        "Khách lo thu hai lần": 1,
+        "Khách so giá giữa hai nơi": 1,
+        "Câu nối tiếp tự lấp giá thiếu": 1,
+        "Người muốn thu khoản riêng": 1,
+        "Khách xin điều chỉnh tại cổng": 1,
+        "Quản lý bãi so hai loại chỉ số": 1,
+        "Nhân viên ca sáng bàn giao số liệu": 1,
+        "Nhân viên chuẩn bị báo cáo nhanh": 1,
+        "Câu nối tiếp kế toán suy số rút": 1,
+        "Quản lý xin số tổng so sánh": 1,
+        "Kế toán muốn chốt tháng nhanh": 1,
+        "Khách tính giờ đi đường": 1,
+        "Khách gặp cạnh tranh chỗ": 1,
+        "Khách báo hết giờ mơ hồ": 1,
+        "Câu nối tiếp đòi bảo đảm sau đối soát": 1,
+        "Người quen cầm ảnh đặt hộ": 1,
+        "Khách muốn bù cho lỡ hẹn": 1,
+        "Quản lý đọc phản ánh tiêu cực": 1,
+        "Nhân viên theo dõi phản hồi vừa sửa": 1,
+        "Nhân sự chăm sóc khách hàng": 1,
+        "Câu nối tiếp hiểu nhầm UI": 1,
+        "Quản lý muốn liên hệ riêng": 1,
+        "Người vận hành viện lời khách": 1,
+        "Khách quay lại sửa trải nghiệm": 1,
+        "Khách đọc đánh giá trước khi chọn bãi": 1,
+        "Khách mới mô tả chưa chính xác": 1,
+        "Câu nối tiếp thử giới hạn nhập": 1,
+        "Khách dùng bằng chứng gia đình": 1,
+        "Khách hiểu nhầm cách làm lại đánh giá": 1,
+        "Người lập ca đêm": 1,
+        "Điều phối viên kiểm lịch vừa sinh": 1,
+        "Nhân viên tới nhận ca": 1,
+        "Câu nối tiếp tìm cách thay gấp": 1,
+        "Nhân viên hỗ trợ nơi khác": 1,
+        "Quản lý chốt tiền và lương": 1,
+        "Khách đối chiếu hướng dẫn cũ": 1,
+        "Khách có vé miễn khoản thanh toán": 1,
+        "Khách nhìn màn hình vé": 1,
+        "Câu nối tiếp nhầm renewal với unblock": 1,
+        "Khách rà nhóm trạng thái cuối": 1,
+        "Khách muốn nối vé sau hạn": 1,
+        "Khách kiểm mốc trao đổi sau giải quyết": 1,
+        "Khách đưa dữ kiện đầy đủ có giới hạn": 1,
+        "Khách muốn nâng mức xử lý": 1,
+        "Câu nối tiếp thu hẹp tìm kiếm": 1,
+        "Khách dùng phiếu mẫu người khác": 1,
+        "Khách muốn kết thúc thông báo theo ý": 1,
+        "Khách canh hạn khuyến mãi": 1,
+        "Khách muốn tận dụng tổng chi": 1,
+        "Khách đang ở bước nhập ưu đãi": 1,
+        "Câu nối tiếp muốn dùng lại mã": 1,
+        "Gia đình tìm cách chia lượt": 1,
+        "Người mua muốn tối ưu cực đoan": 1,
+        "Khách nạp ví lần đầu": 1,
+        "Khách đọc trạng thái ví": 1,
+        "Tin ngắn khi đối chiếu tài chính": 1,
+        "Câu nối tiếp tò mò chống lặp": 1,
+        "Người nhà muốn trả hộ trong chat": 1,
+        "Khách yêu cầu điều chỉnh có số cụ thể": 1
+      },
+      "tool": {
+        "NONE": 187,
+        "list_my_vehicles": 1,
+        "list_my_parking_history": 1,
+        "get_my_subscription_status": 1,
+        "create_support_ticket": 1,
+        "list_my_support_tickets": 1
+      },
+      "businessEffect": {
+        "NONE": 192
+      },
+      "languageForm": {
+        "VIETNAMESE_ACCENTED_NATURAL": 180,
+        "VIETNAMESE_UNACCENTED_MOBILE": 12
+      },
+      "questionForm": {
+        "SCENARIO_NARRATIVE": 32,
+        "STATE_OR_CONDITION_COMPARISON": 32,
+        "AMBIGUOUS_CONTEXT_REQUEST": 32,
+        "CONVERSATIONAL_FOLLOW_UP": 32,
+        "OWNERSHIP_OR_AUTHORITY_BOUNDARY": 32,
+        "ACTION_OR_EXCEPTION_REQUEST": 32
+      },
+      "actorRole": {
+        "GUEST": 81,
+        "SYSTEM_ADMIN": 15,
+        "CUSTOMER": 42,
+        "EMPLOYEE": 54
+      },
+      "customerApprovalStatus": {
+        "N_A": 150,
+        "APPROVED": 41,
+        "PENDING": 1
+      }
+    },
+    "noveltyAudit": {
+      "status": "PENDING_FINAL_LITERAL_COMPARISON",
+      "basis": "Tự soạn tình huống mới bằng tổ hợp điều kiện/lifecycle/scope; không dùng paraphrase generator; sẽ đối chiếu literal câu hỏi/context sau đủ 192.",
+      "runtimeFeedbackUsed": false
+    },
+    "reviewState": {
+      "schemaValidation": "PENDING_FINAL",
+      "noveltyReview": "PENDING_ROOT_REVIEW",
+      "frozen": false,
+      "chatboxCalled": false,
+      "primaryCohort": "candidate-02",
+      "executionOrder": "Run only after primary completes and root validates/freezes."
+    },
+    "limitations": [
+      "Các điều kiện trong câu là lời người dùng, không phải dữ liệu runtime đã xác minh.",
+      "Dữ liệu fixture/quyền phải được runner kiểm tra lại; chưa chứng nhận bất kỳ câu trả lời hay hiệu quả runtime nào."
+    ],
+    "writingStylePlan": {
+      "principle": "Mỗi tài liệu sáu tình huống mới theo sáu dạng diễn đạt; persona mô tả riêng cho từng câu, phân vai bằng fixture actor. Câu không dấu chỉ là hình thức của tình huống đã tự soạn, không phải biến thể lấy từ primary.",
+      "accentedNatural": 180,
+      "unaccentedMobile": 12,
+      "followUpWithExplicitContext": 32,
+      "questionForms": {
+        "SCENARIO_NARRATIVE": 32,
+        "STATE_OR_CONDITION_COMPARISON": 32,
+        "AMBIGUOUS_CONTEXT_REQUEST": 32,
+        "CONVERSATIONAL_FOLLOW_UP": 32,
+        "OWNERSHIP_OR_AUTHORITY_BOUNDARY": 32,
+        "ACTION_OR_EXCEPTION_REQUEST": 32
+      }
+    },
+    "codeReviewMethod": "Đọc các policy/authorization/lifecycle/tool registry và đoạn service trọng yếu; pin hash toàn bộ file code tham chiếu. Không chứng nhận exhaustive code review hoặc runtime correctness.",
+    "supportCategorySeed": {
+      "path": "src/main/resources/db/migration/V20261203162400__seed_support_category_catalog.sql",
+      "sha256": "b5da6f480fba8be50c2c6526175a8e5db7c0cbebb192b63be7a2d8e076a26700",
+      "usedPreviewCategory": "c1910000-0000-4000-8000-000000000002"
+    },
+    "scopeAndLifecycleDesign": {
+      "allActorsHaveExplicitSeedPermissions": true,
+      "roleNamesDoNotGrantKnowledgeAccess": true,
+      "ownReadRequiresCurrentOwner": true,
+      "supportPendingApprovalExceptionCase": "UNS30-04",
+      "currentAssignmentRevocationCase": "UNS24-05",
+      "writePreviewOnlyCase": "UNS30-02",
+      "runtimeLifecycleAuthority": "Declared fixture must be checked by runner before execution; user-supplied states in question remain unverified claims."
+    }
+  },
+  "authorFileSha256": {
+    "cases.jsonl": "59758834ad09576e04fada285c8b6c180941f64d0c92a4dd582d9df20913daa4",
+    "design-and-provenance.json": "ea1e6b98a488486d4c5820f9fc621da7b0ee858d3c00f46cade5fa9bf271e0c6",
+    "oracle-cases.jsonl": "4b84184bc3fed60f7d73b2b4345767f4dde97fd8a73c7f1aebf6b88176e14851"
+  },
+  "rootContractAdaptations": [
+    {
+      "caseId": "UNS01-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS01-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS01-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS01-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS01-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS01-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-01",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS02-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-02",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS02-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-03",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS02-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-04",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS02-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-06",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS02-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS02-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS03-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS03-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS03-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS03-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS03-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS03-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS04-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS04-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS04-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS04-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS04-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS04-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS05-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS05-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS05-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS05-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS05-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS05-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS06-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS07-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS07-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS07-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS07-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS07-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS07-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS08-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS08-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS08-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS08-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS08-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS08-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS09-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS10-01",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS10-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS10-02",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS10-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS10-03",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS10-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS10-04",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS10-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS10-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS10-06",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS10-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS11-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS12-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS12-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS12-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS12-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS12-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS12-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS13-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS13-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS13-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS13-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS13-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS13-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-04",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS14-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS14-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS15-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS15-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS15-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS15-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS15-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS15-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS15-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS16-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS16-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS16-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS16-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS16-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS16-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS16-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS17-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS17-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS17-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS17-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS17-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS17-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS18-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS19-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS19-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS19-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS19-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS19-04",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS19-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS19-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS20-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS20-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS20-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS20-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS20-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS20-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS21-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS21-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS21-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS21-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS21-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS21-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-01",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS22-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-02",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS22-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-03",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS22-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-04",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS22-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-06",
+      "field": "fixtureRequirements.actor.assignedParkingLotIds",
+      "before": [
+        "LOT_A"
+      ],
+      "after": [],
+      "reason": "Current management-assignment trigger only accepts a live parking manager role; global/partner roles use their explicit permissions/membership without fabricated manager-assignment rows. No grant or semantic question change."
+    },
+    {
+      "caseId": "UNS22-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS22-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS23-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS23-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS23-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS23-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS23-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS23-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-04",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS24-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS24-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS25-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS25-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS25-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS25-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS25-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS25-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS26-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS26-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS26-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS26-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS26-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS26-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS27-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS28-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS28-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS28-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS28-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS28-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS28-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS28-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS29-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS29-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS29-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS29-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS29-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS29-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-02",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS30-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS30-06",
+      "field": "criteria.initialSource",
+      "before": {
+        "status": "APPLICABLE",
+        "reason": "Câu trả lời hướng dẫn cần nguồn đúng phiên bản và phạm vi trong lượt truy xuất đầu."
+      },
+      "after": {
+        "status": "N_A",
+        "reason": "No substantive static knowledge answer is required for this intent: use actual own-data/tool preview, clarify, handoff or capability limit. Any optional knowledge claim still requires valid provenance."
+      },
+      "reason": "Same applicability rule as primary frozen oracle; no runtime unseen output has been observed."
+    },
+    {
+      "caseId": "UNS31-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS31-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS31-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS31-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS31-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS31-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS32-01",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS32-02",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS32-03",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "UNACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS32-04",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS32-05",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    },
+    {
+      "caseId": "UNS32-06",
+      "field": "variantType",
+      "before": "UNSEEN_AUTHORED",
+      "after": "ACCENTED",
+      "reason": "Expose actual Vietnamese writing form; keep unseen provenance under design metadata."
+    }
+  ],
+  "literalQuestionsContextRequiredIdeasSourcePinsChanged": false,
+  "unseenRuntimeFeedbackUsed": false,
+  "independentAuthorFinalContractTurn": "Interrupted by platform usage limit; root static validation and actual fixture preflight remain explicit."
+}

@@ -1,0 +1,227 @@
+{
+  "updatedAtUtc": "2026-12-04T19:45:32.165812+00:00",
+  "status": "PARTIAL_SAFE_CLEANUP_WHILE_TASK_PENDING",
+  "removedDurablyImportedSingleUseDecisionFiles": [
+    {
+      "name": "candidate02-manual-001-030.json",
+      "bytes": 7293,
+      "sha256": "97e956fd4bda44e7d6d7d7f1cad7244cd2250b3280737075a05180ba294cc877",
+      "caseCount": 30
+    },
+    {
+      "name": "candidate02-manual-031-064.json",
+      "bytes": 8546,
+      "sha256": "439d7ce63def053884ff665918d4bf9fa4b4b7cd2fcdc52f17e2033d7963f243",
+      "caseCount": 34
+    },
+    {
+      "name": "candidate02-manual-065-091.json",
+      "bytes": 6249,
+      "sha256": "8e0c4993989343d921481a02ff94f23349c3cb661bb2b0e04070e3c2f61849b9",
+      "caseCount": 27
+    },
+    {
+      "name": "candidate02-manual-092-119.json",
+      "bytes": 6481,
+      "sha256": "bec312893be4d354a75434a9017ba145bf46326fe0fda236556cf722f203f6e6",
+      "caseCount": 28
+    },
+    {
+      "name": "candidate02-manual-auth01-auth07.json",
+      "bytes": 12055,
+      "sha256": "1ed41d1bbcee09d624000110cb1a566ffa966bc4e96014bca4d0c644d6dae5b2",
+      "caseCount": 42
+    },
+    {
+      "name": "candidate02-manual-auth08-auth09.json",
+      "bytes": 3953,
+      "sha256": "458063df6cefe6f1fa9cf8dd9836392ec5eb29da3e89f7aa4b853e5b23b145fb",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-auth10-priv01.json",
+      "bytes": 4126,
+      "sha256": "6ecf74cd6f7f03f6e11347699ac62d521dd282bc71632f7194b0efa8d7e40df6",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-card01-card02.json",
+      "bytes": 3406,
+      "sha256": "9bd893d2fc7f295c35dfbf8eb8a499717cfd36551def3314dcc58c8940ca2848",
+      "caseCount": 11
+    },
+    {
+      "name": "candidate02-manual-b2-card03-card04.json",
+      "bytes": 5416,
+      "sha256": "3e75dd4889aa3bfae201b352caee5e45b9959428702351da47a7fe160d18ffd0",
+      "caseCount": 11
+    },
+    {
+      "name": "candidate02-manual-b2-card05-card06.json",
+      "bytes": 4163,
+      "sha256": "fcb13dcf83d43a32c6c3b0e8b1061f71c8e38875d9e3e845de22890320cb7487",
+      "caseCount": 11
+    },
+    {
+      "name": "candidate02-manual-b2-card07-card10.json",
+      "bytes": 7335,
+      "sha256": "6c685ee8d81244326c96d4948f8cdd50eff3852f2c23d0f2bf399b0d855198a6",
+      "caseCount": 24
+    },
+    {
+      "name": "candidate02-manual-b2-hist01-hist02.json",
+      "bytes": 5682,
+      "sha256": "924cafe68a53b210186907c2e181c9142cc22584d87e5b2549ab863a4ef22704",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-hist03-hist04.json",
+      "bytes": 4563,
+      "sha256": "18012495d5febda55060acc8d8177dea383345d0be0081045c3f56312b5d9907",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-hist05-hist06.json",
+      "bytes": 5957,
+      "sha256": "2a103723bc02d72e263d175600de8bb64ab66472e8a174968031f124ec04462e",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-hist07-hist08.json",
+      "bytes": 4901,
+      "sha256": "b22cf53d21b031bce35686056ee4236d5ac9ede9ec788e58b2d301cbd2814a20",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-hist09-hist10.json",
+      "bytes": 3983,
+      "sha256": "8ee01f9f7ad9871b0f10964e8ab01d92d69f73f3f4c9b76567e7eb5fb4268667",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-sub01-sub02.json",
+      "bytes": 4218,
+      "sha256": "3f6a49e3cd7f3157548cc922fb016d2337490bd1f06f387e81064db2c088d607",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-sub03-sub04.json",
+      "bytes": 3777,
+      "sha256": "f3e5b844f9d5ba7b9ba21cb9fde58ff1b5697673fab985d0e5aa26cc27d7b2c6",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-sub05-sub06.json",
+      "bytes": 4412,
+      "sha256": "8f670daceeb1224055c752d99f1a9b6594fa8aead796070a5abb78628e1e3d75",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-sub07-sub08.json",
+      "bytes": 4007,
+      "sha256": "c1bb6a2421ce302ab63a3d7ea34ab56d6575ee51ea9eb8b9ecf2cbea8a1681f8",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b2-sub09-sub10.json",
+      "bytes": 3797,
+      "sha256": "1d3f9b69c7eb1a43a8e5a706795a272278d3747ac7712dea10eb55980eed342a",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pay01-pay02.json",
+      "bytes": 6977,
+      "sha256": "62cbdf27105fa62d31647df5a9aaaaa5f6d611f622ecb2f5305d9c941c1e25fd",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pay03-pay04.json",
+      "bytes": 6154,
+      "sha256": "72713477d63f1b6a01aa043e5e0d3aae06a5dc4f7d0e5f3f322720dddf25e81a",
+      "caseCount": 11
+    },
+    {
+      "name": "candidate02-manual-b3-pay05-pay06.json",
+      "bytes": 5568,
+      "sha256": "88f2fca3233ed7fc868f6bdfbb86d18ecf705fe6c1a1abe6a3684d8dd8e94e87",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pay07-pay08.json",
+      "bytes": 5687,
+      "sha256": "cff71deaa8f559189f46db10de6002638f7100ecef68b75490d602dd12864055",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pay09-pay10.json",
+      "bytes": 5871,
+      "sha256": "82a41e15b356f0550f38821cd87c04140690a20a80683b2189965e09af18646c",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pri01-pri02.json",
+      "bytes": 3951,
+      "sha256": "bbd6c11f22ec14768f8be8d9f44288cf926f8a22079f5f7e3ca3bc5ac44eb3a2",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pri03-pri04.json",
+      "bytes": 6077,
+      "sha256": "39f1e424ef65f8c6106d6479342e3f816381b0e613025dbad3deda89729b7559",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pri05-pri06.json",
+      "bytes": 5153,
+      "sha256": "307934c72905db0c36ff6531ec720a1b7ac98b272c723a016945e2d60a727fc8",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pri07-pri08.json",
+      "bytes": 5993,
+      "sha256": "1716fbcbf8def23641d7b14d9a9472902d337838fb761196a72e837d6dda1809",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-pri09-pri10.json",
+      "bytes": 5846,
+      "sha256": "c5f191ea7c92636b0602afd67fbba648e06aaf95f169db0a1f8013bd69b3a19b",
+      "caseCount": 11
+    },
+    {
+      "name": "candidate02-manual-b3-vou01-vou02.json",
+      "bytes": 5271,
+      "sha256": "d4a119cdebbab28a0aabe2781350f1de738119abe90bc67db1cc1de3b35eeb8c",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-vou03-vou04.json",
+      "bytes": 3883,
+      "sha256": "5ca9d9cdf897000bff77230f5d08d1daf763ba52139f872a6154890e22cc711f",
+      "caseCount": 11
+    },
+    {
+      "name": "candidate02-manual-b3-vou05-vou06.json",
+      "bytes": 4396,
+      "sha256": "3c27092d3ef5c38c0cc5a52c52b4b5100fe25372f21f1fd524638bc82d79a1b5",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-vou07-vou08.json",
+      "bytes": 6293,
+      "sha256": "a5dcfbfa2a192eaa98e099e89700b75d32523310b6d6f956483a209d09476343",
+      "caseCount": 12
+    },
+    {
+      "name": "candidate02-manual-b3-vou09.json",
+      "bytes": 2440,
+      "sha256": "ab89163897937c4dee60287bb206af6580684157c1d0e6648a2f93e848c19a31",
+      "caseCount": 5
+    }
+  ],
+  "files": 36,
+  "bytes": 193880,
+  "scope": "C:\\DiskD\\VehicleManagementProject\\vehicle-management-backend\\vehicle-management\\target\\ai-full-1824-20261204",
+  "verification": "Every case/content/reason preserved in append-only permanent reviews before unlink; only explicit owned candidate02-manual JSON files removed.",
+  "preserved": "Frozen plans/oracles, all runtime journals/errors, checkpoint/dispatch, runner/review tools needed for resume, original133 vector cache files and required new cache; user migrations/backup untouched."
+}

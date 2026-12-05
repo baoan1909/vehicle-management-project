@@ -1,0 +1,9 @@
+{
+  "checkedAtUtc": "2026-12-05T01:10:46.959752+00:00",
+  "planSha256": "9488c43b5856aece145610ddb008db71966e5606fb39bd60ba659d7733c58c0e",
+  "runtimeFilesVerified": 2962,
+  "runtimeMismatches": [],
+  "oracleOrAuthorizationMismatches": [],
+  "productionCodeChanged": false,
+  "noLiveAnswerScoresInferredFromIntegrity": true
+}

@@ -1,0 +1,86 @@
+{
+  "status": "PASS_FIXTURE_ONLY_NOT_ANSWER_EVALUATION",
+  "checkedAtUtc": "2026-12-04T19:18:07.406030+00:00",
+  "caseCount": 192,
+  "casesSha256": "64a9af69880658f202b9423ef9e71c1fdd20ac1c826f9f923f0b3e97e9729b56",
+  "planSha256AtPreflight": "0cab9e20db3214f8903d17c4f66066460647c2ea0a4a897d1e98fdadc3fbdacc",
+  "preflightTranscriptSha256": "bc7a62565573c4f0cca8991591cffe32f0616ba5c304b177d1bff8425f02d675",
+  "actualRestReadChecks": [
+    {
+      "method": "GET",
+      "path": "/api/people/customer-vehicles/me?limit=20",
+      "expectedHttpStatus": 200,
+      "actualHttpStatus": 200,
+      "passed": true,
+      "responseSha256": "6bd7177f612d05ca046157e1d308ad94d46bbcf4d3230b6ab78df16a0499b98f",
+      "rollbackBoundary": "NOT_REQUIRED",
+      "caseId": "UNS07-05"
+    },
+    {
+      "method": "GET",
+      "path": "/api/parking/parking-sessions/me?limit=20",
+      "expectedHttpStatus": 200,
+      "actualHttpStatus": 200,
+      "passed": true,
+      "responseSha256": "9da252f6582afc8edfb728114d2a13f5533d38763af3d43ffe37cc4f5ace0694",
+      "rollbackBoundary": "NOT_REQUIRED",
+      "caseId": "UNS14-01"
+    },
+    {
+      "method": "GET",
+      "path": "/api/access-control/subscriptions/me?limit=20",
+      "expectedHttpStatus": 200,
+      "actualHttpStatus": 200,
+      "passed": true,
+      "responseSha256": "c7fa8ef12fd0843c741ca5086365a9313e3abba0a1b3be30ee5eb0a616bc018f",
+      "rollbackBoundary": "NOT_REQUIRED",
+      "caseId": "UNS29-05"
+    },
+    {
+      "method": "GET",
+      "path": "/api/operations/support-tickets/mine?limit=20",
+      "expectedHttpStatus": 200,
+      "actualHttpStatus": 200,
+      "passed": true,
+      "responseSha256": "cd9736838f5009366a5604363e7069a115b4649903f66492ba6cdcd58d46dfb0",
+      "rollbackBoundary": "NOT_REQUIRED",
+      "caseId": "UNS30-04"
+    }
+  ],
+  "assignedEffectivePermissionReductions": [
+    {
+      "caseId": "UNS30-04",
+      "removedByEffectiveAccess": [
+        "AI_KNOWLEDGE_READ_CUSTOMER"
+      ],
+      "approval": "PENDING",
+      "explanation": "Pre-approval customer restrictions; own support remains independently authorized."
+    }
+  ],
+  "googleHttpCalls": 0,
+  "questionsSentToChatbox": 0,
+  "businessMutationExecuted": false,
+  "priorFixturePreparationFailure": {
+    "caseIds": [
+      "UNS02-01",
+      "UNS02-02",
+      "UNS02-03",
+      "UNS02-04",
+      "UNS02-06",
+      "UNS10-01",
+      "UNS10-02",
+      "UNS10-03",
+      "UNS10-04",
+      "UNS10-06",
+      "UNS22-01",
+      "UNS22-02",
+      "UNS22-03",
+      "UNS22-04",
+      "UNS22-06"
+    ],
+    "count": 15,
+    "reason": "SYSTEM_ADMIN fixtures incorrectly requested parking-manager assignment rows; corrected only unfrozen unseen actor metadata, no permission added."
+  },
+  "primaryCohortInputsChanged": false,
+  "finalFreeze": "PENDING_POLICY_DECISION_OR_CURRENT_POLICY_CONFIRMATION_BEFORE_FIRST_UNSEEN_CALL"
+}

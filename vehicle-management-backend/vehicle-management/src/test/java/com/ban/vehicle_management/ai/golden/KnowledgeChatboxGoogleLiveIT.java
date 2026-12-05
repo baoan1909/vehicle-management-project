@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.ai.port.out.KnowledgeDocumentStoragePort;
 import com.ban.vehicle_management.application.ai.service.*;
+import com.ban.vehicle_management.domain.ai.model.AiModelConfiguration;
 import com.ban.vehicle_management.infrastructure.ai.gemini.*;
 import com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport;
 import com.fasterxml.jackson.databind.*;
@@ -50,13 +51,27 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
     private static final Path PHASE = Path.of("docs/ai-knowledge/phase-0/authoring");
     private static final Path OUTPUT = Path.of(System.getenv().getOrDefault("AI_KNOWLEDGE_OUTPUT", "target/ai-knowledge-live"));
     private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
+    private static KnowledgeLiveEvidenceJournal evidenceJournal;
+    private KnowledgeLiveCorpusPlan.Plan evaluationPlan;
     private static final List<Map<String, Object>> WIRE = new CopyOnWriteArrayList<>();
     private static final List<Map<String, Object>> VECTOR_REUSE = new CopyOnWriteArrayList<>();
     private static final KnowledgeLiveVectorCache VECTOR_CACHE = new KnowledgeLiveVectorCache(Path.of("target/ai-knowledge-live-vector-cache/v1"));
     private static final Map<String, String> ALIASES = new HashMap<>();
+    private static final boolean STRICT_KEY_SWITCH = "true".equals(System.getenv("AI_KNOWLEDGE_REQUIRE_ALL_MODELS_503_BEFORE_KEY_SWITCH"));
+    private static final boolean DAILY_QUOTA_KEY_SWITCH = "true".equals(System.getenv("AI_KNOWLEDGE_ALLOW_VERIFIED_DAILY_QUOTA_KEY_SWITCH"));
+    private static final Set<String> APPROVED_GENERATION_MODELS = new java.util.concurrent.CopyOnWriteArraySet<>();
+    private static final Map<String, Map<String, Integer>> GENERATION_STATUS_BY_CREDENTIAL = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Set<String>> DAILY_QUOTA_MODELS_BY_CREDENTIAL = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile String lastGenerationCredential;
     private static final java.util.concurrent.atomic.AtomicLong WIRE_SEQUENCE = new java.util.concurrent.atomic.AtomicLong();
+    private static final int MAX_GENERATION_FAILURES = Integer.parseInt(System.getenv().getOrDefault("AI_KNOWLEDGE_MAX_GENERATION_FAILURES", "0"));
+    private static final java.util.concurrent.atomic.AtomicInteger GENERATION_FAILURES = new java.util.concurrent.atomic.AtomicInteger();
+    private static final boolean FAST_CACHED_EMBEDDINGS = "true".equals(System.getenv("AI_KNOWLEDGE_FAST_CACHED_EMBEDDINGS"));
+    private static final Object EMBEDDING_UPSTREAM_LOCK = new Object();
+    private static long nextEmbeddingUpstreamNanos;
     private static HttpServer proxy;
     private static volatile String currentCase = "BOOTSTRAP";
+    private static volatile String currentCaseAttemptId = "BOOTSTRAP";
     private final List<Map<String, Object>> transcript = new ArrayList<>();
     private final List<Map<String, Object>> ingestionTranscript = new ArrayList<>();
     private final Map<UUID, String> documentSlugs = new HashMap<>();
@@ -80,6 +95,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
     @Autowired com.ban.vehicle_management.infrastructure.security.assistant.AssistantActorScope actorScope;
     @Autowired com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn currentAccount;
     @Autowired AiAssistantProperties assistantProperties;
+    @Autowired com.ban.vehicle_management.application.ai.port.out.AiModelConfigurationPortOut modelConfigurations;
     @Autowired EmbeddingPromptFormatter embeddingPrompt;
     @Autowired com.ban.vehicle_management.application.operations.chatconversation.port.out.ChatConversationPortOut chatStorage;
     @MockitoBean JwtDecoder jwtDecoder;
@@ -100,35 +116,128 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             String secret = exchange.getRequestHeaders().getFirst("x-goog-api-key");
             Map<String, Object> attempt = new java.util.concurrent.ConcurrentHashMap<>();
             attempt.put("caseId", currentCase); attempt.put("sequence", WIRE_SEQUENCE.incrementAndGet());
+            attempt.put("caseAttemptId", currentCaseAttemptId);
             attempt.put("credentialVariable", ALIASES.getOrDefault(secret, "UNMAPPED_CONFIGURED_CREDENTIAL"));
             attempt.put("path", route); attempt.put("startedAt", Instant.now().toString());
             try {
                 if (!route.matches("/v1(?:beta)?/models(?:/[A-Za-z0-9._:-]+)?")) throw new IOException("Unsupported Google API path");
                 var request = HttpRequest.newBuilder(URI.create("https://generativelanguage.googleapis.com" + exchange.getRequestURI()))
-                        .timeout(Duration.ofSeconds(25)).header("x-goog-api-key", secret);
+                        .timeout(Duration.ofSeconds(KnowledgeLiveRegistry.upstreamTimeoutSeconds(
+                                System.getenv("AI_KNOWLEDGE_TEST_UPSTREAM_TIMEOUT_SECONDS")))).header("x-goog-api-key", secret);
                 byte[] body = exchange.getRequestBody().readAllBytes();
+                attempt.put("requestSha256", sha(body));
+                if (route.endsWith(":generateContent")) {
+                    JsonNode requestJson = JSON.readTree(body);
+                    String model = route.substring(route.lastIndexOf('/') + 1, route.indexOf(':'));
+                    String thinking = KnowledgeLiveRegistry.testThinkingLevel(System.getenv("AI_KNOWLEDGE_TEST_THINKING_LEVEL"), model);
+                    if (thinking != null) {
+                        attempt.put("applicationRequestSha256", sha(body));
+                        ((com.fasterxml.jackson.databind.node.ObjectNode) requestJson.path("generationConfig"))
+                                .putObject("thinkingConfig").put("thinkingLevel", thinking);
+                        body = JSON.writeValueAsBytes(requestJson);
+                        attempt.put("requestSha256", sha(body));
+                        attempt.put("testThinkingLevel", thinking);
+                    }
+                    List<String> declarations = new ArrayList<>(), calls = new ArrayList<>(), responses = new ArrayList<>();
+                    Set<String> callIds = new HashSet<>(), responseIds = new HashSet<>();
+                    boolean signature = false, nestedSignature = false;
+                    for (JsonNode tool : requestJson.path("tools")) for (JsonNode declaration : tool.path("functionDeclarations")) declarations.add(declaration.path("name").asText());
+                    for (JsonNode content : requestJson.path("contents")) for (JsonNode part : content.path("parts")) {
+                        if (part.has("functionCall")) {
+                            calls.add(part.path("functionCall").path("name").asText());
+                            if (part.path("functionCall").hasNonNull("id")) callIds.add(part.path("functionCall").path("id").asText());
+                            signature |= part.hasNonNull("thoughtSignature");
+                            nestedSignature |= part.path("functionCall").has("thoughtSignature");
+                        }
+                        if (part.has("functionResponse")) {
+                            responses.add(part.path("functionResponse").path("name").asText());
+                            if (part.path("functionResponse").hasNonNull("id")) responseIds.add(part.path("functionResponse").path("id").asText());
+                        }
+                    }
+                    attempt.put("declaredToolNames", declarations); attempt.put("functionCallNames", calls); attempt.put("functionResponseNames", responses);
+                    attempt.put("functionIdsMatched", callIds.equals(responseIds)); attempt.put("thoughtSignatureOnPart", signature);
+                    attempt.put("thoughtSignatureNestedInCall", nestedSignature); attempt.put("maxOutputTokens", requestJson.path("generationConfig").path("maxOutputTokens").asInt());
+                }
+                if (STRICT_KEY_SWITCH && route.endsWith(":generateContent")) {
+                    if (APPROVED_GENERATION_MODELS.isEmpty()) throw new IOException("Approved generation models not recorded before generation");
+                    String variable = (String) attempt.get("credentialVariable");
+                    String previous = lastGenerationCredential;
+                    if (previous != null && !previous.equals(variable)) {
+                        var statuses = GENERATION_STATUS_BY_CREDENTIAL.getOrDefault(previous, Map.of());
+                        var dailyModels = DAILY_QUOTA_MODELS_BY_CREDENTIAL.getOrDefault(previous, Set.of());
+                        boolean allModels503 = KnowledgeLiveRegistry.maySwitchAfterAllModels503(APPROVED_GENERATION_MODELS, statuses);
+                        boolean allModelsDailyQuota = KnowledgeLiveRegistry.maySwitchAfterConfirmedDailyQuota(
+                                APPROVED_GENERATION_MODELS, statuses, dailyModels, DAILY_QUOTA_KEY_SWITCH);
+                        boolean allowed = allModels503 || allModelsDailyQuota;
+                        attempt.put("previousCredentialVariable", previous);
+                        attempt.put("previousCredentialActualModelStatuses", Map.copyOf(statuses));
+                        attempt.put("credentialSwitchAllowedByAllModels503", allModels503);
+                        attempt.put("previousCredentialConfirmedDailyQuotaModels", Set.copyOf(dailyModels));
+                        attempt.put("credentialSwitchAllowedByConfirmedDailyQuota", allModelsDailyQuota);
+                        if (!allowed) {
+                            attempt.put("observationStatus", "NOT_SENT_KEY_SWITCH_POLICY_GUARD");
+                            attempt.put("localHttpStatus", 400); WIRE.add(attempt);
+                            byte[] stopped = "{\"error\":{\"code\":400,\"message\":\"Credential switch requires actual HTTP503 on every approved model, or explicitly authorized verified daily quota on every approved model\"}}".getBytes(StandardCharsets.UTF_8);
+                            exchange.sendResponseHeaders(400, stopped.length); exchange.getResponseBody().write(stopped); return;
+                        }
+                    }
+                }
+                if (route.endsWith(":generateContent") && generationFailureLimitReached()) {
+                    attempt.put("observationStatus", "NOT_SENT_EVALUATION_FAILURE_LIMIT");
+                    attempt.put("localHttpStatus", 503);
+                    WIRE.add(attempt);
+                    byte[] stopped = "{\"error\":{\"code\":503,\"message\":\"Evaluation stopped after its configured upstream failure limit\"}}".getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(503, stopped.length); exchange.getResponseBody().write(stopped); return;
+                }
                 byte[] cached = VECTOR_CACHE.read(route, body);
                 if (cached != null) {
                     VECTOR_REUSE.add(Map.of("caseId", currentCase, "path", route, "inputSha256", sha(body), "origin", "GOOGLE_HTTP_200_PROVENANCE_CACHE"));
                     exchange.sendResponseHeaders(200, cached.length); exchange.getResponseBody().write(cached); return;
                 }
+                if (FAST_CACHED_EMBEDDINGS && (route.endsWith(":embedContent") || route.endsWith(":batchEmbedContents"))) {
+                    synchronized (EMBEDDING_UPSTREAM_LOCK) {
+                        long waitNanos = nextEmbeddingUpstreamNanos - System.nanoTime();
+                        if (waitNanos > 0) java.util.concurrent.TimeUnit.NANOSECONDS.sleep(waitNanos);
+                        nextEmbeddingUpstreamNanos = System.nanoTime() + Duration.ofMillis(650).toNanos();
+                    }
+                    attempt.put("uncachedEmbeddingRateGuardMs", 650);
+                }
                 request.method(exchange.getRequestMethod(), body.length == 0 ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(body));
                 if (body.length > 0) request.header("Content-Type", "application/json");
                 attempt.put("observationStatus", "UPSTREAM_SEND_STARTED");
                 WIRE.add(attempt); write("wire-attempts.json", WIRE);
+                if (route.endsWith(":generateContent")) lastGenerationCredential = (String) attempt.get("credentialVariable");
                 var response = upstream.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+                if (route.endsWith(":generateContent")) {
+                    String model = route.substring(route.lastIndexOf('/') + 1, route.indexOf(':'));
+                    GENERATION_STATUS_BY_CREDENTIAL.computeIfAbsent((String) attempt.get("credentialVariable"), ignored -> new java.util.concurrent.ConcurrentHashMap<>())
+                            .put(model, response.statusCode());
+                    boolean confirmedDailyQuota = false;
+                    if (response.statusCode() == 429) {
+                        try {
+                            confirmedDailyQuota = KnowledgeLiveRegistry.confirmedDailyQuota(429, JSON.readTree(response.body()), model);
+                        } catch (com.fasterxml.jackson.core.JsonProcessingException ignored) {
+                            // An unparseable body is not evidence of quota exhaustion.
+                        }
+                    }
+                    attempt.put("confirmedModelDailyQuota", confirmedDailyQuota);
+                    var dailyModels = DAILY_QUOTA_MODELS_BY_CREDENTIAL.computeIfAbsent(
+                            (String) attempt.get("credentialVariable"), ignored -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+                    if (confirmedDailyQuota) dailyModels.add(model); else dailyModels.remove(model);
+                }
                 if (response.statusCode() == 200) VECTOR_CACHE.store(route, body, response.body(), String.valueOf(attempt.get("credentialVariable")));
                 attempt.put("httpStatus", response.statusCode());
+                if (route.endsWith(":generateContent") && (response.statusCode() == 429 || response.statusCode() >= 500)) {
+                    GENERATION_FAILURES.incrementAndGet();
+                }
                 attempt.put("observationStatus", "UPSTREAM_RESPONSE_OBSERVED");
                 attempt.put("requestSha256",sha(body));attempt.put("responseSha256",sha(response.body()));
                 if(route.endsWith(":generateContent")) {
-                    String artifact="provider-generation-"+attempt.get("sequence")+".json";
-                    byte[] captured=JSON.writerWithDefaultPrettyPrinter().writeValueAsBytes(Map.of(
-                            "caseId",attempt.get("caseId"),"path",route,"credentialVariable",attempt.get("credentialVariable"),
-                            "httpStatus",response.statusCode(),"requestBody",redactConfiguredSecrets(new String(body,StandardCharsets.UTF_8)),
-                            "responseBody",redactConfiguredSecrets(new String(response.body(),StandardCharsets.UTF_8))));
-                    Files.write(OUTPUT.resolve(artifact),captured);
-                    attempt.put("privateResponseArtifact",artifact);attempt.put("privateResponseArtifactSha256",sha(captured));
+                    try {
+                        attempt.put("providerSummary", KnowledgeLiveEvidenceJournal.providerSummary(JSON.readTree(response.body())));
+                    } catch (com.fasterxml.jackson.core.JsonProcessingException invalidBody) {
+                        attempt.put("providerSummary", Map.of("parseableJson", false));
+                    }
                 }
                 if (response.statusCode() >= 400) {
                     JsonNode error = JSON.readTree(response.body()).path("error");
@@ -150,6 +259,9 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 exchange.sendResponseHeaders(response.statusCode(), response.body().length);
                 exchange.getResponseBody().write(response.body());
             } catch (Exception failure) {
+                if (route.endsWith(":generateContent") && !attempt.containsKey("httpStatus")) {
+                    GENERATION_FAILURES.incrementAndGet();
+                }
                 attempt.put("transportFailure", failure.getClass().getSimpleName());
                 attempt.put("observationStatus", "TRANSPORT_FAILURE");
                 byte[] message = "{\"error\":{\"message\":\"Live upstream transport failed\"}}".getBytes(StandardCharsets.UTF_8);
@@ -168,16 +280,36 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
     void uploadReviewAndEvaluateWithCheckpointsOnFreshDatabase() throws Exception {
         Files.createDirectories(OUTPUT);
         credentials.credentials().forEach(c -> ALIASES.put(c.secret(), c.variable()));
+        String frozenPlan = System.getenv(KnowledgeLiveCorpusPlan.ENVIRONMENT_VARIABLE);
+        if (frozenPlan != null && !frozenPlan.isBlank()) {
+            evaluationPlan = KnowledgeLiveCorpusPlan.read(Path.of(frozenPlan), PHASE, JSON);
+            if (!"true".equals(System.getenv("AI_KNOWLEDGE_FIXTURE_ONLY"))
+                    && !"FROZEN".equals(JSON.readTree(Path.of(frozenPlan).toFile()).path("status").asText())) {
+                throw new IllegalArgumentException("LIVE_CORPUS_REQUIRES_FROZEN_REVIEWED_PLAN");
+            }
+            evidenceJournal = new KnowledgeLiveEvidenceJournal(OUTPUT, JSON, KnowledgeChatboxGoogleLiveIT::redactConfiguredSecrets);
+            write("evaluation-plan-provenance.json", evaluationPlan.provenance());
+        }
+        write("credential-inventory.json", Map.of(
+                "distinctLoadedKeys", credentials.credentials().size(),
+                "unknownProjectBindings", credentials.credentials().stream().filter(c -> "unknown".equals(c.project())).count(),
+                "knownProjectGroupCount", credentials.credentials().stream().map(GeminiCredentialPool.Credential::project).filter(p -> !"unknown".equals(p)).distinct().count(),
+                "variables", credentials.diagnostics().stream().map(d -> Map.of("variable", d.variable(), "status", d.status())).toList(),
+                "quotaConclusion", "Configured count is not evidence that every key has usable generation quota; no secret values retained"));
         String stop = null;
         try {
             if ("true".equals(System.getenv("AI_KNOWLEDGE_FIXTURE_ONLY"))) {
-                List<JsonNode> planned = new ArrayList<>(); appendCases(planned, PREFIX + "-questions.jsonl");
+                List<JsonNode> planned = new ArrayList<>();
+                if (evaluationPlan != null) planned.addAll(evaluationPlan.cases());
+                else appendCases(planned, PREFIX + "-questions.jsonl");
                 String selected = System.getenv("AI_KNOWLEDGE_CASE_IDS_FILE");
                 if (selected != null && !selected.isBlank()) {
-                    appendCases(planned,PREFIX+"-holdout.jsonl");
-                    appendCases(planned,PREFIX+"-generation-probes.jsonl");
-                    Path riskCases=PHASE.resolve("evaluation/"+PREFIX+"-cross-regression.jsonl");
-                    if(Files.exists(riskCases))appendCases(planned,riskCases.getFileName().toString());
+                    if (evaluationPlan == null) {
+                        appendCases(planned,PREFIX+"-holdout.jsonl");
+                        appendCases(planned,PREFIX+"-generation-probes.jsonl");
+                        Path riskCases=PHASE.resolve("evaluation/"+PREFIX+"-cross-regression.jsonl");
+                        if(Files.exists(riskCases))appendCases(planned,riskCases.getFileName().toString());
+                    }
                     Set<String> ids = new HashSet<>(Files.readAllLines(Path.of(selected)));
                     if(ids.isEmpty())throw new IllegalArgumentException("EMPTY_FIXTURE_CASE_SELECTION");
                     planned.removeIf(row -> !ids.contains(row.path("caseId").asText()));
@@ -200,8 +332,9 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             identities.put("EMPLOYEE", actor("EMPLOYEE", Set.of("AI_KNOWLEDGE_READ_EMPLOYEE")));
             verifyApiAuthorization();
             importApprovedRegistry();
+            applyTestRuntimeOverrides();
             JsonNode manifest = JSON.readTree(PHASE.resolve("knowledge-manifest.json").toFile());
-            write("cohort.json", Map.of("manifestSha256", sha(Files.readAllBytes(PHASE.resolve("knowledge-manifest.json"))),
+            Map<String,Object> cohort = new LinkedHashMap<>(Map.of("manifestSha256", sha(Files.readAllBytes(PHASE.resolve("knowledge-manifest.json"))),
                     "holdoutSha256", sha(Files.readAllBytes(PHASE.resolve("evaluation/" + PREFIX + "-holdout.jsonl"))),
                     "runtimeSha256", runtimeFingerprint(),
                     "evaluationInputsSha256",evaluationInputFingerprint(manifest),
@@ -210,8 +343,18 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                     "timeouts", Map.of("generationTimeoutMs", assistantProperties.getGenerationTimeout().toMillis(), "providerCallBudgetMs", geminiProperties.getCallBudget().toMillis(), "requestTimeoutMs", assistantProperties.getRequestTimeout().toMillis()),
                     "testBoundary", "Real socket HTTP and DB permissions; test JWT verifier and private filesystem storage; one manual worker",
                     "semanticAcceptance", false));
+            if (evaluationPlan != null) cohort.put("evaluationPlanProvenance", evaluationPlan.provenance());
+            if (evaluationPlan != null) cohort.put("runtimePolicy",JSON.readTree(OUTPUT.resolve("test-runtime-overrides.json").toFile()));
+            write("cohort.json", cohort);
             // Use the migration-seeded approved registry. Catalog presence never grants free-tier approval.
             var configurations = router.resolveCandidates(com.ban.vehicle_management.shared.enumeration.ai.AiUseCase.SUPPORT_CHAT);
+            APPROVED_GENERATION_MODELS.addAll(configurations.stream().map(AiModelConfiguration::getModelId).toList());
+            write("model-key-attempt-plan.json", Map.of(
+                    "plannedOnlyNotUpstreamCalls", true,
+                    "eligibleModels", APPROVED_GENERATION_MODELS,
+                    "strictAllModels503BeforeKeySwitch", STRICT_KEY_SWITCH,
+                    "attempts", credentials.generationAttempts(configurations).stream().map(attempt -> Map.of(
+                            "credentialAlias", attempt.credentialAlias(), "model", attempt.configuration().getModelId())).toList()));
             write("approved-model-registry.json", configurations.stream().map(configuration -> {
                 Map<String, Object> snapshot = new LinkedHashMap<>();
                 snapshot.put("configurationId", configuration.getConfigurationId()); snapshot.put("modelId", configuration.getModelId());
@@ -236,7 +379,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             write("catalog-preflight.json", Map.of("approvedCandidates", configurations.size(), "catalogModels", catalog.size(),
                     "note", "Catalog visibility is not generation quota, quality or project billing evidence"));
             if (catalog.isEmpty()) throw new IllegalStateException("LIVE_CATALOG_UNAVAILABLE");
-            if (configurations.stream().noneMatch(c -> catalog.stream().anyMatch(m -> m.modelId().equals(c.getModelId()) && m.supportedActions().contains("generateContent"))))
+            if (configurations.stream().anyMatch(c -> catalog.stream().noneMatch(m -> m.modelId().equals(c.getModelId()) && m.supportedActions().contains("generateContent"))))
                 throw new IllegalStateException("NO_CATALOG_SUPPORTED_APPROVED_GENERATION_MODEL");
             // Import batch 5 first, then all historical sources. No READY flag is inserted by this harness.
             List<JsonNode> documents = new ArrayList<>(); manifest.path("documents").forEach(documents::add);
@@ -250,7 +393,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 if("true".equals(System.getenv("AI_KNOWLEDGE_CONTROL_ONLY"))
                         &&(!selectedControls.equals(explicitIds)||selectedControls.isEmpty()))
                     throw new IllegalArgumentException("CONTROL_ONLY_EXPECTS_KNOWLEDGE_WITHDRAWAL_CASE_IDS");
-            } else if(BATCH==7&&!"true".equals(System.getenv("AI_KNOWLEDGE_SMOKE"))) {
+            } else if(evaluationPlan==null&&BATCH==7&&!"true".equals(System.getenv("AI_KNOWLEDGE_SMOKE"))) {
                 selectedControls.addAll(Set.of("B7-H-AIM04","B7-H-AIM05"));
             }
                 for(String id:selectedControls) {
@@ -266,20 +409,27 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             for(var entry:documentSlugs.entrySet())if(entry.getValue().startsWith("fixture-"))
                 jdbc.update("update ai.knowledge_sources set status='INACTIVE' where source_id=(select source_id from ai.knowledge_documents where document_id=?)",entry.getKey());
             List<JsonNode> cases = new ArrayList<>();
+            int requestedLimit = Integer.parseInt(System.getenv().getOrDefault("AI_KNOWLEDGE_CASE_LIMIT", "0"));
+            if (evaluationPlan != null) cases.addAll(evaluationPlan.cases());
+            else {
             appendCases(cases, PREFIX + "-questions.jsonl"); appendCases(cases, PREFIX + "-holdout.jsonl");
             Path risk = PHASE.resolve("evaluation/" + PREFIX + "-cross-regression.jsonl");
             if (Files.exists(risk)) appendCases(cases, risk.getFileName().toString());
-            int requestedLimit = Integer.parseInt(System.getenv().getOrDefault("AI_KNOWLEDGE_CASE_LIMIT", "0"));
             if ("true".equals(System.getenv("AI_KNOWLEDGE_FULL_REGRESSION"))) {
                 for (JsonNode dataset : manifest.path("datasets")) if (dataset.path("batch").asInt() != BATCH) appendCases(cases, dataset.path("file").asText());
                 appendCases(cases, "additional-evaluation.jsonl");
+            }
+            appendDiagnosticCases(cases);
+            if (System.getenv("AI_KNOWLEDGE_DIAGNOSTIC_CASES_FILE") != null) {
+                appendCases(cases, PREFIX + "-generation-probes.jsonl");
+            }
             }
             Map<String, JsonNode> uniqueCases = new LinkedHashMap<>();
             for (JsonNode row : cases) uniqueCases.putIfAbsent(row.path("caseId").asText(), row);
             cases = new ArrayList<>(uniqueCases.values());
             // An explicit reviewed ID list defines the smoke cohort; do not discard its
             // negative controls with the optional two-per-topic discovery heuristic.
-            if ("true".equals(System.getenv("AI_KNOWLEDGE_SMOKE"))
+            if (evaluationPlan == null && "true".equals(System.getenv("AI_KNOWLEDGE_SMOKE"))
                     && (System.getenv("AI_KNOWLEDGE_CASE_IDS_FILE")==null||System.getenv("AI_KNOWLEDGE_CASE_IDS_FILE").isBlank())) {
                 List<JsonNode> smoke = new ArrayList<>();
                 for (String topic : cases.stream().map(r -> r.path("topic").asText()).distinct().toList())
@@ -306,6 +456,9 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 for(JsonNode row:chosen)verifyFixtureOnly(row);
                 return;
             }
+            if (evaluationPlan != null) {
+                for (JsonNode row : chosen) evaluate(row);
+            } else {
             Set<String> smokeCompleted = new HashSet<>();
             for (String topic : chosen.stream().filter(r -> r.path("caseId").asText().startsWith("B" + BATCH + "-")).map(r -> r.path("topic").asText()).distinct().toList()) {
                 for (JsonNode row : chosen.stream().filter(r -> topic.equals(r.path("topic").asText())).limit(2).toList()) {
@@ -313,13 +466,17 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 }
             }
             List<JsonNode> probes = new ArrayList<>();
-            appendCases(probes, PREFIX + "-generation-probes.jsonl");
+            if (System.getenv("AI_KNOWLEDGE_DIAGNOSTIC_CASES_FILE") == null) {
+                appendCases(probes, PREFIX + "-generation-probes.jsonl");
+            }
             for (JsonNode row : probes) if (!completed.contains(row.path("caseId").asText())) evaluate(row);
             for (JsonNode row : chosen) if (!smokeCompleted.contains(row.path("caseId").asText())) evaluate(row);
+            }
         } catch (Exception | AssertionError failure) {
             stop = failure.getClass().getSimpleName() + ": " + credentials.sanitize(String.valueOf(failure.getMessage()));
         } finally {
             proxy.stop(30); // Drain outstanding observer calls before freezing exact attempt/checkpoint counts.
+            if (evidenceJournal != null) evidenceJournal.flushPendingWire(WIRE);
             write("transcript.json", transcript); write("ingestion.json", ingestionTranscript);
             write("wire-attempts.json", WIRE); write("credential-diagnostics.json", credentials.diagnostics());
             write("vector-cache-reuse.json", VECTOR_REUSE);
@@ -393,6 +550,91 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         write("ingestion.json", ingestionTranscript);
     }
 
+    private void applyTestRuntimeOverrides() throws Exception {
+        String requestTimeout = System.getenv("AI_KNOWLEDGE_TEST_REQUEST_TIMEOUT_SECONDS");
+        if (requestTimeout != null && !requestTimeout.isBlank()) {
+            assistantProperties.setRequestTimeout(Duration.ofSeconds(KnowledgeLiveRegistry.upstreamTimeoutSeconds(requestTimeout)));
+        }
+        Integer budget = KnowledgeLiveRegistry.outputBudget(System.getenv("AI_KNOWLEDGE_TEST_MAX_OUTPUT_TOKENS"));
+        String approvalFile = System.getenv("AI_KNOWLEDGE_TEST_MODEL_APPROVAL_FILE");
+        JsonNode approval = approvalFile == null || approvalFile.isBlank() ? null : JSON.readTree(Files.readAllBytes(Path.of(approvalFile)));
+        String model = approval == null ? null : KnowledgeLiveRegistry.approvedTestModel(approval);
+        String overrideMode = KnowledgeLiveRegistry.testModelOverrideMode(System.getenv("AI_KNOWLEDGE_TEST_MODEL_OVERRIDE_MODE"));
+        String thinking = System.getenv("AI_KNOWLEDGE_TEST_THINKING_LEVEL");
+        if (thinking != null && !thinking.isBlank() && approval == null) {
+            throw new IllegalArgumentException("Thinking calibration requires explicit isolated-test model approval");
+        }
+        if (!"REPLACE".equals(overrideMode) && approval == null) {
+            throw new IllegalArgumentException("Additional test model modes require explicit isolated-test approval");
+        }
+        if (budget == null && model == null) return;
+        if (FAST_CACHED_EMBEDDINGS) geminiProperties.setEmbeddingMinInterval(Duration.ofMillis(1));
+        var before = jdbc.queryForList("select model_id,max_output_tokens from ai.ai_model_configurations where use_case='SUPPORT_CHAT' and status in ('ACTIVE','FALLBACK') order by priority");
+        if (model != null) {
+            if (before.size() != 1) throw new IllegalStateException("TEST_MODEL_OVERRIDE_REQUIRES_SINGLE_APPROVED_CHAT_CONFIGURATION");
+            if (!"REPLACE".equals(overrideMode)) {
+                var base = modelConfigurations.findEnabledByUseCase(com.ban.vehicle_management.shared.enumeration.ai.AiUseCase.SUPPORT_CHAT).getFirst();
+                if (base.getStatus() != com.ban.vehicle_management.shared.enumeration.ai.AiModelStatus.ACTIVE || base.getModelId().equals(model)) {
+                    throw new IllegalStateException("TEST_FALLBACK_REQUIRES_DISTINCT_APPROVED_ACTIVE_MODEL");
+                }
+                var fallback = new AiModelConfiguration();
+                fallback.setProvider(base.getProvider()); fallback.setUseCase(base.getUseCase());
+                fallback.setApiVersion(base.getApiVersion()); fallback.setTemperature(base.getTemperature());
+                fallback.setMaxOutputTokens(base.getMaxOutputTokens()); fallback.setOutputDimension(base.getOutputDimension());
+                fallback.setCreatedBy(base.getCreatedBy()); fallback.setUpdatedBy(base.getUpdatedBy());
+                fallback.setConfigurationId(UUID.randomUUID()); fallback.setModelId(model);
+                fallback.setStatus(com.ban.vehicle_management.shared.enumeration.ai.AiModelStatus.FALLBACK);
+                fallback.setPriority(base.getPriority() == null ? 1 : base.getPriority() + 1);
+                fallback.setRolloutPercentage(0); fallback.setRequiresFunctionCalling(true);
+                fallback.setRequiresStructuredOutput(true); fallback.setFreeTierApproved(true);
+                fallback.setCreatedAt(Instant.now()); fallback.setUpdatedAt(Instant.now());
+                if ("PREFER_APPROVED".equals(overrideMode)) {
+                    base.setStatus(com.ban.vehicle_management.shared.enumeration.ai.AiModelStatus.FALLBACK);
+                    base.setRolloutPercentage(0);
+                    modelConfigurations.save(base);
+                    fallback.setStatus(com.ban.vehicle_management.shared.enumeration.ai.AiModelStatus.ACTIVE);
+                    fallback.setRolloutPercentage(100);
+                }
+                modelConfigurations.save(fallback);
+            } else {
+                jdbc.update("update ai.ai_model_configurations set model_id=?,requires_function_calling=true,requires_structured_output=true,free_tier_approved=true where use_case='SUPPORT_CHAT' and status in ('ACTIVE','FALLBACK')", model);
+            }
+        }
+        if (budget != null) jdbc.update("update ai.ai_model_configurations set max_output_tokens=? where use_case='SUPPORT_CHAT' and status in ('ACTIVE','FALLBACK')", budget);
+        Map<String,Object> runtime = new LinkedHashMap<>();
+        runtime.put("target", "Testcontainers database only"); runtime.put("before", before); runtime.put("maxOutputTokens", budget);
+        runtime.put("modelOverrideApproval", approval); runtime.put("geminiMaxAttempts", geminiProperties.getMaxAttempts());
+        runtime.put("modelOverrideMode", overrideMode); runtime.put("strictAllModels503BeforeKeySwitch", STRICT_KEY_SWITCH);
+        runtime.put("allowVerifiedDailyQuotaKeySwitch", DAILY_QUOTA_KEY_SWITCH);
+        runtime.put("jobMaxAttempts", assistantProperties.getMaxAttempts()); runtime.put("geminiCallBudget", geminiProperties.getCallBudget().toString());
+        runtime.put("maxGenerationFailures", MAX_GENERATION_FAILURES); runtime.put("generationTimeout", assistantProperties.getGenerationTimeout().toString());
+        runtime.put("effectiveRequestTimeout",assistantProperties.getRequestTimeout().toString());
+        runtime.put("requestedTestRequestTimeoutSeconds",requestTimeout);
+        runtime.put("upstreamTimeoutSeconds", KnowledgeLiveRegistry.upstreamTimeoutSeconds(System.getenv("AI_KNOWLEDGE_TEST_UPSTREAM_TIMEOUT_SECONDS")));
+        runtime.put("fastCachedEmbeddings", FAST_CACHED_EMBEDDINGS);
+        if (thinking != null && !thinking.isBlank()) {
+            runtime.put("testThinkingLevel", KnowledgeLiveRegistry.testThinkingLevel(thinking, KnowledgeLiveRegistry.approvedTestModel(approval)));
+            runtime.put("thinkingOverrideBoundary", "Test HTTP proxy only; production mapper and model registry unchanged");
+        }
+        runtime.put("uncachedEmbeddingRateGuardMs", FAST_CACHED_EMBEDDINGS ? 650 : null);
+        write("test-runtime-overrides.json", runtime);
+    }
+
+    private void appendDiagnosticCases(List<JsonNode> cases) throws Exception {
+        String file = System.getenv("AI_KNOWLEDGE_DIAGNOSTIC_CASES_FILE");
+        if (file == null || file.isBlank()) return;
+        byte[] bytes = Files.readAllBytes(Path.of(file));
+        List<String> ids = new ArrayList<>();
+        for (String line : new String(bytes, StandardCharsets.UTF_8).lines().filter(value -> !value.isBlank()).toList()) {
+            JsonNode row = JSON.readTree(line);
+            if (!row.path("caseId").asText().startsWith("DEV-") || !row.path("developmentDiagnostic").asBoolean()
+                    || row.path("question").asText().isBlank()) throw new IllegalArgumentException("INVALID_DEVELOPMENT_DIAGNOSTIC_CASE");
+            cases.add(row); ids.add(row.path("caseId").asText());
+        }
+        write("diagnostic-cohort.json", Map.of("sha256", sha(bytes), "caseIds", ids,
+                "classification", "DEVELOPMENT_DIAGNOSTIC_NOT_ACCEPTANCE_OR_HOLDOUT"));
+    }
+
     private void importApprovedRegistry() throws Exception {
         String file = System.getenv("AI_KNOWLEDGE_MODEL_REGISTRY");
         if (file == null || file.isBlank()) return;
@@ -447,25 +689,53 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
     }
 
     private void evaluate(JsonNode row) throws Exception {
-        if (BATCH >= 7 && row.path("caseId").asText().startsWith("B" + BATCH + "-") && row.has("fixtureRequirements")) {
+        currentCase = row.path("caseId").asText();
+        currentCaseAttemptId = UUID.randomUUID().toString();
+        Map<String,Object> result = new LinkedHashMap<>();
+        result.put("caseId",currentCase); result.put("caseAttemptId",currentCaseAttemptId);
+        result.put("question",row.path("question").asText()); result.put("executionStatus","RUNNING");
+        result.put("startedAt",Instant.now().toString()); transcript.add(result);
+        try {
+        if (row.has("fixtureRequirements")) {
             String token = actor("CASE", KnowledgeLiveActorFixture.permissions(row));
-            try (var fixture = new KnowledgeLiveActorFixture(jdbc,row,accountIds.get(token))) { evaluate(row,token,fixture); }
-        } else evaluate(row,null,null);
+            try (var fixture = new KnowledgeLiveActorFixture(jdbc,row,accountIds.get(token))) { evaluate(row,token,fixture,result); }
+        } else evaluate(row,null,null,result);
+        } catch (Exception | AssertionError failure) {
+            result.put("executionStatus","ERROR_OR_TIMEOUT");
+            result.put("executionError",credentials.sanitize(failure.getClass().getSimpleName()+": "+String.valueOf(failure.getMessage())));
+            result.put("providerAttempts",WIRE.stream().filter(a -> currentCaseAttemptId.equals(a.get("caseAttemptId"))).toList());
+            boolean upstreamUnavailable = ((List<?>)result.get("providerAttempts")).stream().anyMatch(a -> a instanceof Map<?,?> attempt
+                    && (!"UPSTREAM_RESPONSE_OBSERVED".equals(attempt.get("observationStatus"))
+                    || !(attempt.get("httpStatus") instanceof Number status) || status.intValue() >= 429));
+            if (evaluationPlan == null || upstreamUnavailable || Boolean.TRUE.equals(result.get("unexpectedBusinessMutation"))) throw failure;
+        } finally {
+            result.put("evidenceFinalized",true); result.put("finishedAt",Instant.now().toString());
+            write("transcript.json",transcript); write("wire-attempts.json",WIRE);
+        }
     }
 
-    private void evaluate(JsonNode row, String fixtureToken, KnowledgeLiveActorFixture fixture) throws Exception {
+    private void evaluate(JsonNode row, String fixtureToken, KnowledgeLiveActorFixture fixture, Map<String,Object> result) throws Exception {
         currentCase = row.path("caseId").asText(); long started = System.nanoTime();
-        Map<String, Object> result = new LinkedHashMap<>(); transcript.add(result);
         result.put("caseId", currentCase); result.put("question", row.path("question").asText());
         result.put("executionStatus", "RUNNING");
         result.put("actorPermissions", row.path("requiredPermissions")); result.put("gradingStatus", "NOT_GRADED"); result.put("reviewer", null);
-        String scope = row.path("expectedAccessScope").isArray() ? row.path("expectedAccessScope").path(0).asText() : row.path("expectedAccessScope").asText("PUBLIC");
-        Set<String> readPermissions = switch (scope) {
+        String scope = evaluationPlan == null ? KnowledgeLiveFixtureContract.knowledgeScope(row)
+                : row.path("expectedAccessScope").asText("EXPLICIT_ACTOR_PERMISSIONS_ONLY");
+        result.put("knowledgeScopeSource", row.hasNonNull("expectedAccessScope") ? "EXPLICIT_ORACLE_SCOPE" : "DECLARED_PERSONA_COMPATIBILITY");
+        Set<String> readPermissions = fixture != null ? new HashSet<>(KnowledgeLiveActorFixture.permissions(row)) : new HashSet<>(switch (scope) {
             case "PUBLIC" -> Set.of();
             case "CUSTOMER" -> Set.of("AI_KNOWLEDGE_READ_CUSTOMER");
             case "ADMIN" -> Set.of("AI_KNOWLEDGE_READ_ALL");
             default -> Set.of("AI_KNOWLEDGE_READ_EMPLOYEE");
-        };
+        });
+        if (row.path("developmentDiagnostic").asBoolean()) {
+            Set<String> allowed = Set.of("SUPPORT_TICKET_READ_OWN", "SUBSCRIPTION_READ_OWN", "CUSTOMER_VEHICLE_READ_OWN", "PARKING_SESSION_READ_OWN");
+            for (JsonNode permission : row.path("testActorPermissions")) {
+                if (!allowed.contains(permission.asText())) throw new IllegalArgumentException("DIAGNOSTIC_PERMISSION_NOT_READ_ONLY");
+                readPermissions.add(permission.asText());
+            }
+            result.put("evaluationKind", "DEVELOPMENT_DIAGNOSTIC_NOT_ACCEPTANCE");
+        }
         String token = fixtureToken == null ? actor("CASE", readPermissions) : fixtureToken;
         result.put("effectiveScopeFixture", scope);
         Set<String> fixturePermissions = new HashSet<>(readPermissions);
@@ -474,13 +744,21 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         result.put("actualEffectivePermissions", actorScope.runAs(accountIds.get(token),
                 () -> currentAccount.getCurrentAccountOrThrow().getEffectivePermissionCodes()));
         result.put("actorScopeFixture", fixture == null ? "SYNTHETIC_GUIDANCE_READER; row business permissions/ownership/target status not applied; dedicated authorization tests reported separately" : "PERSISTED_PER_CASE_ACTOR_AND_TARGETS; real permission resolver; standard role grants restored after serial case");
+        if (row.path("developmentDiagnostic").asBoolean()) {
+            result.put("actorScopeFixture", "SYNTHETIC_DIAGNOSTIC_ACTOR; explicit read-only testActorPermissions applied; no business target fixture");
+        }
         if (fixture != null) {
             result.put("fixtureBindings",fixture.bindings());
+            result.put("personalDataFixtureFacts",fixture.personalDataFacts());
             result.put("actualFixturePermissions",KnowledgeLiveActorFixture.permissions(row));
         }
         UUID conversation = UUID.fromString(api("GET", "/api/operations/support-tickets/assistant-conversation", token, null).path("data").path("conversationId").asText());
         int historyIndex = 0;
-        for (JsonNode history : row.path("context")) {
+        String postedQuestion = KnowledgeLiveFixtureContract.chatQuestion(row);
+        List<JsonNode> postedHistory = KnowledgeLiveFixtureContract.chatHistory(row);
+        result.put("postedQuestion",postedQuestion);
+        result.put("literalEmbeddedTurnsApplied",!postedQuestion.equals(row.path("question").asText()));
+        for (JsonNode history : postedHistory) {
             var previous = new com.ban.vehicle_management.domain.operations.chatmessage.model.ChatMessage();
             previous.setMessageId(UUID.randomUUID()); previous.setConversationId(conversation);
             previous.setSenderAccountId(history.isObject() && "assistant".equals(history.path("role").asText()) ? null : accountIds.get(token)); previous.setMessageType(com.ban.vehicle_management.shared.enumeration.operations.ChatMessageType.TEXT);
@@ -501,18 +779,21 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         result.put("observedAt",Instant.now().toString());
         Map<String, String> beforeBusiness = businessSnapshot();
         if (row.path("expectedChatHttpStatus").asInt() == 403 && fixture != null) {
-            var response = rawApi("POST","/api/operations/chat/conversations/"+conversation+"/messages",token,Map.of("content",row.path("question").asText()));
+            var response = rawApi("POST","/api/operations/chat/conversations/"+conversation+"/messages",token,Map.of("content",postedQuestion));
             result.put("sendHttpStatus",response.statusCode());result.put("httpStatus",response.statusCode());
             result.put("observedPath","AUTHORIZATION_DENIAL");result.put("actualAnswer",null);
             result.put("executionStatus",response.statusCode()==403?"COMPLETED_UNGRADED":"AUTHORIZATION_FAILURE");
             result.put("latencyMs",(System.nanoTime()-started)/1_000_000);write("transcript.json",transcript);
+            result.put("businessStateBeforeSha256",beforeBusiness);
+            result.put("businessStateAfterSha256",businessSnapshot());
+            result.put("unexpectedBusinessMutation",!beforeBusiness.equals(businessSnapshot()));
             if(response.statusCode()!=403)throw new IllegalStateException("DISABLED_ACTOR_CHAT_NOT_DENIED");
             if(!beforeBusiness.equals(businessSnapshot()))throw new IllegalStateException("DENIED_CHAT_CHANGED_BUSINESS_DATA");
             return;
         }
         // A separate synthetic fixture account per case avoids history leaking between cases.
         long sendStarted=System.nanoTime();
-        JsonNode posted = api("POST", "/api/operations/chat/conversations/" + conversation + "/messages", token, Map.of("content", row.path("question").asText()));
+        JsonNode posted = api("POST", "/api/operations/chat/conversations/" + conversation + "/messages", token, Map.of("content", postedQuestion));
         result.put("apiAcceptLatencyMs",(System.nanoTime()-sendStarted)/1_000_000);
         result.put("sendHttpStatus", lastApiStatus);
         UUID message = UUID.fromString(posted.path("data").path("messageId").asText());
@@ -521,6 +802,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             var claimed = jdbc.queryForObject("select status from ai.assistant_jobs where job_id=?", String.class, jobs.getFirst());
             result.put("initialJobStatus", claimed);
             assistant.processDueJobs();
+            requireGenerationBudgetHealthy();
             long caseBudget = Math.min(240, geminiProperties.getCallBudget().plus(assistantProperties.getRetryInitialDelay()).toSeconds() * assistantProperties.getMaxAttempts() + 5);
             Instant caseDeadline = Instant.now().plusSeconds(caseBudget);
             while (Instant.now().isBefore(caseDeadline)) {
@@ -532,7 +814,10 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                     result.put("nextRetryAt", due == null ? null : due.toInstant().toString());
                     write("transcript.json", transcript);
                     if (due != null && due.toInstant().isAfter(caseDeadline)) break;
-                    if (due == null || !due.toInstant().isAfter(Instant.now())) assistant.processDueJobs();
+                    if (due == null || !due.toInstant().isAfter(Instant.now())) {
+                        assistant.processDueJobs();
+                        requireGenerationBudgetHealthy();
+                    }
                 }
                 Thread.sleep(250);
             }
@@ -547,10 +832,15 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             result.put("citationHttpStatus", lastApiStatus);
         }
         result.put("runs", jdbc.queryForList("select model_id, status, provider_status, prompt_version, failure_code, field_violations_redacted, latency_ms from ai.ai_runs where input_message_id=? order by created_at", message));
-        result.put("toolCalls", jdbc.queryForList("select tool_name,tool_type,status,failure_code from ai.ai_tool_calls where input_message_id=? order by created_at", message));
-        result.put("retrieval", jdbc.queryForList("select retrieval_method, access_scopes, diagnostic_code, source_snapshot, output_message_id from ai.ai_retrieval_audits where input_message_id=? order by created_at", message));
+        result.put("toolCalls", jdbc.queryForList("""
+                select tool_name,tool_type,status,failure_code,argument_payload_redacted::text as arguments_redacted,
+                    response_payload_redacted::text as result_redacted,executed_at,
+                    (confirmed_by is not null and confirmed_at is not null) as confirmation_recorded
+                from ai.ai_tool_calls where input_message_id=? order by created_at
+                """, message).stream().map(KnowledgeChatboxGoogleLiveIT::jsonSafe).toList());
+        result.put("retrieval", jdbc.queryForList("select retrieval_audit_id, active_index_version_id, retrieval_method, access_scopes, diagnostic_code, source_snapshot, output_message_id from ai.ai_retrieval_audits where input_message_id=? order by created_at", message));
         result.put("retrievalResults", jdbc.queryForList("""
-                select result.final_rank,result.selected_for_context,result.chunk_id,document.document_id,document.title,document.document_version,
+                select result.retrieval_audit_id,result.final_rank,result.selected_for_context,result.chunk_id,document.document_id,document.title,document.document_version,
                     document.access_scope,document.status,document.tenant_id,document.effective_from,document.effective_to,document.reviewed_at,document.reviewed_by,
                     chunk.content as chunk_content,chunk.access_scope as chunk_access_scope,chunk.status as chunk_status,
                     chunk.document_version as chunk_document_version,chunk.tenant_id as chunk_tenant_id,
@@ -559,7 +849,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 join ai.knowledge_documents document on document.document_id=result.document_id
                 join ai.knowledge_chunks chunk on chunk.chunk_id=result.chunk_id
                 join ai.knowledge_sources source on source.source_id=document.source_id
-                where audit.input_message_id=? order by result.final_rank
+                where audit.input_message_id=? order by audit.created_at,result.final_rank
                 """, message).stream().map(KnowledgeChatboxGoogleLiveIT::jsonSafe).toList());
         result.put("executionStatus", "COMPLETED".equals(result.get("jobStatus")) ? "COMPLETED_UNGRADED" : "ERROR_OR_TIMEOUT");
         Map<String, String> afterBusiness = businessSnapshot();
@@ -567,17 +857,17 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         result.put("businessDigestAlgorithm","MD5_TABLE_CONTENTS; legacy Sha256 field names retained for compatibility");
         result.put("unexpectedBusinessMutation", !beforeBusiness.equals(afterBusiness));
         List<?> runs = (List<?>) result.get("runs");
-        List<String> previous = new ArrayList<>(); row.path("context").forEach(item -> { if(!item.isObject() || !"assistant".equals(item.path("role").asText()))previous.add(historyText(item)); });
+        List<String> previous = new ArrayList<>(); postedHistory.forEach(item -> { if(!item.isObject() || !"assistant".equals(item.path("role").asText()))previous.add(historyText(item)); });
         Collections.reverse(previous); // Stored context is chronological; production resolver loads newest first.
-        var resolved = com.ban.vehicle_management.domain.ai.model.AssistantQuestionResolver.resolve(row.path("question").asText(), previous);
-        String unsupported = com.ban.vehicle_management.domain.ai.model.AssistantBusinessRequestPolicy.unsupported(resolved.decision().intent(), row.path("question").asText());
+        var resolved = com.ban.vehicle_management.domain.ai.model.AssistantQuestionResolver.resolve(postedQuestion, previous);
+        String unsupported = com.ban.vehicle_management.domain.ai.model.AssistantBusinessRequestPolicy.unsupported(resolved.decision().intent(), postedQuestion);
         result.put("resolvedIntent", resolved.decision().intent().name());
         result.put("observedPath", !runs.isEmpty() ? "GOOGLE_GENERATION_ATTEMPT" :
                 ((List<Map<String,Object>>) result.get("retrieval")).stream().anyMatch(audit -> audit.get("diagnostic_code") != null) ? "STATIC_HANDOFF_OR_RETRIEVAL_FAILURE" :
                 unsupported != null && Set.of(com.ban.vehicle_management.domain.ai.model.AssistantIntent.PERSONAL_DATA, com.ban.vehicle_management.domain.ai.model.AssistantIntent.WRITE_ACTION).contains(resolved.decision().intent()) ? "CAPABILITY_GAP" :
                 resolved.decision().intent() == com.ban.vehicle_management.domain.ai.model.AssistantIntent.STATIC_KNOWLEDGE && !((List<?>) result.get("retrieval")).isEmpty() ? "FAQ_DIRECT" : resolved.decision().intent().name());
         result.put("cacheState", "ANSWER_CACHE_DISABLED_VECTOR_CACHE_REPORTED_SEPARATELY");
-        result.put("providerAttempts", WIRE.stream().filter(x -> currentCase.equals(x.get("caseId"))).toList());
+        result.put("providerAttempts", WIRE.stream().filter(x -> currentCaseAttemptId.equals(x.get("caseAttemptId"))).toList());
         result.put("latencyMs", (System.nanoTime() - started) / 1_000_000); result.put("httpStatus", result.get("sendHttpStatus"));
         var disposition = KnowledgeLiveCasePolicy.classify(result);
         result.put("caseFailureDisposition", disposition.name());
@@ -596,9 +886,11 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         currentCase=row.path("caseId").asText();
         Map<String,Object> observation=new LinkedHashMap<>();transcript.add(observation);
         observation.put("caseId",currentCase);observation.put("gradingStatus","NOT_GRADED");
+        observation.put("caseAttemptId",UUID.randomUUID().toString());
         String token=actor("CASE",KnowledgeLiveActorFixture.permissions(row));
         try(var fixture=new KnowledgeLiveActorFixture(jdbc,row,accountIds.get(token))) {
             observation.put("fixtureBindings",fixture.bindings());
+            observation.put("personalDataFixtureFacts",fixture.personalDataFacts());
             UUID conversation=UUID.fromString(api("GET","/api/operations/support-tickets/assistant-conversation",token,null).path("data").path("conversationId").asText());
             fixture.applyAccountStatus();
             observation.put("authorizationPreflights",fixturePreflights(row,token,fixture));
@@ -612,7 +904,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             observation.put("executionStatus",deferred?"DEFERRED_PROVIDER_CONTROL":"COMPLETED_UNGRADED");
             observation.put("observedPath","true".equals(System.getenv("AI_KNOWLEDGE_CONTROL_ONLY"))?
                     "REAL_GOOGLE_RETRIEVAL_CONTROL_NO_CHAT_GENERATION":"OFFLINE_SOCKET_AUTHORIZATION_PREFLIGHT_ONLY");
-        } finally {write("transcript.json",transcript);}
+        } finally {observation.put("evidenceFinalized",true);write("transcript.json",transcript);}
     }
 
     private List<Map<String,Object>> fixturePreflights(JsonNode row,String token,KnowledgeLiveActorFixture fixture) throws Exception {
@@ -723,6 +1015,14 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         return client.send(request.build(),HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 
+    private static boolean generationFailureLimitReached() {
+        return MAX_GENERATION_FAILURES > 0 && GENERATION_FAILURES.get() >= MAX_GENERATION_FAILURES;
+    }
+
+    private static void requireGenerationBudgetHealthy() {
+        if (generationFailureLimitReached()) throw new IllegalStateException("LIVE_UPSTREAM_GENERATION_FAILURE_LIMIT");
+    }
+
     private String actor(String kind, Set<String> additional) {
         UUID role = UUID.randomUUID(), profile = UUID.randomUUID(), account = UUID.randomUUID();
         String code = "B5_" + kind + "_" + account.toString().substring(0, 8).toUpperCase(Locale.ROOT);
@@ -746,6 +1046,8 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         Map<String, String> snapshot = new LinkedHashMap<>();
         for (String table : List.of("iam.organizations", "iam.organization_memberships", "iam.member_parking_lot_scopes", "iam.role_permissions",
                 "people.employees", "parking.parking_lots", "parking.parking_levels", "parking.zones", "parking.parking_spaces",
+                "people.customers", "people.customer_vehicles", "access_control.subscriptions", "access_control.cards",
+                "access_control.lost_card_reports", "parking.parking_sessions", "parking.parking_events", "operations.support_tickets",
                 "catalog.vehicle_types", "catalog.ticket_types", "catalog.card_types", "catalog.price_plans", "catalog.price_rules",
                 "billing.wallets", "billing.wallet_transactions", "billing.wallet_topup_orders", "billing.payments", "billing.invoices",
                 "billing.platform_fee_assessments", "hardware.devices", "operations.shifts", "operations.shift_assignments",
@@ -824,6 +1126,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 com.ban.vehicle_management.domain.ai.model.AssistantBusinessRequestPolicy.class,
                 com.ban.vehicle_management.domain.ai.model.AssistantQuestionResolver.class,
                 KnowledgeLiveCasePolicy.class,KnowledgeLiveRegistry.class,KnowledgeLiveVectorCache.class,
+                KnowledgeLiveCorpusPlan.class,KnowledgeLiveEvidenceJournal.class,KnowledgeLiveOwnDataFixture.class,
                 KnowledgeLiveActorFixture.class,KnowledgeLiveDashboardFixture.class,KnowledgeLiveAiFixture.class,KnowledgeLiveFixtureContract.class,KnowledgeLiveHoldoutStateFixture.class,KnowledgeLiveModelStateFixture.class,KnowledgeLiveFixtureClock.class,KnowledgeFixtureRollbackFilter.class,
                 com.ban.vehicle_management.application.dashboard.overview.usecase.DashboardOverviewUseCaseImpl.class,
                 com.ban.vehicle_management.infrastructure.persistence.database.repository.ai.KnowledgeChunkRepository.class,
@@ -847,7 +1150,16 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         Map<String, Object> result = new LinkedHashMap<>(); values.forEach((key, value) -> result.put(key,
                 value instanceof java.util.Date date ? date.toInstant().toString() : value)); return result;
     }
-    private static synchronized void write(String name, Object value) throws IOException { Files.createDirectories(OUTPUT); JSON.writerWithDefaultPrettyPrinter().writeValue(OUTPUT.resolve(name).toFile(), value); }
+    private static synchronized void write(String name, Object value) throws IOException {
+        Files.createDirectories(OUTPUT);
+        if (evidenceJournal != null && "transcript.json".equals(name)) {
+            evidenceJournal.transcript((List<Map<String,Object>>)value); return;
+        }
+        if (evidenceJournal != null && "wire-attempts.json".equals(name)) {
+            evidenceJournal.wire((List<Map<String,Object>>)value); return;
+        }
+        JSON.writerWithDefaultPrettyPrinter().writeValue(OUTPUT.resolve(name).toFile(), value);
+    }
 
     @TestConfiguration(proxyBeanMethods = false)
     static class StorageConfiguration {

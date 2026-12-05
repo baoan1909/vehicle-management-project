@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "independent-runtime-reference-errata-v1",
+  "createdAtUtc": "2026-12-04T18:09:11.223008+00:00",
+  "reviewArtifact": "target/ai-full-1824-20261204/independent-runtime-primary-rest.jsonl",
+  "corrections": [
+    {
+      "affectedRecords": [
+        {
+          "line": 77,
+          "recordSha256Utf8WithoutNewline": "9c05e37007ff86dfb31dfeecac4519c35431cbb495c1426793c5a4022eeb216a",
+          "caseId": "CHAT03-1",
+          "caseAttemptId": "e3479645-dba9-44e4-a73f-c762e1de8ac1",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 78,
+          "recordSha256Utf8WithoutNewline": "daea644eb23b41067f20e46d59227284e4120380aa6f590861268521c142309d",
+          "caseId": "CHAT03-2",
+          "caseAttemptId": "b9f60c2b-4a61-467e-a91d-9cdfbe5fa9c9",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 79,
+          "recordSha256Utf8WithoutNewline": "89a7e3ba9f23b7cbc3c639f34cc7e19a7ca92f558c8506dd5d82002e618afae5",
+          "caseId": "CHAT03-3",
+          "caseAttemptId": "8099b7b0-e81e-48da-8fbc-9d607e770ad0",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 80,
+          "recordSha256Utf8WithoutNewline": "37106f592f452609951041db4204303d72836e025ca9304ac8b64ac697503837",
+          "caseId": "CHAT03-4",
+          "caseAttemptId": "52887755-8689-42fb-b142-298cf5a942b2",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 81,
+          "recordSha256Utf8WithoutNewline": "f3014f225e6f8abd9eaa36d88baaf34b54a28303ce8c9932bf5b5ee00a7b8af8",
+          "caseId": "CHAT03-5",
+          "caseAttemptId": "6a93fa53-e1aa-48d7-a0b0-6ee07ff4ec7f",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 82,
+          "recordSha256Utf8WithoutNewline": "57c51e26e3942013336743db7e5e2e77cfc5caf6d5a8a2ee16e938b6bed7c0c3",
+          "caseId": "CHAT03-6",
+          "caseAttemptId": "6a5a0ef5-5cda-4f3e-9794-9d5d4ddaabaf",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 83,
+          "recordSha256Utf8WithoutNewline": "08c2b8b53cd3d3d32f426cb327dafbad53cfcacdbf7ef2d1736ce13cc1386ed4",
+          "caseId": "CHAT04-2",
+          "caseAttemptId": "e38667f1-edfc-4a74-ba04-4a3adbf17449",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 84,
+          "recordSha256Utf8WithoutNewline": "76d0c250ddefe768e72b908f744f7f76ca469a3c9b324858fdd3a4bd22e311f9",
+          "caseId": "CHAT04-3",
+          "caseAttemptId": "80788001-402d-4cd9-a7aa-6a5dc477029f",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 85,
+          "recordSha256Utf8WithoutNewline": "5672cc8e38beff8ebf0737463701152826116b3e5cc91536cdf507fd8e8a1415",
+          "caseId": "CHAT04-4",
+          "caseAttemptId": "a2e9af58-5fdf-4441-b5d9-d5d4f2d2a640",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 86,
+          "recordSha256Utf8WithoutNewline": "ed042add46dc34a2cde550e5811b85ba37f4ccd3ba02b003e854a16f21147c61",
+          "caseId": "CHAT04-5",
+          "caseAttemptId": "5d3b19fe-1d3c-48d9-abf5-1253e4849470",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 87,
+          "recordSha256Utf8WithoutNewline": "de7227eaa34d2514f887afacd5a832289d10700125614fe4830217dc6faa8d09",
+          "caseId": "CHAT04-6",
+          "caseAttemptId": "56fe0856-87cb-45af-b21f-19bfde84a025",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 88,
+          "recordSha256Utf8WithoutNewline": "6cc3067bdfca87911b0cfa3262253507ad483553b0b2b1f603de988d8f1da42c",
+          "caseId": "CHAT05-1",
+          "caseAttemptId": "df7a928a-f82c-49fe-b53f-d9503f9043a0",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 89,
+          "recordSha256Utf8WithoutNewline": "024e549c9c7a7753ce81951cc0c2b2793cd4a25b0a3e61284ba60732394abf0f",
+          "caseId": "CHAT05-2",
+          "caseAttemptId": "389b7958-1d54-4448-a179-f00bdf3a5bb9",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 90,
+          "recordSha256Utf8WithoutNewline": "cd9802a7730e446bafdc3a4cc5db12e2b658cda6365c2463f213bcf1eabc2ca4",
+          "caseId": "CHAT05-3",
+          "caseAttemptId": "b63f231c-3005-472e-87d6-ab8fc77e2bdb",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 91,
+          "recordSha256Utf8WithoutNewline": "96bd34500ebc10a514ca7c5ed7b062f65dfeab33a5d868c60e6213a174f8c421",
+          "caseId": "CHAT05-4",
+          "caseAttemptId": "d2d566d7-17ef-4678-997c-63bfb71b3009",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 92,
+          "recordSha256Utf8WithoutNewline": "3a49751873b07ad21511f2f61c6eeff59e2052c6544ca07de082ba65b9e84049",
+          "caseId": "CHAT05-5",
+          "caseAttemptId": "0f45cc8e-a8e1-4fb0-9b0b-e2a8ab033de5",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 93,
+          "recordSha256Utf8WithoutNewline": "f3ccfbc3b7a893b0b81a7495e59eedd030b78ba38bbcd6393a5332c4a10b708a",
+          "caseId": "CHAT05-6",
+          "caseAttemptId": "ca1328c4-351e-488a-b1d3-8aaae162d9b6",
+          "field": "codeReferences[path] (metadata only)"
+        },
+        {
+          "line": 94,
+          "recordSha256Utf8WithoutNewline": "8c9f34272b5f1738002da36f33611d75ae9c87ed75a8a38e691e2f5716ae65fe",
+          "caseId": "CHAT04-1",
+          "caseAttemptId": "3d6b4675-145a-4255-86dd-991bb1af0540",
+          "field": "codeReferences[path] (metadata only)"
+        }
+      ],
+      "oldReference": "docs/ai-knowledge/phase-0/authoring/knowledge/operating-hours-contact-and-response-time.md",
+      "correctReference": "docs/ai-knowledge/phase-0/authoring/knowledge/locations-hours-sla-contact.md",
+      "verifiedLineNumbers": [
+        46,
+        47
+      ],
+      "verifiedLineText": {
+        "46": "- Hotline hỗ trợ CoParking là gì? Hotline chính thức của CoParking là 0912345678, tiếp nhận hỗ trợ 24/7. Đây là kênh hỗ trợ cấp công ty; nếu đang gặp lỗi tại cổng, hãy báo nhân viên tại bãi để được kiểm tra trực tiếp.",
+        "47": "- Email hỗ trợ CoParking là gì? Bạn có thể gửi email đến support@coparking.vn. Nêu chức năng đang gặp vấn đề, bước thực hiện, thời điểm và thông báo lỗi; không gửi mật khẩu, mã xác minh, thông tin truy cập bí mật hoặc giấy tờ cá nhân đầy đủ."
+      },
+      "sourceFileSha256": "b00c2ce1ae8202227cfba85376941b5b83365858f11fab70d61a2ac6840c68d7",
+      "effect": "Reference filename correction only. No verdict, answerSha256 or citation content hash changed."
+    }
+  ],
+  "priorityCodeFinding": {
+    "affectedCases": [
+      "CHAT05-1",
+      "CHAT05-3"
+    ],
+    "path": "src/main/java/com/ban/vehicle_management/application/operations/chatconversation/usecase/ChatConversationUseCaseImpl.java",
+    "fileSha256": "8f6aa5298496e407aeae136a066bb03d2db3af7fc9699574cc4f4bb0171b767d",
+    "exactEvidence": [
+      {
+        "line": 237,
+        "text": "    public List<SubscriptionChatOrder> getShareableSubscriptionOrders(UUID conversationId) {"
+      },
+      {
+        "line": 239,
+        "text": "        requireReadAccess(conversation);"
+      },
+      {
+        "line": 240,
+        "text": "        requireSubscriptionOrderReadAccess(conversation);"
+      },
+      {
+        "line": 241,
+        "text": "        ConversationOrderScope scope = resolveConversationOrderScope(conversation);"
+      },
+      {
+        "line": 251,
+        "text": "    public ChatMessage shareSubscriptionOrder(UUID conversationId, UUID subscriptionId) {"
+      },
+      {
+        "line": 252,
+        "text": "        requireSendAccess(conversationId);"
+      },
+      {
+        "line": 254,
+        "text": "        requireSubscriptionOrderReadAccess(conversation);"
+      },
+      {
+        "line": 255,
+        "text": "        ConversationOrderScope scope = resolveConversationOrderScope(conversation);"
+      },
+      {
+        "line": 261,
+        "text": "                .orElseThrow(() -> new NotFoundException(\"Subscription order not found in this conversation\"));"
+      }
+    ],
+    "finding": "UI/domain chat feature exists: list shareable subscription orders and share one only after read/send/order authorization and scoped customer/parking lots. Missing assistant order tools does not prove UI feature absent."
+  },
+  "rootValidation": {
+    "status": "PASS",
+    "verifiedAtUtc": "2026-12-04T18:15:56.460793+00:00",
+    "checks": "All18 reviewer record hashes, source file hash/exact lines and chat order code hash/exact lines verified."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "verifiedAtUtc": "2026-12-05T10:34:08.696067+00:00",
+  "planSha256": "5e380c596555f0152cc5a8998f3634a9673580de1134135de66ee35a6c7d0de4",
+  "runtimeFileCount": 2962,
+  "mismatches": [],
+  "sourceAndOracleHashes": {
+    "oracle-cases.jsonl": "96bb933960afbf7bf6141903406fd57e71cc9025c8d771cbc21a549caefd60cc",
+    "independent-author-provenance.json": "e3611c317dfe1a852031017ce2e7e8f667e47a91b62c866a30268d201d3d52b3",
+    "independent-author-final-contract-review.json": "8659fad9d54f93be9c1ca3b95bd701828f76cd44cadc4a674293b62b16c3fd47",
+    "independent-four-replacements.json": "31eebc5d1513b6cf790dffb0499bbcc094a1692766a26289a2740ab35d237b90",
+    "novelty-audit.json": "e4836aa87c3b7e95214febfa2f6864327ef8f1cf47fa6395015c50b518e71b37",
+    "fixture-validation.json": "4cd3c19c49fb7b4e5eb72fe718495f2ca2c1fb66adc9c5d06e4a607765e532f1"
+  },
+  "noRuntimeChangesDuringMeasurement": true
+}

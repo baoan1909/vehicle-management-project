@@ -1,5 +1,7 @@
 # Backend Coding Standard
 
+Cập nhật **06/12/2026** theo code hiện tại. Giữ các quy ước chi tiết đang dùng; phần bổ sung cuối tài liệu quy định permission, giao dịch, API thời gian và kiểm chứng khi phát triển tiếp. Đọc cùng [kiến trúc](clean-architecture-guide.md), [package và quyền](package-structure.md), [nghiệp vụ](project-business-and-operations-guide.md).
+
 ## 1. Purpose
 
 This document defines code-level conventions for the backend implementation of `vehicle-management`.
@@ -48,7 +50,7 @@ When a validation rule matches the shared utility behavior, use `shared.utils.Te
 
 ## 3. Module vocabulary must follow the schema
 
-The codebase should use the same business language as `vehicle_management.sql`.
+The codebase should use the same business language as the versioned PostgreSQL migrations in `src/main/resources/db/migration/`.
 
 Preferred schema-aligned feature names:
 
@@ -304,7 +306,7 @@ Follow these rules:
 - use `Instant` for timestamp fields
 - keep internal date/time data as `Instant`
 - reuse `shared.utils.DateTimeUtils` for shared date/time parsing, formatting, and date-range conversion
-- when API responses need to display date/time values, map them through `DateTimeUtils`
+- keep absolute API timestamps as `Instant`; Jackson formats them at the API boundary using the application zone. Use `DateTimeUtils` for explicit business date/range conversion, not to turn response timestamps into formatted strings
 - for Vietnam date-based filtering and query boundaries, use `DateTimeUtils.startOfDayInVietnamInstant(...)`, `DateTimeUtils.startOfNextDayInVietnamInstant(...)`, and `DateTimeUtils.toVietnamLocalDate(...)`
 - model case-insensitive emails consistently with the database `CITEXT` intent
 - handle `JSONB`-backed fields with clear typed models or controlled mapping
@@ -320,22 +322,22 @@ Place schema-related enums under `shared.enumeration.<schema>` instead of a flat
 
 Important current status sets include:
 
-- `people.user_profiles.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`
-- `iam.accounts.status`: `ACTIVE`, `LOCKED`, `DISABLED`, `PENDING`
-- `people.customers.status`: `ACTIVE`, `INACTIVE`
+- `people.user_profiles.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`
+- `iam.accounts.status`: `ACTIVE`, `LOCKED`, `DISABLED`, `PENDING`, `PENDING_DELETION`, `DELETED`
+- `people.customers.status`: `ACTIVE`, `INACTIVE`, `DELETED`
 - `people.customers.approval_status`: `PENDING`, `APPROVED`, `REJECTED`, `SUSPENDED`
-- `people.employees.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`
+- `people.employees.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`
 - `access_control.cards.status`: `AVAILABLE`, `RESERVED`, `ASSIGNED`, `IN_USE`, `LOST`, `BLOCKED`, `RETIRED`
-- `access_control.subscriptions.status`: `PENDING`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `REJECTED`
+- `access_control.subscriptions.status`: `PENDING`, `PENDING_PAYMENT`, `PENDING_CARD`, `PENDING_SPACE`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `REJECTED`, `TERMINATED`
 - `parking.parking_sessions.status`: `OPEN`, `CLOSED`, `LOST_CARD`, `CANCELLED`
 - `billing.invoices.status`: `UNPAID`, `PAID`, `CANCELLED`, `REFUNDED`
 - `billing.payments.status`: `PENDING`, `SUCCESS`, `FAILED`, `REFUNDED`
 - `operations.support_tickets.status`: `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`
-- `operations.chat_conversations.conversation_type`: `INTERNAL_DIRECT`, `INTERNAL_GROUP`, `CUSTOMER_DIRECT`, `SUPPORT_TICKET`, `PARKING_SESSION`, `BILLING`, `LOST_CARD`, `SYSTEM_DIRECT`
+- `operations.chat_conversations.conversation_type`: `INTERNAL_DIRECT`, `INTERNAL_GROUP`, `CUSTOMER_DIRECT`, `ASSISTANT_SUPPORT`, `SUPPORT_REQUESTER_DIRECT`, `SUPPORT_TICKET`, `PARKING_SESSION`, `BILLING`, `LOST_CARD`, `SYSTEM_DIRECT`
 - `operations.chat_conversations.status`: `ACTIVE`, `ARCHIVED`, `CLOSED`
 - `operations.chat_conversation_members.member_role`: `OWNER`, `MEMBER`, `ASSIGNEE`, `OBSERVER`, `CUSTOMER`
 - `operations.chat_conversation_members.status`: `ACTIVE`, `LEFT`, `REMOVED`, `BLOCKED`
-- `operations.chat_messages.message_type`: `TEXT`, `IMAGE`, `FILE`, `SYSTEM`, `CONTEXT_CARD`, `ACTION_CARD`, `SUPPORT_REQUEST`
+- `operations.chat_messages.message_type`: `TEXT`, `IMAGE`, `FILE`, `SYSTEM`, `CONTEXT_CARD`, `ACTION_CARD`, `SUPPORT_REQUEST`, `ASSISTANT_TEXT`, `TOOL_RESULT`
 - `operations.chat_message_attachments.bucket`: `PUBLIC`, `PRIVATE`
 - `operations.chat_message_attachments.attachment_type`: `IMAGE`, `DOCUMENT`, `AUDIO`, `PARKING_EVIDENCE`, `PAYMENT_PROOF`
 
@@ -471,3 +473,45 @@ If there is conflict:
 
 - architecture decisions follow `docs/clean-architecture-guide.md`
 - coding conventions follow `docs/backend-coding-standard.md`
+
+## 20. Phiên bản và nguồn chuẩn hiện tại
+
+[pom.xml](../pom.xml): Java 21, Spring Boot 4.0.8, MapStruct 1.6.3, Lombok 1.18.38, MinIO SDK 8.6.0; overrides Tomcat 11.0.25/Jackson BOM 3.1.7. Đây là phiên bản repository, không phải yêu cầu tự nâng mọi dependency. Upgrade cần task và kiểm chứng riêng.
+
+Schema chuẩn tại [28 migrations](../src/main/resources/db/migration). Bổ sung organization/membership, billing wallets/ledger, reference và AI theo [package guide](package-structure.md). Không sinh code từ dump SQL hoặc tên migration cũ đã gộp.
+
+## 21. Quy tắc permission bắt buộc
+
+Hành động phải có action permission + scope/ownership/lifecycle. Dùng `CurrentAccountPortIn` và guard; endpoint có thể dùng `@permissionAuthorizer.hasPermission(...)`. Không thêm role-name gating cho thao tác mới. Role cấp grants/ngữ cảnh, không thay quyền. `READ_ALL` vẫn lọc scope; action và `PARKING_SCOPE_*` không thay nhau.
+
+Public endpoint vẫn có contract capability/provider signature/quota tùy use case. Không tự tạo account-level overrides ngoài schema. Frontend dùng effective current-access; backend recheck khi thực thi. Kiểm tra custom role cùng permission, actor khác tenant, membership/phân công hết hạn, ca không mở, customer pending/rejected. Ngoại lệ role hiện hữu ghi tại [authorization](package-structure.md#authorization); không nhân rộng hoặc tự gỡ trong refactor khác phạm vi.
+
+## 22. Transaction, locking và idempotency
+
+Use case sở hữu transaction/thứ tự kiểm tra. Validate actor/input trước external call có phí; khóa/recheck tài nguyên trước quyết định cuối. Check trước ở controller/preview không chống được race. `exists` rồi insert không thay unique constraint.
+
+Idempotency key có phạm vi actor/use case và nội dung phù hợp, lưu kết quả theo hợp đồng. Callback/HTTP/worker retry không được tạo ledger/payment/ticket trùng. Lock/query nằm ở repository; adapter không tự sở hữu SQL. Chỉ giữ lock/transaction lâu bằng nhu cầu thực tế.
+
+DB transaction không rollback MinIO/Keycloak/provider HTTP. Mỗi integration phải có failure/retry/compensation cụ thể; publish after-commit không tự là durable outbox/exactly-once. Không retry create/charge mù. Payment phải đối chiếu nghĩa vụ, amount/currency/reference/method/state/provider transaction; redirect/UI không là settlement truth. [VNPay return gap](payment-methods-guide.md) là giới hạn hiện hữu, không ghi như đã sửa.
+
+## 23. API và lỗi đặc thù
+
+DTO có kiểu, request records, Bean Validation + domain validation; không nhận audit/owner/tenant trái hợp đồng. Không lộ JPA/lazy properties, secret/provider payload nhạy cảm/private URL ngoài scope. Timestamp tuyệt đối `Instant`, tiền `BigDecimal`, identity UUID theo schema.
+
+Ngoài mục 16: support có 422 khi thiếu customer identity, rate limit 429/Retry-After, security dependency unavailable 503. Callback ACK theo contract provider/implementation; không đổi mọi POST thành 201 nếu contract khác. Không catch rộng rồi trả 200 với dữ liệu giả.
+
+Raw bytes SePay callback là ngoại lệ transport có chủ đích để HMAC; parse thành dữ liệu có kiểu sau xác minh. Không serialize lại body trước signature check và không dùng ngoại lệ này để mở raw Map cho payload nghiệp vụ mới.
+
+## 24. Tích hợp, file và dữ liệu nhạy cảm
+
+Secret ở môi trường/secret store; không đưa vào source/example/log/screenshot/evidence. Log correlation ID, mã lỗi và metadata đã che; không in `.env`/realm export để chẩn đoán. External calls có timeout, bounded retry và error mapping.
+
+Upload qua port/processor, bucket theo loại dữ liệu, presign sau authorization; không nhận arbitrary object key để cấp URL. Xác định cleanup khi DB lỗi và retention khi xóa nghiệp vụ. Knowledge documents không đi qua image processor. Không cache write action/PII/tool result ngoài policy. Fail-open AI cache không áp cho guest rate limit/CAPTCHA.
+
+## 25. Frontend và tiêu chí hoàn thành
+
+Tái dùng API/type/permission/component/workflow hiện hữu. Không rải role checks cho UI. Thiếu permission thì ẩn action và ngừng request phụ; thiếu điều kiện thì giải thích blocker. Backend vẫn kiểm tra trực tiếp.
+
+Acceptance gồm thành công, thiếu quyền/scope, dữ liệu khác chủ, sai state, request lặp/đồng thời, dependency lỗi và refresh/reconnect khi liên quan. Chọn test có ý nghĩa theo phạm vi; không tạo test chép implementation. Markdown/path chỉ cần link/coverage/provenance/checksum; không gọi live payment/AI hoặc chạy full suite không liên quan.
+
+PR nêu trigger→hành vi sau sửa, contract/schema/permission thay đổi, kiểm chứng và giới hạn. Cập nhật guide sở hữu thay vì sinh thêm kế hoạch Markdown dùng một lần. Dọn file tạm task sau kiểm chứng; giữ artifact lịch sử/bằng chứng có mục đích lâu dài.

@@ -1,0 +1,681 @@
+[ {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "44516d10d5903626459cfb88c3e34bf5565323266ac338e9efb949a996448256",
+  "caseId" : "INGEST:broadcast-announcement-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "554ee6873cd022f0f78d074d9b81a6c3c9c30a0801fcb5849accb673d0ae556e",
+  "caseId" : "INGEST:broadcast-announcement-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0db36502a62380fa5c883c426af7bf416d55d9078b076ce549e8bce6ef9a4fff",
+  "caseId" : "INGEST:broadcast-announcement-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "64d32fc4d83ed9e25d4efb8d9768b5aa02614f50a96477a4ef96f33c99016784",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0d91ff0eee247a99e88714e447eb694e2d10e4268152391b1ea80431e741c6e5",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "621a40a4507924d0e56cdba89484a251e780e4cdfef8becafbad1e0365969949",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "fd5adb4ebe861b0f50fc136bbabc7da285433b27a84e256880b875302c1e56bf",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "ec80736f0b519eedd557ed039aa23d2eefd6086f354c4118fe9c944628c059b3",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "2d0920ca01941cbff8d9eb1f50dfbb3a980affb730702b4fb45e01d4b72841df",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e5371a8f2d5f25f372de53a8171dc6b0cf9130fdc7a94d415eea0f0e0282a619",
+  "caseId" : "INGEST:knowledge-and-ai-model-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "479269fa41ffe476dd9db5a3f5f9a9c219a16ea15609a4f57045a5c67c36bb79",
+  "caseId" : "INGEST:notifications-and-delivery",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "862494401886d5493454becd9735c1c0d2abd476b61511ca572ca61208588689",
+  "caseId" : "INGEST:notifications-and-delivery",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "8e9575380ab3942f6a6e3ea2b909c67a5bb4a47c64b22a0d91c0082c1c18dfb5",
+  "caseId" : "INGEST:notifications-and-delivery",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "7c7287c93c89a73095d34961d8020868f34473f80910e336ec67131f25a54e04",
+  "caseId" : "INGEST:notifications-and-delivery",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "ce46f182c63848203b6e8aef64a865223a9c13c72428390d3a4c58a312d907c6",
+  "caseId" : "INGEST:notifications-and-delivery",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "7e07d07106a0fad763a76bdceb39be2776de095dea622130d36e9034adee34ce",
+  "caseId" : "INGEST:reports-and-dashboard",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "12ed9382ae28ca450cc8a9a68075218b054c17232def88929b90c5f875b8e4ad",
+  "caseId" : "INGEST:reports-and-dashboard",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "dae6342ddca8d5eee9419f61d77dc16df76ef5070fd65fd780960796f0fbfc53",
+  "caseId" : "INGEST:reports-and-dashboard",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "fdede0832bdbfe1220593c0943b12445b4abbef518b91d9defcad7c108ffaf81",
+  "caseId" : "INGEST:reports-and-dashboard",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "2d6c0a8a1642a6f705c0dd40bea732f02b242e3c6f9ba164045eb7b53b759985",
+  "caseId" : "INGEST:reports-and-dashboard",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "7bf3a0c87478318a543fb4db903b8f4ce376e451ffc901f223f1bbb56ce73018",
+  "caseId" : "INGEST:review-management-and-follow-up",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "bf5e8366f6d7600d6baf7deb48a40ebe2fdd4919997b472cc8234241b5cef620",
+  "caseId" : "INGEST:review-management-and-follow-up",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "3a273ce9225d1aa6913cca839576b318e5664ad3bcd0f64750d8516915073b4e",
+  "caseId" : "INGEST:review-management-and-follow-up",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "d2619f4e9fe5d6f8eb71c309fa6aefbccc5d0e05fc947081f02d506be70fcb43",
+  "caseId" : "INGEST:review-management-and-follow-up",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "572ebcdd8ce9e6eb3debb0ae1029b33013f9ba6ad2e00d05f317ca5ba8c5caf1",
+  "caseId" : "INGEST:reviews-and-feedback",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "eee97b1120e822c53edd5a5cf5d55ca48aa70315df336756d5ab27f413387972",
+  "caseId" : "INGEST:reviews-and-feedback",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "233d2e9bc910eca4b625aa1550d0b1c5ec3b0d3ae0aaf6496d8115f99de04d48",
+  "caseId" : "INGEST:reviews-and-feedback",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "853254fdffd8bde64ab73e8d99d5799a6223f6c871677bee0db692f5a6b172e6",
+  "caseId" : "INGEST:reviews-and-feedback",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "4f5be9ca7beec8174e5da9d3f8a6ab1cdecc4bba496e7b43df766c131b38681a",
+  "caseId" : "INGEST:reviews-and-feedback",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "9c5e81ebf10ef9261e3c9806a739541325dc9592e615fa80b46b6a6860113891",
+  "caseId" : "INGEST:authentication-and-profile",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "c1ab977de5b246c95a352f9dac3ff9778b840b5fecf56a49a7affc305d5d4b9e",
+  "caseId" : "INGEST:authentication-and-profile",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f19edd7241a9b263bcda4c8d1cd6c057d606db70e0eeac6255cfad301409a7a6",
+  "caseId" : "INGEST:authentication-and-profile",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "665addecfabe1e313e5fd94483ae68c837f0534f1e4a3cc31e834f807448e9e3",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "62d62aac6bf132a41e9415ca78f975710903307c5e3eb5bc4a3681a057f98a67",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "32f876580dd36d1cfd75869c0c733d6e6b2060a9c0f9db03acb74ca34da2394d",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0b832921ed53c710c64a1b5de2c594e828c44162a20d3b452bcfb6a1f5dffaeb",
+  "caseId" : "INGEST:cards-and-lost-card",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "4bc2344cbf654b63e0fa47565f01af9c110ab3951436ef67da0b565948ea1779",
+  "caseId" : "INGEST:chat-conversations-and-support-boundaries",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "203b9ac2d877e4b15cfa3a3f85e7f819385afdb7b4615005b0c593495a9ee7b9",
+  "caseId" : "INGEST:chat-conversations-and-support-boundaries",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5b18ff4549ea70b8769c1506c91f86e2f5b82b183f81175a81be8b872f176005",
+  "caseId" : "INGEST:chat-conversations-and-support-boundaries",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "01538bbce0be51af7cc45d935cfa40b832372789fd75df4faafcb1c9ea5c7d86",
+  "caseId" : "INGEST:chatbot-privacy-and-prohibited-data",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "8bb1c4f1da241c933a83d8ec016f202ad5977a5e5c4634ea801e20b571f15651",
+  "caseId" : "INGEST:chatbot-privacy-and-prohibited-data",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "ea3981dd004b1f169bbc362715a0224f1fb2920aba485b5bd6a5825cbd39a20b",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5f6e5a131ba7949492218b76629174069b5806effd242a2c248dcd5a0bb93359",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "65db16c87d8a8e00ff5724b29fd80157da94109bc603e7d19b1e11bbc5f4fefc",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "729f59c7e074777acb60294ac390afc8a14ae06dd03dfb8c4228841babd7c252",
+  "caseId" : "INGEST:common-errors-and-troubleshooting",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "b171d90d047269d7a36fe867ba2b8b5b86e39f7e69700211f0d71b44c2c3e198",
+  "caseId" : "INGEST:customer-vehicle-management",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "4430cd83089d7447eca478ecca9a1fe1525067f58a05d862d03e0fa0299054f7",
+  "caseId" : "INGEST:customer-vehicle-management",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e5d954d84fe96731ef7c28df19a6334252afed4b7eac50a0f930f85dfe24b509",
+  "caseId" : "INGEST:customer-vehicle-management",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "6e4829fd85555b49330b65eb44f705df5fefec2350ef2222710000a20588b11a",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "9c5c49e9f1f46aed5982893e3e21e6f9053c77f62ea5e77d93136effbe73d27a",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "3069dedd1d6b307729b02dbc7100fab6d497c664345a7ec6765a23e36d61e802",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "4af27462932ee6964ed04a1633f5a1cacdb64811344293840ea46a82dbde82ca",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "3eb9a6eeaae3d08befd4e4b6438bc78745ddc5826b96ba0a950d360874efb3b4",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5a88287d96d52425874458aa32f4fc50a387f54df37c1942cfb5082fb9537b89",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "25a5c09f366005c2a23b1d9a7495cfd17cb6f337c104e373f3acc75b9938e324",
+  "caseId" : "INGEST:devices-qr-and-license-plate-ocr",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "b9fef7ac7005ca5b1a1d6fee3f9926303dd3e3c7a5519745da18b2f24ff33f89",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "7dc44471f6671342aa17aadf919457dc2ca55da47a766de1622890693db7a0fc",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "2ce3f51426a62ced9f42edf50b0ffc1e7f81aa0f9db0d61eb8f3046d9155be5f",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0c8bac72752cfcdaf66c7ba6906145c6f76313e4c7325449e727db82784bd168",
+  "caseId" : "INGEST:invoice-vnpay-payment-refund",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e5f6f22ada7b357d51946e950ac6e8402d63f0f8b18ab3b40b140d108f08833a",
+  "caseId" : "INGEST:locations-hours-sla-contact",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f70bf405c1379619a36c632c1d7dd93ba3bdf722f7c06e86c2d5f53306bd320a",
+  "caseId" : "INGEST:locations-hours-sla-contact",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "ecbf7b2d4f475a3ed6e4154272ed2e26023083320bfcbb0d5c9bbcf65b252716",
+  "caseId" : "INGEST:locations-hours-sla-contact",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "a9e4658c113cdb8c61e97c3fb6ae7022b9ada593013a736162c2aacf8bf9d40c",
+  "caseId" : "INGEST:parking-entry-exit",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f9c6fafa2e90994919db33d8837b365082db41ad4820ff7e797bb371fa9dac2e",
+  "caseId" : "INGEST:parking-entry-exit",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "2446a4dbb330896f3c919d1f82993c8cf2965297b7e17ac76394ceab97a3c7a7",
+  "caseId" : "INGEST:parking-entry-exit",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0f9b4e163ea4aa9f89ebc5e8fa27c56ac0316509985a75267e9b4784420ebfbc",
+  "caseId" : "INGEST:parking-entry-exit",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "b4f6a68ee84e112ac514aed45b65983563c8668e10a364fe839089fd436923e1",
+  "caseId" : "INGEST:parking-history",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f56e06571085e05bb5325f514b87d1fe66052aa735d7f8435ebfdf0b44341047",
+  "caseId" : "INGEST:parking-history",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "d6c7cdfbcf1ec1cc9f06cea01de8dea3ffb5d8e88975625ad7b5b275bfa2b8e2",
+  "caseId" : "INGEST:parking-history",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f856e65e164c656ef4f07e647452ba48b4e82b903816e76a5d61b02147efdbee",
+  "caseId" : "INGEST:parking-history",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "9d4dc745b745e972f8f65aec40ae1fe80a013bc5d03c68bdcf9b322232b81417",
+  "caseId" : "INGEST:parking-search-and-map",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "615bd0a61dc42c780f38646c039ea06d1d41f4fc0669d7b29fe0a3b98137af03",
+  "caseId" : "INGEST:parking-search-and-map",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "c308efbd31cc52e4a64ea4734cfc9a5b90f3ae9865dfef9bfeff394b664208d7",
+  "caseId" : "INGEST:parking-search-and-map",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f8dcc87d22cf1651411276aef97764b5f0cfee0025018123d24a50b636bc2f21",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "4559e4f79b80dd1e5b52415028beec8dfcefb86b06b49bd68382dcfad7d1841c",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "b030924d99fc12ec80d5f7a8f89b5a7fb0d68ced81b2f742ebb42949f61f3865",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e53c1ddaeb69ac2f948b0b99be8d2810f78a87c97549b09e1cb61852bc5881a3",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "fde265fd05e3239169b926e028152bf262b6883113159e1a3e12a8cbc0507e77",
+  "caseId" : "INGEST:parking-structure-and-layout",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "633aab488c995154c749cd2a191beca58d1fd84be04f39376bac3e856eb6e635",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "6672c4863dd7e4800c70bb5c0f3dfca7f1d2fef7fceb2c3035a2d80a7d2d485f",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0a416d8658a58c0cbb682a1aacf551658d2aec40b094998f247221382e7a0347",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "634b138919c3da5acd024be3362fb58e350a21c40c250fd10359d3e2912800c5",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "48d55f4a7652ab50ed3a49c1af2da42bb7e7c58d01d07946081be4e2be2e1212",
+  "caseId" : "INGEST:partner-employees-roles-and-permissions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "73fc22b393b2b3b12a1489316f519654724125fcd64e40745ad04ffda1fc0b9e",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "fbb72389c39d853e87e26384c3058e4ecf86b5790d2058ef62b90687b866c7dd",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "ac27e90274b40ae826155719fb0ee34dcbd06b19c1e06010f32f413b88c0940a",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "b678f58b0f370b1de5de633607e7f7958cfececc608165fd86d815f69dd279f6",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "d79c7e8ba8c064cf1971fd5b65d529f93209a2367932e56bc1480dbe77d553bd",
+  "caseId" : "INGEST:partner-operational-catalogs",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "54404bfdb862302138b504ba62c7e96c99c9ab16d6ad0aa6679f750597459ccd",
+  "caseId" : "INGEST:partner-organization-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "97d3f73f86923b5cd5fcc4eb5f237108e4f81d6fde76da6254793205e4c9c43e",
+  "caseId" : "INGEST:partner-organization-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "73027a8169391f3359404fc199c76937192b64d15d67cada97fe6dc97607677b",
+  "caseId" : "INGEST:partner-organization-administration",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "629eb9cad938f5c585348678173c3dc4c506f28bb47bf582c42de5e2ae0dadb1",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "030c6a81c5c962933550047bffe4cac529127dd665c9b7fec914268b5c7cd7a8",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "41d3fc5ed0c84a35726d92070b6b4428d85e96d91837d1be1ac85ab7f8803573",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "96a9f1d07cc9b6d546d1fe1c1b891962af34d5696de260d2c3f9011f161f48d7",
+  "caseId" : "INGEST:partner-registration-and-organization",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "8a6f2fb235934e8c65e62b6b3ce02bbcc7c0262c246394e493c2c6e0d3ec459d",
+  "caseId" : "INGEST:partner-wallets-and-settlement",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5177305bb48c3e1943f4aea97295a2288090f36a97ff85fc492b7af15b459263",
+  "caseId" : "INGEST:partner-wallets-and-settlement",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "2e61da302c167862f06b9aeaf45b0ecbe4a7c188a434f3dd7dd210b1ff3d15b8",
+  "caseId" : "INGEST:partner-wallets-and-settlement",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "3a6e1a48e24e46e95fd87567a419703f577ae3ec50a22984f2e28dd61b7dd445",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "c65f609d4397f8da9d49b8773c09e57b4e4bf82570e2022e4f1fda055573fd09",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "2d397400b8d40662afe6344e1a37b008040ceef7a0b3d490d1d7c2a90763b56a",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "b7ec0004d73e54722cac1411c32a2df5567c4aed484352bfe02ccc7d408e40d8",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "12f13a4a2f10509d941c6f0ab48e30bb0aee7294897cdd8eea0625eea4b3e20d",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "378e2d6c6d4f8d506f4abbd6966a7e8b91925afb7ce14f4f29f70e786be9ce9d",
+  "caseId" : "INGEST:platform-fees-and-assessments",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "6d70bf7ff2e28febb19ac424a2c59c44bdaf36c716bc12339a982a0990b8ccf3",
+  "caseId" : "INGEST:pricing-and-fee-calculation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f1fc70751bfc35f7254ac88cfd0d4461e0cef68956d028d075230bb0cb2fe43d",
+  "caseId" : "INGEST:pricing-and-fee-calculation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "9d7f4409010600fc17fe383c75eda54d297ed1bd01a363206d0d2341bedb7840",
+  "caseId" : "INGEST:pricing-and-fee-calculation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e8d393d8f1bc614382d92f9632bd074bc0bfc9b66b4f24ffc3a043941318fade",
+  "caseId" : "INGEST:reservations-and-holds",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "036d18227de241e887a9e34a22e4d1e4484749ed0fd3a1d617d5f588b97cbf43",
+  "caseId" : "INGEST:reservations-and-holds",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "31a5d92e1f002414447f059bd21fb48f97313d3ddcc7e35c2f1cc57b9f107c65",
+  "caseId" : "INGEST:reservations-and-holds",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0a2dec0329593cdb7970e1057fd944ba72e160b1c6759df078d59289bcd34ba8",
+  "caseId" : "INGEST:reservations-and-holds",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e65b0f69ccd9b742cfe149ed6aa7dbd9fe0d2a28eeb216f08df21c3f88513c11",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "9229b12334a5683153700dedff548d0b5045b61df16c92a8b55188d473bf86fd",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "1109b1f984117aeed8cee7f8c39c81dc1aec1988874fbda3c90c89b53d85f483",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "594eee7bc92451bac76a0f50e1917f773137dd62d372f34bb7d7db302a1bc889",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "ad76d4e9d017bffed66ff783db16d005171e1a45dbd4a657795a023757197624",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f5bf2d8070525d99760939506914c826659dd8362699d5845b40f56de1fd9465",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "8814b24b0ff53ac991d6bb1f26c46d05049b4646d653a3ee72c65eddf7c3dded",
+  "caseId" : "INGEST:shifts-and-operational-workflows",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "bb2bf9dddff2b38c769f0aa17397f4c41e29a067da9fa2bb2ff2b47821e7c9f6",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5fdc773e0273ca7b0cb1e54a7dc520591bfbfeb6f21da1ed372a97f0b58a33f0",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5bd7201d59bf9e2fdf851da0d7533883c8709279602238f8d5973c3b127b57dc",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "a0632be3b5b46b53dab76305b517b1cc4a7b6cedcf1f0b2269e4d6e129f9ff0e",
+  "caseId" : "INGEST:subscription-lifecycle",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "e2564264a0fedcc900de7f872e1637e65e0c2a0bca2fae2f35b044a52e6aa82c",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "c39b8b098398b87fc096e02dc4771afb84f72ebeeba35ccf46489c2c2aea6729",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "05e502eb8a7e3af3bcf8232e8326790004d500d53e368369ac7e4ce1928942a4",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "f44ed3e22c42317a7ecb978eac436189403c83580c1247c5592b4d0016a0e236",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "48f211e495db8db289f778c9140c3a60fcb179913e75702a3b779814e838bcf3",
+  "caseId" : "INGEST:support-ticket-and-escalation",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "fe2fc655851adaea662b65f30c47f219b4800245521925d5b263b136c49b5f6a",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "4da2e809bd402a3d39455cf8ae168169f280a1c57fddd279606b6cadbe5aaf6a",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "268467b561a5e6058ed771473156d749de9dc27954628686542d817ef34d4dd3",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "db1b7476f53a7f5f97ef89a8217c793277717f64184b11db1f58a7a2bfec66fe",
+  "caseId" : "INGEST:voucher-and-promotions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "16ad2a30e98dd51716675d4ab07ed249baef5ac7080ddd2d4893a2cbf481a619",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "bf7ad82e30650e0fc094df4ad3209fe6959fee5e2cb5d1df8d2fc5fc49ab7c6c",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "5ede9bf6541ab806b84b8287033042cf153661d2e9891e869f6d23386c8a22ec",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "0f146e268540cceb266c6f247e9d8738af2348c53fa9a6e18e1450bc138a6b69",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+}, {
+  "origin" : "GOOGLE_HTTP_200_PROVENANCE_CACHE",
+  "inputSha256" : "aaad8c639c18dd66eb7cdcacefe5a24743ceb65a0164033806f1e25ebe553098",
+  "caseId" : "INGEST:wallets-and-wallet-transactions",
+  "path" : "/v1beta/models/gemini-embedding-2:embedContent"
+} ]

@@ -121,6 +121,13 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
     @Query(value = COMMON_SELECT + " cast(0 as numeric) as score " + COMMON_FROM + """
           and chunk.chunk_id in (:chunkIds)
         order by document.document_id, chunk.chunk_id
+        """, nativeQuery = true)
+    List<CommonProjection> reviewedFaqRows(@Param("tenantId") UUID tenantId, @Param("accessScopes") List<String> scopes,
+            @Param("chunkIds") List<UUID> chunkIds);
+
+    @Query(value = COMMON_SELECT + " cast(0 as numeric) as score " + COMMON_FROM + """
+          and chunk.chunk_id in (:chunkIds)
+        order by document.document_id, chunk.chunk_id
         for share of chunk,document,source
         """, nativeQuery = true)
     List<CommonProjection> lockCommonFaqRows(@Param("tenantId") UUID tenantId, @Param("accessScopes") List<String> scopes,

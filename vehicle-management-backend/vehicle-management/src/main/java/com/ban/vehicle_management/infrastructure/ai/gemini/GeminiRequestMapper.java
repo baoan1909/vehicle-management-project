@@ -113,13 +113,16 @@ public class GeminiRequestMapper {
                     && preceding.get(index).name().equals(response.name())) {
                 contents.add(toModelFunctionCallTurn(preceding.get(index)));
             }
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("name", response.name());
+            result.put("response", readObject(response.responseJson()));
+            if (response.providerCallId() != null && !response.providerCallId().isBlank()) {
+                result.put("id", response.providerCallId());
+            }
             contents.add(Map.of(
                     "role", "user",
                     "parts", List.of(Map.of(
-                            "functionResponse", Map.of(
-                                    "name", response.name(),
-                                    "response", readObject(response.responseJson())
-                            )
+                            "functionResponse", result
                     ))
             ));
         }
@@ -129,8 +132,8 @@ public class GeminiRequestMapper {
         Map<String, Object> call = new LinkedHashMap<>();
         call.put("name", functionCall.name());
         call.put("args", readObject(functionCall.argumentsJson()));
-        if (functionCall.thoughtSignature() != null && !functionCall.thoughtSignature().isBlank()) {
-            call.put("thoughtSignature", functionCall.thoughtSignature());
+        if (functionCall.providerCallId() != null && !functionCall.providerCallId().isBlank()) {
+            call.put("id", functionCall.providerCallId());
         }
         Map<String, Object> part = new LinkedHashMap<>();
         part.put("functionCall", call);

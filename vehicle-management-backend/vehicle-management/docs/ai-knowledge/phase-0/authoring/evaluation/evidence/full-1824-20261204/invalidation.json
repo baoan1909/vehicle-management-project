@@ -1,0 +1,18 @@
+{
+  "cohortId": "full-1824-20261204-candidate-01",
+  "status": "INVALIDATED_FIXTURE_CONFIGURATION",
+  "recordedAtUtc": "2026-12-04T09:28:20.088820+00:00",
+  "reason": "Legacy requiredPermission singular was not included in explicit actor grants for PARK-004/PARK-005; personal-data read failed because fixture lacked PARKING_SESSION_READ_OWN.",
+  "affectedCases": [
+    "PARK-004",
+    "PARK-005"
+  ],
+  "primary01Attempts": 118,
+  "primary01Completed": 116,
+  "testWorkerPidStopped": 12448,
+  "scoresTransferToNextCohort": false,
+  "evidencePreserved": true,
+  "productionCodeChange": false,
+  "primary02FinalizedAttemptsBeforeAbort": 1,
+  "primary02StopBoundary": "Stop after one finalized SUP-004 retry during fresh setup/evaluation; in-flight work if any is not certified complete."
+}
