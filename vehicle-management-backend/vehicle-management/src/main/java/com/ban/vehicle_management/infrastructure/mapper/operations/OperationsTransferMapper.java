@@ -1,0 +1,92 @@
+package com.ban.vehicle_management.infrastructure.mapper.operations;
+
+/** Generated field transfers; business decisions remain in the caller. */
+@org.mapstruct.Mapper(componentModel = "spring", unmappedTargetPolicy = org.mapstruct.ReportingPolicy.ERROR)
+public interface OperationsTransferMapper {
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "policyId", source = "source0.policyId")
+    @org.mapstruct.Mapping(target = "autoApproveEnabled", source = "source0.autoApproveEnabled")
+    @org.mapstruct.Mapping(target = "effectiveFrom", source = "source0.effectiveFrom")
+    @org.mapstruct.Mapping(target = "version", source = "source0.version")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "createdBy", source = "source0.createdBy")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    @org.mapstruct.Mapping(target = "updatedBy", source = "source0.updatedBy")
+    void applyAvatarApprovalPolicyEntityTransfer1(com.ban.vehicle_management.domain.operations.approvalrequest.model.AvatarApprovalPolicy source0, @org.mapstruct.MappingTarget com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.AvatarApprovalPolicyEntity target);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "policyId", source = "source0.policyId")
+    @org.mapstruct.Mapping(target = "autoApproveEnabled", source = "source0.autoApproveEnabled")
+    @org.mapstruct.Mapping(target = "effectiveFrom", source = "source0.effectiveFrom")
+    @org.mapstruct.Mapping(target = "version", source = "source0.version")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "createdBy", source = "source0.createdBy")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    @org.mapstruct.Mapping(target = "updatedBy", source = "source0.updatedBy")
+    void applyAvatarApprovalPolicyTransfer2(com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.AvatarApprovalPolicyEntity source0, @org.mapstruct.MappingTarget com.ban.vehicle_management.domain.operations.approvalrequest.model.AvatarApprovalPolicy target);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "requestId", source = "source0.requestId")
+    @org.mapstruct.Mapping(target = "publicReferenceCode", source = "source0.publicReferenceCode")
+    @org.mapstruct.Mapping(target = "categoryId", source = "source0.categoryId")
+    @org.mapstruct.Mapping(target = "title", source = "source0.title")
+    @org.mapstruct.Mapping(target = "content", source = "source0.content")
+    @org.mapstruct.Mapping(target = "email", source = "source0.email")
+    @org.mapstruct.Mapping(target = "phone", source = "source0.phone")
+    @org.mapstruct.Mapping(target = "contactHash", source = "source0.contactHash")
+    @org.mapstruct.Mapping(target = "ipHash", source = "source0.ipHash")
+    @org.mapstruct.Mapping(target = "sessionHash", source = "source0.sessionHash")
+    @org.mapstruct.Mapping(target = "idempotencyHash", source = "source0.idempotencyHash")
+    @org.mapstruct.Mapping(target = "capabilityTokenHash", source = "source0.capabilityTokenHash")
+    @org.mapstruct.Mapping(target = "capabilityExpiresAt", source = "source0.capabilityExpiresAt")
+    @org.mapstruct.Mapping(target = "retentionExpiresAt", source = "source0.retentionExpiresAt")
+    @org.mapstruct.Mapping(target = "status", source = "source0.status")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    void applyGuestSupportRequestEntityTransfer3(com.ban.vehicle_management.domain.operations.guestsupport.model.GuestSupportRequest source0, @org.mapstruct.MappingTarget com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.GuestSupportRequestEntity target);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "requestId", source = "source0.requestId")
+    @org.mapstruct.Mapping(target = "publicReferenceCode", source = "source0.publicReferenceCode")
+    @org.mapstruct.Mapping(target = "categoryId", source = "source0.categoryId")
+    @org.mapstruct.Mapping(target = "title", source = "source0.title")
+    @org.mapstruct.Mapping(target = "content", source = "source0.content")
+    @org.mapstruct.Mapping(target = "email", source = "source0.email")
+    @org.mapstruct.Mapping(target = "phone", source = "source0.phone")
+    @org.mapstruct.Mapping(target = "contactHash", source = "source0.contactHash")
+    @org.mapstruct.Mapping(target = "ipHash", source = "source0.ipHash")
+    @org.mapstruct.Mapping(target = "sessionHash", source = "source0.sessionHash")
+    @org.mapstruct.Mapping(target = "idempotencyHash", source = "source0.idempotencyHash")
+    @org.mapstruct.Mapping(target = "capabilityTokenHash", source = "source0.capabilityTokenHash")
+    @org.mapstruct.Mapping(target = "capabilityExpiresAt", source = "source0.capabilityExpiresAt")
+    @org.mapstruct.Mapping(target = "retentionExpiresAt", source = "source0.retentionExpiresAt")
+    @org.mapstruct.Mapping(target = "status", source = "source0.status")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    void applyGuestSupportRequestTransfer4(com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.GuestSupportRequestEntity source0, @org.mapstruct.MappingTarget com.ban.vehicle_management.domain.operations.guestsupport.model.GuestSupportRequest target);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "policyId", source = "source0.policyId")
+    @org.mapstruct.Mapping(target = "policyType", source = "source0.policyType")
+    @org.mapstruct.Mapping(target = "autoApproveEnabled", source = "source0.autoApproveEnabled")
+    @org.mapstruct.Mapping(target = "effectiveFrom", source = "source0.effectiveFrom")
+    @org.mapstruct.Mapping(target = "version", source = "source0.version")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "createdBy", source = "source0.createdBy")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    @org.mapstruct.Mapping(target = "updatedBy", source = "source0.updatedBy")
+    void applyOnboardingApprovalPolicyTransfer5(com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.OnboardingApprovalPolicyEntity source0, @org.mapstruct.MappingTarget com.ban.vehicle_management.domain.operations.approvalrequest.model.OnboardingApprovalPolicy target);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "policyId", source = "source0.policyId")
+    @org.mapstruct.Mapping(target = "policyType", source = "source0.policyType")
+    @org.mapstruct.Mapping(target = "autoApproveEnabled", source = "source0.autoApproveEnabled")
+    @org.mapstruct.Mapping(target = "effectiveFrom", source = "source0.effectiveFrom")
+    @org.mapstruct.Mapping(target = "version", source = "source0.version")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "createdBy", source = "source0.createdBy")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    @org.mapstruct.Mapping(target = "updatedBy", source = "source0.updatedBy")
+    void applyOnboardingApprovalPolicyEntityTransfer6(com.ban.vehicle_management.domain.operations.approvalrequest.model.OnboardingApprovalPolicy source0, @org.mapstruct.MappingTarget com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.OnboardingApprovalPolicyEntity target);
+}

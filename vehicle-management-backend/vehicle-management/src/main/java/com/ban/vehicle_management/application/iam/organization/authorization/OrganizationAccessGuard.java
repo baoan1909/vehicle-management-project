@@ -17,6 +17,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OrganizationAccessGuard {
+    private static final com.ban.vehicle_management.application.iam.organization.mapper.OrganizationTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.organization.mapper.OrganizationTransferMapper.class);
+
 
     // Target-account role codes used by organization assignment workflows; never actor authorization.
     public static final String PARTNER_ADMIN = "PARTNER_ADMIN";
@@ -64,18 +66,10 @@ public class OrganizationAccessGuard {
             return ParkingLotAccessScope.unrestrictedScope();
         }
         if (permissions.contains(PARKING_SCOPE_PARTNER)) {
-            return new ParkingLotAccessScope(
-                    false,
-                    currentAccount.activeOrganizationIds(),
-                    Set.of()
-            );
+            return GENERATED_TRANSFERS.mapParkingLotAccessScopeTransfer1(false, java.util.Objects.requireNonNull(currentAccount), Set.of());
         }
         if (permissions.contains(PARKING_SCOPE_ASSIGNED)) {
-            return new ParkingLotAccessScope(
-                    false,
-                    Set.of(),
-                    currentAccount.assignedParkingLotIds()
-            );
+            return GENERATED_TRANSFERS.mapParkingLotAccessScopeTransfer2(false, Set.of(), java.util.Objects.requireNonNull(currentAccount));
         }
         throw new AccessDeniedException("Current account is not assigned to a parking organization");
     }

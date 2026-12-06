@@ -82,6 +82,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class AssistantOrchestrator implements AutoCloseable {
+    private static final com.ban.vehicle_management.application.ai.mapper.AiTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.ai.mapper.AiTransferMapper.class);
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AssistantOrchestrator.class);
     private static final int JOB_BATCH_SIZE = 4;
@@ -821,9 +823,7 @@ public class AssistantOrchestrator implements AutoCloseable {
             }
             // Re-run output validation on cached text.
             List<AssistantResponseEnvelope.AssistantCitation> envelopeCitations = answer.citations().stream()
-                    .map(citation -> new AssistantResponseEnvelope.AssistantCitation(
-                            citation.label(), citation.chunkId(), citation.documentId(), citation.title(),
-                            citation.sourcePage(), citation.sourceSection()))
+                    .map(citation -> GENERATED_TRANSFERS.mapAssistantCitationTransfer1(java.util.Objects.requireNonNull(citation)))
                     .toList();
             AssistantResponseEnvelope envelope = new AssistantResponseEnvelope(
                     answer.responseText(), envelopeCitations, List.of(),
@@ -837,12 +837,7 @@ public class AssistantOrchestrator implements AutoCloseable {
             if (!validation.valid()) {
                 return false;
             }
-            List<AiMessageCitation> citations = answer.citations().stream().map(citation -> new AiMessageCitation(
-                    UUID.randomUUID(), null, citation.documentId(), citation.chunkId(), citation.label(),
-                    citation.title(), citation.sourcePage(), citation.sourceSection(),
-                    citation.retrievalScore(), retrieval.retrievalAuditId(),
-                    retrieval.activeIndexVersionId(),
-                    0)).toList();
+            List<AiMessageCitation> citations = answer.citations().stream().map(citation -> GENERATED_TRANSFERS.mapAiMessageCitationTransfer2(UUID.randomUUID(), java.util.Objects.requireNonNull(citation), java.util.Objects.requireNonNull(retrieval), 0)).toList();
             // Fresh message/citations/audit, never reuse old identifiers. No provider run is faked.
             transactionTemplate.executeWithoutResult(status -> {
                 ChatMessage persisted = saveAssistantMessage(context.conversation(), job, answer.responseText());
@@ -877,9 +872,7 @@ public class AssistantOrchestrator implements AutoCloseable {
             }
             List<CachedCitation> cachedCitations = citations == null ? List.of() : citations.stream()
                     .limit(cacheProperties.getMaxCachedCitations())
-                    .map(citation -> new CachedCitation(citation.documentId(), citation.chunkId(),
-                            citation.label(), citation.title(), citation.sourcePage(),
-                            citation.sourceSection(), citation.retrievalScore()))
+                    .map(citation -> GENERATED_TRANSFERS.mapCachedCitationTransfer3(java.util.Objects.requireNonNull(citation)))
                     .toList();
             String checksum = "na";
             try {
@@ -1231,12 +1224,7 @@ public class AssistantOrchestrator implements AutoCloseable {
             KnowledgeSearchResult result = retrieval.results().stream()
                     .filter(item -> item.chunkId().equals(chunk.chunkId()))
                     .findFirst().orElse(null);
-            citations.add(new AiMessageCitation(
-                    UUID.randomUUID(), null, chunk.documentId(), chunk.chunkId(), label, chunk.title(),
-                    result == null ? null : result.sourcePage(),
-                    result == null ? null : result.sourceSection(),
-                    result == null ? null : result.score(),
-                    retrieval.retrievalAuditId(), retrieval.activeIndexVersionId(), order++));
+            citations.add(GENERATED_TRANSFERS.mapAiMessageCitationTransfer4(UUID.randomUUID(), java.util.Objects.requireNonNull(chunk), label, result == null ? null : result.sourcePage(), result == null ? null : result.sourceSection(), result == null ? null : result.score(), java.util.Objects.requireNonNull(retrieval), order++));
             if (citations.size() >= 10) {
                 break;
             }
@@ -1258,19 +1246,13 @@ public class AssistantOrchestrator implements AutoCloseable {
 
     private List<AssistantResponseEnvelope.AssistantCitation> toEnvelopeCitations(List<AiMessageCitation> citations) {
         return citations.stream()
-                .map(citation -> new AssistantResponseEnvelope.AssistantCitation(
-                        citation.label(), citation.chunkId(), citation.documentId(), citation.title(),
-                        citation.sourcePage(), citation.sourceSection()))
+                .map(citation -> GENERATED_TRANSFERS.mapAssistantCitationTransfer5(java.util.Objects.requireNonNull(citation)))
                 .toList();
     }
 
     private List<AiMessageCitation> withMessage(List<AiMessageCitation> citations, UUID messageId) {
         return citations.stream()
-                .map(citation -> new AiMessageCitation(
-                        citation.citationId(), messageId, citation.documentId(), citation.chunkId(),
-                        citation.label(), citation.title(), citation.sourcePage(), citation.sourceSection(),
-                        citation.retrievalScore(), citation.retrievalAuditId(), citation.indexVersionId(),
-                        citation.citationOrder()))
+                .map(citation -> GENERATED_TRANSFERS.mapAiMessageCitationTransfer6(java.util.Objects.requireNonNull(citation), messageId))
                 .toList();
     }
 

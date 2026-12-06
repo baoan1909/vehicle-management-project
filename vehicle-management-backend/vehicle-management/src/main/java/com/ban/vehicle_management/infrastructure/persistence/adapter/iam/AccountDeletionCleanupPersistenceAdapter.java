@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class AccountDeletionCleanupPersistenceAdapter implements AccountDeletionCleanupPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.iam.IamReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.iam.IamReadModelMapper.class);
+
 
     private final AccountDeletionCleanupItemRepository repository;
 
@@ -53,9 +56,7 @@ public class AccountDeletionCleanupPersistenceAdapter implements AccountDeletion
     @Transactional(readOnly = true)
     public Optional<AccountDeletionCleanupItem> findClaimed(UUID cleanupItemId, String claimToken) {
         return repository.findByCleanupItemIdAndClaimToken(cleanupItemId, claimToken)
-                .map(entity -> new AccountDeletionCleanupItem(
-                        entity.getCleanupItemId(), entity.getRequestId(), entity.getResourceType(),
-                        entity.getExternalIdentifier(), entity.getAttemptCount()));
+                .map(entity -> GENERATED_VALUES.toAccountDeletionCleanupItem(java.util.Objects.requireNonNull(entity)));
     }
 
     @Override

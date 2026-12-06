@@ -1,3 +1,6 @@
 /mvnw text eol=lf
 *.sh text eol=lf
 *.cmd text eol=crlf
+
+# Keep generated AI knowledge exports byte-stable for manifest checksums.
+/docs/ai-knowledge/phase-0/knowledge/*.md text eol=lf

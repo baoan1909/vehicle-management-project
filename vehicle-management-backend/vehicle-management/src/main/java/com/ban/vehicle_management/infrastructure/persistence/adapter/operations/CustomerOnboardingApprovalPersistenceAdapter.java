@@ -35,6 +35,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CustomerOnboardingApprovalPersistenceAdapter implements CustomerOnboardingApprovalPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.operations.OperationsReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.operations.OperationsReadModelMapper.class);
+
 
     private final ApprovalRequestRepository approvalRequestRepository;
     private final CustomerRepository customerRepository;
@@ -235,16 +238,7 @@ public class CustomerOnboardingApprovalPersistenceAdapter implements CustomerOnb
             CustomerEntity customerEntity
     ) {
         return resolveRole(accountEntity.getRoleId())
-                .map(roleEntity -> new CustomerOnboardingApprovalCandidate(
-                        accountEntity.getAccountId(),
-                        customerEntity.getUserProfileId(),
-                        customerEntity.getCustomerId(),
-                        roleEntity.getCode(),
-                        accountEntity.getKeycloakUserId(),
-                        accountEntity.getStatus(),
-                        customerEntity.getStatus(),
-                        customerEntity.getApprovalStatus()
-                ));
+                .map(roleEntity -> GENERATED_VALUES.toCustomerOnboardingApprovalCandidate(java.util.Objects.requireNonNull(accountEntity), java.util.Objects.requireNonNull(customerEntity), java.util.Objects.requireNonNull(roleEntity)));
     }
 
     private Optional<CustomerOnboardingApprovalResult> toResult(ApprovalRequestEntity approvalRequestEntity) {

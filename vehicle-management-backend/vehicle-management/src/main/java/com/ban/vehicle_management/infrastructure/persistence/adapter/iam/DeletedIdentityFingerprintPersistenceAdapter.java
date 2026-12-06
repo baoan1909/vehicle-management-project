@@ -22,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class DeletedIdentityFingerprintPersistenceAdapter implements DeletedIdentityFingerprintPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.iam.IamReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.iam.IamReadModelMapper.class);
+
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
     private final DeletedIdentityFingerprintRepository fingerprintRepository;
@@ -68,8 +71,7 @@ public class DeletedIdentityFingerprintPersistenceAdapter implements DeletedIden
         String fingerprint = fingerprint(identityType, rawValue);
         return fingerprintRepository.findAllByIdentityTypeAndFingerprintAndKeyVersion(
                         identityType, fingerprint, keyVersion).stream()
-                .map(entity -> new DeletedIdentityMatch(entity.getAccountId(), entity.getRequestId(),
-                        entity.getIdentityType(), entity.getCreatedAt()))
+                .map(entity -> GENERATED_VALUES.toDeletedIdentityMatch(java.util.Objects.requireNonNull(entity)))
                 .toList();
     }
 

@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PlatformFeeConfigurationPersistenceAdapter implements PlatformFeeConfigurationPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.billing.BillingReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.billing.BillingReadModelMapper.class);
+
 
     private static final String GLOBAL_KEY = "GLOBAL";
 
@@ -40,10 +43,6 @@ public class PlatformFeeConfigurationPersistenceAdapter implements PlatformFeeCo
     }
 
     private PlatformFeeConfigurationResult toResult(PlatformFeeConfigurationEntity entity) {
-        return new PlatformFeeConfigurationResult(
-                entity.getMaxPartnerTotalRate(),
-                entity.getRowVersion(),
-                entity.getUpdatedAt(),
-                entity.getUpdatedBy());
+        return GENERATED_VALUES.toPlatformFeeConfigurationResult(java.util.Objects.requireNonNull(entity));
     }
 }

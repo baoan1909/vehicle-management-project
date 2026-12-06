@@ -268,14 +268,15 @@ Do not map audit fields from request DTOs.
 
 ## 9. Manual mapping rule
 
-Manual mapping inside application use cases is allowed only when:
+Copying fields between request/response DTOs, application results, domain models,
+persistence entities and repository projections must use MapStruct-generated mapping.
+Do not replace a mapper with constructor, setter, builder or stream-based field copies.
+`@AfterMapping`, default mapper methods and Java expressions must not become an escape
+route for a handwritten field-copy block.
 
-- business validation requires it
-- mapping depends on repository or external service
-- enrichment is clearer in `@AfterMapping`
-- performance reasons are documented
-
-Otherwise, use MapStruct.
+Business decisions, validation, state transitions, JSON parsing and calculated values
+remain in their owning policy/use case/converter. Pass their results into a generated
+mapper; changing a domain state is distinct from copying fields across layers.
 
 ## 10. Entity rule
 

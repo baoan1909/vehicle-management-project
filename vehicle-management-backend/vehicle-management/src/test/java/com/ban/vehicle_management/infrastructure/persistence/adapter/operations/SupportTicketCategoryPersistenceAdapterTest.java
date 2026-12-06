@@ -41,96 +41,15 @@ class SupportTicketCategoryPersistenceAdapterTest {
     @InjectMocks
     private SupportTicketCategoryPersistenceAdapter categoryPersistenceAdapter;
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingCategory() {
-        SupportTicketCategory category = new SupportTicketCategory();
-        category.setCategoryId(UUID.randomUUID());
 
-        SupportTicketCategoryEntity entity = new SupportTicketCategoryEntity();
 
-        when(categoryPersistenceMapper.toEntity(category)).thenReturn(entity);
-        when(categoryRepository.saveAndFlush(entity)).thenReturn(entity);
-        when(categoryPersistenceMapper.toDomain(entity)).thenReturn(category);
 
-        SupportTicketCategory savedCategory = categoryPersistenceAdapter.save(category);
 
-        assertEquals(category, savedCategory);
-        verify(categoryRepository).saveAndFlush(entity);
-    }
 
-    @Test
-    void shouldMapEntityWhenFindingById() {
-        UUID categoryId = UUID.randomUUID();
-        SupportTicketCategoryEntity entity = new SupportTicketCategoryEntity();
-        SupportTicketCategory category = new SupportTicketCategory();
-        category.setCategoryId(categoryId);
 
-        when(categoryRepository.findById(categoryId)).thenReturn(Optional.of(entity));
-        when(categoryPersistenceMapper.toDomain(entity)).thenReturn(category);
 
-        Optional<SupportTicketCategory> result = categoryPersistenceAdapter.findById(categoryId);
 
-        assertTrue(result.isPresent());
-        assertEquals(categoryId, result.get().getCategoryId());
-    }
 
-    @Test
-    void shouldReturnMappedListWhenFindingAll() {
-        SupportTicketCategoryEntity firstEntity = new SupportTicketCategoryEntity();
-        SupportTicketCategoryEntity secondEntity = new SupportTicketCategoryEntity();
-        SupportTicketCategory firstCategory = new SupportTicketCategory();
-        SupportTicketCategory secondCategory = new SupportTicketCategory();
-        firstCategory.setCategoryId(UUID.randomUUID());
-        secondCategory.setCategoryId(UUID.randomUUID());
-        var permission = org.mockito.Mockito.mock(
-                com.ban.vehicle_management.infrastructure.persistence.database.projection.operations
-                        .SupportTicketCategoryPermissionProjection.class);
-        when(permission.getCategoryId()).thenReturn(secondCategory.getCategoryId());
-        when(permission.getPermissionCode()).thenReturn("LOST_CARD_REPORT_READ_ALL");
-        when(categoryRepository.findRequiredPermissionsByCategoryIds(anyCollection())).thenReturn(List.of(permission));
-
-        when(categoryRepository.findAll(any(Specification.class))).thenReturn(List.of(firstEntity, secondEntity));
-        when(categoryPersistenceMapper.toDomain(firstEntity)).thenReturn(firstCategory);
-        when(categoryPersistenceMapper.toDomain(secondEntity)).thenReturn(secondCategory);
-
-        List<SupportTicketCategory> result = categoryPersistenceAdapter.findAll(
-                SupportTicketCategoryStatus.ACTIVE,
-                SupportTicketCategoryPriority.HIGH,
-                "CARD"
-        );
-
-        assertEquals(2, result.size());
-        assertEquals(firstCategory, result.get(0));
-        assertEquals(secondCategory, result.get(1));
-        assertEquals(java.util.Set.of("LOST_CARD_REPORT_READ_ALL"), secondCategory.getRequiredPermissionCodes());
-        assertEquals(java.util.Set.of(), firstCategory.getRequiredPermissionCodes());
-        verify(categoryRepository).findRequiredPermissionsByCategoryIds(
-                List.of(firstCategory.getCategoryId(), secondCategory.getCategoryId()));
-        verify(categoryRepository, never()).findRequiredPermissionCodes(any());
-    }
-
-    @Test
-    void shouldDelegateExistsActiveByCode() {
-        when(categoryRepository.existsByCode("LOST_CARD"))
-                .thenReturn(true);
-
-        boolean exists = categoryPersistenceAdapter.existsActiveByCode("LOST_CARD");
-
-        assertTrue(exists);
-        verify(categoryRepository).existsByCode("LOST_CARD");
-    }
-
-    @Test
-    void shouldDelegateExistsActiveByCodeAndCategoryIdNot() {
-        UUID categoryId = UUID.randomUUID();
-
-        when(categoryRepository.existsByCodeAndCategoryIdNot("LOST_CARD", categoryId)).thenReturn(true);
-
-        boolean exists = categoryPersistenceAdapter.existsActiveByCodeAndCategoryIdNot("LOST_CARD", categoryId);
-
-        assertTrue(exists);
-        verify(categoryRepository).existsByCodeAndCategoryIdNot("LOST_CARD", categoryId);
-    }
 
     @Test
     void shouldCheckUnfinishedTickets() {

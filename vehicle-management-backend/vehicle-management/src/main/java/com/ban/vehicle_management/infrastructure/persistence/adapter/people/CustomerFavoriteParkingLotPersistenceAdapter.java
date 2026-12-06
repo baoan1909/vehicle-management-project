@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CustomerFavoriteParkingLotPersistenceAdapter implements CustomerFavoriteParkingLotPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.people.PeopleReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.people.PeopleReadModelMapper.class);
+
 
     private final CustomerFavoriteParkingLotRepository repository;
     private final CustomerFavoriteParkingLotPersistenceMapper mapper;
@@ -51,10 +54,7 @@ public class CustomerFavoriteParkingLotPersistenceAdapter implements CustomerFav
                 favoriteParkingLot.getUpdatedAt(),
                 favoriteParkingLot.getUpdatedBy()
         );
-        return repository.findById(new CustomerFavoriteParkingLotId(
-                        favoriteParkingLot.getCustomerId(),
-                        favoriteParkingLot.getParkingLotId()
-                ))
+        return repository.findById(GENERATED_VALUES.toCustomerFavoriteParkingLotId(java.util.Objects.requireNonNull(favoriteParkingLot)))
                 .map(mapper::toDomain)
                 .orElseThrow(() -> new IllegalStateException("Favorite parking lot state was not persisted"));
     }

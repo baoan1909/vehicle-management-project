@@ -44,6 +44,9 @@ import org.springframework.util.StringUtils;
 
 @Service
 public class SepayPaymentUseCaseImpl implements SepayPaymentPortIn {
+    private static final com.ban.vehicle_management.application.billing.payment.mapper.PaymentResultMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.billing.payment.mapper.PaymentResultMapper.class);
+
     private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final PaymentPortOut payments;
@@ -267,10 +270,7 @@ public class SepayPaymentUseCaseImpl implements SepayPaymentPortIn {
     private SepayPaymentResult instructionFor(Payment payment) {
         SepayPaymentInstruction instruction = sepayGateway.createPaymentInstruction(
                 payment.getTransactionRef(), payment.getAmount(), payment.getCreatedAt());
-        return new SepayPaymentResult(
-                payment.getPaymentId(), payment.getInvoiceId(), payment.getTransactionRef(),
-                instruction.qrCodeUrl(), instruction.bankCode(), instruction.accountNumber(),
-                instruction.accountHolder(), payment.getExpiresAt());
+        return GENERATED_VALUES.toSepayPaymentResult(java.util.Objects.requireNonNull(payment), java.util.Objects.requireNonNull(instruction));
     }
 
     private String generateTransactionRef() {
@@ -286,9 +286,6 @@ public class SepayPaymentUseCaseImpl implements SepayPaymentPortIn {
     }
 
     private SepayPaymentResult result(Payment payment, SepayPaymentInstruction instruction) {
-        return new SepayPaymentResult(
-                payment.getPaymentId(), payment.getInvoiceId(), payment.getTransactionRef(),
-                instruction.qrCodeUrl(), instruction.bankCode(), instruction.accountNumber(),
-                instruction.accountHolder(), payment.getExpiresAt());
+        return GENERATED_VALUES.toSepayPaymentResult(java.util.Objects.requireNonNull(payment), java.util.Objects.requireNonNull(instruction));
     }
 }

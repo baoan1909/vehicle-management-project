@@ -67,8 +67,7 @@ class ParkingLotReviewPersistenceAdapterTest {
 
     @Test
     void exposesReviewerCustomerIdOnlyToManagementResponse() {
-        ParkingLotReviewApiMapper apiMapper = new ParkingLotReviewApiMapper() {
-        };
+        ParkingLotReviewApiMapper apiMapper = org.mapstruct.factory.Mappers.getMapper(ParkingLotReviewApiMapper.class);
         UUID customerId = UUID.randomUUID();
         ReviewListItem item = new ReviewListItem(
                 UUID.randomUUID(), UUID.randomUUID(), "Bãi xe HCMUTE", customerId,

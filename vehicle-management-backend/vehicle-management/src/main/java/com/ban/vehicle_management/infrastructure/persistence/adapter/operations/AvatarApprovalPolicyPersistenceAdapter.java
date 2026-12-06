@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AvatarApprovalPolicyPersistenceAdapter implements AvatarApprovalPolicyPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.operations.OperationsTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.operations.OperationsTransferMapper.class);
+
     private static final UUID POLICY_ID = UUID.fromString("62000000-0000-4000-8000-000000000003");
 
     private final AvatarApprovalPolicyRepository repository;
@@ -26,27 +28,13 @@ public class AvatarApprovalPolicyPersistenceAdapter implements AvatarApprovalPol
     }
     @Override public AvatarApprovalPolicy save(AvatarApprovalPolicy policy) {
         AvatarApprovalPolicyEntity entity = new AvatarApprovalPolicyEntity();
-        entity.setPolicyId(policy.getPolicyId());
-        entity.setAutoApproveEnabled(policy.isAutoApproveEnabled());
-        entity.setEffectiveFrom(policy.getEffectiveFrom());
-        entity.setVersion(policy.getVersion());
-        entity.setCreatedAt(policy.getCreatedAt());
-        entity.setCreatedBy(policy.getCreatedBy());
-        entity.setUpdatedAt(policy.getUpdatedAt());
-        entity.setUpdatedBy(policy.getUpdatedBy());
+        GENERATED_TRANSFERS.applyAvatarApprovalPolicyEntityTransfer1(java.util.Objects.requireNonNull(policy), entity);
         return toDomain(repository.saveAndFlush(entity));
     }
 
     private AvatarApprovalPolicy toDomain(AvatarApprovalPolicyEntity entity) {
         AvatarApprovalPolicy policy = new AvatarApprovalPolicy();
-        policy.setPolicyId(entity.getPolicyId());
-        policy.setAutoApproveEnabled(entity.isAutoApproveEnabled());
-        policy.setEffectiveFrom(entity.getEffectiveFrom());
-        policy.setVersion(entity.getVersion());
-        policy.setCreatedAt(entity.getCreatedAt());
-        policy.setCreatedBy(entity.getCreatedBy());
-        policy.setUpdatedAt(entity.getUpdatedAt());
-        policy.setUpdatedBy(entity.getUpdatedBy());
+        GENERATED_TRANSFERS.applyAvatarApprovalPolicyTransfer2(java.util.Objects.requireNonNull(entity), policy);
         return policy;
     }
 }

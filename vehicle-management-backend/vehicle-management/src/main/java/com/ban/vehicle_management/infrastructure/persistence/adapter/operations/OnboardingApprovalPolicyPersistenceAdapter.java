@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OnboardingApprovalPolicyPersistenceAdapter implements OnboardingApprovalPolicyPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.operations.OperationsTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.operations.OperationsTransferMapper.class);
+
 
     private final OnboardingApprovalPolicyRepository repository;
 
@@ -34,29 +36,13 @@ public class OnboardingApprovalPolicyPersistenceAdapter implements OnboardingApp
 
     private OnboardingApprovalPolicy toDomain(OnboardingApprovalPolicyEntity entity) {
         OnboardingApprovalPolicy policy = new OnboardingApprovalPolicy();
-        policy.setPolicyId(entity.getPolicyId());
-        policy.setPolicyType(entity.getPolicyType());
-        policy.setAutoApproveEnabled(entity.isAutoApproveEnabled());
-        policy.setEffectiveFrom(entity.getEffectiveFrom());
-        policy.setVersion(entity.getVersion());
-        policy.setCreatedAt(entity.getCreatedAt());
-        policy.setCreatedBy(entity.getCreatedBy());
-        policy.setUpdatedAt(entity.getUpdatedAt());
-        policy.setUpdatedBy(entity.getUpdatedBy());
+        GENERATED_TRANSFERS.applyOnboardingApprovalPolicyTransfer5(java.util.Objects.requireNonNull(entity), policy);
         return policy;
     }
 
     private OnboardingApprovalPolicyEntity toEntity(OnboardingApprovalPolicy policy) {
         OnboardingApprovalPolicyEntity entity = new OnboardingApprovalPolicyEntity();
-        entity.setPolicyId(policy.getPolicyId());
-        entity.setPolicyType(policy.getPolicyType());
-        entity.setAutoApproveEnabled(policy.isAutoApproveEnabled());
-        entity.setEffectiveFrom(policy.getEffectiveFrom());
-        entity.setVersion(policy.getVersion());
-        entity.setCreatedAt(policy.getCreatedAt());
-        entity.setCreatedBy(policy.getCreatedBy());
-        entity.setUpdatedAt(policy.getUpdatedAt());
-        entity.setUpdatedBy(policy.getUpdatedBy());
+        GENERATED_TRANSFERS.applyOnboardingApprovalPolicyEntityTransfer6(java.util.Objects.requireNonNull(policy), entity);
         return entity;
     }
 }

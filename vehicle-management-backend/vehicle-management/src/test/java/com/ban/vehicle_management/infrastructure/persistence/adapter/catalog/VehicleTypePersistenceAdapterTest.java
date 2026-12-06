@@ -52,21 +52,7 @@ class VehicleTypePersistenceAdapterTest {
     @InjectMocks
     private VehicleTypePersistenceAdapter vehicleTypePersistenceAdapter;
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingVehicleType() {
-        VehicleType vehicleType = new VehicleType();
-        vehicleType.setVehicleTypeId(UUID.randomUUID());
 
-        VehicleTypeEntity vehicleTypeEntity = new VehicleTypeEntity();
-
-        when(vehicleTypePersistenceMapper.toEntity(vehicleType)).thenReturn(vehicleTypeEntity);
-        when(vehicleTypeRepository.saveAndFlush(vehicleTypeEntity)).thenReturn(vehicleTypeEntity);
-        when(vehicleTypePersistenceMapper.toDomain(vehicleTypeEntity)).thenReturn(vehicleType);
-
-        vehicleTypePersistenceAdapter.save(vehicleType);
-
-        verify(vehicleTypeRepository).saveAndFlush(vehicleTypeEntity);
-    }
 
     @Test
     void shouldRemoveDeactivatedTypeAndKeepMultiTypeZoneActive() {

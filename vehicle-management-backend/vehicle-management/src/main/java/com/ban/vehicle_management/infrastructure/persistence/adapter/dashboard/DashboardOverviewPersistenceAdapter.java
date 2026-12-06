@@ -33,6 +33,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.dashboard.DashboardReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.dashboard.DashboardReadModelMapper.class);
+
     private final InvoiceRepository invoiceRepository;
     private final PlatformFeeAssessmentRepository platformFeeAssessmentRepository;
     private final ParkingSessionRepository parkingSessionRepository;
@@ -145,7 +148,7 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
     public CardStatusOverviewResponse getCardStatusOverview(Set<UUID> parkingLotIds) {
         if (parkingLotIds.isEmpty()) return new CardStatusOverviewResponse(0, 0, 0);
         var row = cardRepository.getDashboardStatusCountsForParkingLots(parkingLotIds);
-        return new CardStatusOverviewResponse(row.getMemberCards(), row.getVisitorCards(), row.getLostCards());
+        return GENERATED_VALUES.toCardStatusOverviewResponse(java.util.Objects.requireNonNull(row));
     }
 
     @Override
@@ -199,10 +202,7 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
     public List<DashboardParkingLotMetric> getParkingLotMetrics(Set<UUID> parkingLotIds, Instant at) {
         if (parkingLotIds.isEmpty()) return List.of();
         return parkingLotRepository.findDashboardMetrics(parkingLotIds, at).stream()
-                .map(row -> new DashboardParkingLotMetric(
-                        row.getParkingLotId(),
-                        row.getCurrentParkingCount(),
-                        row.getOfflineDeviceCount()))
+                .map(row -> GENERATED_VALUES.toDashboardParkingLotMetric(java.util.Objects.requireNonNull(row)))
                 .toList();
     }
 

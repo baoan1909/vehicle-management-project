@@ -71,6 +71,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
+    private static final com.ban.vehicle_management.application.accesscontrol.lostcardreport.mapper.LostCardResultMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.accesscontrol.lostcardreport.mapper.LostCardResultMapper.class);
+
 
     private static final String BARRIER_ACTION_OPEN = "OPEN";
     private static final String BARRIER_ACTION_NONE = "NONE";
@@ -430,13 +433,7 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
         return cardPortOut.findAll(CardStatus.AVAILABLE, oldCard.getCardTypeId(), null, accessibleParkingLotIds())
                 .stream()
                 .filter(card -> Objects.equals(card.getParkingLotId(), report.getParkingLotId()))
-                .map(card -> new LostCardReplacementCardResult(
-                        card.getCardId(),
-                        card.getCardNumber(),
-                        card.getUid(),
-                        card.getCardTypeId(),
-                        card.getStatus()
-                ))
+                .map(card -> GENERATED_VALUES.toLostCardReplacementCardResult(java.util.Objects.requireNonNull(card)))
                 .toList();
     }
 

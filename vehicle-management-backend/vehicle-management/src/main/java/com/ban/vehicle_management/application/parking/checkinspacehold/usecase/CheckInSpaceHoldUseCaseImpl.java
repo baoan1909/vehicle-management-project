@@ -40,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
+    private static final com.ban.vehicle_management.application.parking.checkinspacehold.mapper.CheckInSpaceHoldTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.checkinspacehold.mapper.CheckInSpaceHoldTransferMapper.class);
+
     private static final int MAX_QR_PAYLOAD_LENGTH = 512;
     private static final int EXPIRY_BATCH_SIZE = 100;
 
@@ -112,11 +114,11 @@ public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
         ParkingSpace space = selectSpace(preview, now);
         CheckInSpaceHold hold = new CheckInSpaceHold();
         hold.setHoldId(UUID.randomUUID());
-        hold.setRequestId(command.requestId());
+        GENERATED_TRANSFERS.applyCheckInSpaceHoldTransfer1(java.util.Objects.requireNonNull(command), hold);
         hold.setParkingSpaceId(space.getParkingSpaceId());
         hold.setParkingLotId(preview.parkingLotId());
         hold.setZoneId(preview.zoneId());
-        hold.setLaneId(command.laneId());
+        GENERATED_TRANSFERS.applyCheckInSpaceHoldTransfer2(java.util.Objects.requireNonNull(command), hold);
         hold.setCardId(card == null ? null : card.getCardId());
         hold.setSubscriptionId(preview.subscriptionId());
         hold.setCustomerReservationId(preview.customerReservationId());

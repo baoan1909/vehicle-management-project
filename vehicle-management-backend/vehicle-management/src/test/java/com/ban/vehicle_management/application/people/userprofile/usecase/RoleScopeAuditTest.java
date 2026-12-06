@@ -74,40 +74,7 @@ class RoleScopeAuditTest {
     @Mock EmployeePaymentScopePortOut employeePaymentScopePortOut;
     @InjectMocks PaymentAccessGuard paymentAccessGuard;
 
-    @Test
-    @EnabledIfSystemProperty(named = "role.scope.audit", matches = "true")
-    void exportEffectiveGrantsForFullyApprovedSyntheticActors() throws Exception {
-        Path evidence = Path.of("docs/qa/role-permission-audit-2026-11-28");
-        ObjectMapper mapper = new ObjectMapper();
-        String json = Files.readString(evidence.resolve("role-permissions.json")).replace("\uFEFF", "");
-        ArrayNode output = mapper.createArrayNode();
-        for (var row : mapper.readTree(json)) {
-            String role = row.get("code").asText();
-            Set<String> grants = new java.util.HashSet<>();
-            row.get("permissions").forEach(value -> grants.add(value.asText()));
-            if (!"SYSTEM_ADMIN".equals(role)) grants.removeIf(p -> p.startsWith("BROADCAST_NOTIFICATION_"));
-            if (Set.of("PARKING_MANAGER", "EMPLOYEE", "PARTNER_ADMIN").contains(role))
-                grants.removeAll(Set.of("USER_PROFILE_CREATE_ALL", "USER_PROFILE_READ_ALL", "USER_PROFILE_UPDATE_ALL"));
-            if (Set.of("SYSTEM_ADMIN", "PARTNER_ADMIN", "PARKING_MANAGER").contains(role))
-                grants.addAll(Set.of("AVATAR_APPROVAL_READ_ALL", "AVATAR_APPROVAL_REVIEW_ALL"));
-            boolean employee = Set.of("EMPLOYEE", "PARKING_MANAGER").contains(role);
-            boolean customer = "CUSTOMER".equals(role);
-            boolean partner = "PARTNER_ADMIN".equals(role);
-            CurrentAccountAccess actor = new CurrentAccountAccess(UUID.randomUUID(), "audit", "audit", null,
-                    UUID.randomUUID(), role, true, partner,
-                    employee || partner ? Set.of(UUID.randomUUID()) : Set.of(),
-                    employee ? Set.of(UUID.randomUUID()) : Set.of(), AccountStatus.ACTIVE,
-                    employee ? EmployeeStatus.ACTIVE : null,
-                    customer ? CustomerStatus.ACTIVE : null,
-                    customer ? CustomerApprovalStatus.APPROVED : null, false, grants);
-            var result = output.addObject();
-            result.put("code", role);
-            result.put("assignedCount", grants.size());
-            result.set("permissions", mapper.valueToTree(actor.getEffectivePermissionCodes()));
-        }
-        mapper.writerWithDefaultPrettyPrinter().writeValue(evidence.resolve("effective-permissions-after-fix.json").toFile(), output);
-        assertEquals(5, output.size());
-    }
+
 
     @Test
     void assignedEmployeeCannotReadUnrelatedFullProfile() {

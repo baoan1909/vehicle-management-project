@@ -57,6 +57,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
+    private static final com.ban.vehicle_management.application.iam.account.mapper.AccountTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.account.mapper.AccountTransferMapper.class);
+
 
     private final CurrentAccountPortIn currentAccountPortIn;
     private final AccountProfilePortOut accountProfilePortOut;
@@ -364,12 +366,7 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
     private UserProfile buildOnboardingUserProfile(UUID userProfileId, CompleteAccountProfileCommand command) {
         UserProfile userProfile = new UserProfile();
         userProfile.setUserProfileId(userProfileId);
-        userProfile.setFullName(command.fullName());
-        userProfile.setPhoneNumber(command.phoneNumber());
-        userProfile.setDateOfBirth(command.dateOfBirth());
-        userProfile.setGender(command.gender());
-        userProfile.setStructuredAddress(command.structuredAddress());
-        userProfile.setIdentifyCard(command.identifyCard());
+        GENERATED_TRANSFERS.applyUserProfileTransfer3(java.util.Objects.requireNonNull(command), userProfile);
         userProfile.setAvatarUrl(null);
         userProfile.setStatus(UserProfileStatus.ACTIVE);
         return userProfile;

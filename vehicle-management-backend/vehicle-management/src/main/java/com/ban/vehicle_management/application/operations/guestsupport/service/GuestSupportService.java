@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GuestSupportService {
+    private static final com.ban.vehicle_management.application.operations.guestsupport.mapper.GuestSupportTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.operations.guestsupport.mapper.GuestSupportTransferMapper.class);
+
     private final GuestSupportRequestPortOut requestPortOut;
     private final SupportTicketCategoryPortIn categoryPortIn;
     private final AuditLogPortOut auditLogPortOut;
@@ -89,7 +91,7 @@ public class GuestSupportService {
         GuestSupportRequest request = new GuestSupportRequest();
         request.setRequestId(UUID.randomUUID());
         request.setPublicReferenceCode(newReferenceCode());
-        request.setCategoryId(input.categoryId());
+        GENERATED_TRANSFERS.applyGuestSupportRequestTransfer1(java.util.Objects.requireNonNull(input), request);
         request.setTitle(input.title().strip());
         request.setContent(input.content().strip());
         request.setEmail(email);

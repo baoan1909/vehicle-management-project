@@ -29,6 +29,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class InternalEmployeeApprovalPersistenceAdapter implements InternalEmployeeApprovalPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.operations.OperationsReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.operations.OperationsReadModelMapper.class);
+
 
     private final ApprovalRequestRepository approvalRequestRepository;
     private final EmployeeRepository employeeRepository;
@@ -185,14 +188,7 @@ public class InternalEmployeeApprovalPersistenceAdapter implements InternalEmplo
             EmployeeEntity employeeEntity
     ) {
         return resolveRole(accountEntity.getRoleId())
-                .map(roleEntity -> new InternalEmployeeApprovalCandidate(
-                        accountEntity.getAccountId(),
-                        employeeEntity.getUserProfileId(),
-                        employeeEntity.getEmployeeId(),
-                        roleEntity.getCode(),
-                        accountEntity.getStatus(),
-                        employeeEntity.getStatus()
-                ));
+                .map(roleEntity -> GENERATED_VALUES.toInternalEmployeeApprovalCandidate(java.util.Objects.requireNonNull(accountEntity), java.util.Objects.requireNonNull(employeeEntity), java.util.Objects.requireNonNull(roleEntity)));
     }
 
     private Optional<InternalEmployeeApprovalResult> toResult(ApprovalRequestEntity approvalRequestEntity) {

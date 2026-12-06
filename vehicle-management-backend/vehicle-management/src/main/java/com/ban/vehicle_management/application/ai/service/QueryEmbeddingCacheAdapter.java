@@ -18,6 +18,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class QueryEmbeddingCacheAdapter implements QueryEmbeddingCachePortOut {
+    private static final com.ban.vehicle_management.application.ai.mapper.AiTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.ai.mapper.AiTransferMapper.class);
+
 
     private static final Logger log = LoggerFactory.getLogger(QueryEmbeddingCacheAdapter.class);
 
@@ -71,8 +73,7 @@ public class QueryEmbeddingCacheAdapter implements QueryEmbeddingCachePortOut {
             return;
         }
         try {
-            CachedEmbedding payload = new CachedEmbedding(1,
-                    java.time.Instant.now().toString(), vector.values(), vector.dimension());
+            CachedEmbedding payload = GENERATED_TRANSFERS.mapCachedEmbeddingTransfer7(1, java.time.Instant.now().toString(), java.util.Objects.requireNonNull(vector));
             distributedCache.put(key, payload, ttl());
         } catch (Exception exception) {
             log.debug("Embedding cache put skipped error={}", exception.getClass().getSimpleName());

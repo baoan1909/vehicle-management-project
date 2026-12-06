@@ -50,6 +50,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
+    private static final com.ban.vehicle_management.application.ai.mapper.AiValueMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.ai.mapper.AiValueMapper.class);
+
     public static boolean isInfrastructureFailure(KnowledgeRetrievalResult result) {
         return result != null && (DIAG_EMBEDDING_FAILED.equals(result.diagnosticCode())
                 || DIAG_RETRIEVAL_FAILED.equals(result.diagnosticCode())
@@ -444,10 +447,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
             if (cacheMapper != null && cached.rows() != null) {
                 rows = cacheMapper.toDomainRows(cached.rows());
             } else if (cached.rows() != null) {
-                rows = cached.rows().stream().map(row -> new HybridSearchRow(
-                        row.documentId(), row.chunkId(), row.title(), row.content(), row.summary(),
-                        row.sourcePage(), row.sourceSection(), row.vectorRank(), row.lexicalRank(),
-                        row.vectorScore(), row.lexicalScore(), row.fusedScore(), row.finalRank())).toList();
+                rows = cached.rows().stream().map(row -> GENERATED_VALUES.toHybridSearchRow(java.util.Objects.requireNonNull(row))).toList();
             } else {
                 rows = List.of();
             }
@@ -485,10 +485,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
             if (cacheMapper != null) {
                 cachedRows = cacheMapper.toCachedRows(rows);
             } else {
-                cachedRows = rows.stream().map(row -> new CachedHybridRow(
-                        row.documentId(), row.chunkId(), row.title(), row.content(), row.summary(),
-                        row.sourcePage(), row.sourceSection(), row.vectorRank(), row.lexicalRank(),
-                        row.vectorScore(), row.lexicalScore(), row.fusedScore(), row.finalRank())).toList();
+                cachedRows = rows.stream().map(row -> GENERATED_VALUES.toCachedHybridRow(java.util.Objects.requireNonNull(row))).toList();
             }
             String key = buildRetrievalKey(context, active, scopes, normalizedQuery, topK);
             CachedRetrievalPayload payload = new CachedRetrievalPayload(1, Instant.now(),

@@ -92,6 +92,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ParkingCheckInUseCaseImpl {
+    private static final com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingPreviewMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingPreviewMapper.class);
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ParkingCheckInUseCaseImpl.class);
     private static final String PARKING_EVENT_RESOURCE_TYPE = "parking.parking_events";
@@ -548,8 +551,7 @@ public class ParkingCheckInUseCaseImpl {
                 throw new ConflictException("Reserved parking space is not ready for check-in");
             }
             recommended = space.getParkingSpaceId();
-            eligible = List.of(new CheckInPreviewResult.EligibleSpace(
-                    space.getParkingSpaceId(), space.getCode(), space.getStatus()));
+            eligible = List.of(GENERATED_VALUES.toEligibleSpace(java.util.Objects.requireNonNull(space)));
         } else if (subscription != null) {
             UUID subscriptionId = subscription.getSubscriptionId();
             var allocation = allocationPortOut.findActiveAllocationsBySubscription(subscriptionId).stream()
@@ -565,8 +567,7 @@ public class ParkingCheckInUseCaseImpl {
                 throw new ConflictException("Allocated parking space is not ready for check-in");
             }
             recommended = space.getParkingSpaceId();
-            eligible = List.of(new CheckInPreviewResult.EligibleSpace(
-                    space.getParkingSpaceId(), space.getCode(), space.getStatus()));
+            eligible = List.of(GENERATED_VALUES.toEligibleSpace(java.util.Objects.requireNonNull(space)));
         } else {
             UUID resolvedType = vehicleTypeId;
             var heldSpaceIds = checkInSpaceHoldPortOut == null ? java.util.Set.<UUID>of()
@@ -575,8 +576,7 @@ public class ParkingCheckInUseCaseImpl {
             eligible = parkingSpacePortOut.findByZoneIdAndLifecycleStatus(zone.getZoneId(), "ACTIVE")
                     .stream().filter(space -> visitorSpaceEligible(space, resolvedType))
                     .filter(space -> !heldSpaceIds.contains(space.getParkingSpaceId())).map(space ->
-                            new CheckInPreviewResult.EligibleSpace(
-                                    space.getParkingSpaceId(), space.getCode(), space.getStatus()))
+                            GENERATED_VALUES.toEligibleSpace(java.util.Objects.requireNonNull(space)))
                     .toList();
             if (eligible.isEmpty()) {
                 throw new ConflictException("No eligible visitor parking space is available");

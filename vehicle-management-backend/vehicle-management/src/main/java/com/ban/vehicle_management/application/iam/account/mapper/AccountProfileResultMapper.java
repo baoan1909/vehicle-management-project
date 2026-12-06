@@ -52,7 +52,9 @@ public interface AccountProfileResultMapper {
     @Mapping(target = "wardCode", source = "state.wardCode")
     @Mapping(target = "districtCode", source = "state.districtCode")
     @Mapping(target = "addressDisplay", source = "state.addressDisplay")
-    @Mapping(target = "structuredAddress", ignore = true)
+    @Mapping(target = "structuredAddress", source = "command.structuredAddress",
+            conditionExpression = "java(command != null && command.structuredAddress() != null)",
+            dependsOn = {"addressDetail", "provinceCode", "wardCode", "districtCode", "addressDisplay"})
     @Mapping(target = "identifyCard", expression = "java(firstNonNull(command.identifyCard(), state.identifyCard()))")
     @Mapping(target = "avatarUrl", source = "state.avatarUrl")
     @Mapping(target = "status", expression = "java(resolveUserProfileStatus(state.userProfileStatus()))")
@@ -61,16 +63,6 @@ public interface AccountProfileResultMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
     UserProfile mergeProfile(AccountProfileState state, UpdateAccountProfileCommand command);
-
-    @org.mapstruct.AfterMapping
-    default void applyStructuredAddress(
-            UpdateAccountProfileCommand command,
-            @org.mapstruct.MappingTarget UserProfile profile
-    ) {
-        if (command.structuredAddress() != null) {
-            profile.setStructuredAddress(command.structuredAddress());
-        }
-    }
 
     default <T> T firstNonNull(T preferred, T fallback) {
         return preferred != null ? preferred : fallback;
@@ -81,16 +73,7 @@ public interface AccountProfileResultMapper {
             return null;
         }
 
-        return new AccountProfileStatusResult.AccountInfoResult(
-                state.accountId(),
-                enumName(state.accountStatus()),
-                state.username(),
-                state.email(),
-                state.keycloakUserId(),
-                state.roleCode(),
-                state.permissionCodes(),
-                null
-        );
+        return mapAccountInfoResultTransfer3(java.util.Objects.requireNonNull(state), enumName(state.accountStatus()));
     }
 
     @Mapping(target = "userProfileStatus", source = "userProfileStatus")
@@ -125,54 +108,28 @@ public interface AccountProfileResultMapper {
         if (state == null || !shouldExposeEmployee(state)) {
             return null;
         }
-        return new AccountProfileStatusResult.EmployeeInfoResult(
-                state.employeeId(),
-                state.employeeCode(),
-                state.jobTitle(),
-                state.employeeHiredAt(),
-                enumName(state.employeeStatus())
-        );
+        return mapEmployeeInfoResultTransfer4(java.util.Objects.requireNonNull(state), enumName(state.employeeStatus()));
     }
 
     default AccountProfileStatusResult.CustomerInfoResult toCustomerInfoResult(AccountProfileState state) {
         if (state == null || !shouldExposeCustomer(state)) {
             return null;
         }
-        return new AccountProfileStatusResult.CustomerInfoResult(
-                state.customerId(),
-                state.customerCode(),
-                enumName(state.customerType()),
-                enumName(state.customerStatus()),
-                enumName(state.customerApprovalStatus())
-        );
+        return mapCustomerInfoResultTransfer5(java.util.Objects.requireNonNull(state), enumName(state.customerType()), enumName(state.customerStatus()), enumName(state.customerApprovalStatus()));
     }
 
     default AccountProfileStatusResult.PartnerApplicationInfoResult toPartnerApplicationInfoResult(AccountProfileState state) {
         if (state == null || state.partnerApprovalRequestId() == null) {
             return null;
         }
-        return new AccountProfileStatusResult.PartnerApplicationInfoResult(
-                state.partnerApprovalRequestId(),
-                state.partnerApprovalStatus(),
-                state.partnerReviewNote()
-        );
+        return mapPartnerApplicationInfoResultTransfer1(java.util.Objects.requireNonNull(state));
     }
 
     default AccountProfileStatusResult.OrganizationInfoResult toOrganizationInfoResult(AccountProfileState state) {
         if (state == null || state.organizationCode() == null) {
             return null;
         }
-        return new AccountProfileStatusResult.OrganizationInfoResult(
-                state.organizationId(),
-                state.organizationCode(),
-                state.organizationName(),
-                state.organizationAddressDetail(),
-                state.organizationProvinceCode(),
-                state.organizationWardCode(),
-                state.organizationDistrictCode(),
-                state.organizationAddressDisplay(),
-                state.organizationStatus()
-        );
+        return mapOrganizationInfoResultTransfer2(java.util.Objects.requireNonNull(state));
     }
 
     default AccountProfileStatusResult.EmployeeInfoResult toEmployeeInfoResult(Employee employee, UUID employeeId) {
@@ -247,4 +204,49 @@ public interface AccountProfileResultMapper {
     default String enumName(Enum<?> value) {
         return value == null ? null : value.name();
     }
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "approvalRequestId", source = "source0.partnerApprovalRequestId")
+    @org.mapstruct.Mapping(target = "approvalStatus", source = "source0.partnerApprovalStatus")
+    @org.mapstruct.Mapping(target = "reviewNote", source = "source0.partnerReviewNote")
+    com.ban.vehicle_management.application.iam.account.model.result.AccountProfileStatusResult.PartnerApplicationInfoResult mapPartnerApplicationInfoResultTransfer1(com.ban.vehicle_management.domain.iam.account.model.AccountProfileState source0);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "organizationId", source = "source0.organizationId")
+    @org.mapstruct.Mapping(target = "organizationCode", source = "source0.organizationCode")
+    @org.mapstruct.Mapping(target = "organizationName", source = "source0.organizationName")
+    @org.mapstruct.Mapping(target = "addressDetail", source = "source0.organizationAddressDetail")
+    @org.mapstruct.Mapping(target = "provinceCode", source = "source0.organizationProvinceCode")
+    @org.mapstruct.Mapping(target = "wardCode", source = "source0.organizationWardCode")
+    @org.mapstruct.Mapping(target = "districtCode", source = "source0.organizationDistrictCode")
+    @org.mapstruct.Mapping(target = "addressDisplay", source = "source0.organizationAddressDisplay")
+    @org.mapstruct.Mapping(target = "organizationStatus", source = "source0.organizationStatus")
+    com.ban.vehicle_management.application.iam.account.model.result.AccountProfileStatusResult.OrganizationInfoResult mapOrganizationInfoResultTransfer2(com.ban.vehicle_management.domain.iam.account.model.AccountProfileState source0);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "accountId", source = "source0.accountId")
+    @org.mapstruct.Mapping(target = "accountStatus", source = "value1")
+    @org.mapstruct.Mapping(target = "username", source = "source0.username")
+    @org.mapstruct.Mapping(target = "email", source = "source0.email")
+    @org.mapstruct.Mapping(target = "keycloakUserId", source = "source0.keycloakUserId")
+    @org.mapstruct.Mapping(target = "roleCode", source = "source0.roleCode")
+    @org.mapstruct.Mapping(target = "permissionCodes", source = "source0.permissionCodes")
+    @org.mapstruct.Mapping(target = "emailVerified", expression = "java(null)")
+    com.ban.vehicle_management.application.iam.account.model.result.AccountProfileStatusResult.AccountInfoResult mapAccountInfoResultTransfer3(com.ban.vehicle_management.domain.iam.account.model.AccountProfileState source0, java.lang.String value1);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "employeeId", source = "source0.employeeId")
+    @org.mapstruct.Mapping(target = "employeeCode", source = "source0.employeeCode")
+    @org.mapstruct.Mapping(target = "jobTitle", source = "source0.jobTitle")
+    @org.mapstruct.Mapping(target = "hiredAt", source = "source0.employeeHiredAt")
+    @org.mapstruct.Mapping(target = "employeeStatus", source = "value1")
+    com.ban.vehicle_management.application.iam.account.model.result.AccountProfileStatusResult.EmployeeInfoResult mapEmployeeInfoResultTransfer4(com.ban.vehicle_management.domain.iam.account.model.AccountProfileState source0, java.lang.String value1);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "customerId", source = "source0.customerId")
+    @org.mapstruct.Mapping(target = "customerCode", source = "source0.customerCode")
+    @org.mapstruct.Mapping(target = "customerType", source = "value1")
+    @org.mapstruct.Mapping(target = "customerStatus", source = "value2")
+    @org.mapstruct.Mapping(target = "customerApprovalStatus", source = "value3")
+    com.ban.vehicle_management.application.iam.account.model.result.AccountProfileStatusResult.CustomerInfoResult mapCustomerInfoResultTransfer5(com.ban.vehicle_management.domain.iam.account.model.AccountProfileState source0, java.lang.String value1, java.lang.String value2, java.lang.String value3);
 }

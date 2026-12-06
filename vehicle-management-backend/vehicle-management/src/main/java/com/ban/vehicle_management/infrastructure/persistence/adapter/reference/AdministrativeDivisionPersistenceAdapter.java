@@ -19,6 +19,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AdministrativeDivisionPersistenceAdapter implements AdministrativeDivisionQueryPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.reference.ReferenceReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.reference.ReferenceReadModelMapper.class);
+
 
     private final ProvinceRepository provinceRepository;
     private final WardRepository wardRepository;
@@ -100,22 +103,22 @@ public class AdministrativeDivisionPersistenceAdapter implements AdministrativeD
     }
 
     private AdministrativeDivision toDomain(ProvinceEntity entity) {
-        return new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName());
+        return GENERATED_VALUES.toAdministrativeDivision(java.util.Objects.requireNonNull(entity));
     }
 
     private AdministrativeDivision toDomain(WardEntity entity) {
-        return new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName());
+        return GENERATED_VALUES.toAdministrativeDivision2(java.util.Objects.requireNonNull(entity));
     }
 
     private AdministrativeDivision toDomain(LegacyProvinceEntity entity) {
-        return new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName());
+        return GENERATED_VALUES.toAdministrativeDivision3(java.util.Objects.requireNonNull(entity));
     }
 
     private AdministrativeDivision toDomain(LegacyDistrictEntity entity) {
-        return new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName());
+        return GENERATED_VALUES.toAdministrativeDivision4(java.util.Objects.requireNonNull(entity));
     }
 
     private AdministrativeDivision toDomain(LegacyWardEntity entity) {
-        return new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName());
+        return GENERATED_VALUES.toAdministrativeDivision5(java.util.Objects.requireNonNull(entity));
     }
 }

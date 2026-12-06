@@ -34,6 +34,8 @@ import com.ban.vehicle_management.shared.exception.BadRequestException;
 import java.util.List;
 import java.util.Map;
 import org.mapstruct.Mapper;
+import org.mapstruct.Context;
+import org.mapstruct.Named;
 import org.mapstruct.Mapping;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.NullValuePropertyMappingStrategy;
@@ -86,41 +88,16 @@ public interface UserGuideApiMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     UserGuideVersion toDomain(UpdateUserGuideVersionRequest request);
 
-    default UserGuideStep toDomainStep(UserGuideStepPayload payload) {
-        if (payload == null) {
-            return null;
-        }
-        UserGuideStep step = new UserGuideStep();
-        step.setDisplayOrder(payload.displayOrder());
-        step.setTitle(payload.title());
-        step.setBody(payload.body());
-        step.setMediaObjectKey(payload.mediaObjectKey());
-        step.setAnchorKey(payload.anchorKey());
-        step.setPlacement(toPlacement(payload.placement()));
-        step.setCollapseMs(payload.collapseMs());
-        if (payload.journeyConfig() != null) {
-            UserGuideJourneyStepConfig config = new UserGuideJourneyStepConfig();
-            config.setStepKey(payload.journeyConfig().stepKey());
-            config.setReadinessKey(payload.journeyConfig().readinessKey());
-            config.setRouteTemplate(payload.journeyConfig().routeTemplate());
-            config.setActionLabel(payload.journeyConfig().actionLabel());
-            config.setLinkedGuideId(payload.journeyConfig().linkedGuideId());
-            if (payload.journeyConfig().stateContent() != null) {
-                java.util.EnumMap<com.ban.vehicle_management.shared.enumeration.notification.UserGuideJourneyStepState,
-                        UserGuideJourneyStateContent> stateContent = new java.util.EnumMap<>(
-                        com.ban.vehicle_management.shared.enumeration.notification.UserGuideJourneyStepState.class);
-                payload.journeyConfig().stateContent().forEach((state, content) -> {
-                    if (content != null) {
-                        stateContent.put(state, new UserGuideJourneyStateContent(
-                                content.description(), content.ownerHint(), content.actionLabel()));
-                    }
-                });
-                config.setStateContent(stateContent);
-            }
-            step.setJourneyConfig(config);
-        }
-        return step;
-    }
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "displayOrder", source = "displayOrder")
+    @Mapping(target = "title", source = "title")
+    @Mapping(target = "body", source = "body")
+    @Mapping(target = "mediaObjectKey", source = "mediaObjectKey")
+    @Mapping(target = "anchorKey", source = "anchorKey")
+    @Mapping(target = "placement", source = "placement")
+    @Mapping(target = "collapseMs", source = "collapseMs")
+    @Mapping(target = "journeyConfig", source = "journeyConfig")
+    UserGuideStep toDomainStep(UserGuideStepPayload payload);
 
     default List<UserGuideStep> toDomainSteps(List<UserGuideStepPayload> payloads) {
         if (payloads == null) {
@@ -129,16 +106,11 @@ public interface UserGuideApiMapper {
         return payloads.stream().map(this::toDomainStep).toList();
     }
 
-    default UserGuideAudience toDomainAudience(UserGuideAudiencePayload payload) {
-        if (payload == null) {
-            return null;
-        }
-        UserGuideAudience audience = new UserGuideAudience();
-        audience.setTargetType(payload.targetType());
-        audience.setRoleId(payload.roleId());
-        audience.setPermissionId(payload.permissionId());
-        return audience;
-    }
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "targetType", source = "targetType")
+    @Mapping(target = "roleId", source = "roleId")
+    @Mapping(target = "permissionId", source = "permissionId")
+    UserGuideAudience toDomainAudience(UserGuideAudiencePayload payload);
 
     default List<UserGuideAudience> toDomainAudiences(List<UserGuideAudiencePayload> payloads) {
         if (payloads == null) {
@@ -198,34 +170,9 @@ public interface UserGuideApiMapper {
 
     List<UserGuideStepUserResponse> toStepUserResponses(List<UserGuideStep> steps);
 
-    default UserGuideUserResponse toUserResponse(
-            UserGuide guide,
-            UserGuideVersion version,
-            UserGuideUserState state,
-            java.util.Map<String, String> mediaUrls
-    ) {
-        UserGuideUserResponse response = new UserGuideUserResponse();
-        response.setGuideId(guide.getGuideId());
-        response.setCode(guide.getCode());
-        response.setTitle(version.getTitle());
-        response.setSummary(version.getSummary());
-        response.setDeepLink(version.getDeepLink());
-        response.setDisplayType(guide.getDisplayType());
-        response.setReplayPolicy(guide.getReplayPolicy());
-        response.setPriority(guide.getPriority());
-        response.setDisplayOrder(guide.getDisplayOrder());
-        response.setVersionNumber(version.getVersionNumber());
-        response.setSteps(version.getSteps().stream().map(step -> {
-            UserGuideStepUserResponse stepResponse = toStepUserResponse(step);
-            if (step.getMediaObjectKey() != null && mediaUrls != null) {
-                stepResponse.setMediaUrl(mediaUrls.get(step.getMediaObjectKey()));
-            }
-            return stepResponse;
-        }).toList());
-        response.setUserState(state == null ? null : toUserStateResponse(state));
-        response.setStartAt(guide.getStartAt());
-        response.setEndAt(guide.getEndAt());
-        return response;
+    default UserGuideUserResponse toUserResponse(UserGuide guide, UserGuideVersion version,
+            UserGuideUserState state, java.util.Map<String, String> mediaUrls) {
+        return mapUserResponse(java.util.Objects.requireNonNull(guide), java.util.Objects.requireNonNull(version), state, mediaUrls);
     }
 
     default UserGuideUserResponse toUserResponse(ResolvedUserGuide resolved) {
@@ -239,27 +186,97 @@ public interface UserGuideApiMapper {
 
     List<UserGuideUserResponse> toUserResponses(List<ResolvedUserGuide> resolvedGuides);
 
+    @SuppressWarnings("unchecked")
     default <T> PageResponse<T> toPageResponse(Page<T> page) {
-        return new PageResponse<>(
-                page.getContent(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isFirst(),
-                page.isLast());
+        return (PageResponse<T>) (PageResponse<?>) mapObjectPage((Page<Object>) (Page<?>) java.util.Objects.requireNonNull(page));
     }
 
     default PageResponse<UserGuideAdminResponse> toAdminPageResponse(Page<UserGuide> page) {
-        return new PageResponse<>(
-                toAdminResponses(page.getContent()), page.getNumber(), page.getSize(),
-                page.getTotalElements(), page.getTotalPages(), page.isFirst(), page.isLast());
+        return mapAdminPage(java.util.Objects.requireNonNull(page));
     }
 
-    default PageResponse<UserGuideFeatureAdminResponse> toFeatureAdminPageResponse(
-            Page<UserGuideFeature> page) {
-        return new PageResponse<>(
-                toFeatureAdminResponses(page.getContent()), page.getNumber(), page.getSize(),
-                page.getTotalElements(), page.getTotalPages(), page.isFirst(), page.isLast());
+    default PageResponse<UserGuideFeatureAdminResponse> toFeatureAdminPageResponse(Page<UserGuideFeature> page) {
+        return mapFeaturePage(java.util.Objects.requireNonNull(page));
     }
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "stepKey", source = "stepKey")
+    @Mapping(target = "readinessKey", source = "readinessKey")
+    @Mapping(target = "routeTemplate", source = "routeTemplate")
+    @Mapping(target = "actionLabel", source = "actionLabel")
+    @Mapping(target = "linkedGuideId", source = "linkedGuideId")
+    @Mapping(target = "stateContent", source = "stateContent")
+    UserGuideJourneyStepConfig toDomainJourneyConfig(
+            com.ban.vehicle_management.entrypoint.dto.notification.userguide.request.UserGuideJourneyStepConfigPayload payload);
+
+    UserGuideJourneyStateContent toDomainJourneyContent(
+            com.ban.vehicle_management.entrypoint.dto.notification.userguide.request.UserGuideJourneyStateContentPayload payload);
+
+    default Map<com.ban.vehicle_management.shared.enumeration.notification.UserGuideJourneyStepState, UserGuideJourneyStateContent> toDomainJourneyContents(
+            Map<com.ban.vehicle_management.shared.enumeration.notification.UserGuideJourneyStepState,
+                    com.ban.vehicle_management.entrypoint.dto.notification.userguide.request.UserGuideJourneyStateContentPayload> payloads) {
+        if (payloads == null) return null;
+        var result = new java.util.EnumMap<com.ban.vehicle_management.shared.enumeration.notification.UserGuideJourneyStepState, UserGuideJourneyStateContent>(
+                com.ban.vehicle_management.shared.enumeration.notification.UserGuideJourneyStepState.class);
+        payloads.forEach((state, content) -> { if (content != null) result.put(state, toDomainJourneyContent(content)); });
+        return result;
+    }
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "guideId", source = "guide.guideId")
+    @Mapping(target = "code", source = "guide.code")
+    @Mapping(target = "title", source = "version.title")
+    @Mapping(target = "summary", source = "version.summary")
+    @Mapping(target = "deepLink", source = "version.deepLink")
+    @Mapping(target = "displayType", source = "guide.displayType")
+    @Mapping(target = "replayPolicy", source = "guide.replayPolicy")
+    @Mapping(target = "priority", source = "guide.priority")
+    @Mapping(target = "displayOrder", source = "guide.displayOrder")
+    @Mapping(target = "versionNumber", source = "version.versionNumber")
+    @Mapping(target = "userState", source = "state")
+    @Mapping(target = "startAt", source = "guide.startAt")
+    @Mapping(target = "endAt", source = "guide.endAt")
+    @Mapping(target = "steps", source = "version.steps", qualifiedByName = "stepsWithMedia")
+    UserGuideUserResponse mapUserResponse(UserGuide guide, UserGuideVersion version, UserGuideUserState state,
+            @Context java.util.Map<String, String> mediaUrls);
+
+    @Named("stepsWithMedia")
+    default List<UserGuideStepUserResponse> stepsWithMedia(List<UserGuideStep> steps,
+            @Context java.util.Map<String, String> mediaUrls) {
+        return java.util.Objects.requireNonNull(steps).stream().map(step -> {
+            UserGuideStepUserResponse response = toStepUserResponse(step);
+            if (step.getMediaObjectKey() != null && mediaUrls != null) response.setMediaUrl(mediaUrls.get(step.getMediaObjectKey()));
+            return response;
+        }).toList();
+    }
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "content", source = "content")
+    @Mapping(target = "page", source = "number")
+    @Mapping(target = "size", source = "size")
+    @Mapping(target = "totalElements", source = "totalElements")
+    @Mapping(target = "totalPages", source = "totalPages")
+    @Mapping(target = "first", source = "first")
+    @Mapping(target = "last", source = "last")
+    PageResponse<UserGuideAdminResponse> mapAdminPage(Page<UserGuide> page);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "content", source = "content")
+    @Mapping(target = "page", source = "number")
+    @Mapping(target = "size", source = "size")
+    @Mapping(target = "totalElements", source = "totalElements")
+    @Mapping(target = "totalPages", source = "totalPages")
+    @Mapping(target = "first", source = "first")
+    @Mapping(target = "last", source = "last")
+    PageResponse<UserGuideFeatureAdminResponse> mapFeaturePage(Page<UserGuideFeature> page);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "content", source = "content")
+    @Mapping(target = "page", source = "number")
+    @Mapping(target = "size", source = "size")
+    @Mapping(target = "totalElements", source = "totalElements")
+    @Mapping(target = "totalPages", source = "totalPages")
+    @Mapping(target = "first", source = "first")
+    @Mapping(target = "last", source = "last")
+    PageResponse<Object> mapObjectPage(Page<Object> page);
 }

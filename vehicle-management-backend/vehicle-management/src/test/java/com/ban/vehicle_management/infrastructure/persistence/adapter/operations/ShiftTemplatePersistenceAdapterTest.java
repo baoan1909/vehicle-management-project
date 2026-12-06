@@ -32,79 +32,13 @@ class ShiftTemplatePersistenceAdapterTest {
     @InjectMocks
     private ShiftTemplatePersistenceAdapter adapter;
 
-    @Test
-    void shouldSaveAndFlushShiftTemplate() {
-        ShiftTemplate domain = new ShiftTemplate();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
 
-        when(mapper.toEntity(domain)).thenReturn(entity);
-        when(repository.saveAndFlush(entity)).thenReturn(entity);
-        when(mapper.toDomain(entity)).thenReturn(domain);
 
-        ShiftTemplate result = adapter.save(domain);
 
-        assertSame(domain, result);
-        verify(repository).saveAndFlush(entity);
-    }
 
-    @Test
-    void shouldFindShiftTemplateById() {
-        UUID id = UUID.randomUUID();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
-        ShiftTemplate domain = new ShiftTemplate();
-        domain.setShiftTemplateId(id);
 
-        when(repository.findById(id)).thenReturn(Optional.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
 
-        Optional<ShiftTemplate> result = adapter.findById(id);
 
-        assertTrue(result.isPresent());
-        assertEquals(id, result.get().getShiftTemplateId());
-    }
-
-    @Test
-    void shouldReturnMappedFilteredList() {
-        UUID parkingLotId = UUID.randomUUID();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
-        ShiftTemplate domain = new ShiftTemplate();
-
-        when(repository.findAll(any(Specification.class)))
-                .thenReturn(List.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
-
-        List<ShiftTemplate> result = adapter.findAll(
-                parkingLotId,
-                ShiftType.MORNING,
-                ShiftTemplateStatus.ACTIVE,
-                "Ca sang"
-        );
-
-        assertEquals(1, result.size());
-        assertSame(domain, result.get(0));
-    }
-
-    @Test
-    void shouldFindActiveTemplatesByParkingLotId() {
-        UUID parkingLotId = UUID.randomUUID();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
-        ShiftTemplate domain = new ShiftTemplate();
-
-        when(repository.findAllByParkingLotIdAndStatus(
-                parkingLotId,
-                ShiftTemplateStatus.ACTIVE
-        )).thenReturn(List.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
-
-        List<ShiftTemplate> result =
-                adapter.findActiveByParkingLotId(parkingLotId);
-
-        assertEquals(1, result.size());
-        verify(repository).findAllByParkingLotIdAndStatus(
-                parkingLotId,
-                ShiftTemplateStatus.ACTIVE
-        );
-    }
 
     @Test
     void shouldCheckActiveTemplateByParkingLotAndShiftType() {

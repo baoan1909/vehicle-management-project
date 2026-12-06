@@ -16,6 +16,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEntity, UUID> {
+    com.ban.vehicle_management.infrastructure.mapper.ai.AiReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.ai.AiReadModelMapper.class);
+
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """
@@ -368,8 +371,7 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
 
     default List<KnowledgeChunk> findEligibleChunks(UUID indexVersionId, int limit) {
         return findEligibleChunkRows(indexVersionId, limit).stream()
-                .map(row -> new KnowledgeChunk(row.getChunkId(), row.getTitle(), row.getContent(),
-                        row.getSummary(), row.getDocumentVersion())).toList();
+                .map(row -> GENERATED_VALUES.toKnowledgeChunk(java.util.Objects.requireNonNull(row))).toList();
     }
 
     @Query(value = """

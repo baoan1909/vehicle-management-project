@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ParkingPlateLookupUseCaseImpl implements ParkingPlateLookupPortIn {
+    private static final com.ban.vehicle_management.application.parking.customerreservation.mapper.CustomerReservationTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.customerreservation.mapper.CustomerReservationTransferMapper.class);
+
     private final ParkingSessionPortOut sessions;
     private final CustomerReservationPortOut reservations;
     private final VehicleTypePortOut vehicleTypes;
@@ -70,11 +72,7 @@ public class ParkingPlateLookupUseCaseImpl implements ParkingPlateLookupPortIn {
                 .map(reservation -> {
                     Location location = location(reservation.getParkingLotId(), reservation.getZoneId(),
                             reservation.getParkingSpaceId());
-                    return new ParkingPlateLookupResult.Reservation(reservation.getParkingLotId(),
-                            location.latitude(), location.longitude(), reservation.getLicensePlate(),
-                            reservation.getPrepaidAmount(), reservation.getPaidAt(),
-                            reservation.getCheckInDeadline(), location.lotName(),
-                            location.levelName(), location.zoneName(), location.spaceCode());
+                    return GENERATED_TRANSFERS.mapReservationTransfer1(java.util.Objects.requireNonNull(reservation), location.latitude(), location.longitude(), location.lotName(), location.levelName(), location.zoneName(), location.spaceCode());
                 }).toList();
         return new ParkingPlateLookupResult(openSessions, heldReservations);
     }

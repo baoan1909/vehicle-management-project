@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class UserGuideJourneyConfigPersistenceMapper {
+    private static final UserGuideJourneyValueMapper VALUES = org.mapstruct.factory.Mappers.getMapper(UserGuideJourneyValueMapper.class);
     private static final TypeReference<Map<UserGuideJourneyStepState, UserGuideJourneyStateContent>> TYPE =
             new TypeReference<>() { };
     private final ObjectMapper objectMapper;
@@ -23,24 +24,12 @@ public class UserGuideJourneyConfigPersistenceMapper {
 
     public UserGuideJourneyStepConfigEntity toEntity(UserGuideJourneyStepConfig domain) {
         if (domain == null) return null;
-        return new UserGuideJourneyStepConfigEntity(
-                domain.getStepId(), domain.getGuideVersionId(), domain.getStepKey(), domain.getReadinessKey(),
-                domain.getRouteTemplate(), domain.getActionLabel(), domain.getLinkedGuideId(),
-                objectMapper.valueToTree(domain.getStateContent()));
+        return VALUES.toEntity(domain, objectMapper.valueToTree(domain.getStateContent()));
     }
 
     public UserGuideJourneyStepConfig toDomain(UserGuideJourneyStepConfigEntity entity) {
         if (entity == null) return null;
-        UserGuideJourneyStepConfig domain = new UserGuideJourneyStepConfig();
-        domain.setStepId(entity.getStepId());
-        domain.setGuideVersionId(entity.getGuideVersionId());
-        domain.setStepKey(entity.getStepKey());
-        domain.setReadinessKey(entity.getReadinessKey());
-        domain.setRouteTemplate(entity.getRouteTemplate());
-        domain.setActionLabel(entity.getActionLabel());
-        domain.setLinkedGuideId(entity.getLinkedGuideId());
-        domain.setStateContent(readStateContent(entity.getStateContent()));
-        return domain;
+        return VALUES.toDomain(entity, readStateContent(entity.getStateContent()));
     }
 
     private Map<UserGuideJourneyStepState, UserGuideJourneyStateContent> readStateContent(JsonNode node) {

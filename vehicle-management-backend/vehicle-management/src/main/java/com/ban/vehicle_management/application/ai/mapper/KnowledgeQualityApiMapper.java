@@ -6,29 +6,35 @@ import com.ban.vehicle_management.entrypoint.dto.ai.knowledge.response.Knowledge
 import com.ban.vehicle_management.entrypoint.dto.ai.knowledge.response.KnowledgeQualityWarningResponse;
 import java.util.List;
 import org.mapstruct.Mapper;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 @Mapper(componentModel = "spring")
 public interface KnowledgeQualityApiMapper {
 
     default KnowledgeQualityDashboardResponse toResponse(KnowledgeQualityDashboard dashboard) {
-        KnowledgeQualityDashboardResponse response = new KnowledgeQualityDashboardResponse();
-        response.setSourcesByStatus(dashboard.sourcesByStatus());
-        response.setDocumentsByStatus(dashboard.documentsByStatus());
-        response.setJobsByStatus(dashboard.jobsByStatus());
-        response.setIndexVersionsByStatus(dashboard.indexVersionsByStatus());
-        response.setActiveIndexCount(dashboard.activeIndexCount());
-        response.setTotalIndexVersionCount(dashboard.totalIndexVersionCount());
-        response.setWarnings(toWarnings(dashboard.warnings()));
-        return response;
+        return mapDashboard(java.util.Objects.requireNonNull(dashboard));
     }
 
-    private List<KnowledgeQualityWarningResponse> toWarnings(List<KnowledgeQualityWarning> warnings) {
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "sourcesByStatus", source = "sourcesByStatus")
+    @Mapping(target = "documentsByStatus", source = "documentsByStatus")
+    @Mapping(target = "jobsByStatus", source = "jobsByStatus")
+    @Mapping(target = "indexVersionsByStatus", source = "indexVersionsByStatus")
+    @Mapping(target = "activeIndexCount", source = "activeIndexCount")
+    @Mapping(target = "totalIndexVersionCount", source = "totalIndexVersionCount")
+    @Mapping(target = "warnings", source = "warnings", qualifiedByName = "qualityWarnings")
+    KnowledgeQualityDashboardResponse mapDashboard(KnowledgeQualityDashboard dashboard);
+
+    @Named("qualityWarnings")
+    default List<KnowledgeQualityWarningResponse> toWarnings(List<KnowledgeQualityWarning> warnings) {
         if (warnings == null) {
             return List.of();
         }
         return warnings.stream()
-                .map(warning -> new KnowledgeQualityWarningResponse(
-                        warning.code(), warning.severity(), warning.count(), warning.message()))
+                .map(warning -> mapWarning(java.util.Objects.requireNonNull(warning)))
                 .toList();
     }
+    KnowledgeQualityWarningResponse mapWarning(KnowledgeQualityWarning warning);
 }

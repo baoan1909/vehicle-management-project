@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class KnowledgeDocumentPersistenceAdapter implements KnowledgeDocumentPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.ai.AiReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.ai.AiReadModelMapper.class);
+
 
     private final KnowledgeDocumentRepository repository;
     private final KnowledgeDocumentPersistenceMapper mapper;
@@ -103,9 +106,6 @@ public class KnowledgeDocumentPersistenceAdapter implements KnowledgeDocumentPor
     public Optional<LockedDocumentVersion> lockLatestVersionByDocumentKey(UUID documentKey) {
         repository.lockDocumentKey(documentKey);
         return repository.findFirstByDocumentKeyOrderByDocumentVersionDesc(documentKey)
-                .map(entity -> new LockedDocumentVersion(
-                        entity.getDocumentId(),
-                        entity.getDocumentVersion(),
-                        entity.getStatus()));
+                .map(entity -> GENERATED_VALUES.toLockedDocumentVersion(java.util.Objects.requireNonNull(entity)));
     }
 }

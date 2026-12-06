@@ -14,6 +14,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AdministrativeDivisionValidationAdapter implements AdministrativeDivisionValidationPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.reference.ReferenceReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.reference.ReferenceReadModelMapper.class);
+
 
     private final AdministrativeDivisionQueryPortOut queryPort;
     private final ProvinceRepository provinceRepository;
@@ -49,7 +52,7 @@ public class AdministrativeDivisionValidationAdapter implements AdministrativeDi
             return Optional.empty();
         }
         return provinceRepository.findById(provinceCode)
-                .map(entity -> new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName()));
+                .map(entity -> GENERATED_VALUES.toAdministrativeDivision(java.util.Objects.requireNonNull(entity)));
     }
 
     @Override
@@ -63,7 +66,7 @@ public class AdministrativeDivisionValidationAdapter implements AdministrativeDi
             return Optional.empty();
         }
         return wardRepository.findById(wardCode)
-                .map(entity -> new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName()));
+                .map(entity -> GENERATED_VALUES.toAdministrativeDivision2(java.util.Objects.requireNonNull(entity)));
     }
 
     @Override
@@ -87,7 +90,7 @@ public class AdministrativeDivisionValidationAdapter implements AdministrativeDi
             return Optional.empty();
         }
         return legacyProvinceRepository.findById(provinceCode)
-                .map(entity -> new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName()));
+                .map(entity -> GENERATED_VALUES.toAdministrativeDivision3(java.util.Objects.requireNonNull(entity)));
     }
 
     @Override
@@ -101,7 +104,7 @@ public class AdministrativeDivisionValidationAdapter implements AdministrativeDi
             return Optional.empty();
         }
         return legacyDistrictRepository.findById(districtCode)
-                .map(entity -> new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName()));
+                .map(entity -> GENERATED_VALUES.toAdministrativeDivision4(java.util.Objects.requireNonNull(entity)));
     }
 
     @Override
@@ -115,7 +118,7 @@ public class AdministrativeDivisionValidationAdapter implements AdministrativeDi
             return Optional.empty();
         }
         return legacyWardRepository.findById(wardCode)
-                .map(entity -> new AdministrativeDivision(entity.getCode(), entity.getName(), entity.getFullName()));
+                .map(entity -> GENERATED_VALUES.toAdministrativeDivision5(java.util.Objects.requireNonNull(entity)));
     }
 
     @Override
