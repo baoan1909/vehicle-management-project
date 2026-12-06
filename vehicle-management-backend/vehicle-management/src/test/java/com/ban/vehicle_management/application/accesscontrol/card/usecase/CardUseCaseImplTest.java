@@ -70,6 +70,32 @@ class CardUseCaseImplTest {
     }
 
     @Test
+    void shouldRegisterPhysicalRfidUidWhenIssuingOneCard() {
+        UUID cardTypeId = UUID.randomUUID();
+        Card requestCard = new Card();
+        requestCard.setCardTypeId(cardTypeId);
+        requestCard.setUid(" 04a1b2c3 ");
+
+        when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
+        when(cardPort.nextCardNumberSequence(CardNumberSeries.VISITOR)).thenReturn(1L);
+        when(cardPort.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Card createdCard = cardUseCase.createCard(requestCard);
+
+        assertEquals("04A1B2C3", createdCard.getUid());
+        verify(cardPort).existsByUid("04A1B2C3");
+    }
+
+    @Test
+    void shouldRejectInvalidPhysicalRfidUid() {
+        Card requestCard = new Card();
+        requestCard.setUid("04:AA:BB:CC");
+
+        assertThrows(BadRequestException.class, () -> cardUseCase.createCard(requestCard));
+        verify(cardPort, never()).saveAll(anyList());
+    }
+
+    @Test
     void shouldRejectCreateWhenCardTypeDoesNotExist() {
         UUID cardTypeId = UUID.randomUUID();
         Card requestCard = new Card();

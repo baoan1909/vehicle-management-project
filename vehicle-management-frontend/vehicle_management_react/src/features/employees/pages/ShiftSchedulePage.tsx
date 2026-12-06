@@ -13,6 +13,7 @@ import {
   assignEmployeeToParkingLot,
   autoAssignWorkScheduleWeek,
   approveShiftDraft,
+  approveWorkScheduleWeek,
   createShiftDraft,
   createShiftAssignment,
   deleteShiftAssignment,
@@ -1594,6 +1595,8 @@ export function ShiftSchedulePage() {
   const realShifts = shiftCells.filter((shift) => !shift.isPlaceholder);
   const assignedCount = realShifts.reduce((total, shift) => total + shift.assigned, 0);
   const needsAttention = realShifts.filter((shift) => shift.assigned < shift.capacity || shift.status === "DRAFT").length;
+  const draftShifts = shifts.filter((shift) => shift.status === "DRAFT");
+  const weekListIsUnfiltered = selectedStatus === "all" && selectedShiftType === "all" && !searchValue.trim();
 
   function handleSelectShift(shift: ShiftCell) {
     setSelectedShiftId(shift.id);
@@ -1687,6 +1690,27 @@ export function ShiftSchedulePage() {
       await loadData();
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Không thể duyệt ca.");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleApproveWeek() {
+    if (!canUpdateShifts || selectedLot === "all" || !weekListIsUnfiltered || draftShifts.length === 0) return;
+    const shortageCount = draftShifts.filter((shift) => assignments.filter((item) =>
+      item.shiftId === shift.shiftId && item.status !== "REMOVED").length < shift.targetStaffCount).length;
+    const shortageWarning = shortageCount
+      ? ` ${shortageCount} ca đang thiếu nhân sự và vẫn sẽ được duyệt; bạn có thể bổ sung người sau.`
+      : "";
+    if (!window.confirm(`Duyệt tất cả ${draftShifts.length} ca nháp của bãi trong tuần này?${shortageWarning}`)) return;
+    setActionLoading(true);
+    setError("");
+    try {
+      const response = await approveWorkScheduleWeek(selectedLot, weekStartDate);
+      toast.success(`Đã duyệt ${response.data.length} ca trong tuần.`);
+      await loadData();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Không thể duyệt lịch tuần.");
     } finally {
       setActionLoading(false);
     }
@@ -1875,7 +1899,14 @@ export function ShiftSchedulePage() {
             )}
           </div>
           <Card className="tw-mt-4 tw-p-4">
-            <h2 className="tw-m-0 tw-mb-3 tw-text-base tw-font-bold">Danh sách ca trong tuần ({shifts.length})</h2>
+            <div className="tw-mb-3 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
+              <h2 className="tw-m-0 tw-text-base tw-font-bold">Danh sách ca trong tuần ({shifts.length})</h2>
+              {canUpdateShifts ? <Button
+                disabled={actionLoading || loading || selectedLot === "all" || !weekListIsUnfiltered || draftShifts.length === 0}
+                onClick={() => void handleApproveWeek()}
+                title={selectedLot === "all" ? "Chọn một bãi xe để duyệt lịch tuần" : !weekListIsUnfiltered ? "Bỏ bộ lọc để duyệt toàn bộ ca nháp trong tuần" : draftShifts.length === 0 ? "Không có ca nháp để duyệt" : undefined}
+              >Duyệt tất cả ca</Button> : null}
+            </div>
             <div className="tw-grid tw-gap-2">
               {shifts.length === 0 ? <p className="tw-m-0 tw-text-sm">Chưa có ca trong tuần này.</p> : shifts.map((shift) => {
                 const assigned = assignments.filter((item) => item.shiftId === shift.shiftId && item.status !== "REMOVED").length;

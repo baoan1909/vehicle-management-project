@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public record CreateCardRequest(
         UUID cardTypeId,
-        UUID parkingLotId
+        UUID parkingLotId,
+        String uid
 ) {
 }
