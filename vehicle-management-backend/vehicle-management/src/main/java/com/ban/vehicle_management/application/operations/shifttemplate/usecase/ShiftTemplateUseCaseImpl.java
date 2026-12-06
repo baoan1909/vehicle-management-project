@@ -10,12 +10,10 @@ import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTem
 import com.ban.vehicle_management.domain.operations.shifttemplate.policy.ShiftTemplatePolicy;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -63,8 +61,6 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         shiftTemplatePolicy.initialize(shiftTemplate);
 
         ensureParkingLotAvailable(shiftTemplate.getParkingLotId());
-        ensureNoDuplicateActiveShiftType(shiftTemplate, null);
-        ensureNoActiveTimeOverlap(shiftTemplate, null);
 
         shiftTemplate.setShiftTemplateId(UUID.randomUUID());
         return shiftTemplatePortOut.save(shiftTemplate);
@@ -83,7 +79,6 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
     @Transactional(readOnly = true)
     public List<ShiftTemplate> getShiftTemplates(
             UUID parkingLotId,
-            ShiftType shiftType,
             ShiftTemplateStatus status,
             String keyword
     ) {
@@ -91,18 +86,18 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         String normalizedKeyword = normalizeKeyword(keyword);
         if (parkingLotId != null) {
             requireLotScope(parkingLotId, false);
-            return shiftTemplatePortOut.findAll(parkingLotId, shiftType, status, normalizedKeyword);
+            return shiftTemplatePortOut.findAll(parkingLotId, status, normalizedKeyword);
         }
         ParkingLotAccessScope scope = organizationAccessGuard.resolveParkingLotAccessScope();
         if (scope.unrestricted()) {
-            return shiftTemplatePortOut.findAll(null, shiftType, status, normalizedKeyword);
+            return shiftTemplatePortOut.findAll(null, status, normalizedKeyword);
         }
         Set<UUID> lotIds = !scope.organizationIds().isEmpty()
                 ? parkingLotPortOut.findAll(null, null, scope.organizationIds(), null).stream()
                         .map(ParkingLot::getParkingLotId).collect(Collectors.toSet())
                 : scope.parkingLotIds();
         return lotIds.stream().flatMap(lotId -> shiftTemplatePortOut.findAll(
-                lotId, shiftType, status, normalizedKeyword).stream()).toList();
+                lotId, status, normalizedKeyword).stream()).toList();
     }
 
     @Override
@@ -125,8 +120,6 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
 
         if (existing.getStatus() == ShiftTemplateStatus.ACTIVE) {
             ensureParkingLotAvailable(existing.getParkingLotId());
-            ensureNoDuplicateActiveShiftType(existing, shiftTemplateId);
-            ensureNoActiveTimeOverlap(existing, shiftTemplateId);
         }
 
         return shiftTemplatePortOut.save(existing);
@@ -148,8 +141,6 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         }
 
         shiftTemplatePolicy.activate(existing);
-        ensureNoDuplicateActiveShiftType(existing, shiftTemplateId);
-        ensureNoActiveTimeOverlap(existing, shiftTemplateId);
 
         return shiftTemplatePortOut.save(existing);
     }
@@ -200,62 +191,6 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
             organizationAccessGuard.ensureCanOperateParkingLot(parkingLot);
         } else {
             organizationAccessGuard.ensureCanAccessParkingLot(parkingLot);
-        }
-    }
-
-    private void ensureNoDuplicateActiveShiftType(
-            ShiftTemplate candidate,
-            UUID excludedShiftTemplateId
-    ) {
-        boolean duplicate;
-
-        if (excludedShiftTemplateId == null) {
-            duplicate = shiftTemplatePortOut
-                    .existsActiveByParkingLotIdAndShiftType(
-                            candidate.getParkingLotId(),
-                            candidate.getShiftType()
-                    );
-        } else {
-            duplicate = shiftTemplatePortOut
-                    .existsActiveByParkingLotIdAndShiftTypeAndIdNot(
-                            candidate.getParkingLotId(),
-                            candidate.getShiftType(),
-                            excludedShiftTemplateId
-                    );
-        }
-
-        if (duplicate) {
-            throw new ConflictException(
-                    "Active shift template type already exists in parking lot"
-            );
-        }
-    }
-
-    private void ensureNoActiveTimeOverlap(
-            ShiftTemplate candidate,
-            UUID excludedShiftTemplateId
-    ) {
-        List<ShiftTemplate> activeTemplates =
-                shiftTemplatePortOut.findActiveByParkingLotId(
-                        candidate.getParkingLotId()
-                );
-
-        boolean overlaps = activeTemplates.stream()
-                .filter(existing ->
-                        excludedShiftTemplateId == null
-                                || !Objects.equals(
-                                existing.getShiftTemplateId(),
-                                excludedShiftTemplateId
-                        )
-                )
-                .anyMatch(existing ->
-                        shiftTemplatePolicy.overlaps(candidate, existing)
-                );
-
-        if (overlaps) {
-            throw new ConflictException(
-                    "Shift template time overlaps with another active template"
-            );
         }
     }
 

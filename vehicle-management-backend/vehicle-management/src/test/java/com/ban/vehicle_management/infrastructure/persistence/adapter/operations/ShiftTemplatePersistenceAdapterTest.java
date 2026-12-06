@@ -9,7 +9,6 @@ import com.ban.vehicle_management.infrastructure.mapper.operations.ShiftTemplate
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.ShiftTemplateEntity;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.operations.ShiftTemplateRepository;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -75,7 +74,6 @@ class ShiftTemplatePersistenceAdapterTest {
 
         List<ShiftTemplate> result = adapter.findAll(
                 parkingLotId,
-                ShiftType.MORNING,
                 ShiftTemplateStatus.ACTIVE,
                 "Ca sang"
         );
@@ -106,45 +104,4 @@ class ShiftTemplatePersistenceAdapterTest {
         );
     }
 
-    @Test
-    void shouldCheckActiveTemplateByParkingLotAndShiftType() {
-        UUID parkingLotId = UUID.randomUUID();
-
-        when(repository.existsByParkingLotIdAndShiftTypeAndStatus(
-                parkingLotId,
-                ShiftType.MORNING,
-                ShiftTemplateStatus.ACTIVE
-        )).thenReturn(true);
-
-        boolean result =
-                adapter.existsActiveByParkingLotIdAndShiftType(
-                        parkingLotId,
-                        ShiftType.MORNING
-                );
-
-        assertTrue(result);
-    }
-
-    @Test
-    void shouldCheckActiveTemplateAndExcludeCurrentId() {
-        UUID parkingLotId = UUID.randomUUID();
-        UUID shiftTemplateId = UUID.randomUUID();
-
-        when(repository
-                .existsByParkingLotIdAndShiftTypeAndStatusAndShiftTemplateIdNot(
-                        parkingLotId,
-                        ShiftType.MORNING,
-                        ShiftTemplateStatus.ACTIVE,
-                        shiftTemplateId
-                )).thenReturn(true);
-
-        boolean result =
-                adapter.existsActiveByParkingLotIdAndShiftTypeAndIdNot(
-                        parkingLotId,
-                        ShiftType.MORNING,
-                        shiftTemplateId
-                );
-
-        assertTrue(result);
-    }
 }

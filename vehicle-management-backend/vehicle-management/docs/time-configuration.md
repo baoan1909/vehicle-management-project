@@ -52,8 +52,6 @@ Spring duration values accept forms such as `20s`, `15m`, `48h`, or ISO-8601 (`P
 | Verification | `app.iam.verification-email.resend-cooldown` | Resend cooldown, `1m` |
 | Verification | `app.iam.verification-email.rate-window` | Rate window, `1h` |
 | Verification | `app.iam.verification-email.max-requests` | Requests per window, `5` |
-| Shift | `app.operations.shift.required-duration` | Required shift length, `8h` |
-| Shift | `app.operations.shift.minimum-rest` | Rest between shifts, `8h` |
 | Support | `app.operations.support-ticket.escalation-rate-window` | Duplicate escalation window, `24h` |
 | Storage | `app.storage.minio.presigned-url-expiry` | Default signed URL lifetime, `15m` |
 | Storage | `app.storage.access.parking-image-read-url-expiry` | Parking image URL lifetime, `15m` |

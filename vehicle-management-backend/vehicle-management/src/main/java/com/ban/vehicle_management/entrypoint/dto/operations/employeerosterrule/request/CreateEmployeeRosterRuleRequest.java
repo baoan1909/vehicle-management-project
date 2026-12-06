@@ -12,6 +12,8 @@ public record CreateEmployeeRosterRuleRequest(
         ShiftType preferredShiftType,
         UUID preferredGateId,
         DayOfWeek weeklyDayOff,
+        Integer maxMinutesPerWeek,
+        Integer maxMinutesPer24Hours,
         AssignmentMode assignmentMode,
         LocalDate effectiveFrom,
         LocalDate effectiveTo

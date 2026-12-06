@@ -132,9 +132,12 @@ public class ShiftPolicy {
         requireShift(shift);
 
         requireField(shift.getShiftId(), "shiftId");
-        requireField(shift.getShiftTemplateId(), "shiftTemplateId");
         requireField(shift.getParkingLotId(), "parkingLotId");
         requireField(shift.getShiftDate(), "shiftDate");
+        requireField(shift.getTargetStaffCount(), "targetStaffCount");
+        if (shift.getTargetStaffCount() < 1 || shift.getTargetStaffCount() > 100) {
+            throw new BadRequestException("targetStaffCount must be between 1 and 100");
+        }
         requireField(shift.getShiftType(), "shiftType");
         requireField(shift.getStartTime(), "startTime");
         requireField(shift.getEndTime(), "endTime");
@@ -147,6 +150,9 @@ public class ShiftPolicy {
                         50
                 )
         );
+
+        shift.setName(TextValidationUtils.normalizeRequiredText(
+                shift.getName(), "name", 100));
 
         shift.setNote(
                 TextValidationUtils.normalizeNullableText(

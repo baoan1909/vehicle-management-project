@@ -130,6 +130,10 @@ public final class ShiftSpecifications {
 
             return cb.or(
                     cb.like(
+                            cb.lower(root.get("name")),
+                            pattern
+                    ),
+                    cb.like(
                             cb.lower(root.get("shiftCode")),
                             pattern
                     ),
