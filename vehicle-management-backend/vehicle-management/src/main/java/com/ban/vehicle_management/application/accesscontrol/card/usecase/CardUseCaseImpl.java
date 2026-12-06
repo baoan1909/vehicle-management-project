@@ -20,7 +20,6 @@ import com.ban.vehicle_management.shared.enumeration.accesscontrol.CardStatus;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
-import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,14 +68,7 @@ public class CardUseCaseImpl implements CardPortIn, CardLifecyclePortIn, CardBat
     public Card createCard(Card card) {
         currentAccountPortIn.requirePermission(CARD_CREATE_ALL);
         ensureManagerHasParkingLotAssignment();
-        String physicalUid = TextValidationUtils.normalizeNullableText(card.getUid(), "uid", 100);
-        if (physicalUid != null) {
-            physicalUid = physicalUid.toUpperCase(java.util.Locale.ROOT);
-            if (!physicalUid.matches("[0-9A-F]{8,20}")) {
-                throw new BadRequestException("UID thẻ vật lý phải có 8–20 ký tự hex, không có dấu cách hoặc dấu hai chấm");
-            }
-        }
-        return issueCards(card.getCardTypeId(), 1, resolveParkingLotForIssuance(card.getParkingLotId()), physicalUid).getFirst();
+        return issueCards(card.getCardTypeId(), 1, resolveParkingLotForIssuance(card.getParkingLotId())).getFirst();
     }
 
     @Override
@@ -257,10 +249,6 @@ public class CardUseCaseImpl implements CardPortIn, CardLifecyclePortIn, CardBat
     }
 
     private List<Card> issueCards(UUID cardTypeId, int quantity, UUID parkingLotId) {
-        return issueCards(cardTypeId, quantity, parkingLotId, null);
-    }
-
-    private List<Card> issueCards(UUID cardTypeId, int quantity, UUID parkingLotId, String physicalUid) {
         CardType cardType = getRequiredCardType(cardTypeId);
         CardNumberSeries cardNumberSeries = CardNumberSeries.fromCardTypeCode(cardType.getCode());
         List<Card> cards = new ArrayList<>(quantity);
@@ -270,7 +258,7 @@ public class CardUseCaseImpl implements CardPortIn, CardLifecyclePortIn, CardBat
             card.setCardTypeId(cardTypeId);
             card.setParkingLotId(parkingLotId);
             card.setCardNumber(cardNumberSeries.format(cardPort.nextCardNumberSequence(cardNumberSeries)));
-            card.setUid(physicalUid != null ? physicalUid : UUID.randomUUID().toString());
+            card.setUid(UUID.randomUUID().toString());
             cardPolicy.initializeNewCard(card);
 
             if (cardPort.existsByCardNumber(card.getCardNumber())) {
