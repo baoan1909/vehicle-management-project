@@ -13,6 +13,7 @@ import java.io.ByteArrayInputStream;
 import java.util.Base64;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.Random;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
@@ -34,18 +35,26 @@ class SubscriptionQrImageAdapterTest {
     @Test
     void paidReservationQrImageCanBeDecoded() {
         ReservationQrService qr = new ReservationQrService();
-        CustomerReservation reservation = new CustomerReservation();
-        reservation.setQrToken(qr.generateToken());
-        reservation.setLicensePlate("60H545645");
-        reservation.setPaidAt(Instant.parse("2026-11-09T02:08:39Z"));
-        reservation.setZoneId(UUID.randomUUID());
-        reservation.setParkingSpaceId(UUID.randomUUID());
-        String payload = qr.toPayload(reservation);
         SubscriptionQrImageAdapter adapter = new SubscriptionQrImageAdapter();
-        String image = adapter.encodePngDataUrl(payload);
-        byte[] png = Base64.getDecoder().decode(image.substring(image.indexOf(',') + 1));
+        Random fixtures = new Random(20261207L);
+        for (int sample = 0; sample < 200; sample++) {
+            byte[] tokenBytes = new byte[32];
+            fixtures.nextBytes(tokenBytes);
+            CustomerReservation reservation = new CustomerReservation();
+            reservation.setQrToken(Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes));
+            reservation.setLicensePlate("60H545645");
+            reservation.setPaidAt(Instant.parse("2026-11-09T02:08:39Z"));
+            reservation.setZoneId(new UUID(fixtures.nextLong(), fixtures.nextLong()));
+            reservation.setParkingSpaceId(new UUID(fixtures.nextLong(), fixtures.nextLong()));
+            String payload = qr.toPayload(reservation);
+            String image = adapter.encodePngDataUrl(payload);
+            byte[] png = Base64.getDecoder().decode(image.substring(image.indexOf(',') + 1));
 
-        assertTrue(payload.length() > 128);
-        assertEquals(payload, adapter.decode(png).orElseThrow());
+            assertTrue(payload.length() > 128);
+            assertEquals(payload, adapter.decode(png).orElseThrow(), "Reservation QR sample " + sample);
+        }
+        assertTrue(adapter.decode(null).isEmpty());
+        assertTrue(adapter.decode(new byte[0]).isEmpty());
+        assertTrue(adapter.decode(new byte[] { 1, 2, 3 }).isEmpty());
     }
 }

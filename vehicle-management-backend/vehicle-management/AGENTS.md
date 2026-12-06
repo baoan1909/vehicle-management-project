@@ -131,6 +131,8 @@ Do not invent new core modules or persistence concepts when the current schema a
 
 ## PostgreSQL rules
 
+- Preserve the current database schema by default. Only create a migration when a demonstrated business, integrity, compatibility or measured performance need cannot be addressed appropriately with the existing schema; follow [Backend Coding Standard section 11.1](docs/backend-coding-standard.md#111-database-changes-require-a-demonstrated-need).
+- Before a database change, explain its necessity, alternatives, data impact and verification in the existing change description. Do not drop constraints, indexes or data merely to simplify code, refactor a feature or make a test pass; preserve required invariants and concurrency protection.
 - Prefer `UUID` for identifiers in domain entities and persistence entities that reflect the current schema.
 - Keep UUID strategy consistent within the same bounded context.
 - Respect PostgreSQL-specific types already modeled in the schema, such as `TIMESTAMPTZ`, `CITEXT`, and `JSONB`.

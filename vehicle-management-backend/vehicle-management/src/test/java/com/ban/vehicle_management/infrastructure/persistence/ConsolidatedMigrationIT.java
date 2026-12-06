@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.core.env.Environment;
 import org.springframework.test.context.ActiveProfiles;
 
 /** Verifies the new installation without changing application mappings or business rules. */
@@ -18,11 +19,12 @@ import org.springframework.test.context.ActiveProfiles;
 class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
+    @Autowired Environment environment;
 
     @Test
-    void installsBaselineAndConfirmationStatusMigrationAndValidatesChecksums() {
+    void installsAndUpgradesBaselineConfirmationAndShiftMigrations() {
         flyway.validate();
-        assertEquals(29, flyway.info().applied().length);
+        assertEquals(39, flyway.info().applied().length);
         assertEquals(0, flyway.info().pending().length);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         assertEquals("Asia/Ho_Chi_Minh", jdbc.queryForObject("SHOW timezone", String.class));
@@ -38,6 +40,36 @@ class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
                     "SELECT status FROM ai.ai_tool_calls WHERE tool_call_id=?", String.class, toolCallId));
         } finally {
             jdbc.update("DELETE FROM ai.ai_tool_calls WHERE tool_call_id=?", toolCallId);
+        }
+        verifyUpgradeFromExistingBaseline();
+    }
+    private void verifyUpgradeFromExistingBaseline() {
+        // Separate database inside the disposable test container; never the local application DB.
+        String database = "upgrade_" + java.util.UUID.randomUUID().toString().replace("-", "");
+        jdbc.execute("CREATE DATABASE " + database);
+        try {
+            String url = environment.getRequiredProperty("spring.datasource.url")
+                    .replaceFirst("/[^/?]+(?=\\?|$)", "/" + database);
+            String username = environment.getRequiredProperty("spring.datasource.username");
+            String password = environment.getRequiredProperty("spring.datasource.password");
+            Flyway baseline = Flyway.configure().dataSource(url, username, password)
+                    .locations("classpath:db/migration").target("20261206110000").load();
+            assertEquals(29, baseline.migrate().migrationsExecuted);
+            Map<String, Integer> checksums = java.util.Arrays.stream(baseline.info().applied())
+                    .collect(java.util.stream.Collectors.toMap(
+                            info -> info.getVersion().toString(), info -> info.getChecksum()));
+            Flyway upgrade = Flyway.configure().dataSource(url, username, password)
+                    .locations("classpath:db/migration").load();
+            assertEquals(10, upgrade.migrate().migrationsExecuted);
+            upgrade.validate();
+            assertEquals(39, upgrade.info().applied().length);
+            assertEquals(0, upgrade.info().pending().length);
+            assertEquals(0, upgrade.migrate().migrationsExecuted);
+            java.util.Arrays.stream(upgrade.info().applied())
+                    .filter(info -> checksums.containsKey(info.getVersion().toString()))
+                    .forEach(info -> assertEquals(checksums.get(info.getVersion().toString()), info.getChecksum()));
+        } finally {
+            jdbc.execute("DROP DATABASE " + database + " WITH (FORCE)");
         }
     }
 

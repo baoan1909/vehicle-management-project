@@ -32,15 +32,17 @@ PostgreSQL quản lý quan hệ, constraint, enum/check, trigger/function, parti
 
 ## 3. Flyway hiện tại và ranh giới fresh install
 
-Hiện có **29 migrations**: baseline 28 file từ `V20261203160100__extensions_and_schemas.sql` tới `V20261203162800__runtime_functions_triggers_and_integrity_checks.sql`, cộng migration tiến tới `V20261206110000__widen_ai_tool_confirmation_status.sql`. Baseline gộp trạng thái cuối của 169 migrations cũ qua ngày 28/11/2026 và chỉ dành cho **fresh local installation**. Migration mới mở `ai.ai_tool_calls.status` từ 20 lên 32 ký tự để lưu hợp lệ `AWAITING_CONFIRMATION` (21 ký tự); giữ nguyên dữ liệu, CHECK và cơ chế xác nhận riêng trước khi ghi nghiệp vụ. DB đã cài baseline 28 chỉ cần chạy migration mới này theo quy trình rollout, không chạy lại hoặc sửa checksum baseline.
+Hiện có **39 migrations**: baseline 28 file từ `V20261203160100__extensions_and_schemas.sql` tới `V20261203162800__runtime_functions_triggers_and_integrity_checks.sql`, migration xác nhận AI `V20261206110000__widen_ai_tool_confirmation_status.sql`, rồi 10 migration ca từ `V20261207100000__allow_flexible_shift_template_duration.sql` tới `V20261207100900__weekly_roster_hour_limit.sql`. Baseline gộp trạng thái cuối của 169 migrations cũ qua ngày 28/11/2026 và chỉ dành cho **fresh local installation**. Migration xác nhận AI mở status từ 20 lên 32 ký tự để lưu `AWAITING_CONFIRMATION`, giữ nguyên dữ liệu, CHECK và xác nhận riêng trước khi ghi nghiệp vụ. Mười migration ca giữ nguyên SQL từ main, chỉ được sắp lại version sau bản đã áp dụng gần nhất để không chạy ALTER/DROP trước khi schema tồn tại hoặc bị bỏ qua khi nâng cấp DB đã có 29 migration. Không sửa checksum/nội dung của 29 migration đã chạy và không bật out-of-order để né lỗi thứ tự.
 
 Các tên migration 2026-09/10/11 trong báo cáo cũ là provenance, không phải file cần chạy thêm sau bộ gộp. Không lấy timestamp tên file làm ngày toàn hệ thống đã được nghiệm thu live.
 
 | Tình huống | Quy tắc |
 | --- | --- |
-| DB test/dev mới, trống | Dùng đủ 29 migrations hiện tại (28 baseline + 1 forward), kiểm tra extensions và reference counts |
+| DB test/dev mới, trống | Dùng đủ 39 migrations hiện tại, kiểm tra extensions, schema và reference counts |
+| DB đã có baseline 28 + migration xác nhận AI | Chạy tiếp đúng 10 migration ca mới, giữ nguyên history/checksum của 29 migration trước |
+| DB đã chạy các migration ca với version cũ trước khi sắp lại | Đối chiếu history và lập phương án nâng cấp riêng; không tự đổi version đã ghi, xóa history hoặc repair hàng loạt |
 | DB có Flyway history cũ | Không apply bộ gộp chồng lên; cần kế hoạch nâng cấp riêng và backup/restore đã thử |
-| Migration đã chạy trên môi trường dùng chung | Không sửa nội dung/checksum; thêm migration mới |
+| Migration đã chạy trên môi trường dùng chung | Không sửa nội dung/checksum; chỉ thêm forward migration khi thay đổi DB đã được chứng minh cần thiết và hợp lý |
 | Checksum mismatch | Tìm nguyên nhân và đối chiếu artifact; không `repair` để che drift |
 | Restore/rollback | Giữ schema tương thích hoặc forward-fix; có restore drill trước thao tác rủi ro |
 
@@ -130,6 +132,10 @@ WHERE indexname IN ('idx_knowledge_embeddings_hnsw_cosine',
 History table có thể đặt schema theo datasource/Flyway config; xác định trước khi chạy query. Readiness/data gate có tại [parking-location-data-check.sql](../scripts/operations/parking-location-data-check.sql); đọc script và cách chạy theo môi trường trước, không đoán tên Docker container/DB.
 
 ## 11. Backup, restore, migration và rollback
+
+Mặc định giữ nguyên schema và dữ liệu hiện tại. Trước khi tạo migration, phải đáp ứng [Backend Coding Standard — Database changes require a demonstrated need](backend-coding-standard.md#111-database-changes-require-a-demonstrated-need): có vấn đề nghiệp vụ/kỹ thuật cụ thể, đã xem phương án dùng DB sẵn có, xác định phạm vi và tác động dữ liệu. Việc chỉnh UI, DTO, mapping, refactor hoặc test lỗi không tự tạo ra nhu cầu sửa DB. Ghi lý do và kiểm chứng trong mô tả thay đổi hiện có, không sinh thêm tài liệu dùng một lần.
+
+Chỉ sau khi xác định thay đổi DB là cần thiết mới chọn migration nhỏ nhất phù hợp. Nếu bỏ unique/check/foreign key/index/cột, phải nêu invariant thay đổi, bảo vệ thay thế khi cần và nguy cơ mất dữ liệu; không bỏ ràng buộc chỉ vì code mới chưa đáp ứng. Migration phải đứng sau các dependency và tương thích history của môi trường đích, được kiểm tra trên DB mới lẫn luồng nâng cấp được hỗ trợ. Các bước rollout dưới đây không phải yêu cầu tạo migration cho mọi task.
 
 Trước nâng cấp: backup DB/schema/history, chốt image/config và mốc dữ liệu; restore sang DB cô lập rồi validate extensions, constraints, reference counts, vector dimension/index readiness và query correctness. Sao lưu tương ứng MinIO/Keycloak nếu luồng phụ thuộc.
 

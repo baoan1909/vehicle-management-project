@@ -279,6 +279,31 @@ Absolute time dùng `Instant` xuyên domain/application/API/realtime/cache; `APP
 
 Timeout/TTL/retry thuộc module properties, dùng `Duration`, validate dương/thứ tự hợp lệ lúc startup. Phân biệt connect timeout, read timeout, job attempt deadline, payment expiry, capability expiry và cache TTL. Không dùng một timeout chung để suy ra mọi bước đã timeout/cancel an toàn.
 
+[time.properties](../src/main/resources/time.properties) là catalogue vật lý cho cấu hình thời gian toàn cục; key và validation vẫn do từng module sở hữu, không gom thành một `TimeProperties` cho mọi nghiệp vụ. Thứ tự import trong [application.yaml](../src/main/resources/application.yaml): classpath `time.properties`, `.env` nếu có, rồi `./config/time-override.properties` nếu có; nguồn import sau ghi đè nguồn trước, bên cạnh precedence chuẩn của Spring cho environment/command line. Các instance phải dùng cùng `app.time-zone` và cần restart khi đổi zone.
+
+Các key `Duration` mới ưu tiên hơn key tương thích; nếu key mới chưa được đặt, giữ fallback hiện hành từ `VNPAY_TIMEOUT_MINUTES`, `OCR_READ_TIMEOUT_MS`, `MINIO_PRESIGNED_EXPIRE_SECONDS` và các key scheduler cũ. Giá trị dùng `20s`, `15m`, `48h` hoặc ISO-8601 như `PT20S`; giữ validation zone, duration dương và thứ tự retry/circuit theo module.
+
+| Module | Key / nhóm key thời gian | Mục đích và mặc định |
+| --- | --- | --- |
+| Application | `app.time-zone` | IANA zone, `Asia/Ho_Chi_Minh` |
+| Subscription | `app.subscription.payment-timeout` | Hạn chờ thanh toán, `48h` |
+| Scheduler | `app.scheduler.subscription-lifecycle.fixed-delay`, `initial-delay` | Chu kỳ `5m`, trễ khởi động `1m` |
+| Notification | `app.notification.pending-replay-window` | Cửa sổ replay, `6h` |
+| Verification | `app.iam.verification-email.resend-cooldown`, `rate-window`, `max-requests` | Chờ gửi lại `1m`, cửa sổ `1h`, tối đa `5` |
+| Support | `app.operations.support-ticket.escalation-rate-window` | Giới hạn lặp yêu cầu quản lý xem xét, `24h` |
+| Storage | `app.storage.minio.presigned-url-expiry`, `app.storage.access.parking-image-read-url-expiry`, `app.storage.access.chat-attachment-read-url-expiry` | URL ký có hạn theo từng mục đích, mặc định `15m` |
+| Security | `app.security.oauth2.jwk.connect-timeout`, `read-timeout` | Kết nối `3s`, đọc `15s` |
+| OCR | `app.ocr.connect-timeout`, `read-timeout` | Kết nối `1500ms`, đọc `10s` |
+| Payment | `app.payment.vnpay.timeout` | Cửa sổ giao dịch VNPay tương thích, `15m` |
+| Redis | `app.redis.connect-timeout`, `command-timeout` | Kết nối `1s`, lệnh `1s` |
+| AI | `app.ai.*`, `app.ai.cache.*`, `app.ai.embedding.*`, `app.ai.ingestion.*`, `app.ai.circuit-breaker.*`, `app.ai.quality.*` | Timeout/retry/TTL/lock/lease/retention do module quản lý |
+
+Giới hạn riêng theo tenant, bãi, price plan hoặc ngày hiệu lực dùng mô hình dữ liệu hiện có khi phù hợp; invariant lịch và ranh giới thời gian suy ra giữ trong code. Luồng ca linh hoạt hiện không còn `ShiftTimeProperties` hoặc cấu hình toàn cục bắt mẫu ca đúng tám giờ/nghỉ tám giờ. Không tạo migration chỉ vì hợp nhất cấu hình; mọi thay đổi DB vẫn theo [Backend Coding Standard 11.1](backend-coding-standard.md#111-database-changes-require-a-demonstrated-need).
+
+Hợp đồng API: mapper truyền trực tiếp `Instant`, không đổi thành chuỗi hiển thị; Jackson là điểm format, timestamp tùy chọn vắng mặt là JSON `null`. `LocalDate` chỉ cho ngày lịch, `LocalTime` cho giờ trên đồng hồ không có ngày, `Duration` cho khoảng thời gian. Input absolute timestamp phải có `Z` hoặc offset; định dạng người dùng nằm ở FE. DTO cũ trả thời điểm tuyệt đối bằng chuỗi format cần được sửa cùng consumer khi xử lý phần đó.
+
+Sau triển khai: kiểm tra zone trong startup log, gọi `/api/public/application-time` và một API trả `Instant`; kiểm tra `SHOW TIME ZONE` trên datasource. Hikari áp `SET TIME ZONE` theo cấu hình cho từng kết nối, Hibernate bind UTC. Database default từ migration không tự đổi khi đổi cấu hình ứng dụng; pgAdmin/DBeaver có session riêng, có thể dùng `SET TIME ZONE 'Asia/Ho_Chi_Minh'` cho session đó. Khi đổi zone, epoch của các timestamp đã lưu phải giữ nguyên; không cộng/trừ bảy giờ hoặc chạy lại migration timezone cũ.
+
 Retry chỉ cho thao tác có khả năng lặp hoặc idempotency rõ, có bounded attempts/backoff/jitter theo module. Không retry thu tiền/provision identity/create ticket mù. Timestamp provider, server clock và period theo zone phải được xác định rõ khi quota/ca/ngày hiệu lực đi qua nửa đêm.
 
 ## 14. Dashboard và báo cáo theo phạm vi

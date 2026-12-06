@@ -3,6 +3,7 @@ package com.ban.vehicle_management.infrastructure.qrcode;
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionQrImagePortOut;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.MultiFormatReader;
 import com.google.zxing.WriterException;
@@ -82,7 +83,14 @@ public class SubscriptionQrImageAdapter implements SubscriptionQrImagePortOut {
                 BufferedImage image = reader.read(0);
                 BinaryBitmap bitmap = new BinaryBitmap(
                         new HybridBinarizer(new BufferedImageLuminanceSource(image)));
-                return Optional.of(new MultiFormatReader().decode(bitmap).getText());
+                try {
+                    return Optional.of(new MultiFormatReader().decode(bitmap).getText());
+                } catch (com.google.zxing.NotFoundException notDetected) {
+                    // Generated, unrotated QR images can have finder patterns that
+                    // the general detector misses. Keep normal photo detection first.
+                    return Optional.of(new MultiFormatReader().decode(bitmap,
+                            Map.of(DecodeHintType.PURE_BARCODE, Boolean.TRUE)).getText());
+                }
             } finally {
                 reader.dispose();
             }

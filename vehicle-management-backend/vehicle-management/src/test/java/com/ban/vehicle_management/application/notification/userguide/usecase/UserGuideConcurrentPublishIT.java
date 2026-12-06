@@ -43,6 +43,8 @@ class UserGuideConcurrentPublishIT extends PostgresIntegrationTestSupport {
     private static final UUID SYSTEM_ACCOUNT_ID =
             UUID.fromString("20000000-0000-0000-0000-00000000a001");
 
+    private UUID createdFeatureId;
+
     @Autowired
     private UserGuideAdminPortIn adminPortIn;
 
@@ -66,13 +68,19 @@ class UserGuideConcurrentPublishIT extends PostgresIntegrationTestSupport {
 
     @AfterEach
     void cleanUp() {
+        if (createdFeatureId == null) {
+            return;
+        }
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
-        jdbc.update("DELETE FROM notification.user_guide_user_states");
-        jdbc.update("DELETE FROM notification.user_guide_audiences");
-        jdbc.update("DELETE FROM notification.user_guide_steps");
-        jdbc.update("DELETE FROM notification.user_guide_versions");
-        jdbc.update("DELETE FROM notification.user_guides");
-        jdbc.update("DELETE FROM notification.user_guide_features");
+        jdbc.update("""
+                DELETE FROM notification.user_guide_user_states
+                WHERE guide_id IN (
+                    SELECT guide_id FROM notification.user_guides WHERE feature_id = ?
+                )
+                """, createdFeatureId);
+        // Guide deletion cascades to its versions, steps and audiences only.
+        jdbc.update("DELETE FROM notification.user_guides WHERE feature_id = ?", createdFeatureId);
+        jdbc.update("DELETE FROM notification.user_guide_features WHERE feature_id = ?", createdFeatureId);
     }
 
     @Test
@@ -84,6 +92,7 @@ class UserGuideConcurrentPublishIT extends PostgresIntegrationTestSupport {
         feature.setName("Concurrent publish");
         feature.setEnabled(true);
         feature = featurePortOut.save(feature);
+        createdFeatureId = feature.getFeatureId();
 
         UserGuide guide = new UserGuide();
         guide.setFeatureId(feature.getFeatureId());

@@ -315,6 +315,23 @@ Follow these rules:
 
 Do not generate new entities with `Long` identifiers when the actual table uses `UUID`.
 
+## 11.1. Database changes require a demonstrated need
+
+Preserve the existing database schema and persisted data by default. Create a migration only when a concrete business requirement, integrity defect, compatibility issue, or measured performance problem genuinely requires a database change and the proposed change is appropriate for the current project.
+
+- Inspect the current schema, migration history, repository queries, constraints, indexes, reference data and affected business flow first. Explain why the existing model cannot meet the requirement through an appropriate application, validation, mapping or query change.
+- UI changes, DTO changes, refactoring, naming cleanup, speculative future features and failing tests are not sufficient reasons to change the database. Do not add tables, columns, indexes or migrations merely to make an implementation easier or bypass a failing check.
+- Preserve database integrity. Reusing the schema must not become a workaround that permits invalid data; a necessary constraint, index or data correction remains a valid migration when supported by evidence. Index changes need query-plan or workload evidence rather than assumptions.
+- Before creating SQL, record the problem, considered alternatives, affected objects/data, intended behavior and verification in the existing task or change description. Do not generate a separate report or planning file for each migration.
+- Make the smallest coherent change that solves the demonstrated need. Reuse existing tables and domain concepts; avoid unrelated schema redesign, duplicate representations and destructive replacement of working structures.
+- A dropped constraint, unique index, foreign key, column or table must have a specific justification. Identify the invariant being changed, any replacement protection and the effect on existing data. A code change alone does not justify removing database protection; check concurrent writes as well as the normal application path.
+- Treat dropping a column/table, truncating rows and rewriting business/reference data as data-impacting changes. Preserve required historical data, define backfill or conversion where needed, and provide a suitable backup/recovery path before applying them. Dropping an index does not delete rows, but its integrity or performance effect still requires review.
+- Once a database change is justified, implement it through Flyway. Do not replace a migration with Hibernate schema generation, ad hoc startup DDL, manual edits to the application database or edits to an already applied migration's checksum/history.
+- Keep applied or frozen migrations immutable. A necessary correction goes into a forward migration; its version must follow its schema/data dependencies and be valid for the target environment's installed history. Verify both a fresh database and the supported upgrade path, including existing data and JPA schema validation.
+- If necessity or compatibility cannot be demonstrated, keep the database unchanged and report the limitation. Do not manufacture a migration merely because the task touches persistence.
+
+See the [PostgreSQL migration and rollout guide](postgresql17-pgvector-postgis-guide.md#11-backup-restore-migration-và-rollback) for operational checks after a change has met this requirement.
+
 ## 12. Status and enum rule
 
 Application and domain enums must stay aligned with the actual schema constraints.
@@ -479,7 +496,7 @@ If there is conflict:
 
 [pom.xml](../pom.xml): Java 21, Spring Boot 4.0.8, MapStruct 1.6.3, Lombok 1.18.38, MinIO SDK 8.6.0; overrides Tomcat 11.0.25/Jackson BOM 3.1.7. Đây là phiên bản repository, không phải yêu cầu tự nâng mọi dependency. Upgrade cần task và kiểm chứng riêng.
 
-Schema chuẩn tại [28 migrations](../src/main/resources/db/migration). Bổ sung organization/membership, billing wallets/ledger, reference và AI theo [package guide](package-structure.md). Không sinh code từ dump SQL hoặc tên migration cũ đã gộp.
+Schema chuẩn tại [các Flyway migrations hiện hành](../src/main/resources/db/migration). Bổ sung organization/membership, billing wallets/ledger, reference và AI theo [package guide](package-structure.md). Không sinh code từ dump SQL hoặc tên migration cũ đã gộp. Mọi đề xuất thay đổi DB phải đáp ứng [quy tắc cần thiết và hợp lý](#111-database-changes-require-a-demonstrated-need), không tự tạo migration cho mỗi lần chỉnh chức năng.
 
 ## 21. Quy tắc permission bắt buộc
 
