@@ -3,10 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { getWorkflowCoachMarks, WORKFLOW_COACH_MARKS } from "../src/features/user-guide/utils/workflowCoachMarks";
 import type { CurrentUser } from "../src/shared/types/common";
+import { readUserGuideSeed } from "../scripts/check-user-guide.mjs";
 
-const sql = fs.readFileSync(path.resolve("../../vehicle-management-backend/vehicle-management/src/main/resources/db/migration/V20261115120000__seed_workflow_coach_mark_coverage.sql"), "utf8");
-const rows = [...sql.matchAll(/^\('([^']+)', '([^']+)', '([^']+)', '([^']+)', '([^']+)', '([^']+)', '([^']+)', ARRAY\[([^\]]*)\], \d+, '(.+)'::jsonb\)/gm)]
-  .map((m) => ({ code: m[3], context: m[4], title: m[5], route: m[6], mode: m[7], permissions: [...m[8].matchAll(/'([^']+)'/g)].map((p) => p[1]), steps: JSON.parse(m[9].replaceAll("''", "'")) as Array<{ anchor: string; title: string; body: string }> }));
+const { sql, guides } = readUserGuideSeed();
+const rows = guides.filter((guide) => guide.code.startsWith("WORKFLOW_") || guide.code === "PARKING_LAYOUT_SETUP");
 const actor = (permissionCodes: string[], role: CurrentUser["role"] = "EMPLOYEE"): CurrentUser => ({
   id: "actor", username: "actor", fullName: "Actor", avatarUrl: "", role, permissionCodes, accessState: "ACTIVE", onboardingRequired: false,
 });
@@ -17,7 +17,7 @@ test("all manual guide selectors agree with seed audiences and every step has an
   for (const item of WORKFLOW_COACH_MARKS) {
     const seed = rows.find((row) => row.code === item.code)!;
     expect(seed, item.code).toBeTruthy();
-    expect(seed.permissions).toEqual([...item.permissions]);
+    expect(seed.permissions).toEqual([...item.permissions].sort());
     expect(seed.mode).toBe(item.mode === "all" ? "PERMISSION_ALL" : "PERMISSION_ANY");
     expect(seed.context).toBe(item.path.toUpperCase());
     expect(seed.steps.length).toBeGreaterThanOrEqual(3);
@@ -68,9 +68,15 @@ async function setup(page: Page) {
       replayPolicy: "MANUAL_ONLY", priority: 1, displayOrder: 1, versionNumber: 1, userState: null,
       steps: [{ stepId: "overview-first", displayOrder: 0, title: "Tổng quan chuẩn bị vận hành", body: "Kiểm tra phân công, bãi và ca.", anchorKey: "ADMIN.HELP.LAUNCHER", placement: "BOTTOM", collapseMs: 0, mediaUrl: null }],
     }) });
-    if (p.endsWith("/notifications/user-guides/post-onboarding-readiness")) return route.fulfill({ json: envelope({
-      accessRevision: "1", guideCode: "POST_ONBOARDING_EMPLOYEE_OPERATIONS", selectedParkingLotId: null, parkingLots: [], steps: [],
-    }) });
+    if (p.endsWith("/user-guides/journeys/resolve")) {
+      expect(url.searchParams.get("featureCode")).toBe("OPERATIONS_ONBOARDING");
+      expect(url.searchParams.get("contextKey")).toBe("/ADMIN/HEADER");
+      return route.fulfill({ json: envelope({
+        accessRevision: "1", guideCode: "POST_ONBOARDING_EMPLOYEE_JOURNEY", versionNumber: 1,
+        title: "Lộ trình từ thiết lập đến vận hành", summary: null,
+        selectedParkingLotId: null, parkingLots: [], steps: [],
+      }) });
+    }
     if (p.endsWith("/user-guides/WORKFLOW_CARD_STOCK")) {
       const guide = rows.find((row) => row.code === "WORKFLOW_CARD_STOCK")!;
       return route.fulfill({ json: envelope({
@@ -111,6 +117,7 @@ test("card help opens the card guide while header opens only overview and drawer
   await expect(page.getByText("1. Quyền tạo và quyền cấp thẻ khác nhau", { exact: true })).toHaveCount(0);
   expect(state.requested.some((p) => p.endsWith("/user-guides/WORKFLOW_CARD_STOCK"))).toBeTruthy();
   expect(state.requested.some((p) => p.endsWith("/user-guides/POST_ONBOARDING_EMPLOYEE_OPERATIONS"))).toBeTruthy();
+  expect(state.requested.some((p) => p.endsWith("/user-guides/journeys/resolve"))).toBeTruthy();
   expect(state.writes.every((p) => p.includes("/user-guides/") && p.endsWith("/events"))).toBeTruthy();
 });
 
