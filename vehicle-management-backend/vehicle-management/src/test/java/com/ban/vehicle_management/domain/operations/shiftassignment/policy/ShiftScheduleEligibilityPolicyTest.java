@@ -56,10 +56,10 @@ class ShiftScheduleEligibilityPolicyTest {
     }
 
     @Test
-    void allowsTwoShortShiftsOnOneDayWhenRestAndHourLimitsAreSatisfied() {
+    void allowsAdjacentShiftsOnOneDayWithinHourLimits() {
         LocalDate monday = LocalDate.of(2026, 12, 7);
         Shift early = shift(monday, 6, 10);
-        Shift late = shift(monday, 18, 22);
+        Shift late = shift(monday, 10, 14);
 
         assertDoesNotThrow(() -> policy.validate(late, List.of(early),
                 rule(DayOfWeek.SUNDAY, 2880, 480)));

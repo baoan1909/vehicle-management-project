@@ -1609,21 +1609,32 @@ export function ShiftSchedulePage() {
 
     setActionLoading(true);
     setError("");
+    let draftsGenerated = false;
     try {
       const response = await generateDraftWorkScheduleWeek(selectedLot, weekStartDate);
+      draftsGenerated = true;
+      const previousShifts = new Map(shifts.map((shift) => [shift.shiftId, shift]));
+      const assignedShiftIds = new Set(assignments.filter((assignment) => assignment.status !== "REMOVED")
+        .map((assignment) => assignment.shiftId));
+      const rescheduledShifts = response.data.filter((shift) => {
+        const previous = previousShifts.get(shift.shiftId);
+        return previous?.status === "DRAFT" && assignedShiftIds.has(shift.shiftId)
+          && (previous.startTime !== shift.startTime || previous.endTime !== shift.endTime);
+      }).length;
       if (canAutoAssignShifts) {
         const assignmentResponse = await autoAssignWorkScheduleWeek(selectedLot, weekStartDate);
         setAutoAssignmentResult(assignmentResponse.data);
         setAutoAssignmentScope(`${selectedLot}:${weekStartDate}`);
         setAutoWarningDismissed(false);
-        toast.success(`Đã tạo/cập nhật ${response.data.length} ca nháp, phân công thêm ${assignmentResponse.data.assignedNow} vị trí${assignmentResponse.data.removedInactiveGateAssignments ? `, gỡ ${assignmentResponse.data.removedInactiveGateAssignments} phân công ở cổng ngưng hoạt động` : ""}.`);
+        toast.success(`Đã tạo/cập nhật ${response.data.length} ca nháp, phân công thêm ${assignmentResponse.data.assignedNow} vị trí${assignmentResponse.data.removedInactiveGateAssignments ? `, gỡ ${assignmentResponse.data.removedInactiveGateAssignments} phân công ở cổng ngưng hoạt động` : ""}.${rescheduledShifts ? ` Đã xếp lại nhân sự cho ${rescheduledShifts} ca đổi giờ.` : ""}`);
       } else {
-        toast.success(`Đã tạo/cập nhật ${response.data.length} ca nháp.`);
+        toast.success(`Đã tạo/cập nhật ${response.data.length} ca nháp.${rescheduledShifts ? ` Phân công cũ của ${rescheduledShifts} ca đổi giờ đã được gỡ; cần phân công lại.` : ""}`);
       }
-      await loadData();
     } catch (generateError) {
-      setError(generateError instanceof Error ? generateError.message : "Không thể sinh ca nháp.");
+      const message = generateError instanceof Error ? generateError.message : "Không thể sinh ca nháp.";
+      setError(draftsGenerated ? `Ca nháp đã cập nhật nhưng phân công tự động thất bại: ${message}` : message);
     } finally {
+      if (draftsGenerated) await loadData();
       setActionLoading(false);
     }
   }

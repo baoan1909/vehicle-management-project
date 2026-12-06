@@ -14,7 +14,6 @@ import java.util.List;
 /** The same availability rules are used by manual assignment and weekly planning. */
 public final class ShiftScheduleEligibilityPolicy {
 
-    private static final Duration MINIMUM_REST = Duration.ofHours(8);
     private static final Duration DAILY_WINDOW = Duration.ofHours(24);
 
     public void validate(Shift candidate, List<Shift> existing, EmployeeRosterRule rule) {
@@ -33,12 +32,6 @@ public final class ShiftScheduleEligibilityPolicy {
             if (candidate.getStartTime().isBefore(shift.getEndTime())
                     && shift.getStartTime().isBefore(candidate.getEndTime())) {
                 throw new ConflictException("Employee has an overlapping shift");
-            }
-            Duration rest = candidate.getStartTime().isAfter(shift.getEndTime())
-                    ? Duration.between(shift.getEndTime(), candidate.getStartTime())
-                    : Duration.between(candidate.getEndTime(), shift.getStartTime());
-            if (rest.compareTo(MINIMUM_REST) < 0) {
-                throw new ConflictException("Employee must have at least eight hours of rest between shifts");
             }
         }
         List<Shift> schedule = new ArrayList<>(existing);

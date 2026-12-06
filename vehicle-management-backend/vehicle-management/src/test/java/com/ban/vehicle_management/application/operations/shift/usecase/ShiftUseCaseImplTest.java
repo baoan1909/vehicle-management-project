@@ -161,28 +161,63 @@ class ShiftUseCaseImplTest {
     }
 
     @Test
-    void shouldKeepAssignedDraftHoursWhenTemplateChanges() {
+    void shouldUpdateAssignedDraftHoursAndReleaseOldAssignmentsWhenTemplateChanges() {
         LocalDate monday = nextMonday();
         UUID lotId = UUID.randomUUID();
         ShiftTemplate template = template(lotId, 6, 14);
         Shift existing = draftShift(lotId);
         existing.setShiftDate(monday);
         existing.setShiftTemplateId(template.getShiftTemplateId());
-        Instant originalStart = existing.getStartTime();
+        ShiftAssignment first = assignment(existing.getShiftId(), UUID.randomUUID(), UUID.randomUUID());
+        ShiftAssignment second = assignment(existing.getShiftId(), UUID.randomUUID(), UUID.randomUUID());
+        first.setStatus(ShiftAssignmentStatus.DRAFT);
+        second.setStatus(ShiftAssignmentStatus.DRAFT);
         when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(parkingLot(lotId, ParkingLotStatus.ACTIVE)));
         when(templatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(template));
         stubStaffing(lotId, 3, 1);
         when(shiftPortOut.findByParkingLotAndDateRange(lotId, monday, monday.plusDays(6)))
                 .thenReturn(List.of(existing));
         when(assignmentPortOut.findNotRemovedByShiftId(existing.getShiftId()))
-                .thenReturn(List.of(new ShiftAssignment()));
+                .thenReturn(List.of(first, second));
         when(shiftPortOut.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
 
         List<Shift> drafts = useCase.generateDraftWeek(lotId, monday);
 
         assertEquals(7, drafts.size());
-        assertEquals(originalStart, existing.getStartTime());
+        assertEquals(monday.atTime(6, 0).atZone(DateTimeUtils.VIETNAM_ZONE).toInstant(), existing.getStartTime());
+        assertEquals(monday.atTime(14, 0).atZone(DateTimeUtils.VIETNAM_ZONE).toInstant(), existing.getEndTime());
+        assertEquals(ShiftAssignmentStatus.REMOVED, first.getStatus());
+        assertEquals(ShiftAssignmentStatus.REMOVED, second.getStatus());
+        verify(currentAccountPortIn).requirePermission("SHIFT_ASSIGNMENT_DELETE_ALL");
+        verify(assignmentPortOut).saveAll(List.of(first, second));
         assertEquals(3, existing.getTargetStaffCount());
+    }
+
+    @Test
+    void shouldKeepAssignmentsWhenTemplateHoursHaveNotChanged() {
+        LocalDate monday = nextMonday();
+        UUID lotId = UUID.randomUUID();
+        ShiftTemplate template = template(lotId, 6, 14);
+        Shift existing = draftShift(lotId);
+        existing.setShiftDate(monday);
+        existing.setShiftTemplateId(template.getShiftTemplateId());
+        existing.setStartTime(monday.atTime(6, 0).atZone(DateTimeUtils.VIETNAM_ZONE).toInstant());
+        existing.setEndTime(monday.atTime(14, 0).atZone(DateTimeUtils.VIETNAM_ZONE).toInstant());
+        existing.setTargetStaffCount(3);
+        ShiftAssignment assignment = assignment(existing.getShiftId(), UUID.randomUUID(), UUID.randomUUID());
+        assignment.setStatus(ShiftAssignmentStatus.DRAFT);
+        when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(parkingLot(lotId, ParkingLotStatus.ACTIVE)));
+        when(templatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(template));
+        stubStaffing(lotId, 3, 1);
+        when(shiftPortOut.findByParkingLotAndDateRange(lotId, monday, monday.plusDays(6)))
+                .thenReturn(List.of(existing));
+        when(shiftPortOut.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        useCase.generateDraftWeek(lotId, monday);
+
+        assertEquals(ShiftAssignmentStatus.DRAFT, assignment.getStatus());
+        verify(assignmentPortOut, never()).findNotRemovedByShiftId(existing.getShiftId());
+        verify(assignmentPortOut, never()).saveAll(anyList());
     }
 
     @Test

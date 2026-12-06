@@ -58,6 +58,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
     private static final String CREATE_PERMISSION = "SHIFT_CREATE_ALL";
     private static final String READ_PERMISSION = "SHIFT_READ_ALL";
     private static final String UPDATE_PERMISSION = "SHIFT_UPDATE_ALL";
+    private static final String ASSIGNMENT_DELETE_PERMISSION = "SHIFT_ASSIGNMENT_DELETE_ALL";
     private static final String OPEN_OWN_PERMISSION = "SHIFT_OPEN_OWN";
 
     private final CurrentAccountPortIn currentAccountPortIn;
@@ -243,10 +244,16 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                 .atZone(DateTimeUtils.VIETNAM_ZONE);
         ShiftType type = displayTypeForStart(template.getStartLocalTime());
         boolean timeChanged = !shift.getStartTime().equals(start.toInstant())
-                || !shift.getEndTime().equals(end.toInstant())
-                || shift.getShiftType() != type;
-        if (timeChanged && start.toInstant().isAfter(Instant.now())
-                && assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()).isEmpty()) {
+                || !shift.getEndTime().equals(end.toInstant());
+        if ((timeChanged || shift.getShiftType() != type) && start.toInstant().isAfter(Instant.now())) {
+            if (timeChanged) {
+                List<ShiftAssignment> assignments = assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId());
+                if (!assignments.isEmpty()) {
+                    currentAccountPortIn.requirePermission(ASSIGNMENT_DELETE_PERMISSION);
+                    assignments.forEach(assignmentPolicy::remove);
+                    assignmentPortOut.saveAll(assignments);
+                }
+            }
             shift.setStartTime(start.toInstant());
             shift.setEndTime(end.toInstant());
             shift.setShiftType(type);
