@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.operations.employeerosterrule.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,6 +22,7 @@ import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.employee.port.out.EmployeePortOut;
 import com.ban.vehicle_management.application.people.employee.authorization.EmployeeOrganizationAccessGuard;
 import com.ban.vehicle_management.domain.operations.employeerosterrule.model.EmployeeRosterRule;
+import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.domain.parking.zone.model.Zone;
@@ -161,10 +163,8 @@ class EmployeeRosterRuleUseCaseImplTest {
         EmployeeRosterRule rule = fixedRule();
         UUID zoneId = UUID.randomUUID();
         stubValidCommonReferences(rule);
-        when(shiftTemplatePortOut.existsActiveByParkingLotIdAndShiftType(
-                rule.getParkingLotId(),
-                rule.getPreferredShiftType()
-        )).thenReturn(true);
+        when(shiftTemplatePortOut.findActiveByParkingLotId(rule.getParkingLotId()))
+                .thenReturn(List.of(new ShiftTemplate()));
         when(gatePortOut.findById(rule.getPreferredGateId()))
                 .thenReturn(Optional.of(gate(rule.getPreferredGateId(), zoneId)));
         when(zonePortOut.findById(zoneId))
@@ -192,7 +192,7 @@ class EmployeeRosterRuleUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectOverlappingWeeklyDayOff() {
+    void shouldAllowOverlappingWeeklyDayOff() {
         EmployeeRosterRule candidate = fixedRule();
         EmployeeRosterRule existing = fixedRule();
         existing.setEmployeeId(UUID.randomUUID());
@@ -202,11 +202,11 @@ class EmployeeRosterRuleUseCaseImplTest {
         when(rosterRulePortOut.findActiveByParkingLotId(candidate.getParkingLotId()))
                 .thenReturn(List.of(existing));
 
-        assertThrows(ConflictException.class, () -> useCase.createRule(candidate));
+        assertDoesNotThrow(() -> useCase.createRule(candidate));
     }
 
     @Test
-    void shouldRejectOverlappingFixedPosition() {
+    void shouldAllowOverlappingLegacyFixedPosition() {
         EmployeeRosterRule candidate = fixedRule();
         EmployeeRosterRule existing = fixedRule();
         existing.setEmployeeId(UUID.randomUUID());
@@ -217,11 +217,11 @@ class EmployeeRosterRuleUseCaseImplTest {
         when(rosterRulePortOut.findActiveByParkingLotId(candidate.getParkingLotId()))
                 .thenReturn(List.of(existing));
 
-        assertThrows(ConflictException.class, () -> useCase.createRule(candidate));
+        assertDoesNotThrow(() -> useCase.createRule(candidate));
     }
 
     @Test
-    void shouldRejectSecondOverlappingReliefRule() {
+    void shouldAllowMultipleLegacyReliefRules() {
         EmployeeRosterRule candidate = reliefRule();
         EmployeeRosterRule existing = reliefRule();
         existing.setEmployeeId(UUID.randomUUID());
@@ -230,7 +230,7 @@ class EmployeeRosterRuleUseCaseImplTest {
         when(rosterRulePortOut.findActiveByParkingLotId(candidate.getParkingLotId()))
                 .thenReturn(List.of(existing));
 
-        assertThrows(ConflictException.class, () -> useCase.createRule(candidate));
+        assertDoesNotThrow(() -> useCase.createRule(candidate));
     }
 
     @Test
@@ -351,10 +351,8 @@ class EmployeeRosterRuleUseCaseImplTest {
     private void stubValidFixedReferences(EmployeeRosterRule rule) {
         UUID zoneId = UUID.randomUUID();
         stubValidCommonReferences(rule);
-        when(shiftTemplatePortOut.existsActiveByParkingLotIdAndShiftType(
-                rule.getParkingLotId(),
-                rule.getPreferredShiftType()
-        )).thenReturn(true);
+        when(shiftTemplatePortOut.findActiveByParkingLotId(rule.getParkingLotId()))
+                .thenReturn(List.of(new ShiftTemplate()));
         when(gatePortOut.findById(rule.getPreferredGateId()))
                 .thenReturn(Optional.of(gate(rule.getPreferredGateId(), zoneId)));
         when(zonePortOut.findById(zoneId))

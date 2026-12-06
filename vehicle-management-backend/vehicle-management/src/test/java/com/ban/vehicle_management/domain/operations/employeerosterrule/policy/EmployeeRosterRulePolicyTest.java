@@ -29,6 +29,18 @@ class EmployeeRosterRulePolicyTest {
         policy.initialize(rule);
 
         assertEquals(RosterRuleStatus.ACTIVE, rule.getStatus());
+        assertEquals(4320, rule.getMaxMinutesPerWeek());
+        assertEquals(960, rule.getMaxMinutesPer24Hours());
+    }
+
+    @Test
+    void shouldRejectLimitsOutsideSupportedRange() {
+        EmployeeRosterRule rule = validReliefRule();
+        rule.setMaxMinutesPerWeek(4380);
+        assertThrows(BadRequestException.class, () -> policy.initialize(rule));
+        rule.setMaxMinutesPerWeek(4320);
+        rule.setMaxMinutesPer24Hours(30);
+        assertThrows(BadRequestException.class, () -> policy.initialize(rule));
     }
 
     @Test
@@ -39,35 +51,35 @@ class EmployeeRosterRulePolicyTest {
     }
 
     @Test
-    void shouldRejectFixedRuleWithoutPreferredShiftType() {
+    void shouldAllowRuleWithoutPreferredShiftType() {
         EmployeeRosterRule rule = validFixedRule();
         rule.setPreferredShiftType(null);
 
-        assertThrows(BadRequestException.class, () -> policy.initialize(rule));
+        assertDoesNotThrow(() -> policy.initialize(rule));
     }
 
     @Test
-    void shouldRejectFixedRuleWithoutPreferredGateId() {
+    void shouldAllowRuleWithoutPreferredGateId() {
         EmployeeRosterRule rule = validFixedRule();
         rule.setPreferredGateId(null);
 
-        assertThrows(BadRequestException.class, () -> policy.initialize(rule));
+        assertDoesNotThrow(() -> policy.initialize(rule));
     }
 
     @Test
-    void shouldRejectReliefRuleWithPreferredShiftType() {
+    void shouldIgnoreLegacyPreferredShiftType() {
         EmployeeRosterRule rule = validReliefRule();
         rule.setPreferredShiftType(ShiftType.MORNING);
 
-        assertThrows(BadRequestException.class, () -> policy.initialize(rule));
+        assertDoesNotThrow(() -> policy.initialize(rule));
     }
 
     @Test
-    void shouldRejectReliefRuleWithPreferredGateId() {
+    void shouldIgnoreLegacyPreferredGateId() {
         EmployeeRosterRule rule = validReliefRule();
         rule.setPreferredGateId(UUID.randomUUID());
 
-        assertThrows(BadRequestException.class, () -> policy.initialize(rule));
+        assertDoesNotThrow(() -> policy.initialize(rule));
     }
 
     @Test

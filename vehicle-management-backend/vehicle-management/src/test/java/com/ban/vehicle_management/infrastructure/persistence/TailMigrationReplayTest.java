@@ -23,6 +23,9 @@ import org.testcontainers.utility.DockerImageName;
 class TailMigrationReplayTest {
     private static final Path MIGRATIONS = Path.of("src/test/resources/db/fixtures/legacy-migrations");
     private static final String FIRST_MIGRATION = "V20261116110000__";
+    // This test protects the historical support/guide migration tail. Later shift schema
+    // migrations are applied once by Flyway and are not designed for SQL replay.
+    private static final String LAST_MIGRATION = "V20261128120000__harden_internal_role_permissions.sql";
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse(
@@ -104,6 +107,7 @@ class TailMigrationReplayTest {
                 var migrations = paths.filter(path -> path.getFileName().toString().startsWith("V"))
                         .filter(path -> path.getFileName().toString().endsWith(".sql"))
                         .filter(path -> path.getFileName().toString().compareTo(FIRST_MIGRATION) >= 0)
+                        .filter(path -> path.getFileName().toString().compareTo(LAST_MIGRATION) <= 0)
                         .sorted().toList();
                 assertFalse(migrations.isEmpty());
                 for (int pass = 0; pass < 2; pass++) {

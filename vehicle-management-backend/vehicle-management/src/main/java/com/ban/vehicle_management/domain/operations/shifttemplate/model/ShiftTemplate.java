@@ -2,7 +2,6 @@ package com.ban.vehicle_management.domain.operations.shifttemplate.model;
 
 import com.ban.vehicle_management.domain.common.model.AuditableDomainModel;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import java.time.LocalTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -18,7 +17,6 @@ public class ShiftTemplate extends AuditableDomainModel {
 
     private UUID shiftTemplateId;
     private UUID parkingLotId;
-    private ShiftType shiftType;
     private String name;
     private LocalTime startLocalTime;
     private LocalTime endLocalTime;

@@ -24,6 +24,8 @@ public class EmployeeRosterRule extends AuditableDomainModel {
     private ShiftType preferredShiftType;
     private UUID preferredGateId;
     private DayOfWeek weeklyDayOff;
+    private Integer maxMinutesPerWeek;
+    private Integer maxMinutesPer24Hours;
     private AssignmentMode assignmentMode;
     private LocalDate effectiveFrom;
     private LocalDate effectiveTo;

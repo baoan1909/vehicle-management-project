@@ -23,7 +23,6 @@ public interface ShiftTemplateApiMapper {
 
     @Mapping(target = "shiftTemplateId", ignore = true)
     @Mapping(target = "parkingLotId", ignore = true)
-    @Mapping(target = "shiftType", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)

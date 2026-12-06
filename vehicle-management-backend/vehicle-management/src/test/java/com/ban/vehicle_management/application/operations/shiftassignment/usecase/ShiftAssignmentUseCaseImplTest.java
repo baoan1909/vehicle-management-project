@@ -17,12 +17,14 @@ import static org.mockito.Mockito.when;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.iam.organization.authorization.OrganizationAccessGuard;
 import com.ban.vehicle_management.application.operations.shift.port.out.ShiftPortOut;
+import com.ban.vehicle_management.application.operations.employeerosterrule.port.out.EmployeeRosterRulePortOut;
 import com.ban.vehicle_management.application.operations.shiftassignment.port.out.ShiftAssignmentPortOut;
 import com.ban.vehicle_management.application.parking.gate.port.out.GatePortOut;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.employee.port.out.EmployeePortOut;
 import com.ban.vehicle_management.application.people.employee.authorization.EmployeeOrganizationAccessGuard;
+import com.ban.vehicle_management.domain.operations.employeerosterrule.model.EmployeeRosterRule;
 import com.ban.vehicle_management.domain.operations.shift.model.Shift;
 import com.ban.vehicle_management.domain.operations.shiftassignment.model.ShiftAssignment;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
@@ -68,6 +70,8 @@ class ShiftAssignmentUseCaseImplTest {
     @Mock
     private ShiftPortOut shiftPortOut;
     @Mock
+    private EmployeeRosterRulePortOut rosterRulePortOut;
+    @Mock
     private EmployeePortOut employeePortOut;
     @Mock
     private EmployeeOrganizationAccessGuard employeeOrganizationAccessGuard;
@@ -81,6 +85,8 @@ class ShiftAssignmentUseCaseImplTest {
 
     @BeforeEach
     void stubParkingLotOwnership() {
+        lenient().when(shiftPortOut.findByIdForUpdate(any(UUID.class)))
+                .thenAnswer(invocation -> shiftPortOut.findById(invocation.getArgument(0)));
         lenient().when(parkingLotPortOut.findById(any(UUID.class))).thenAnswer(invocation -> {
             ParkingLot lot = new ParkingLot();
             lot.setParkingLotId(invocation.getArgument(0));
@@ -119,6 +125,39 @@ class ShiftAssignmentUseCaseImplTest {
     }
 
     @Test
+    void shouldRejectAssigningEmployeeToMaintenanceGate() {
+        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
+        ShiftAssignment request = requestAssignment();
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        when(employeeOrganizationAccessGuard.requireAssignmentCovering(
+                request.getEmployeeId(), shift.getParkingLotId(), shift.getStartTime(), shift.getEndTime()))
+                .thenReturn(UUID.randomUUID());
+        when(employeePortOut.findById(request.getEmployeeId()))
+                .thenReturn(Optional.of(employee(request.getEmployeeId(), EmployeeStatus.ACTIVE)));
+        when(employeePortOut.hasAccountRole(request.getEmployeeId(), "EMPLOYEE")).thenReturn(true);
+        Gate gate = gate(request.getGateId(), UUID.randomUUID());
+        gate.setStatus(GateStatus.MAINTENANCE);
+        when(gatePortOut.findById(request.getGateId())).thenReturn(Optional.of(gate));
+
+        assertThrows(ConflictException.class, () -> useCase.createAssignment(shift.getShiftId(), request));
+        verify(assignmentPortOut, never()).save(any(ShiftAssignment.class));
+    }
+
+    @Test
+    void shouldFillStaffingGapAfterShiftApproval() {
+        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.SCHEDULED);
+        ShiftAssignment request = requestAssignment();
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        stubValidCandidate(request, shift, UUID.randomUUID());
+        when(assignmentPortOut.save(any(ShiftAssignment.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ShiftAssignment result = useCase.createAssignment(shift.getShiftId(), request);
+
+        assertEquals(ShiftAssignmentStatus.SCHEDULED, result.getStatus());
+    }
+
+    @Test
     void crossLotAssignmentCreateIsRejectedBeforeSaving() {
         Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
         when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
@@ -131,11 +170,11 @@ class ShiftAssignmentUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectCreateWhenShiftIsNotDraft() {
+    void shouldRejectCreateWhenShiftIsAlreadyOpen() {
         Shift shift = futureShift(
                 UUID.randomUUID(),
                 nextMonday(),
-                ShiftStatus.SCHEDULED
+                ShiftStatus.OPEN
         );
 
         when(shiftPortOut.findById(shift.getShiftId()))
@@ -154,7 +193,7 @@ class ShiftAssignmentUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectCreateWhenGateAlreadyAssigned() {
+    void shouldAllowTwoEmployeesAtSameGate() {
         UUID parkingLotId = UUID.randomUUID();
         UUID zoneId = UUID.randomUUID();
         Shift shift = futureShift(
@@ -174,21 +213,20 @@ class ShiftAssignmentUseCaseImplTest {
         stubEmployeeAndGate(request, shift, zoneId);
         when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()))
                 .thenReturn(List.of(existing));
+        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+                eq(request.getEmployeeId()), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of());
+        when(assignmentPortOut.save(any(ShiftAssignment.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertThrows(
-                ConflictException.class,
-                () -> useCase.createAssignment(
-                        shift.getShiftId(),
-                        request
-                )
-        );
+        ShiftAssignment saved = useCase.createAssignment(shift.getShiftId(), request);
 
-        verify(assignmentPortOut, never())
-                .save(any(ShiftAssignment.class));
+        assertEquals(request.getGateId(), saved.getGateId());
+        verify(assignmentPortOut).save(any(ShiftAssignment.class));
     }
 
     @Test
-    void shouldRejectEmployeeWithSixExistingShiftsInWeek() {
+    void shouldRejectEmployeeExceedingConfiguredWeeklyHours() {
         UUID parkingLotId = UUID.randomUUID();
         UUID zoneId = UUID.randomUUID();
         LocalDate monday = nextMonday();
@@ -227,6 +265,12 @@ class ShiftAssignmentUseCaseImplTest {
                 any(LocalDate.class),
                 any(LocalDate.class)
         )).thenReturn(existingAssignments);
+        EmployeeRosterRule rule = new EmployeeRosterRule();
+        rule.setEmployeeId(request.getEmployeeId());
+        rule.setEffectiveFrom(monday);
+        rule.setMaxMinutesPerWeek(2880);
+        rule.setMaxMinutesPer24Hours(960);
+        when(rosterRulePortOut.findActiveByParkingLotId(parkingLotId)).thenReturn(List.of(rule));
 
         assertThrows(
                 ConflictException.class,
@@ -740,6 +784,7 @@ class ShiftAssignmentUseCaseImplTest {
         Zone zone = new Zone();
         zone.setZoneId(zoneId);
         zone.setParkingLotId(parkingLotId);
+        zone.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus.ACTIVE);
         return zone;
     }
 

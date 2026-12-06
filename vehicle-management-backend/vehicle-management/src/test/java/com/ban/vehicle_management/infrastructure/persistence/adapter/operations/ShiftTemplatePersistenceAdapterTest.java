@@ -1,15 +1,17 @@
 package com.ban.vehicle_management.infrastructure.persistence.adapter.operations;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
 import com.ban.vehicle_management.infrastructure.mapper.operations.ShiftTemplatePersistenceMapper;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.ShiftTemplateEntity;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.operations.ShiftTemplateRepository;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,53 +34,49 @@ class ShiftTemplatePersistenceAdapterTest {
     @InjectMocks
     private ShiftTemplatePersistenceAdapter adapter;
 
-
-
-
-
-
-
-
-
     @Test
-    void shouldCheckActiveTemplateByParkingLotAndShiftType() {
-        UUID parkingLotId = UUID.randomUUID();
+    void shouldSaveAndFindMappedShiftTemplate() {
+        UUID id = UUID.randomUUID();
+        ShiftTemplate domain = new ShiftTemplate();
+        domain.setShiftTemplateId(id);
+        ShiftTemplateEntity entity = new ShiftTemplateEntity();
+        when(mapper.toEntity(domain)).thenReturn(entity);
+        when(repository.saveAndFlush(entity)).thenReturn(entity);
+        when(mapper.toDomain(entity)).thenReturn(domain);
 
-        when(repository.existsByParkingLotIdAndShiftTypeAndStatus(
-                parkingLotId,
-                ShiftType.MORNING,
-                ShiftTemplateStatus.ACTIVE
-        )).thenReturn(true);
+        assertSame(domain, adapter.save(domain));
+        verify(repository).saveAndFlush(entity);
 
-        boolean result =
-                adapter.existsActiveByParkingLotIdAndShiftType(
-                        parkingLotId,
-                        ShiftType.MORNING
-                );
+        when(repository.findById(id)).thenReturn(Optional.of(entity));
+        Optional<ShiftTemplate> found = adapter.findById(id);
+        assertTrue(found.isPresent());
+        assertSame(domain, found.orElseThrow());
+        assertEquals(id, found.orElseThrow().getShiftTemplateId());
+        verify(repository).findById(id);
 
-        assertTrue(result);
+        UUID missingId = UUID.randomUUID();
+        when(repository.findById(missingId)).thenReturn(Optional.empty());
+        assertTrue(adapter.findById(missingId).isEmpty());
     }
 
     @Test
-    void shouldCheckActiveTemplateAndExcludeCurrentId() {
+    void shouldReturnFilteredAndActiveTemplatesForParkingLot() {
         UUID parkingLotId = UUID.randomUUID();
-        UUID shiftTemplateId = UUID.randomUUID();
+        ShiftTemplateEntity activeEntity = new ShiftTemplateEntity();
+        ShiftTemplateEntity inactiveEntity = new ShiftTemplateEntity();
+        ShiftTemplate active = new ShiftTemplate();
+        ShiftTemplate inactive = new ShiftTemplate();
+        when(repository.findAll(any(Specification.class))).thenReturn(List.of(activeEntity, inactiveEntity));
+        when(mapper.toDomain(activeEntity)).thenReturn(active);
+        when(mapper.toDomain(inactiveEntity)).thenReturn(inactive);
 
-        when(repository
-                .existsByParkingLotIdAndShiftTypeAndStatusAndShiftTemplateIdNot(
-                        parkingLotId,
-                        ShiftType.MORNING,
-                        ShiftTemplateStatus.ACTIVE,
-                        shiftTemplateId
-                )).thenReturn(true);
+        List<ShiftTemplate> filtered = adapter.findAll(parkingLotId, null, "Ca sang");
+        assertEquals(List.of(active, inactive), filtered);
+        verify(repository).findAll(any(Specification.class));
 
-        boolean result =
-                adapter.existsActiveByParkingLotIdAndShiftTypeAndIdNot(
-                        parkingLotId,
-                        ShiftType.MORNING,
-                        shiftTemplateId
-                );
-
-        assertTrue(result);
+        when(repository.findAllByParkingLotIdAndStatus(parkingLotId, ShiftTemplateStatus.ACTIVE))
+                .thenReturn(List.of(activeEntity));
+        assertEquals(List.of(active), adapter.findActiveByParkingLotId(parkingLotId));
+        verify(repository).findAllByParkingLotIdAndStatus(parkingLotId, ShiftTemplateStatus.ACTIVE);
     }
 }

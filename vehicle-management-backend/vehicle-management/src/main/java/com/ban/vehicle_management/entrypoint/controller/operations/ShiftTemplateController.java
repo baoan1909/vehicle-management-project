@@ -69,7 +69,6 @@ public class ShiftTemplateController {
         List<ShiftTemplate> results =
                 shiftTemplatePortIn.getShiftTemplates(
                         request.parkingLotId(),
-                        request.shiftType(),
                         request.status(),
                         request.keyword()
                 );

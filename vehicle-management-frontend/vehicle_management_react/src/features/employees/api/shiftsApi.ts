@@ -38,6 +38,7 @@ export type ShiftApiResponse = {
   createdAt?: string | null;
   createdBy?: string | null;
   endTime?: string | null;
+  name?: string | null;
   note?: string | null;
   openedAt?: string | null;
   openedBy?: string | null;
@@ -48,6 +49,7 @@ export type ShiftApiResponse = {
   shiftId: string;
   shiftTemplateId?: string | null;
   shiftType: ShiftTypeApi;
+  targetStaffCount: number;
   startTime?: string | null;
   status: ShiftStatusApi;
   updatedAt?: string | null;
@@ -80,7 +82,6 @@ export type ShiftAssignmentApiResponse = {
 export type ShiftTemplateFilter = {
   keyword?: string;
   parkingLotId?: string;
-  shiftType?: ShiftTypeApi;
   status?: ShiftTemplateStatusApi;
 };
 
@@ -91,7 +92,6 @@ export type ShiftTemplateApiResponse = {
   name: string;
   parkingLotId: string;
   shiftTemplateId: string;
-  shiftType: ShiftTypeApi;
   startLocalTime: string;
   status: ShiftTemplateStatusApi;
   updatedAt?: string | null;
@@ -102,7 +102,6 @@ export type UpsertShiftTemplateRequest = {
   endLocalTime: string;
   name: string;
   parkingLotId?: string;
-  shiftType?: ShiftTypeApi;
   startLocalTime: string;
 };
 
@@ -118,7 +117,7 @@ export type EmployeeRosterRuleFilter = {
 };
 
 export type EmployeeRosterRuleApiResponse = {
-  assignmentMode: AssignmentModeApi;
+  assignmentMode?: AssignmentModeApi | null;
   createdAt?: string | null;
   createdBy?: string | null;
   effectiveFrom: string;
@@ -126,7 +125,9 @@ export type EmployeeRosterRuleApiResponse = {
   employeeId: string;
   parkingLotId: string;
   preferredGateId?: string | null;
-  preferredShiftType: ShiftTypeApi;
+  preferredShiftType?: ShiftTypeApi | null;
+  maxMinutesPerWeek: number;
+  maxMinutesPer24Hours: number;
   rosterRuleId: string;
   status: RosterRuleStatusApi;
   updatedAt?: string | null;
@@ -135,13 +136,15 @@ export type EmployeeRosterRuleApiResponse = {
 };
 
 export type UpsertEmployeeRosterRuleRequest = {
-  assignmentMode: AssignmentModeApi;
+  assignmentMode?: AssignmentModeApi | null;
   effectiveFrom: string;
   effectiveTo?: string | null;
   employeeId: string;
   parkingLotId: string;
   preferredGateId?: string | null;
-  preferredShiftType: ShiftTypeApi;
+  preferredShiftType?: ShiftTypeApi | null;
+  maxMinutesPerWeek: number;
+  maxMinutesPer24Hours: number;
   weeklyDayOff: WeekdayApi;
 };
 
@@ -261,6 +264,26 @@ export function openShift(shiftId: string, openingCash: number, note?: string) {
   });
 }
 
+export function createShiftDraft(payload: {
+  parkingLotId: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  note?: string;
+}) {
+  return apiClient<ApiResponse<ShiftApiResponse>>(apiEndpoints.operations.shifts, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function approveShiftDraft(shiftId: string, acknowledgeStaffShortage: boolean) {
+  return apiClient<ApiResponse<ShiftApiResponse>>(`${apiEndpoints.operations.shifts}/${shiftId}/approve`, {
+    method: "PATCH",
+    body: { acknowledgeStaffShortage },
+  });
+}
+
 export function createShiftAssignment(shiftId: string, payload: UpsertShiftAssignmentRequest) {
   return apiClient<ApiResponse<ShiftAssignmentApiResponse>>(`${apiEndpoints.operations.shifts}/${shiftId}/assignments`, {
     body: payload,
@@ -301,7 +324,7 @@ export function getShiftTemplates(filter: ShiftTemplateFilter = {}) {
   );
 }
 
-export function createShiftTemplate(payload: UpsertShiftTemplateRequest & { parkingLotId: string; shiftType: ShiftTypeApi }) {
+export function createShiftTemplate(payload: UpsertShiftTemplateRequest & { parkingLotId: string }) {
   return apiClient<ApiResponse<ShiftTemplateApiResponse>>(apiEndpoints.operations.shiftTemplates, {
     body: payload,
     method: "POST",
@@ -396,6 +419,31 @@ export function getGates() {
 
 export function generateWorkScheduleWeek(parkingLotId: string, weekStartDate: string) {
   return apiClient<ApiResponse<ShiftApiResponse[]>>(apiEndpoints.operations.generateWorkScheduleWeek, {
+    body: { parkingLotId, weekStartDate },
+    method: "POST",
+  });
+}
+
+export function generateDraftWorkScheduleWeek(parkingLotId: string, weekStartDate: string) {
+  return apiClient<ApiResponse<ShiftApiResponse[]>>(apiEndpoints.operations.generateDraftWorkScheduleWeek, {
+    body: { parkingLotId, weekStartDate },
+    method: "POST",
+  });
+}
+
+export type WeeklyAutoAssignmentResult = {
+  totalSlots: number;
+  filledSlots: number;
+  assignedNow: number;
+  removedInactiveGateAssignments: number;
+  availableCandidates: number;
+  requiredPerShift: number;
+  shortages: Array<{ shiftId: string; date: string; gateId: string; missing: number }>;
+  warnings: string[];
+};
+
+export function autoAssignWorkScheduleWeek(parkingLotId: string, weekStartDate: string) {
+  return apiClient<ApiResponse<WeeklyAutoAssignmentResult>>(apiEndpoints.operations.autoAssignWorkScheduleWeek, {
     body: { parkingLotId, weekStartDate },
     method: "POST",
   });

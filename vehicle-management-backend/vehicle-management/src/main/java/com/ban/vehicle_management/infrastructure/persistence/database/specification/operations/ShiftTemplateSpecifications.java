@@ -2,7 +2,6 @@ package com.ban.vehicle_management.infrastructure.persistence.database.specifica
 
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.ShiftTemplateEntity;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Locale;
@@ -15,13 +14,11 @@ public final class ShiftTemplateSpecifications {
 
     public static Specification<ShiftTemplateEntity> withFilters(
             UUID parkingLotId,
-            ShiftType shiftType,
             ShiftTemplateStatus status,
             String keyword
     ) {
         return Specification
                 .where(hasParkingLotId(parkingLotId))
-                .and(hasShiftType(shiftType))
                 .and(hasStatus(status))
                 .and(containsKeyword(keyword));
     }
@@ -31,13 +28,6 @@ public final class ShiftTemplateSpecifications {
                 parkingLotId == null
                         ? null
                         : criteriaBuilder.equal(root.get("parkingLotId"), parkingLotId);
-    }
-
-    private static Specification<ShiftTemplateEntity> hasShiftType(ShiftType shiftType) {
-        return (root, query, criteriaBuilder) ->
-                shiftType == null
-                        ? null
-                        : criteriaBuilder.equal(root.get("shiftType"), shiftType);
     }
 
     private static Specification<ShiftTemplateEntity> hasStatus(

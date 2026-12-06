@@ -72,8 +72,14 @@ public class EmployeeRosterRuleEntity extends AuditableEntity {
     @Column(name = "weekly_day_off", nullable = false)
     private DayOfWeek weeklyDayOff;
 
+    @Column(name = "max_minutes_per_week", nullable = false)
+    private Integer maxMinutesPerWeek;
+
+    @Column(name = "max_minutes_per_24_hours", nullable = false)
+    private Integer maxMinutesPer24Hours;
+
     @Enumerated(EnumType.STRING)
-    @Column(name = "assignment_mode", nullable = false)
+    @Column(name = "assignment_mode")
     private AssignmentMode assignmentMode;
 
     @Column(name = "effective_from", nullable = false)

@@ -33,7 +33,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -155,6 +154,8 @@ public class EmployeeRosterRuleUseCaseImpl
         );
         existing.setPreferredGateId(request.getPreferredGateId());
         existing.setWeeklyDayOff(request.getWeeklyDayOff());
+        existing.setMaxMinutesPerWeek(request.getMaxMinutesPerWeek());
+        existing.setMaxMinutesPer24Hours(request.getMaxMinutesPer24Hours());
         existing.setAssignmentMode(request.getAssignmentMode());
         existing.setEffectiveFrom(request.getEffectiveFrom());
         existing.setEffectiveTo(request.getEffectiveTo());
@@ -228,8 +229,7 @@ public class EmployeeRosterRuleUseCaseImpl
 
         if (rule.getAssignmentMode() == AssignmentMode.FIXED) {
             ensureActiveShiftTemplate(
-                    rule.getParkingLotId(),
-                    rule.getPreferredShiftType()
+                    rule.getParkingLotId()
             );
 
             ensureGateValidForParkingLot(
@@ -279,18 +279,11 @@ public class EmployeeRosterRuleUseCaseImpl
     }
 
     private void ensureActiveShiftTemplate(
-            UUID parkingLotId,
-            ShiftType shiftType
+            UUID parkingLotId
     ) {
-        boolean exists = shiftTemplatePortOut
-                .existsActiveByParkingLotIdAndShiftType(
-                        parkingLotId,
-                        shiftType
-                );
-
-        if (!exists) {
+        if (shiftTemplatePortOut.findActiveByParkingLotId(parkingLotId).isEmpty()) {
             throw new ConflictException(
-                    "Active shift template not found for shift type"
+                    "Active shift template not found"
             );
         }
     }
@@ -348,9 +341,6 @@ public class EmployeeRosterRuleUseCaseImpl
             }
 
             ensureEmployeeDoesNotOverlap(candidate, existing);
-            ensureWeeklyDayOffDoesNotOverlap(candidate, existing);
-            ensureFixedPositionDoesNotOverlap(candidate, existing);
-            ensureReliefRuleDoesNotOverlap(candidate, existing);
         }
     }
 
@@ -368,53 +358,4 @@ public class EmployeeRosterRuleUseCaseImpl
         }
     }
 
-    private void ensureWeeklyDayOffDoesNotOverlap(
-            EmployeeRosterRule candidate,
-            EmployeeRosterRule existing
-    ) {
-        if (candidate.getWeeklyDayOff()
-                == existing.getWeeklyDayOff()) {
-            throw new ConflictException(
-                    "Weekly day off is already used by another active rule"
-            );
-        }
-    }
-
-    private void ensureFixedPositionDoesNotOverlap(
-            EmployeeRosterRule candidate,
-            EmployeeRosterRule existing
-    ) {
-        if (candidate.getAssignmentMode() != AssignmentMode.FIXED
-                || existing.getAssignmentMode()
-                != AssignmentMode.FIXED) {
-            return;
-        }
-
-        boolean samePosition =
-                candidate.getPreferredShiftType()
-                        == existing.getPreferredShiftType()
-                        && Objects.equals(
-                        candidate.getPreferredGateId(),
-                        existing.getPreferredGateId()
-                );
-
-        if (samePosition) {
-            throw new ConflictException(
-                    "Fixed shift and gate position is already assigned"
-            );
-        }
-    }
-
-    private void ensureReliefRuleDoesNotOverlap(
-            EmployeeRosterRule candidate,
-            EmployeeRosterRule existing
-    ) {
-        if (candidate.getAssignmentMode() == AssignmentMode.RELIEF
-                && existing.getAssignmentMode()
-                == AssignmentMode.RELIEF) {
-            throw new ConflictException(
-                    "An active relief rule already exists"
-            );
-        }
-    }
 }

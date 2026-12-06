@@ -10,6 +10,14 @@ import java.util.UUID;
 
 public interface ShiftPortIn {
 
+    Shift createShift(UUID parkingLotId, String name,
+                      java.time.Instant startTime, java.time.Instant endTime,
+                      String note);
+
+    Shift approveShift(UUID shiftId, boolean acknowledgeStaffShortage);
+
+    List<Shift> generateDraftWeek(UUID parkingLotId, LocalDate weekStartDate);
+
     List<Shift> generateWeek(
             UUID parkingLotId,
             LocalDate weekStartDate

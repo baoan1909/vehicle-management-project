@@ -3,7 +3,6 @@ package com.ban.vehicle_management.infrastructure.persistence.database.entity.op
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.common.AuditableEntity;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.parking.ParkingLotEntity;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftTemplateStatus;
-import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -44,10 +43,6 @@ public class ShiftTemplateEntity extends AuditableEntity {
             updatable = false
     )
     private ParkingLotEntity parkingLot;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "shift_type", nullable = false)
-    private ShiftType shiftType;
 
     @Column(name = "name", nullable = false, length = 100)
     private String name;
