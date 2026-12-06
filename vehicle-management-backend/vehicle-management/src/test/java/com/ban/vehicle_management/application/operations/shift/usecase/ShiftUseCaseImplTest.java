@@ -298,77 +298,35 @@ class ShiftUseCaseImplTest {
     }
 
     @Test
-    void shouldGenerateTwentyOneShiftsAndFortyTwoAssignments() {
+    void legacyGenerateWeekUsesFlexibleDraftGeneration() {
         LocalDate weekStart = nextMonday();
         UUID parkingLotId = UUID.randomUUID();
-        UUID firstGateId = UUID.randomUUID();
-        UUID secondGateId = UUID.randomUUID();
-        UUID zoneId = UUID.randomUUID();
-
-        when(parkingLotPortOut.findById(parkingLotId))
-                .thenReturn(Optional.of(parkingLot(
-                        parkingLotId,
-                        ParkingLotStatus.ACTIVE
-                )));
-        when(shiftPortOut.existsInDateRange(
-                parkingLotId,
-                weekStart,
-                weekStart.plusDays(6)
-        )).thenReturn(false);
+        when(parkingLotPortOut.findById(parkingLotId)).thenReturn(
+                Optional.of(parkingLot(parkingLotId, ParkingLotStatus.ACTIVE)));
         when(templatePortOut.findActiveByParkingLotId(parkingLotId))
-                .thenReturn(templates(parkingLotId));
-        when(rosterRulePortOut.findActiveByParkingLotId(parkingLotId))
-                .thenReturn(rosterRules(
-                        parkingLotId,
-                        firstGateId,
-                        secondGateId,
-                        weekStart
-                ));
-        when(employeePortOut.findById(any(UUID.class)))
-                .thenAnswer(invocation -> Optional.of(employee(
-                        invocation.getArgument(0),
-                        EmployeeStatus.ACTIVE
-                )));
-        when(employeePortOut.hasAccountRole(
-                any(UUID.class),
-                eq("EMPLOYEE")
-        )).thenReturn(true);
-        when(gatePortOut.findById(any(UUID.class)))
-                .thenAnswer(invocation -> Optional.of(gate(
-                        invocation.getArgument(0),
-                        zoneId,
-                        GateStatus.ACTIVE
-                )));
-        when(zonePortOut.findById(zoneId))
-                .thenReturn(Optional.of(zone(zoneId, parkingLotId)));
+                .thenReturn(List.of(template(parkingLotId, 6, 14)));
+        stubStaffing(parkingLotId, 3);
         when(shiftPortOut.saveAll(anyList()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-        when(assignmentPortIn.createAssignment(
-                any(UUID.class),
-                any(ShiftAssignment.class)
-        )).thenAnswer(invocation -> invocation.getArgument(1));
 
         List<Shift> result = useCase.generateWeek(
                 parkingLotId,
                 weekStart
         );
 
-        assertEquals(21, result.size());
+        assertEquals(7, result.size());
         verify(currentAccountPortIn)
                 .requirePermission("SHIFT_CREATE_ALL");
         verify(shiftPortOut).saveAll(
                 org.mockito.ArgumentMatchers.argThat(
-                        shifts -> shifts.size() == 21
+                        shifts -> shifts.size() == 7
                                 && shifts.stream().allMatch(
                                 shift -> shift.getStatus()
                                         == ShiftStatus.DRAFT
                         )
                 )
         );
-        verify(assignmentPortIn, times(42)).createAssignment(
-                any(UUID.class),
-                any(ShiftAssignment.class)
-        );
+        verify(assignmentPortIn, never()).createAssignment(any(UUID.class), any(ShiftAssignment.class));
     }
 
     @Test
@@ -387,9 +345,10 @@ class ShiftUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectApprovingIncompleteWeek() {
+    void shouldApproveWeekWithOneDraftAndStaffShortage() {
         UUID parkingLotId = UUID.randomUUID();
         LocalDate weekStart = nextMonday();
+        Shift shift = draftShift(parkingLotId);
 
         when(parkingLotPortOut.findById(parkingLotId))
                 .thenReturn(Optional.of(parkingLot(
@@ -400,17 +359,16 @@ class ShiftUseCaseImplTest {
                 parkingLotId,
                 weekStart,
                 weekStart.plusDays(6)
-        )).thenReturn(List.of(draftShift(parkingLotId)));
+        )).thenReturn(List.of(shift));
+        when(shiftPortOut.findByIdForUpdate(shift.getShiftId())).thenReturn(Optional.of(shift));
+        stubStaffing(parkingLotId, 3);
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+        when(shiftPortOut.save(any(Shift.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertThrows(
-                ConflictException.class,
-                () -> useCase.approveWeek(
-                        parkingLotId,
-                        weekStart
-                )
-        );
+        List<Shift> approved = useCase.approveWeek(parkingLotId, weekStart);
 
-        verify(shiftPortOut, never()).saveAll(anyList());
+        assertEquals(1, approved.size());
+        assertEquals(ShiftStatus.SCHEDULED, approved.getFirst().getStatus());
     }
 
     @Test
@@ -822,6 +780,7 @@ class ShiftUseCaseImplTest {
         Zone zone = new Zone();
         zone.setZoneId(zoneId);
         zone.setParkingLotId(parkingLotId);
+        zone.setStatus(ZoneStatus.ACTIVE);
         return zone;
     }
 

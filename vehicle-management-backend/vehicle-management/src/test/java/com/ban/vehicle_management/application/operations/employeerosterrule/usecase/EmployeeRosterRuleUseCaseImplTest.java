@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.operations.employeerosterrule.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -191,7 +192,7 @@ class EmployeeRosterRuleUseCaseImplTest {
     }
 
     @Test
-    void shouldRejectOverlappingWeeklyDayOff() {
+    void shouldAllowOverlappingWeeklyDayOff() {
         EmployeeRosterRule candidate = fixedRule();
         EmployeeRosterRule existing = fixedRule();
         existing.setEmployeeId(UUID.randomUUID());
@@ -201,11 +202,11 @@ class EmployeeRosterRuleUseCaseImplTest {
         when(rosterRulePortOut.findActiveByParkingLotId(candidate.getParkingLotId()))
                 .thenReturn(List.of(existing));
 
-        assertThrows(ConflictException.class, () -> useCase.createRule(candidate));
+        assertDoesNotThrow(() -> useCase.createRule(candidate));
     }
 
     @Test
-    void shouldRejectOverlappingFixedPosition() {
+    void shouldAllowOverlappingLegacyFixedPosition() {
         EmployeeRosterRule candidate = fixedRule();
         EmployeeRosterRule existing = fixedRule();
         existing.setEmployeeId(UUID.randomUUID());
@@ -216,11 +217,11 @@ class EmployeeRosterRuleUseCaseImplTest {
         when(rosterRulePortOut.findActiveByParkingLotId(candidate.getParkingLotId()))
                 .thenReturn(List.of(existing));
 
-        assertThrows(ConflictException.class, () -> useCase.createRule(candidate));
+        assertDoesNotThrow(() -> useCase.createRule(candidate));
     }
 
     @Test
-    void shouldRejectSecondOverlappingReliefRule() {
+    void shouldAllowMultipleLegacyReliefRules() {
         EmployeeRosterRule candidate = reliefRule();
         EmployeeRosterRule existing = reliefRule();
         existing.setEmployeeId(UUID.randomUUID());
@@ -229,7 +230,7 @@ class EmployeeRosterRuleUseCaseImplTest {
         when(rosterRulePortOut.findActiveByParkingLotId(candidate.getParkingLotId()))
                 .thenReturn(List.of(existing));
 
-        assertThrows(ConflictException.class, () -> useCase.createRule(candidate));
+        assertDoesNotThrow(() -> useCase.createRule(candidate));
     }
 
     @Test

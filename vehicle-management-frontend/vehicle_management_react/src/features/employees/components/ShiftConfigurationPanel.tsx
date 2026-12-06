@@ -14,12 +14,10 @@ import {
   deleteShiftTemplate,
   updateEmployeeRosterRule,
   updateShiftTemplate,
-  type AssignmentModeApi,
   type EmployeeRosterRuleApiResponse,
-  type GateApiResponse,
+  type EmployeeParkingLotAssignmentApiResponse,
   type ParkingLotApiResponse,
   type ShiftTemplateApiResponse,
-  type ShiftTypeApi,
   type WeekdayApi,
 } from "@/features/employees/api/shiftsApi";
 import { cn } from "@/lib/cn";
@@ -29,7 +27,8 @@ type ConfigurationMode = "templates" | "rules";
 
 type ShiftConfigurationPanelProps = {
   employees: EmployeeApiResponse[];
-  gates: GateApiResponse[];
+  employeeParkingLotAssignments: EmployeeParkingLotAssignmentApiResponse[];
+  assignmentScopeLoaded: boolean;
   mode: ConfigurationMode;
   onChanged: () => Promise<void> | void;
   parkingLots: ParkingLotApiResponse[];
@@ -46,26 +45,14 @@ type TemplateFormState = {
 };
 
 type RosterRuleFormState = {
-  assignmentMode: AssignmentModeApi;
   effectiveFrom: string;
   effectiveTo: string;
   employeeId: string;
   parkingLotId: string;
-  preferredGateId: string;
-  preferredShiftType: ShiftTypeApi;
+  maxHoursPerWeek: string;
+  maxHoursPer24Hours: string;
   weeklyDayOff: WeekdayApi;
 };
-
-const shiftTypeOptions: Array<{ label: string; value: ShiftTypeApi }> = [
-  { label: "Ca sáng", value: "MORNING" },
-  { label: "Ca chiều", value: "AFTERNOON" },
-  { label: "Ca đêm", value: "NIGHT" },
-];
-
-const assignmentModeOptions: Array<{ label: string; value: AssignmentModeApi }> = [
-  { label: "Cố định", value: "FIXED" },
-  { label: "Dự phòng", value: "RELIEF" },
-];
 
 const weekdayOptions: Array<{ label: string; value: WeekdayApi }> = [
   { label: "Thứ hai", value: "MONDAY" },
@@ -77,16 +64,6 @@ const weekdayOptions: Array<{ label: string; value: WeekdayApi }> = [
   { label: "Chủ nhật", value: "SUNDAY" },
 ];
 
-const shiftTypeLabels: Record<ShiftTypeApi, string> = {
-  AFTERNOON: "Ca chiều",
-  MORNING: "Ca sáng",
-  NIGHT: "Ca đêm",
-};
-
-const assignmentModeLabels: Record<AssignmentModeApi, string> = {
-  FIXED: "Cố định",
-  RELIEF: "Dự phòng",
-};
 
 const weekdayLabels: Record<WeekdayApi, string> = {
   FRIDAY: "Thứ sáu",
@@ -111,11 +88,6 @@ function getLotName(lots: ParkingLotApiResponse[], lotId?: string | null) {
   return lot ? `${lot.code} - ${lot.name}` : shortId("Bãi", lotId);
 }
 
-function getGateName(gates: GateApiResponse[], gateId?: string | null) {
-  const gate = gates.find((item) => item.gateId === gateId);
-  return gate ? `${gate.code} - ${gate.name}` : shortId("Cổng", gateId);
-}
-
 function shortId(prefix: string, id?: string | null) {
   return id ? `${prefix}-${id.slice(0, 8).toUpperCase()}` : "Chưa có";
 }
@@ -131,13 +103,12 @@ function toTemplateForm(template: ShiftTemplateApiResponse | null, selectedLot: 
 
 function toRosterRuleForm(rule: EmployeeRosterRuleApiResponse | null, selectedLot: string): RosterRuleFormState {
   return {
-    assignmentMode: rule?.assignmentMode ?? "FIXED",
     effectiveFrom: rule?.effectiveFrom ?? todayIsoDate(),
     effectiveTo: rule?.effectiveTo ?? "",
     employeeId: rule?.employeeId ?? "",
     parkingLotId: rule?.parkingLotId ?? (selectedLot === "all" ? "" : selectedLot),
-    preferredGateId: rule?.preferredGateId ?? "",
-    preferredShiftType: rule?.preferredShiftType ?? "MORNING",
+    maxHoursPerWeek: String((rule?.maxMinutesPerWeek ?? 4320) / 60),
+    maxHoursPer24Hours: String((rule?.maxMinutesPer24Hours ?? 960) / 60),
     weeklyDayOff: rule?.weeklyDayOff ?? "SUNDAY",
   };
 }
@@ -165,7 +136,8 @@ function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
 
 export function ShiftConfigurationPanel({
   employees,
-  gates,
+  employeeParkingLotAssignments,
+  assignmentScopeLoaded,
   mode,
   onChanged,
   parkingLots,
@@ -189,26 +161,19 @@ export function ShiftConfigurationPanel({
     () => [{ label: "Chọn bãi xe", value: "" }, ...lotOptions],
     [lotOptions],
   );
-  const employeeOptions = useMemo(
-    () => employees.map((employee) => ({ label: getEmployeeName(employee), value: employee.employeeId })),
-    [employees],
-  );
-  const employeeSelectOptions = useMemo(
-    () => [{ label: "Chọn nhân viên", value: "" }, ...employeeOptions],
-    [employeeOptions],
-  );
-  const gateOptions = useMemo(
-    () => gates.map((gate) => ({ label: `${gate.code} - ${gate.name}`, value: gate.gateId })),
-    [gates],
-  );
-  const gateSelectOptions = useMemo(
-    () => [{ label: "Không chọn cổng", value: "" }, ...gateOptions],
-    [gateOptions],
-  );
 
   const [templateForm, setTemplateForm] = useState(() => toTemplateForm(null, selectedLot));
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [ruleForm, setRuleForm] = useState(() => toRosterRuleForm(null, selectedLot));
+  const employeeSelectOptions = useMemo(() => {
+    const linkedIds = new Set(employeeParkingLotAssignments
+      .filter((assignment) => assignment.parkingLotId === ruleForm.parkingLotId
+        && (assignment.status === "ACTIVE" || assignment.status === "SCHEDULED"))
+      .map((assignment) => assignment.employeeId));
+    return [{ label: "Chọn nhân viên đã phân công vào bãi", value: "" }, ...employees
+      .filter((employee) => !assignmentScopeLoaded || linkedIds.has(employee.employeeId) || employee.employeeId === ruleForm.employeeId)
+      .map((employee) => ({ label: getEmployeeName(employee), value: employee.employeeId }))];
+  }, [assignmentScopeLoaded, employeeParkingLotAssignments, employees, ruleForm.employeeId, ruleForm.parkingLotId]);
   const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [statusChangingTemplateId, setStatusChangingTemplateId] = useState<string | null>(null);
@@ -275,13 +240,12 @@ export function ShiftConfigurationPanel({
     setSaving(true);
     try {
       const payload = {
-        assignmentMode: ruleForm.assignmentMode,
         effectiveFrom: ruleForm.effectiveFrom,
         effectiveTo: ruleForm.effectiveTo || null,
         employeeId: ruleForm.employeeId,
         parkingLotId: ruleForm.parkingLotId,
-        preferredGateId: ruleForm.preferredGateId || null,
-        preferredShiftType: ruleForm.preferredShiftType,
+        maxMinutesPerWeek: Math.round(Number(ruleForm.maxHoursPerWeek) * 60),
+        maxMinutesPer24Hours: Math.round(Number(ruleForm.maxHoursPer24Hours) * 60),
         weeklyDayOff: ruleForm.weeklyDayOff,
       };
 
@@ -473,26 +437,17 @@ export function ShiftConfigurationPanel({
               onChange={(value) => setRuleForm((current) => ({ ...current, employeeId: value }))}
             />
           </Field>
-          <div className="tw-grid tw-grid-cols-2 tw-gap-3">
-            <Field label="Loại ca ưu tiên">
-              <SelectMenu ariaLabel="Loại ca ưu tiên" options={shiftTypeOptions} value={ruleForm.preferredShiftType} onChange={(value) => setRuleForm((current) => ({ ...current, preferredShiftType: value as ShiftTypeApi }))} />
-            </Field>
-            <Field label="Chế độ">
-              <SelectMenu ariaLabel="Chế độ phân công" options={assignmentModeOptions} value={ruleForm.assignmentMode} onChange={(value) => setRuleForm((current) => ({ ...current, assignmentMode: value as AssignmentModeApi }))} />
-            </Field>
-          </div>
-          <Field label="Cổng ưu tiên">
-            <SelectMenu
-              ariaLabel="Cổng ưu tiên"
-              clearValue=""
-              options={gateSelectOptions}
-              value={ruleForm.preferredGateId}
-              onChange={(value) => setRuleForm((current) => ({ ...current, preferredGateId: value }))}
-            />
-          </Field>
           <Field label="Ngày nghỉ hàng tuần">
             <SelectMenu ariaLabel="Ngày nghỉ hàng tuần" options={weekdayOptions} value={ruleForm.weeklyDayOff} onChange={(value) => setRuleForm((current) => ({ ...current, weeklyDayOff: value as WeekdayApi }))} />
           </Field>
+          <div className="tw-grid tw-grid-cols-2 tw-gap-3">
+            <Field label="Giờ làm tối đa/tuần">
+              <TextInput type="number" min="1" max="72" step="0.5" required value={ruleForm.maxHoursPerWeek} onChange={(event) => setRuleForm((current) => ({ ...current, maxHoursPerWeek: event.target.value }))} />
+            </Field>
+            <Field label="Giờ làm tối đa/24 giờ">
+              <TextInput type="number" min="1" max="24" step="0.5" required value={ruleForm.maxHoursPer24Hours} onChange={(event) => setRuleForm((current) => ({ ...current, maxHoursPer24Hours: event.target.value }))} />
+            </Field>
+          </div>
           <div className="tw-grid tw-grid-cols-2 tw-gap-3">
             <Field label="Hiệu lực từ">
               <TextInput type="date" value={ruleForm.effectiveFrom} onChange={(event) => setRuleForm((current) => ({ ...current, effectiveFrom: event.target.value }))} />
@@ -515,10 +470,9 @@ export function ShiftConfigurationPanel({
               <tr>
                 <th>Nhân viên</th>
                 <th>Bãi xe</th>
-                <th>Loại ca</th>
-                <th>Cổng</th>
                 <th>Ngày nghỉ</th>
-                <th>Chế độ</th>
+                <th>Giờ tối đa/tuần</th>
+                <th>Giờ tối đa/24 giờ</th>
                 <th>Hiệu lực</th>
                 <th>Trạng thái</th>
                 <th className="tw-text-center">Thao tác</th>
@@ -533,10 +487,9 @@ export function ShiftConfigurationPanel({
                 }}>
                   <td className="tw-font-bold tw-text-vm-slate-900">{getEmployeeName(employees.find((employee) => employee.employeeId === rule.employeeId))}</td>
                   <td>{getLotName(parkingLots, rule.parkingLotId)}</td>
-                  <td>{shiftTypeLabels[rule.preferredShiftType]}</td>
-                  <td>{getGateName(gates, rule.preferredGateId)}</td>
                   <td>{weekdayLabels[rule.weeklyDayOff]}</td>
-                  <td>{assignmentModeLabels[rule.assignmentMode]}</td>
+                  <td>{rule.maxMinutesPerWeek / 60}</td>
+                  <td>{rule.maxMinutesPer24Hours / 60}</td>
                   <td>{rule.effectiveFrom} - {rule.effectiveTo || "Không giới hạn"}</td>
                   <td><Badge tone={rule.status === "ACTIVE" ? "success" : "neutral"}>{rule.status === "ACTIVE" ? "Đang hoạt động" : "Ngưng"}</Badge></td>
                   <td className="tw-text-center">
@@ -562,7 +515,7 @@ export function ShiftConfigurationPanel({
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={9} className="tw-text-center tw-font-bold tw-text-vm-slate-500">Chưa có quy tắc phân công.</td>
+                  <td colSpan={8} className="tw-text-center tw-font-bold tw-text-vm-slate-500">Chưa có quy tắc phân công.</td>
                 </tr>
               )}
             </tbody>

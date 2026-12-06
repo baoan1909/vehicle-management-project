@@ -1,7 +1,6 @@
 package com.ban.vehicle_management.domain.operations.employeerosterrule.policy;
 
 import com.ban.vehicle_management.domain.operations.employeerosterrule.model.EmployeeRosterRule;
-import com.ban.vehicle_management.shared.enumeration.operations.AssignmentMode;
 import com.ban.vehicle_management.shared.enumeration.operations.RosterRuleStatus;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.ConflictException;
@@ -25,12 +24,23 @@ public class EmployeeRosterRulePolicy {
         requireField(rule.getParkingLotId(), "parkingLotId");
         requireField(rule.getEmployeeId(), "employeeId");
         requireField(rule.getWeeklyDayOff(), "weeklyDayOff");
-        requireField(rule.getAssignmentMode(), "assignmentMode");
         requireField(rule.getEffectiveFrom(), "effectiveFrom");
         requireField(rule.getStatus(), "status");
 
+        if (rule.getMaxMinutesPerWeek() == null) {
+            rule.setMaxMinutesPerWeek(4320);
+        }
+        if (rule.getMaxMinutesPer24Hours() == null) {
+            rule.setMaxMinutesPer24Hours(960);
+        }
+        if (rule.getMaxMinutesPerWeek() < 60 || rule.getMaxMinutesPerWeek() > 4320) {
+            throw new BadRequestException("maxMinutesPerWeek must be between 60 and 4320");
+        }
+        if (rule.getMaxMinutesPer24Hours() < 60 || rule.getMaxMinutesPer24Hours() > 1440) {
+            throw new BadRequestException("maxMinutesPer24Hours must be between 60 and 1440");
+        }
+
         validateEffectivePeriod(rule);
-        validateAssignmentModeFields(rule);
     }
 
     public void activate(EmployeeRosterRule rule, LocalDate currentDate) {
@@ -99,40 +109,6 @@ public class EmployeeRosterRulePolicy {
             throw new BadRequestException(
                     "effectiveTo must not be before effectiveFrom"
             );
-        }
-    }
-
-    private void validateAssignmentModeFields(
-            EmployeeRosterRule rule
-    ) {
-        if (rule.getAssignmentMode() == AssignmentMode.FIXED) {
-            if (rule.getPreferredShiftType() == null) {
-                throw new BadRequestException(
-                        "preferredShiftType is required for FIXED rule"
-                );
-            }
-
-            if (rule.getPreferredGateId() == null) {
-                throw new BadRequestException(
-                        "preferredGateId is required for FIXED rule"
-                );
-            }
-
-            return;
-        }
-
-        if (rule.getAssignmentMode() == AssignmentMode.RELIEF) {
-            if (rule.getPreferredShiftType() != null) {
-                throw new BadRequestException(
-                        "preferredShiftType must be null for RELIEF rule"
-                );
-            }
-
-            if (rule.getPreferredGateId() != null) {
-                throw new BadRequestException(
-                        "preferredGateId must be null for RELIEF rule"
-                );
-            }
         }
     }
 

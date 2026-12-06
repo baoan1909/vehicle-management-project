@@ -117,7 +117,7 @@ export type EmployeeRosterRuleFilter = {
 };
 
 export type EmployeeRosterRuleApiResponse = {
-  assignmentMode: AssignmentModeApi;
+  assignmentMode?: AssignmentModeApi | null;
   createdAt?: string | null;
   createdBy?: string | null;
   effectiveFrom: string;
@@ -125,7 +125,9 @@ export type EmployeeRosterRuleApiResponse = {
   employeeId: string;
   parkingLotId: string;
   preferredGateId?: string | null;
-  preferredShiftType: ShiftTypeApi;
+  preferredShiftType?: ShiftTypeApi | null;
+  maxMinutesPerWeek: number;
+  maxMinutesPer24Hours: number;
   rosterRuleId: string;
   status: RosterRuleStatusApi;
   updatedAt?: string | null;
@@ -134,13 +136,15 @@ export type EmployeeRosterRuleApiResponse = {
 };
 
 export type UpsertEmployeeRosterRuleRequest = {
-  assignmentMode: AssignmentModeApi;
+  assignmentMode?: AssignmentModeApi | null;
   effectiveFrom: string;
   effectiveTo?: string | null;
   employeeId: string;
   parkingLotId: string;
   preferredGateId?: string | null;
-  preferredShiftType: ShiftTypeApi;
+  preferredShiftType?: ShiftTypeApi | null;
+  maxMinutesPerWeek: number;
+  maxMinutesPer24Hours: number;
   weeklyDayOff: WeekdayApi;
 };
 
@@ -422,6 +426,24 @@ export function generateWorkScheduleWeek(parkingLotId: string, weekStartDate: st
 
 export function generateDraftWorkScheduleWeek(parkingLotId: string, weekStartDate: string) {
   return apiClient<ApiResponse<ShiftApiResponse[]>>(apiEndpoints.operations.generateDraftWorkScheduleWeek, {
+    body: { parkingLotId, weekStartDate },
+    method: "POST",
+  });
+}
+
+export type WeeklyAutoAssignmentResult = {
+  totalSlots: number;
+  filledSlots: number;
+  assignedNow: number;
+  removedInactiveGateAssignments: number;
+  availableCandidates: number;
+  requiredPerShift: number;
+  shortages: Array<{ shiftId: string; date: string; gateId: string; missing: number }>;
+  warnings: string[];
+};
+
+export function autoAssignWorkScheduleWeek(parkingLotId: string, weekStartDate: string) {
+  return apiClient<ApiResponse<WeeklyAutoAssignmentResult>>(apiEndpoints.operations.autoAssignWorkScheduleWeek, {
     body: { parkingLotId, weekStartDate },
     method: "POST",
   });

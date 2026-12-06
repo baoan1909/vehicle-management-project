@@ -2,6 +2,7 @@ package com.ban.vehicle_management.entrypoint.controller.operations;
 
 import com.ban.vehicle_management.application.operations.shift.mapper.ShiftApiMapper;
 import com.ban.vehicle_management.application.operations.shift.port.in.ShiftPortIn;
+import com.ban.vehicle_management.application.operations.shiftassignment.port.in.WeeklyAutoAssignmentPortIn;
 import com.ban.vehicle_management.domain.operations.shift.model.Shift;
 import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.ApproveWorkScheduleRequest;
 import com.ban.vehicle_management.entrypoint.dto.operations.shift.request.ApproveShiftRequest;
@@ -26,13 +27,16 @@ public class ShiftController {
 
     private final ShiftPortIn shiftPortIn;
     private final ShiftApiMapper apiMapper;
+    private final WeeklyAutoAssignmentPortIn weeklyAutoAssignmentPortIn;
 
     public ShiftController(
             ShiftPortIn shiftPortIn,
-            ShiftApiMapper apiMapper
+            ShiftApiMapper apiMapper,
+            WeeklyAutoAssignmentPortIn weeklyAutoAssignmentPortIn
     ) {
         this.shiftPortIn = shiftPortIn;
         this.apiMapper = apiMapper;
+        this.weeklyAutoAssignmentPortIn = weeklyAutoAssignmentPortIn;
     }
 
     @PostMapping("/work-schedules/generate-draft-week")
@@ -43,6 +47,15 @@ public class ShiftController {
         List<Shift> shifts = shiftPortIn.generateDraftWeek(request.parkingLotId(), request.weekStartDate());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(
                 "Weekly shift drafts generated successfully", apiMapper.toAdminResponses(shifts)));
+    }
+
+    @PostMapping("/work-schedules/auto-assign-week")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('SHIFT_ASSIGNMENT_CREATE_ALL')")
+    public ResponseEntity<ApiResponse<WeeklyAutoAssignmentPortIn.Result>> autoAssignWeek(
+            @RequestBody GenerateWorkScheduleRequest request
+    ) {
+        var result = weeklyAutoAssignmentPortIn.assignWeek(request.parkingLotId(), request.weekStartDate());
+        return ResponseEntity.ok(ApiResponse.ok("Weekly shift assignments updated", result));
     }
 
     @PostMapping("/shifts")

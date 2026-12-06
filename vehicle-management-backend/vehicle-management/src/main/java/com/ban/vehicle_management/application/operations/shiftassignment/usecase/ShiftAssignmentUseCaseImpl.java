@@ -6,6 +6,7 @@ import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccount
 import com.ban.vehicle_management.application.iam.organization.authorization.OrganizationAccessGuard;
 import com.ban.vehicle_management.application.iam.organization.model.result.ParkingLotAccessScope;
 import com.ban.vehicle_management.application.operations.shift.port.out.ShiftPortOut;
+import com.ban.vehicle_management.application.operations.employeerosterrule.port.out.EmployeeRosterRulePortOut;
 import com.ban.vehicle_management.application.operations.shiftassignment.port.in.ShiftAssignmentPortIn;
 import com.ban.vehicle_management.application.operations.shiftassignment.port.out.ShiftAssignmentPortOut;
 import com.ban.vehicle_management.application.notification.notification.model.SendNotificationCommand;
@@ -16,9 +17,9 @@ import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.employee.port.out.EmployeePortOut;
 import com.ban.vehicle_management.application.people.employee.authorization.EmployeeOrganizationAccessGuard;
 import com.ban.vehicle_management.domain.operations.shift.model.Shift;
-import com.ban.vehicle_management.domain.operations.shift.policy.ShiftRestPolicy;
 import com.ban.vehicle_management.domain.operations.shiftassignment.model.ShiftAssignment;
 import com.ban.vehicle_management.domain.operations.shiftassignment.policy.ShiftAssignmentPolicy;
+import com.ban.vehicle_management.domain.operations.shiftassignment.policy.ShiftScheduleEligibilityPolicy;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.domain.parking.zone.model.Zone;
@@ -27,13 +28,13 @@ import com.ban.vehicle_management.shared.enumeration.operations.ShiftAssignmentS
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftStatus;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
 import com.ban.vehicle_management.shared.enumeration.parking.GateStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import com.ban.vehicle_management.shared.enumeration.people.EmployeeStatus;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -48,7 +49,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -70,7 +70,6 @@ public class ShiftAssignmentUseCaseImpl
             "SHIFT_ASSIGNMENT_DELETE_ALL";
 
     private static final String EMPLOYEE_ROLE = "EMPLOYEE";
-    private static final int MAX_SHIFTS_PER_WEEK = 6;
 
     private final CurrentAccountPortIn currentAccountPortIn;
     private final OrganizationAccessGuard organizationAccessGuard;
@@ -82,9 +81,11 @@ public class ShiftAssignmentUseCaseImpl
     private final GatePortOut gatePortOut;
     private final ZonePortOut zonePortOut;
     private final NotificationPortIn notificationPortIn;
+    private final EmployeeRosterRulePortOut rosterRulePortOut;
     private final ShiftAssignmentPolicy policy =
             new ShiftAssignmentPolicy();
-    private ShiftRestPolicy shiftRestPolicy = new ShiftRestPolicy(Duration.ofHours(8));
+    private final ShiftScheduleEligibilityPolicy eligibilityPolicy =
+            new ShiftScheduleEligibilityPolicy();
 
     public ShiftAssignmentUseCaseImpl(
             CurrentAccountPortIn currentAccountPortIn,
@@ -96,7 +97,8 @@ public class ShiftAssignmentUseCaseImpl
             EmployeeOrganizationAccessGuard employeeOrganizationAccessGuard,
             GatePortOut gatePortOut,
             ZonePortOut zonePortOut,
-            NotificationPortIn notificationPortIn
+            NotificationPortIn notificationPortIn,
+            EmployeeRosterRulePortOut rosterRulePortOut
     ) {
         this.currentAccountPortIn = currentAccountPortIn;
         this.organizationAccessGuard = organizationAccessGuard;
@@ -108,11 +110,7 @@ public class ShiftAssignmentUseCaseImpl
         this.gatePortOut = gatePortOut;
         this.zonePortOut = zonePortOut;
         this.notificationPortIn = notificationPortIn;
-    }
-
-    @Autowired
-    void configureShiftRestPolicy(ShiftRestPolicy shiftRestPolicy) {
-        this.shiftRestPolicy = shiftRestPolicy;
+        this.rosterRulePortOut = rosterRulePortOut;
     }
 
     @Override
@@ -123,7 +121,7 @@ public class ShiftAssignmentUseCaseImpl
     ) {
         currentAccountPortIn.requirePermission(CREATE_PERMISSION);
 
-        Shift shift = findShift(shiftId);
+        Shift shift = findShiftForUpdate(shiftId);
         requireLotScope(shift, true);
         ensureReplaceableShift(shift);
 
@@ -562,7 +560,7 @@ public class ShiftAssignmentUseCaseImpl
                 assignmentPortOut.findNotRemovedEmployeeSchedule(
                                 employeeId,
                                 weekStart.minusDays(1),
-                                weekEnd.plusDays(1)
+                                weekEnd.plusDays(7)
                         )
                         .stream()
                         .filter(item -> !excludedIds.contains(
@@ -574,78 +572,14 @@ public class ShiftAssignmentUseCaseImpl
                 .map(item -> findShift(item.getShiftId()))
                 .sorted(Comparator.comparing(Shift::getStartTime))
                 .toList();
-
-        long shiftsInWeek = existingShifts.stream()
-                .filter(item ->
-                        !item.getShiftDate().isBefore(weekStart)
-                                && !item.getShiftDate()
-                                .isAfter(weekEnd)
-                )
-                .count();
-
-        if (shiftsInWeek >= MAX_SHIFTS_PER_WEEK) {
-            throw new ConflictException(
-                    "Employee cannot work more than six shifts per week"
-            );
-        }
-
-        for (Shift existing : existingShifts) {
-            if (existing.getShiftDate().equals(
-                    candidateShift.getShiftDate()
-            )) {
-                throw new ConflictException(
-                        "Employee cannot work more than one shift per day"
-                );
-            }
-
-            ensureNoOverlap(candidateShift, existing);
-            ensureMinimumRest(candidateShift, existing);
-        }
-    }
-
-    private void ensureNoOverlap(
-            Shift candidate,
-            Shift existing
-    ) {
-        boolean overlaps =
-                candidate.getStartTime().isBefore(
-                        existing.getEndTime()
-                )
-                        && existing.getStartTime().isBefore(
-                        candidate.getEndTime()
-                );
-
-        if (overlaps) {
-            throw new ConflictException(
-                    "Employee has an overlapping shift"
-            );
-        }
-    }
-
-    private void ensureMinimumRest(
-            Shift candidate,
-            Shift existing
-    ) {
-        boolean restSatisfied;
-
-        if (!candidate.getStartTime()
-                .isBefore(existing.getEndTime())) {
-            restSatisfied = shiftRestPolicy.isSatisfied(
-                    existing.getEndTime(),
-                    candidate.getStartTime()
-            );
-        } else {
-            restSatisfied = shiftRestPolicy.isSatisfied(
-                    candidate.getEndTime(),
-                    existing.getStartTime()
-            );
-        }
-
-        if (!restSatisfied) {
-            throw new ConflictException(
-                    "Employee must have at least eight hours of rest between shifts"
-            );
-        }
+        var rule = rosterRulePortOut.findActiveByParkingLotId(candidateShift.getParkingLotId())
+                .stream()
+                .filter(item -> item.getEmployeeId().equals(employeeId))
+                .filter(item -> !candidateShift.getShiftDate().isBefore(item.getEffectiveFrom()))
+                .filter(item -> item.getEffectiveTo() == null
+                        || !candidateShift.getShiftDate().isAfter(item.getEffectiveTo()))
+                .findFirst().orElse(null);
+        eligibilityPolicy.validate(candidateShift, existingShifts, rule);
     }
 
     private void ensureOperationalEmployee(UUID employeeId) {
@@ -676,9 +610,9 @@ public class ShiftAssignmentUseCaseImpl
                         new NotFoundException("Gate not found")
                 );
 
-        if (gate.getStatus() == GateStatus.CLOSED) {
+        if (gate.getStatus() != GateStatus.ACTIVE) {
             throw new ConflictException(
-                    "Gate must not be closed"
+                    "Gate must be active for shift assignment"
             );
         }
 
@@ -686,6 +620,10 @@ public class ShiftAssignmentUseCaseImpl
                 .orElseThrow(() ->
                         new NotFoundException("Gate zone not found")
                 );
+
+        if (zone.getStatus() != ZoneStatus.ACTIVE) {
+            throw new ConflictException("Gate zone must be active for shift assignment");
+        }
 
         if (!Objects.equals(
                 zone.getParkingLotId(),
