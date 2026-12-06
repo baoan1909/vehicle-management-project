@@ -1805,7 +1805,7 @@ export function ShiftSchedulePage() {
           {autoAssignmentResult && autoAssignmentScope === `${selectedLot}:${weekStartDate}` ? <Card className="tw-mb-4 tw-p-4">
             <p className="tw-m-0 tw-font-bold tw-text-vm-slate-900">Đã bố trí {autoAssignmentResult.filledSlots}/{autoAssignmentResult.totalSlots} vị trí trong các ca nháp; còn thiếu {autoAssignmentResult.totalSlots - autoAssignmentResult.filledSlots}.</p>
             <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-vm-slate-600">{autoAssignmentResult.availableCandidates} nhân viên khả dụng cho chỗ trống; mỗi ca cần {autoAssignmentResult.requiredPerShift} người theo số làn đang hoạt động.</p>
-            {autoAssignmentResult.shortages.length ? <ul className="tw-mb-0 tw-mt-2 tw-text-sm tw-text-orange-700">
+            {autoAssignmentResult.shortages.length ? <ul className="tw-mb-0 tw-mt-2 tw-grid tw-grid-cols-2 tw-gap-x-6 tw-pl-6 tw-text-sm tw-text-orange-700 max-[720px]:tw-grid-cols-1">
               {autoAssignmentResult.shortages.map((shortage) => <li key={`${shortage.shiftId}-${shortage.gateId}`}>{shortage.date}: {gates.find((gate) => gate.gateId === shortage.gateId)?.name ?? shortage.gateId} thiếu {shortage.missing} nhân viên</li>)}
             </ul> : null}
             {!autoWarningDismissed && autoAssignmentResult.warnings.some((warning) => !canReadEmployeeParkingLotAssignments || !warning.includes("nhân viên cùng nghỉ")) ? <div className="tw-mt-3 tw-rounded-vm-md tw-bg-amber-50 tw-p-3">
