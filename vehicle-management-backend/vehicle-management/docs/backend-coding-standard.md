@@ -516,3 +516,5 @@ Tái dùng API/type/permission/component/workflow hiện hữu. Không rải rol
 Acceptance gồm thành công, thiếu quyền/scope, dữ liệu khác chủ, sai state, request lặp/đồng thời, dependency lỗi và refresh/reconnect khi liên quan. Chọn test có ý nghĩa theo phạm vi; không tạo test chép implementation. Markdown/path chỉ cần link/coverage/provenance/checksum; không gọi live payment/AI hoặc chạy full suite không liên quan.
 
 PR nêu trigger→hành vi sau sửa, contract/schema/permission thay đổi, kiểm chứng và giới hạn. Cập nhật guide sở hữu thay vì sinh thêm kế hoạch Markdown dùng một lần. Dọn file tạm task sau kiểm chứng; giữ artifact lịch sử/bằng chứng có mục đích lâu dài.
+
+Thay đổi chức năng mà chatbox hướng dẫn phải cập nhật chính tài liệu nghiệp vụ đang sở hữu luồng đó, nguồn code/permission và bản xuất/manifest khi được phép đổi corpus. Tuân theo [quy trình authoring AI](ai-knowledge/phase-0/authoring/AUTHORING_GUIDE.vi.md#quy-trình-duy-trì-hiện-tại--cập-nhật-06122026): đóng băng cấu hình thực tế trước live, chấm theo nghĩa và gom bằng chứng chiến dịch mới vào `REPORT.vi.md`, `results.jsonl`, `evidence.zip`; không sinh thêm cây tài liệu review theo mỗi lần thay đổi.

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { syncKnowledge, metadata } from '../sync-ai-knowledge.mjs';
 import { renderKnowledgeReport } from './knowledge-report.mjs';
-import { inspectHistoricalArtifacts, matchTextSnapshot, readEvaluationDocument, writeEvaluationDocument, appendEvaluationDocument } from './evaluation-documents.mjs';
+import { inspectHistoricalArtifacts, matchTextSnapshot, readEvaluationDocument, writeEvaluationDocument, appendEvaluationDocument, readHistoricalInventory } from './evaluation-documents.mjs';
 const backend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const authoring=path.join(backend,'docs/ai-knowledge/phase-0/authoring'),evaluation=path.join(authoring,'evaluation');
 const json=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''));
@@ -61,10 +61,11 @@ export function validate(batch=6,{backendRoot=backend}={}){
     if(/B\d+-(?:H-|[A-Z]{3}\d)|caseId|referenceAnswer/.test(exported))errors.push(slug+': test data in runtime source');
   }
   const original=path.join(evaluation,'evidence',label(batch),'baseline-inventory.json');
-  if(!fs.existsSync(original))errors.push('historical inventory missing: '+path.relative(repository,original));
-  const historical=inspectHistoricalArtifacts(fs.existsSync(original)?json(original).files:[],repository,evaluation);
+  const inventory=readHistoricalInventory(repository,batch,evaluation);
+  if(!inventory)errors.push('historical inventory missing: '+path.relative(repository,original));
+  const historical=inspectHistoricalArtifacts(inventory?.files??[],repository,evaluation);
   errors.push(...historical.errors);
-  return{batch,documents:config.documentSlugs.length,totalDocuments:sync.knowledgeDocuments,mainCases:main.length,holdoutCases:holdout.length,byTopic,historicalArtifactsUnchanged:historical.unchanged,historicalArchivedDocumentsVerified:historical.archivedDocumentsVerified,historicalNormalizedTextVerified:historical.normalizedTextArtifactsVerified,historicalArchivedLineEndingNormalizations:historical.archivedLineEndingNormalizations,historicalArtifactsVerified:historical.verified,holdoutFrozen:holdoutHash.matched,holdoutHashNormalization:holdoutHash.normalization,semanticAcceptance:false,googleAcceptance:false,errors};
+  return{batch,documents:config.documentSlugs.length,totalDocuments:sync.knowledgeDocuments,mainCases:main.length,holdoutCases:holdout.length,byTopic,historicalArtifactsUnchanged:historical.unchanged,historicalArtifactsRetired:historical.retiredArtifacts??0,historicalSnapshotComplete:historical.errors.length===0&&(historical.retiredArtifacts??0)===0,historicalArchivedDocumentsVerified:historical.archivedDocumentsVerified,historicalNormalizedTextVerified:historical.normalizedTextArtifactsVerified,historicalArchivedLineEndingNormalizations:historical.archivedLineEndingNormalizations,historicalArtifactsVerified:historical.verified,holdoutFrozen:holdoutHash.matched,holdoutHashNormalization:holdoutHash.normalization,semanticAcceptance:false,googleAcceptance:false,errors};
 }
 const percentile=(ns,q)=>ns.length?[...ns].sort((a,b)=>a-b)[Math.min(ns.length-1,Math.ceil(q*ns.length)-1)]:null;
 const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);

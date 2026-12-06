@@ -54,7 +54,7 @@ final class AssistantGuideFocus {
             boolean alreadyCreated = has(q, "da (?:tao|lap)");
             boolean comparison = create && complete && has(q, "(?:khac nhau|so sanh|va hoan tat|voi hoan tat)");
             if (comparison) stage = Stage.UNSPECIFIED;
-            else if (creationConditions || create && !complete) stage = Stage.CREATE;
+            else if (creationConditions || create && !alreadyCreated && !complete) stage = Stage.CREATE;
             else if (complete && (!create || alreadyCreated)) stage = Stage.COMPLETE;
         }
         boolean conflict = !has(q, "dat cho") && (has(q, "(?:the|luot gui).{0,45}(?:chua ket thuc|chua dong)")
@@ -81,7 +81,10 @@ final class AssistantGuideFocus {
                 || has(q, "(?:chua doc|da doc)") && !has(q, "(?:qr|ocr|dau doc)")
                 || has(q, "chuong.{0,35}(?:so|tin|da doc|thong bao)")
                 || has(q, "(?:gui|nhan|gui lai|kenh|moi tin).{0,35}(?:sms|email|push|tin nhan)")
-                || has(q, "(?:trang thai da gui|tin cu|tin moi).{0,45}(?:ket noi|nhan|hien thi|xu ly|chung minh)")) {
+                || has(q, "(?:trang thai da gui|tin cu|tin moi).{0,45}(?:ket noi|nhan|hien thi|xu ly|chung minh)")
+                || has(q, "(?:cong bo|phat hanh|thu hoi).{0,30}(?:ban|nhom|doi tuong|lich)")
+                || has(q, "ban.{0,20}(?:da |chua )?cong bo")
+                || has(q, "(?:nhan|gui).{0,20}tin (?:do|nay)")) {
             return Module.NOTIFICATIONS;
         }
         boolean feeAssessment = has(q, "(?:danh gia phi|phi nen tang|doi soat|settlement|payout)");
@@ -116,12 +119,19 @@ final class AssistantGuideFocus {
         return module == Module.REVIEWS
                 && (has(q, "(?:toi|minh|em).{0,25}\\b(?:da|co)\\b.{0,20}(?:danh gia|cham sao|viet nhan xet)")
                     || has(q, "(?:kiem tra|xem).{0,20}(?:toi|minh|em).{0,25}(?:danh gia|cham sao).{0,30}(?:chua|may sao)"))
-                && !has(q, "(?:co the|dieu kien|cach|truoc khi|sau khi|khi nao|o dau|the nao|ra sao|gioi han|ky tu|max)");
+                && !has(q, "(?:co the|co phai|co can|muon (?:sua|doi|cap nhat)|dieu kien|cach|truoc khi|sau khi|khi nao|o dau|the nao|ra sao|gioi han|ky tu|max)");
     }
 
     boolean needsClarification(String question) {
         if (question == null || question.isBlank() || question.strip().length() > VietnameseQueryNormalizer.MAX_QUERY_LENGTH) return false;
         String q = AssistantIntentRouter.matching(question);
+        if (has(q, "(?:khoan(?: tien)?|giao dich|tien) (?:do|nay)")
+                && !has(q, "(?:nap|rut|hoan|thanh toan|vnpay|sepay)")) return true;
+        if (module == Module.REVIEWS && has(q, "(?:phan|muc) danh gia.{0,40}(?:khong|chua) lam tiep")
+                && !has(q, "(?:viet|sua|loc|cham sao)")) return true;
+        if (module == Module.NOTIFICATIONS && has(q, "(?:khong|chua).{0,20}(?:nhan|thay).{0,15}tin (?:do|nay)")) return true;
+        if (module == Module.REPORTS && has(q, "(?:hien|so) 0.{0,70}(?:loi|that bai)")
+                && !has(q, "(?:gia su|gia dinh|mo phong)")) return true;
         if (q.matches("^(?:(?:toi|minh|em) (?:can|muon) (?:hoi|giup|tro giup|ho tro)(?: (?:ve|viec))? |ve )?"
                 + BARE_SUBJECT + "(?: (?:van loi|khong duoc))?(?: a)?[?.! ]*$")
                 || q.matches(".*\\bvoi viec " + BARE_SUBJECT + "(?: (?:van loi|khong duoc))?[, ]+(?:toi |minh |em )?phai lam sao[?.! ]*$")
@@ -144,6 +154,7 @@ final class AssistantGuideFocus {
     }
 
     boolean active() { return direction != Direction.UNSPECIFIED || stage != Stage.UNSPECIFIED || openSessionConflict || loginError; }
+    boolean loginError() { return loginError; }
 
     boolean incompatibleQuestion(String sourceQuestion) {
         AssistantGuideFocus other = from(sourceQuestion);

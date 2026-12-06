@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.ai.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -532,8 +533,9 @@ class AssistantOrchestratorTest {
                 eq(List.of("PUBLIC")), any(Integer.class))).thenReturn(retrieval);
         when(modelRouter.resolveCandidates(AiUseCase.SUPPORT_CHAT, conversationId, senderAccountId, 1))
                 .thenReturn(List.of(configuration));
-        when(providerPort.generate(any(AiRequest.class), eq(configuration))).thenReturn(AiResponse.success(
-                "{\"responseText\":\"Xe vào làn IN và nhân viên quét thẻ.\",\"citations\":[\"[c1]\"]}",
+        when(providerPort.generate(any(AiRequest.class), eq(configuration))).thenReturn(
+                AiResponse.success("Xe vào làn IN và nhân viên quét thẻ.", "{}", 10, 5),
+                AiResponse.success("{\"responseText\":\"Xe vào làn IN và nhân viên quét thẻ.\",\"citations\":[\"[c1]\"]}",
                 "{}", 20, 10));
         when(aiRunPortOut.save(any(AiRun.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(chatPortOut.saveMessage(any(ChatMessage.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -546,7 +548,9 @@ class AssistantOrchestratorTest {
 
         assertEquals(AssistantJobStatus.COMPLETED, job.getStatus());
         ArgumentCaptor<AiRequest> requestCaptor = ArgumentCaptor.forClass(AiRequest.class);
-        verify(providerPort).generate(requestCaptor.capture(), eq(configuration));
+        verify(providerPort, org.mockito.Mockito.times(2)).generate(requestCaptor.capture(), eq(configuration));
+        assertTrue(requestCaptor.getAllValues().getLast().tools().isEmpty());
+        assertTrue(requestCaptor.getAllValues().getLast().functionResponses().isEmpty());
         String systemInstruction = requestCaptor.getValue().systemInstruction();
         assertTrue(requestCaptor.getValue().messages().getLast().content().contains(inputMessage.getContent()));
         org.junit.jupiter.api.Assertions.assertFalse(systemInstruction.contains("ask them to use the create-ticket confirmation action"));
@@ -591,6 +595,9 @@ class AssistantOrchestratorTest {
         AiFunctionCall call = new AiFunctionCall(lookupRequested ? "search_support_knowledge" : requestedTool,
                 "{\"query\":\"quy trình xe ra\"}", false, null, "lookup-1", "opaque-signature");
         when(providerPort.generate(any(AiRequest.class), eq(configuration))).thenReturn(AiResponse.functionCall(call, "{}", 10, 2, "STOP"),
+                "reviewed_faq".equals(requestedTool) ? AiResponse.functionCall(call,"{}",20,2,"STOP")
+                        : AiResponse.success("search_support_knowledge".equals(requestedTool) ? "Xe vào làn IN và xe ra làn OUT."
+                        : "{\"responseText\":\"Xe vào làn IN và xe ra làn OUT.\",\"citations\":[\"C1\",\"C2\"]}", "{}", 20, 10),
                 AiResponse.success("{\"responseText\":\"Xe vào làn IN và xe ra làn OUT.\",\"citations\":[\"C1\",\"C2\"]}", "{}", 20, 10));
         when(aiRunPortOut.save(any(AiRun.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(assistantJobPortOut.save(any(AssistantJob.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -612,13 +619,22 @@ class AssistantOrchestratorTest {
         } else if (lookupRequested) {
             assertEquals(AssistantJobStatus.COMPLETED, job.getStatus());
             ArgumentCaptor<AiRequest> requests = ArgumentCaptor.forClass(AiRequest.class);
-            verify(providerPort, org.mockito.Mockito.times(2)).generate(requests.capture(), eq(configuration));
+            boolean reformat = "search_support_knowledge".equals(requestedTool) || "reviewed_faq".equals(requestedTool);
+            verify(providerPort, org.mockito.Mockito.times(reformat ? 3 : 2)).generate(requests.capture(), eq(configuration));
             assertEquals(List.of("search_support_knowledge"), requests.getAllValues().getFirst().tools().stream().map(value -> value.name()).toList());
-            assertEquals("lookup-1", requests.getAllValues().getLast().functionResponses().getFirst().providerCallId());
-            assertEquals(requests.getAllValues().getFirst().tools(), requests.getAllValues().getLast().tools());
-            assertTrue(requests.getAllValues().getLast().functionResponses().getFirst().responseJson().contains("C2"));
+            AiRequest continuation = requests.getAllValues().get(1);
+            assertEquals("lookup-1", continuation.functionResponses().getFirst().providerCallId());
+            assertEquals(requests.getAllValues().getFirst().tools(), continuation.tools());
+            assertTrue(continuation.functionResponses().getFirst().responseJson().contains("C2"));
+            if (reformat) {
+                assertTrue(requests.getAllValues().getLast().tools().isEmpty());
+                assertTrue(requests.getAllValues().getLast().functionResponses().isEmpty());
+                assertTrue(requests.getAllValues().getLast().systemInstruction().contains("C2"));
+                assertNotNull(requests.getAllValues().getLast().responseJsonSchema());
+            }
             @SuppressWarnings("unchecked") ArgumentCaptor<List<com.ban.vehicle_management.domain.ai.model.AiMessageCitation>> citations = ArgumentCaptor.forClass(List.class);
             verify(citationPortOut).saveAll(any(UUID.class), citations.capture());
+            verify(toolExecutionService,org.mockito.Mockito.times(1)).searchKnowledgeForAssistant(any(),any());
             assertEquals(firstAudit, citations.getValue().getFirst().retrievalAuditId());
             assertEquals(secondAudit, citations.getValue().getLast().retrievalAuditId());
         } else {
@@ -694,6 +710,23 @@ class AssistantOrchestratorTest {
         org.mockito.Mockito.verifyNoInteractions(toolExecutionService, aiToolCallPortOut);
         verify(aiRunPortOut, org.mockito.Mockito.atLeastOnce()).save(org.mockito.ArgumentMatchers.argThat(
                 run -> run.getStatus() == AiRunStatus.SUCCEEDED));
+        ModelFlowContext complete=arrangePersonalModelFlow("Soạn thẻ xem trước, chưa gửi: danh mục Hồ sơ, mã 10000000-0000-4000-8000-000000000001; tiêu đề 'Lỗi ảnh xe'; nội dung 'Lưu ảnh mới nhưng vẫn ảnh cũ'");
+        when(providerPort.generate(any(AiRequest.class),eq(complete.configuration)))
+                .thenReturn(AiResponse.success(modelText,"{}",5,5));
+        when(aiToolCallPortOut.save(any(AiToolCall.class))).thenAnswer(invocation->invocation.getArgument(0));
+        orchestrator.processJob(complete.job);
+        assertEquals(AssistantJobStatus.WAITING_CONFIRMATION,complete.job.getStatus());
+        ArgumentCaptor<AiToolCall> pending=ArgumentCaptor.forClass(AiToolCall.class);
+        verify(aiToolCallPortOut).save(pending.capture());
+        assertEquals(com.ban.vehicle_management.shared.enumeration.ai.AiToolCallStatus.AWAITING_CONFIRMATION,pending.getValue().getStatus());
+        assertTrue(pending.getValue().getArgumentPayloadRedacted().contains("Lỗi ảnh xe"));
+        assertEquals(null,pending.getValue().getExecutedAt());
+        verify(currentAccountPortIn).requirePermission("SUPPORT_TICKET_CREATE_OWN");
+        org.mockito.Mockito.verifyNoInteractions(toolExecutionService);
+        ArgumentCaptor<ChatMessage> cards=ArgumentCaptor.forClass(ChatMessage.class);
+        verify(chatPortOut,org.mockito.Mockito.times(2)).saveMessage(cards.capture());
+        assertEquals(ChatMessageType.ACTION_CARD,cards.getAllValues().getLast().getMessageType());
+        org.junit.jupiter.api.Assertions.assertFalse(cards.getAllValues().getLast().getContent().contains(modelText));
     }
 
     @Test

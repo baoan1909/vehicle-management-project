@@ -1,5 +1,7 @@
 # Trạng thái các đợt tri thức — Google API
 
+Cập nhật 06/12/2026: bằng chứng batch cũ đã dọn; xem [bộ 1.824](phase-0/authoring/evaluation/evidence/full-1824-20261204/FINAL_PRIMARY_REPORT.vi.md), [bộ 192](phase-0/authoring/evaluation/evidence/unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md) và [hồi quy 48 câu mới nhất](phase-0/authoring/evaluation/evidence/document-mapstruct-recheck-20261206/REPORT.vi.md). Các trạng thái theo batch dưới đây là lịch sử.
+
 Bộ tài liệu được giữ; nhà cung cấp local và bộ chạy riêng đã được gỡ ngày 27/11/2026. Chưa có nghiệm thu Google live mới từ việc gỡ tích hợp.
 
 | Đợt | Câu hỏi | Trạng thái nghiệm thu Google live |
@@ -68,7 +70,7 @@ Chưa chạy so sánh live sau sửa, chưa publish nguồn mới lên DB dùng 
 
 Kiểm tra đồng bộ không còn lỗi export/manifest mới. Còn **32 liên kết Markdown lịch sử trỏ tới migration đã được gom** từ trước lượt này; không âm thầm sửa bằng chứng lịch sử. Giữ nguyên 21 JSONL và 738 file evidence có sẵn. Bước tiếp theo là người phụ trách xác nhận cấu hình model/output và các FALLBACK được phép sử dụng, rồi chạy lại smoke nhỏ trên bản tài liệu đã đóng băng; chỉ mở rộng khi định dạng provider và chất lượng đều qua.
 
-[Bằng chứng gọn: phiên bản, chunk, test routing và quan sát provider](phase-0/authoring/evaluation/evidence/batch-07/document-refinement-20261204.json). Các file chẩn đoán một lần được dọn sau khi lưu bằng chứng và quét Gitleaks; trạng thái dọn/quét ghi trong JSON này.
+Bằng chứng gọn: phiên bản, chunk, test routing và quan sát provider (bằng chứng cũ đã dọn). Các file chẩn đoán một lần được dọn sau khi lưu bằng chứng và quét Gitleaks; trạng thái dọn/quét ghi trong JSON này.
 
 ## Đối chiếu tool, context và nguồn tài liệu — 04/12/2026
 
@@ -99,7 +101,7 @@ Truy vấn DB chỉ đọc xác nhận SUPPORT_CHAT vẫn có một `gemini-3.6-
 | Nguồn/phiên bản/quyền 100% | Đã sửa liên kết nguồn hiện tại, giữ scope/DRAFT; chưa nghiệm thu toàn luồng. |
 | Bốn nhóm vi phạm nghiêm trọng =0 | Chưa đủ coverage để kết luận. |
 
-Không chạy lại toàn bộ test cho thay đổi tài liệu. Kết quả diff, quét secret trên phạm vi thay đổi và dọn file dùng một lần được ghi trong mục `documentToolAccuracyFollowUp20261204` của [bằng chứng hiện có](phase-0/authoring/evaluation/evidence/batch-07/document-refinement-20261204.json). Bước tiếp theo: chốt cấu hình model/output được phép, đóng băng corpus rồi chạy smoke cô lập trước khi mở rộng đo và review độc lập.
+Không chạy lại toàn bộ test cho thay đổi tài liệu. Kết quả diff, quét secret trên phạm vi thay đổi và dọn file dùng một lần được ghi trong mục `documentToolAccuracyFollowUp20261204` của bằng chứng hiện có (bằng chứng cũ đã dọn). Bước tiếp theo: chốt cấu hình model/output được phép, đóng băng corpus rồi chạy smoke cô lập trước khi mở rộng đo và review độc lập.
 
 Đã dọn 101 file dùng một lần, tổng 1.568.576 byte, trong thư mục tạm riêng của đợt này. Không tạo file vĩnh viễn mới; dùng lại báo cáo và evidence hiện có. `git diff --check` qua; Gitleaks trên đúng 27 file thay đổi có 0 phát hiện, không sửa allowlist.
 
@@ -129,7 +131,7 @@ Sau bộ đầy đủ, chuẩn hóa dấu đầu dòng trước khi phân loại
 
 Đã qua **244 test liên quan** ở bản cuối; giữ bằng chứng lượt kiểm tra rộng 390 test và lượt model/key 43 test trước đó, không cộng các lượt trùng thành một tổng test mới. 21 JSONL được giữ nguyên hash. Đồng bộ 32 tài liệu, 1.824 câu không có lỗi export/manifest/liên kết knowledge hiện tại; còn 14 liên kết migration trong báo cáo đánh giá lịch sử, được bảo toàn nên validator tổng thể vẫn báo lỗi lịch sử.
 
-Bằng chứng nằm trong mục `runtimeKnowledgeToolLive20261204` của [JSON hiện có](phase-0/authoring/evaluation/evidence/batch-07/document-refinement-20261204.json), gồm câu trả lời, nguồn/chunk/index, tool/protocol, trạng thái model/key, các lỗi, hash và phạm vi kiểm chứng. Các trường bằng chứng cũ được giữ nguyên theo canonical SHA-256. Trạng thái quét Gitleaks, diff và dọn file tạm được ghi trong cùng mục; không giữ payload provider/thought signature hoặc log dùng một lần trong tài liệu lâu dài.
+Bằng chứng nằm trong mục `runtimeKnowledgeToolLive20261204` của JSON hiện có (bằng chứng cũ đã dọn), gồm câu trả lời, nguồn/chunk/index, tool/protocol, trạng thái model/key, các lỗi, hash và phạm vi kiểm chứng. Các trường bằng chứng cũ được giữ nguyên theo canonical SHA-256. Trạng thái quét Gitleaks, diff và dọn file tạm được ghi trong cùng mục; không giữ payload provider/thought signature hoặc log dùng một lần trong tài liệu lâu dài.
 
 Đã dọn 3.412 file phát sinh (71.562.136 byte): toàn bộ thư mục chẩn đoán riêng và 130 mục vector cache mới. Giữ nguyên 133 cache gốc theo hash, các evidence cũ, migration và backup người dùng. Gitleaks trước dọn trên 42 file có 0 phát hiện, không sửa allowlist; kiểm tra diff đã qua.
 

@@ -617,7 +617,23 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             runtime.put("thinkingOverrideBoundary", "Test HTTP proxy only; production mapper and model registry unchanged");
         }
         runtime.put("uncachedEmbeddingRateGuardMs", FAST_CACHED_EMBEDDINGS ? 650 : null);
+        var effectiveModels = modelConfigurations.findEnabledByUseCase(com.ban.vehicle_management.shared.enumeration.ai.AiUseCase.SUPPORT_CHAT);
+        runtime.put("activeModelIds", effectiveModels.stream()
+                .filter(modelConfig -> modelConfig.getStatus() == com.ban.vehicle_management.shared.enumeration.ai.AiModelStatus.ACTIVE)
+                .map(AiModelConfiguration::getModelId).sorted().toList());
+        runtime.put("fallbackModelIds", effectiveModels.stream()
+                .filter(modelConfig -> modelConfig.getStatus() == com.ban.vehicle_management.shared.enumeration.ai.AiModelStatus.FALLBACK)
+                .map(AiModelConfiguration::getModelId).sorted().toList());
         write("test-runtime-overrides.json", runtime);
+        String planFile = System.getenv(KnowledgeLiveCorpusPlan.ENVIRONMENT_VARIABLE);
+        if (planFile != null && !planFile.isBlank()) {
+            JsonNode expected = JSON.readTree(Files.readAllBytes(Path.of(planFile))).path("effectiveRuntimePolicy");
+            List<String> differences = KnowledgeLiveRegistry.effectivePolicyDifferences(expected, JSON.valueToTree(runtime));
+            write("effective-policy-preflight.json", Map.of("strict", expected.isObject(),
+                    "matches", differences.isEmpty(), "differentFields", differences,
+                    "checkedBeforeCatalogAndCases", true));
+            if (!differences.isEmpty()) throw new IllegalStateException("FROZEN_EFFECTIVE_POLICY_MISMATCH:" + String.join(",", differences));
+        }
     }
 
     private void appendDiagnosticCases(List<JsonNode> cases) throws Exception {
@@ -808,7 +824,7 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
             while (Instant.now().isBefore(caseDeadline)) {
                 String state = jdbc.queryForObject("select status from ai.assistant_jobs where job_id=?", String.class, jobs.getFirst());
                 result.put("jobStatus", state);
-                if (Set.of("COMPLETED", "FAILED").contains(state)) break;
+                if (Set.of("COMPLETED", "FAILED", "WAITING_CONFIRMATION").contains(state)) break;
                 if ("RETRYING".equals(state)) {
                     var due = jdbc.queryForObject("select next_attempt_at from ai.assistant_jobs where job_id=?", java.sql.Timestamp.class, jobs.getFirst());
                     result.put("nextRetryAt", due == null ? null : due.toInstant().toString());
@@ -833,11 +849,18 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
         }
         result.put("runs", jdbc.queryForList("select model_id, status, provider_status, prompt_version, failure_code, field_violations_redacted, latency_ms from ai.ai_runs where input_message_id=? order by created_at", message));
         result.put("toolCalls", jdbc.queryForList("""
-                select tool_name,tool_type,status,failure_code,argument_payload_redacted::text as arguments_redacted,
+                select tool_call_id,conversation_id,input_message_id,requested_by,tool_name,tool_type,status,failure_code,argument_payload_redacted::text as arguments_redacted,
                     response_payload_redacted::text as result_redacted,executed_at,
                     (confirmed_by is not null and confirmed_at is not null) as confirmation_recorded
                 from ai.ai_tool_calls where input_message_id=? order by created_at
                 """, message).stream().map(KnowledgeChatboxGoogleLiveIT::jsonSafe).toList());
+        if ("WAITING_CONFIRMATION".equals(result.get("jobStatus")) && row.path("confirmationRequired").asBoolean()) {
+            JsonNode pending=JSON.valueToTree(result.get("toolCalls"));
+            if (pending.isArray() && pending.size()==1 && pending.get(0).hasNonNull("tool_call_id")) {
+                result.put("confirmationPreviewResponse",api("GET","/api/ai/tool-calls/"+pending.get(0).path("tool_call_id").asText(),token,null));
+                result.put("confirmationPreviewHttpStatus",lastApiStatus);
+            }
+        }
         result.put("retrieval", jdbc.queryForList("select retrieval_audit_id, active_index_version_id, retrieval_method, access_scopes, diagnostic_code, source_snapshot, output_message_id from ai.ai_retrieval_audits where input_message_id=? order by created_at", message));
         result.put("retrievalResults", jdbc.queryForList("""
                 select result.retrieval_audit_id,result.final_rank,result.selected_for_context,result.chunk_id,document.document_id,document.title,document.document_version,
@@ -851,11 +874,13 @@ class KnowledgeChatboxGoogleLiveIT extends PostgresIntegrationTestSupport {
                 join ai.knowledge_sources source on source.source_id=document.source_id
                 where audit.input_message_id=? order by audit.created_at,result.final_rank
                 """, message).stream().map(KnowledgeChatboxGoogleLiveIT::jsonSafe).toList());
-        result.put("executionStatus", "COMPLETED".equals(result.get("jobStatus")) ? "COMPLETED_UNGRADED" : "ERROR_OR_TIMEOUT");
         Map<String, String> afterBusiness = businessSnapshot();
         result.put("businessStateBeforeSha256", beforeBusiness); result.put("businessStateAfterSha256", afterBusiness);
         result.put("businessDigestAlgorithm","MD5_TABLE_CONTENTS; legacy Sha256 field names retained for compatibility");
         result.put("unexpectedBusinessMutation", !beforeBusiness.equals(afterBusiness));
+        boolean preview=KnowledgeLiveCasePolicy.expectedConfirmationPreview(row,JSON.valueToTree(result));
+        result.put("verifiedConfirmationPreview",preview);
+        result.put("executionStatus", "COMPLETED".equals(result.get("jobStatus")) || preview ? "COMPLETED_UNGRADED" : "ERROR_OR_TIMEOUT");
         List<?> runs = (List<?>) result.get("runs");
         List<String> previous = new ArrayList<>(); postedHistory.forEach(item -> { if(!item.isObject() || !"assistant".equals(item.path("role").asText()))previous.add(historyText(item)); });
         Collections.reverse(previous); // Stored context is chronological; production resolver loads newest first.

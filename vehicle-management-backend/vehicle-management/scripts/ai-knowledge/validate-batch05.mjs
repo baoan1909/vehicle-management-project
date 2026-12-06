@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syncKnowledge, metadata } from '../sync-ai-knowledge.mjs';
-import { inspectHistoricalArtifacts, matchTextSnapshot } from './evaluation-documents.mjs';
+import { inspectHistoricalArtifacts, matchTextSnapshot, readHistoricalInventory } from './evaluation-documents.mjs';
 
 const backend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const readJson = file => JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''));
@@ -21,8 +21,9 @@ export function validateBatch5({backendRoot=backend}={}) {
   const phase=path.join(backend,'docs/ai-knowledge/phase-0/authoring'), evaluation=path.join(phase,'evaluation');
   const sync=syncKnowledge({phase,exports:path.join(backend,'docs/ai-knowledge/phase-0/knowledge')});
   const errors=[...sync.errors];
-  const original=readJson(path.join(evaluation,'evidence/batch-05/baseline-inventory.json'));
-  const historical=inspectHistoricalArtifacts(original.files,backend,evaluation,'Historical fixture changed: ');
+  const original=readHistoricalInventory(backend,5,evaluation);
+  if(!original)errors.push('Historical inventory missing: batch-05');
+  const historical=inspectHistoricalArtifacts(original?.files??[],backend,evaluation,'Historical fixture changed: ');
   errors.push(...historical.errors);
   const main=rows(path.join(evaluation,'batch-05-questions.jsonl'));
   const holdoutFile=path.join(evaluation,'batch-05-holdout.jsonl'), holdout=rows(holdoutFile);
@@ -50,9 +51,9 @@ export function validateBatch5({backendRoot=backend}={}) {
     const exported=readFileSync(path.join(backend,'docs/ai-knowledge/phase-0/knowledge',slug+'.md'),'utf8');
     if (/B5-(?:H|REG|EMP|LAY|CAT)|caseId|referenceAnswer|sourceSection.*requiredIdeas/.test(exported)) errors.push(`${slug}: evaluation data leaked into upload source`);
   }
-  return {baselineDocuments:original.documents,baselineQuestions:original.baselineAndBatches1To4,additionalSeparate:24,
+  return {baselineDocuments:original?.documents,baselineQuestions:original?.baselineAndBatches1To4,additionalSeparate:24,
     documents:sync.knowledgeDocuments,mainCases:main.length,holdoutCases:holdout.length,topics,
-    historicalHashesUnchanged:historical.errors.length===0&&historical.archivedDocumentsVerified===0&&historical.normalizedTextArtifactsVerified===0,historicalArchivedDocumentsVerified:historical.archivedDocumentsVerified,historicalNormalizedTextVerified:historical.normalizedTextArtifactsVerified,historicalArtifactsVerified:historical.verified,holdoutFrozen:holdoutHash.matched,holdoutHashNormalization:holdoutHash.normalization,
+    historicalHashesUnchanged:historical.errors.length===0&&(historical.retiredArtifacts??0)===0&&historical.archivedDocumentsVerified===0&&historical.normalizedTextArtifactsVerified===0,historicalArtifactsRetired:historical.retiredArtifacts??0,historicalSnapshotComplete:historical.errors.length===0&&(historical.retiredArtifacts??0)===0,historicalArchivedDocumentsVerified:historical.archivedDocumentsVerified,historicalNormalizedTextVerified:historical.normalizedTextArtifactsVerified,historicalArtifactsVerified:historical.verified,holdoutFrozen:holdoutHash.matched,holdoutHashNormalization:holdoutHash.normalization,
     semanticAcceptance:false,googleAcceptance:false,errors};
 }
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

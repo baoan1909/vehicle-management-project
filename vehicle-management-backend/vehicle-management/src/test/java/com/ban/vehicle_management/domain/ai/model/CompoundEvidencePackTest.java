@@ -46,7 +46,7 @@ class CompoundEvidencePackTest {
     private KnowledgeSearchResult source(String content) {
         return new KnowledgeSearchResult(UUID.randomUUID(),UUID.randomUUID(),"Guide",content,null,null,"FAQ",BigDecimal.ONE);
     }
-    @Test void retainsComplementaryLifecycleAndProviderEvidenceWithoutInventingMissingFacts() {
+    @Test void retainsComplementaryLifecycleAndProviderEvidenceWithoutInventingMissingFacts() throws Exception {
         String upload="Tải tài liệu thế nào? Tệp qua xử lý rồi chờ duyệt; tải lên không tự xuất bản.";
         String index="Duyệt và tạo chỉ mục khác nhau thế nào? Duyệt bản chờ duyệt rồi chuẩn bị và kích hoạt chỉ mục đúng cấu hình.";
         String catalog="Catalog bảo đảm quota không? Catalog không chứng minh còn hạn mức hoặc chất lượng dự phòng.";
@@ -54,6 +54,16 @@ class CompoundEvidencePackTest {
                 List.of(source("Thông tin không liên quan. ".repeat(100)+"\n"+upload+"\n"+index+"\n"+catalog)));
         assertEquals(1,pack.chunks().size());String content=pack.chunks().getFirst().content();
         assertTrue(content.contains(upload));assertTrue(content.contains(index));assertTrue(content.contains(catalog));
+        var sequential = GroundedContextPack.build("Tải tài liệu rồi xem catalog có bảo đảm quota không?",
+                List.of(source("Thông tin không liên quan. ".repeat(100)+"\n"+upload+"\n"+index+"\n"+catalog)));
+        assertTrue(sequential.chunks().getFirst().content().contains(upload));
+        assertTrue(sequential.chunks().getFirst().content().contains(catalog));
+        String cardSource=java.nio.file.Files.readString(java.nio.file.Path.of(
+                "docs/ai-knowledge/phase-0/knowledge/cards-and-lost-card.md"));
+        var cancellation=GroundedContextPack.build("Đã lập phiếu báo mất thẻ nhưng tìm thấy thẻ, giao dịch trước đó thanh toán thành công; còn hủy được không?",
+                List.of(source(cardSource)));
+        assertTrue(cancellation.chunks().getFirst().content().contains("phiếu đã trả tiền hoặc đã có thanh toán thành công không được hủy"));
+        assertTrue(cancellation.chunks().getFirst().content().length()<=GroundedContextPack.DEFAULT_MAX_CHARS_PER_CHUNK);
         assertTrue(content.length()<=GroundedContextPack.DEFAULT_MAX_CHARS_PER_CHUNK);
         assertTrue(pack.estimatedTokens()<=GroundedContextPack.DEFAULT_MAX_TOKENS);
     }

@@ -20,12 +20,25 @@ class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
     @Autowired Flyway flyway;
 
     @Test
-    void installsExactlyTwentyEightMigrationsAndValidatesChecksums() {
+    void installsBaselineAndConfirmationStatusMigrationAndValidatesChecksums() {
         flyway.validate();
-        assertEquals(28, flyway.info().applied().length);
+        assertEquals(29, flyway.info().applied().length);
         assertEquals(0, flyway.info().pending().length);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         assertEquals("Asia/Ho_Chi_Minh", jdbc.queryForObject("SHOW timezone", String.class));
+        assertEquals(32, jdbc.queryForObject("""
+                SELECT character_maximum_length FROM information_schema.columns
+                WHERE table_schema='ai' AND table_name='ai_tool_calls' AND column_name='status'
+                """, Integer.class));
+        var toolCallId = java.util.UUID.randomUUID();
+        try {
+            jdbc.update("INSERT INTO ai.ai_tool_calls(tool_call_id,tool_name,status,tool_type) VALUES (?,?,?,?)",
+                    toolCallId, "create_support_ticket", "AWAITING_CONFIRMATION", "WRITE");
+            assertEquals("AWAITING_CONFIRMATION", jdbc.queryForObject(
+                    "SELECT status FROM ai.ai_tool_calls WHERE tool_call_id=?", String.class, toolCallId));
+        } finally {
+            jdbc.update("DELETE FROM ai.ai_tool_calls WHERE tool_call_id=?", toolCallId);
+        }
     }
 
     @Test

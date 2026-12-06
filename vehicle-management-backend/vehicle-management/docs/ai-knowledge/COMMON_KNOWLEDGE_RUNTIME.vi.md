@@ -1,6 +1,6 @@
 # Tri thức và đáp án FAQ của chatbot Google API
 
-Cập nhật 24/11/2026. Đây là thay đổi code và migration; không tự công bố tài liệu hoặc áp dụng vào DB dev. Kết quả chạy được ghi tại `COMMON_KNOWLEDGE_IMPLEMENTATION_REPORT.vi.md`.
+Cập nhật 06/12/2026. Tài liệu mô tả runtime; không tự công bố nguồn tri thức hoặc áp dụng migration vào DB dev. Quy trình cập nhật tài liệu và lưu bằng chứng gọn theo [hướng dẫn authoring](phase-0/authoring/AUTHORING_GUIDE.vi.md#quy-trình-duy-trì-hiện-tại--cập-nhật-06122026).
 
 ## Luồng xử lý
 
@@ -21,6 +21,17 @@ flowchart TD
 Trước thay đổi, đường hướng dẫn phải có index vector và embedding truy vấn thành công; sau đó mới đến bộ chọn FAQ. Hiện tại, FAQ chung được tìm trước hai bước này. FAQ phù hợp có thể trả khi không có key Google, embedding tắt hoặc index Google chưa ACTIVE. Tích hợp local và cơ chế đổi provider đã được gỡ; các kiểm tra quyền và nguồn vẫn bắt buộc.
 
 Chatbot chỉ dùng Google Gemini khi cần model. Giữ cơ chế model/key dự phòng Google và báo lỗi có kiểm soát khi quota không còn; không còn nút chuyển nhà cung cấp.
+
+## Biên an toàn và đường tổng hợp có nguồn
+
+- Câu hỏi điều kiện/quy trình có đại từ hoặc kể lại thao tác trước đó vẫn có thể là hướng dẫn tĩnh; chỉ định tuyến sang đọc dữ liệu hoặc thao tác khi ý yêu cầu hiện tại thực sự cần đường đó. Yêu cầu chuẩn bị thẻ xem trước phiếu hỗ trợ đi qua preview và kiểm tra quyền hiện hữu; không tự tạo phiếu. Nếu model chỉ trả văn bản nhưng người dùng đã nêu một mã danh mục, tiêu đề và nội dung trong các trường có nhãn/trích dẫn rõ, runtime có thể chuẩn bị proposal từ đúng các trường gốc đã che dữ liệu nhạy cảm, ghi origin backend và vẫn qua cùng validator/permission/confirmation. Thiếu hoặc mơ hồ trường nào thì không tự suy ra. Wire audit vẫn giữ nguyên phản hồi thật của provider; không tạo function call giả trong log Google.
+- UUID đúng định dạng được giữ nguyên khi che các chuỗi số điện thoại/thẻ/giấy tờ; một đoạn số nằm trong UUID không phải bằng chứng về số thẻ thanh toán. Quy tắc này không cấp quyền cho UUID, không bỏ kiểm tra ownership/scope, và không miễn che một token chỉ vì giá trị token có dạng UUID.
+- Preview dùng trạng thái `AWAITING_CONFIRMATION` dài 21 ký tự. Migration tiến tới `V20261206110000__widen_ai_tool_confirmation_status.sql` mở cột `ai.ai_tool_calls.status` lên 32 ký tự, đồng bộ entity và giữ nguyên CHECK/lifecycle. Không sửa migration cũ đã áp dụng; triển khai runtime này cần áp dụng migration mới theo quy trình DB.
+- Câu hỏi dài có thể có tối đa ba facet tìm kiếm, dùng khái niệm nghiệp vụ từ taxonomy hiện có bên cạnh câu gốc. Không thay UUID, phủ định hoặc tham số thật. Nguồn vẫn phải vượt kiểm tra trạng thái, phiên bản, quyền và ngưỡng confidence. `topK` là số tối đa trả về, không phải yêu cầu phải tìm đủ năm nguồn; coverage đo phần kết quả có định danh document/chunk truy vết được.
+- Context ban đầu giữ tối đa năm chunk, 1.500 ký tự mỗi phần và ngân sách 3.000 token ước tính hiện hữu; một lượt tool tìm nguồn có thể bổ sung tối đa ba chunk trong ngân sách 1.200 token ước tính. Ưu tiên một ràng buộc chặn khớp thao tác đang hỏi trước FAQ tổng quát, giữ nguyên văn nguồn trong cùng ngân sách. Không chỉ giữ một câu rồi làm mất điều kiện. Câu nhiều ý phải xem cả điều kiện, ngoại lệ và giới hạn năng lực. Không chèn đáp án gold hoặc rẽ nhánh theo case ID.
+- Model phải trả đủ các ý có nguồn và trích dẫn hợp lệ. Nếu chỉ vi phạm diễn đạt có thể sửa (khẳng định thao tác/trạng thái riêng chưa kiểm chứng, chi tiết nội bộ không cần thiết hoặc vượt độ dài), orchestration được thử sửa **một lần**, với cùng nguồn được phép, cùng ngân sách provider và không có tool. Câu sửa phải qua toàn bộ validator; lỗi schema, nguồn, secret hoặc guard khác không được bỏ qua. FAQ nguyên văn vẫn theo kiểm tra riêng, không gọi model cứu một FAQ bị từ chối.
+- Nếu bản nháp hướng dẫn ở lượt đầu hoặc sau một lượt native tool tìm nguồn trả văn bản không phải JSON, thử tổng hợp lại một lần với schema bắt buộc, toàn bộ nguồn hợp lệ trong session và không có tool. Không công bố văn bản sai định dạng hoặc lấy nó làm bằng chứng. Vòng tìm nguồn tối đa một lần; nếu model đề nghị đọc nguồn lần hai, không thực thi thêm mà tổng hợp cuối bằng một request schema bắt buộc, không tool, từ bằng chứng hợp lệ đã có. Tool viết ngoài allowlist vẫn bị từ chối. Đây là bước tạo lại đầu ra trong cùng ngân sách; schema, citation và mọi guard vẫn phải pass trước công bố, nguồn FAQ bổ sung vẫn phải được kiểm tra hiệu lực.
+- Tài liệu tĩnh và dấu hiệu UI không chứng minh bản ghi thực tế đã hoặc chưa bị xóa, giao dịch thành công hay một thao tác đã chạy. Kể cả phủ định một trạng thái cụ thể vẫn cần bằng chứng từ tool phù hợp; giải thích “không đủ căn cứ kết luận” được phép.
 
 ## Nguồn nào được dùng trực tiếp
 
@@ -64,7 +75,7 @@ Ngay trước công bố, CommonKnowledgeService.verify đọc lại điều ki�
 
 Luồng guest kiểm tra lại nguồn trong transaction ngắn, sau đó wrapper kiểm tra epoch trước trả. Giới hạn thực tế: đó là kiểm tra tại thời điểm xử lý; không thể thu hồi một phản hồi đã gửi ra mạng hoặc ngăn quyền đổi sau khi transaction đã kết thúc. Không coi việc có fingerprint là cơ chế khóa vĩnh viễn mọi thay đổi trong DB.
 
-Migration V20261124170000 thêm retrieval_method và source_snapshot vào audit hiện có:
+Schema hiện tại giữ `retrieval_method` và `source_snapshot` trong migration hợp nhất `V20261203161200__google_ai_and_knowledge.sql`:
 
 | retrieval_method | Ý nghĩa |
 | --- | --- |
@@ -94,11 +105,11 @@ Không còn biến LM Studio trong cấu hình. Đường FAQ hợp lệ chỉ c
 - KnowledgeRetrievalServiceTest: FAQ trước index/embedding, không tương tác các port model/embedding trên đường chung, provenance đúng.
 - GuestPublicAssistantServiceTest và AssistantOrchestratorTest: hai chế độ, PREPARING, nguồn đổi, citation và không generation.
 - CommonKnowledgePersistenceTest: JPA/SQL trong DB Testcontainers riêng, quyền ba tầng, tenant, duyệt, phiên bản và hiệu lực. Không nạp toàn ứng dụng hoặc khởi tạo AI HTTP clients.
-- CommonKnowledgeCorpusTest: số câu batch DRAFT fixture lấy động từ manifest (mốc trước đợt 5 là 984, sau thêm đợt 5 là 1.224), domain resolver/matcher/output validator. Không coi là SQL ranking, model live hoặc công bố corpus.
+- AssistantIntentRouterTest, AssistantQuestionResolverTest, PiiRedactionServiceTest, GroundedContextPackTest và AssistantOutputValidatorTest: biên phân loại, UUID/PII, đủ context và các guard đầu ra. Không coi unit test là bằng chứng model live.
 
 Chạy từng nhóm tuần tự; không chạy compiler, browser, DB integration và kiểm thử Google live cùng lúc. Xem báo cáo để biết nhóm nào đã chạy thực tế.
 
-Khi tài nguyên đủ, chạy DB integration trước, sau đó TypeScript/browser riêng. Chỉ chạy Google live khi có yêu cầu nghiệm thu, key/quota và tài nguyên phù hợp; giữ transcript lỗi, không dừng ứng dụng người dùng để lấy RAM. Đợt này không gọi Google API thật hoặc tiếp tục lượt Gemini cũ đang tạm dừng.
+Khi tài nguyên đủ, chạy DB integration trước, sau đó TypeScript/browser riêng. Chỉ chạy Google live khi có yêu cầu, key/quota và tài nguyên phù hợp; giữ transcript lỗi, không dừng ứng dụng người dùng để lấy RAM. Trạng thái từng lượt live nằm trong báo cáo chiến dịch tương ứng, không suy từ kết quả unit test.
 
 Google sau này cần kiểm tra riêng: embedding/index, tổng hợp từ nguồn, schema, điều kiện nghiệp vụ, fallback model/key và những câu đã thất bại. Có thể kiểm tra mẫu trọng yếu trước, nhưng không suy tỷ lệ chính xác toàn bộ Google từ kết quả FAQ chung.
 

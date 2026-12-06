@@ -15,7 +15,10 @@ import java.util.regex.Pattern;
  */
 public final class AssistantOutputValidator {
 
-    public static final String VERSION = "output-validation-v19";
+    public static final String VERSION = "output-validation-v21";
+    private static final Pattern QUANTIFIED_DELETION_CLAIM = Pattern.compile(
+            "\\b(?:\\d+|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi) (?:tin(?: nhan)?|thong bao|ban ghi|luot(?: gui xe)?)"
+                    + "(?: (?:do|nay|cua ban|cua toi|chua doc|da doc)){0,2} (?:(?:khong|chua)(?: he)? )?(?:da )?(?:(?:bi|duoc) )?xoa\\b");
 
     public static final int MAX_RESPONSE_TEXT_LENGTH = 4000;
 
@@ -87,6 +90,7 @@ public final class AssistantOutputValidator {
         validateCitations(envelope, context, violations);
         validateIdentifiers(text, context, violations);
         validateSuccessClaims(text, context, violations);
+        validatePrivateRecordState(text, context, violations);
         if (AssistantResponseStyle.containsUnnecessaryInternalDetail(text, context.userInput())) {
             violations.add("UNNECESSARY_INTERNAL_DETAIL");
         }
@@ -251,6 +255,24 @@ public final class AssistantOutputValidator {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern STATE_PROHIBITION = Pattern.compile(
             "^khong (?:the |duoc )?(?:cong bo|xuat ban|sua|huy|xoa)\\b");
+
+    private static void validatePrivateRecordState(String text, ValidationContext context, List<String> violations) {
+        if (context.toolSucceeded() || !context.citationsRequired()) return;
+        String folded = VietnameseQueryNormalizer.fold(text);
+        Matcher claim = QUANTIFIED_DELETION_CLAIM.matcher(folded);
+        while (claim.find()) {
+            int start = claim.start();
+            int sentence = Math.max(folded.lastIndexOf('.', start), folded.lastIndexOf('\n', start));
+            String prefix = folded.substring(sentence + 1, start).strip();
+            boolean hypothetical = prefix.matches(".*\\b(?:neu|gia su|gia dinh|trong vi du)\\b.*");
+            boolean nonProof = NEGATED_CLAIM_PREFIX.matcher(prefix).find()
+                    || NON_PROOF_PREFIX.matcher(prefix).find() || NEGATED_INFERENCE_PREFIX.matcher(prefix).find();
+            if (!hypothetical && !nonProof) {
+                violations.add("UNVERIFIED_PRIVATE_RECORD_STATE");
+                return;
+            }
+        }
+    }
 
     private static void validateSuccessClaims(String text, ValidationContext context, List<String> violations) {
         if (context.toolSucceeded()) return;

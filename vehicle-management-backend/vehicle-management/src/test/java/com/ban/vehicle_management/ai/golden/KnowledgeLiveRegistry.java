@@ -6,6 +6,20 @@ import java.util.*;
 /** Validates an existing application approval snapshot; never infers approval from Google's catalog. */
 final class KnowledgeLiveRegistry {
     private KnowledgeLiveRegistry() { }
+    static List<String> effectivePolicyDifferences(JsonNode expected, JsonNode actual) {
+        // Legacy frozen evidence remains readable. New campaigns opt into a complete,
+        // strict contract rather than copying descriptive policy text from an old run.
+        if (expected.isMissingNode() || expected.isNull()) return List.of();
+        if (!expected.isObject()) throw new IllegalArgumentException("effectiveRuntimePolicy must be an object");
+        List<String> differences = new ArrayList<>();
+        for (String key : List.of("maxOutputTokens", "modelOverrideMode", "geminiMaxAttempts", "jobMaxAttempts",
+                "geminiCallBudget", "generationTimeout", "effectiveRequestTimeout", "upstreamTimeoutSeconds",
+                "strictAllModels503BeforeKeySwitch", "allowVerifiedDailyQuotaKeySwitch", "fastCachedEmbeddings",
+                "maxGenerationFailures", "activeModelIds", "fallbackModelIds")) {
+            if (!expected.hasNonNull(key) || !expected.path(key).equals(actual.path(key))) differences.add(key);
+        }
+        return List.copyOf(differences);
+    }
 
     static Integer outputBudget(String value) {
         if (value == null || value.isBlank()) return null;

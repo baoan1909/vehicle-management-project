@@ -269,7 +269,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
                             row.documentId(), row.chunkId(), row.title(), row.content(), row.summary(),
                             row.sourcePage(), row.sourceSection(), row.fusedScore()))
                     .toList();
-            double confidence = groundedConfidence(rows, fused.size(), effectiveTopK);
+            double confidence = groundedConfidence(rows, fused.size());
             boolean sufficient = !fused.isEmpty()
                     && GroundedConfidenceCalculator.decide(confidence,
                             retrievalProperties.getGroundedConfidenceThreshold(),
@@ -293,7 +293,7 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
         }
     }
 
-    private double groundedConfidence(List<HybridSearchRow> rows, int finalCount, int limit) {
+    private double groundedConfidence(List<HybridSearchRow> rows, int finalCount) {
         if (rows.isEmpty()) {
             return 0.0;
         }
@@ -309,9 +309,14 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
                 .filter(row -> row.vectorRank() != null && row.lexicalRank() != null)
                 .count();
         double agreement = (double) both / (double) rows.size();
-        double coverage = Math.min(1.0, (double) finalCount / (double) Math.max(1, Math.min(limit, 50)));
+        long traceable = rows.stream().filter(row -> row.documentId() != null && row.chunkId() != null)
+                .map(HybridSearchRow::chunkId).distinct().count();
+        // topK is a maximum, not a requirement to fill the context with five chunks.
+        // Citation coverage measures traceable returned evidence; citation count has
+        // its own independent signal in the confidence calculator.
+        double coverage = Math.min(1.0, (double) traceable / Math.max(1, finalCount));
         return GroundedConfidenceCalculator.confidence(new GroundedConfidenceCalculator.EvidenceSignals(
-                topVector, topLexical, agreement, coverage, 1.0, true, finalCount));
+                topVector, topLexical, agreement, coverage, 1.0, true, (int) traceable));
     }
 
     private KnowledgeRetrievalResult auditedEmpty(
@@ -411,7 +416,8 @@ public class KnowledgeRetrievalService implements KnowledgeRetrievalPortIn {
     private String buildRetrievalKey(KnowledgeRetrievalContext context, KnowledgeIndexVersion active,
             List<String> scopes, String normalizedQuery, int topK) {
         return cacheKeyFactory.retrievalKey(active.getIndexVersionId(), active.getContentChecksum(),
-                retrievalProperties.getPolicyVersion(), retrievalProperties.getThresholdVersion(),
+                retrievalProperties.getPolicyVersion() + ":" + com.ban.vehicle_management.domain.ai.model.KnowledgeQueryFacets.VERSION
+                        + ":traceable-citation-coverage-v1", retrievalProperties.getThresholdVersion(),
                 scopes, context.tenantId(), topK, normalizedQuery);
     }
 

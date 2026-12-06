@@ -5,6 +5,34 @@ public final class AssistantBusinessRequestPolicy {
     private static final String REVIEW_SUBJECT = "đánh giá và phản hồi bãi xe";
     private AssistantBusinessRequestPolicy() { }
 
+    /** Explicit quoted user fields only; no inferred category, title or content. */
+    public record SupportTicketProposal(java.util.UUID categoryId, String title, String content) { }
+
+    public static java.util.Optional<SupportTicketProposal> explicitSupportTicketProposal(String input) {
+        if (input == null || !AssistantIntentRouter.supportPreviewRequested(AssistantIntentRouter.matching(input)))
+            return java.util.Optional.empty();
+        String uuid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+        var category = java.util.regex.Pattern.compile(
+                "(?:(?:danh\\s+(?:mục|muc)|category)[^;\\r\\n]{0,120}?(?:mã|ma|id)|categoryId)\\s*[:=]?\\s*(" + uuid + ")(?=$|[\\s;,.])",
+                java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE).matcher(input);
+        if (!category.find()) return java.util.Optional.empty();
+        String categoryId=category.group(1);
+        if (category.find()) return java.util.Optional.empty();
+        String title=quotedField(input,"tiêu\\s+đề|tieu\\s+de|title");
+        String content=quotedField(input,"nội\\s+dung|noi\\s+dung|content|mô\\s+tả|mo\\s+ta");
+        if (title==null || content==null) return java.util.Optional.empty();
+        return java.util.Optional.of(new SupportTicketProposal(java.util.UUID.fromString(categoryId),title,content));
+    }
+
+    private static String quotedField(String input,String labels) {
+        var matcher=java.util.regex.Pattern.compile("(?:"+labels+")\\s*[:=]?\\s*(?:'([^'\\r\\n]+)'|\"([^\"\\r\\n]+)\"|“([^”\\r\\n]+)”)",
+                java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE).matcher(input);
+        if (!matcher.find()) return null;
+        String value=matcher.group(1)!=null?matcher.group(1):matcher.group(2)!=null?matcher.group(2):matcher.group(3);
+        if (matcher.find() || value.isBlank()) return null;
+        return value.strip();
+    }
+
     /** Classifies a business subject only; never grants access or corrects identifiers. */
     public static String partnerSubject(String folded) {
         String operations = operationalSubject(folded);
@@ -21,16 +49,16 @@ public final class AssistantBusinessRequestPolicy {
     public static String operationalSubject(String folded) {
         String focusedSubject = AssistantGuideFocus.from(folded).operationalSubject();
         if (focusedSubject != null) return focusedSubject;
-        if (folded.matches(".*\\b(?:so du|nap tien|luot nap|yeu cau nap|khoan nap|lenh nap|nap vi|rut tien|giao dich vi|vi dien tu|vi khach hang|vi doi tac|vi to chuc|vi cua (?:toi|minh|em)|tien trong vi|tien vao vi|tien tu vi)\\b.*")
+        if (folded.matches(".*\\b(?:so du|nap tien|luot nap|yeu cau nap|khoan nap|lenh nap|nap vi|rut tien|yeu cau rut|giao dich vi|vi dien tu|vi khach hang|vi doi tac|vi to chuc|vi cua (?:toi|minh|em)|tien trong vi|tien vao vi|tien tu vi)\\b.*")
                 || folded.matches("^vi[, ]+(?:van loi|khong duoc)[?.! ]*$")
                 || folded.matches(".*\\bda chuyen\\b.{0,25}\\bchua cong\\b.*")
                 || folded.matches(".*\\b(?:gui lai|lap lai) yeu cau\\b.{0,25}\\btien\\b.*")) return "ví và giao dịch ví";
-        if (folded.matches(".*\\b(?:phi nen tang|phi san|ty le phi|phien ban ty le|khoan phi|phi rieng|phi moi|danh gia phi|quy tac phi|muc phi hien tai|phi hien hanh|tinh phi that|danh dau da thu|ghi da thu|doi soat|settlement|payout)\\b.*")
+        if (folded.matches(".*\\b(?:phi nen tang|phi san|ty le phi|phien ban ty le|ban ty le|khoan phi|phi rieng|phi moi|danh gia phi|quy tac phi|muc phi hien tai|phi hien hanh|tinh phi that|danh dau da thu|ghi da thu|doi soat|settlement|payout)\\b.*")
                 || folded.matches(".*\\bphi\\b.{0,25}\\b(?:truoc hay sau giam|da chot|mien phi|co gioi han)\\b.*")) return "phí nền tảng và đối soát";
         if (folded.matches(".*\\b(?:ca lam|ca truc|dang truc|ai truc|nguoi truc|lich ca|phan ca|mau ca|doi ca|mo ca|dong ca|ca mo|ca dang mo|ca qua dem|ca dem|ket thuc ca|thiet lap ca|trung ca|nghi giua ca|lich truc|lich tuan|lich lam viec|sinh lich|duyet lich|roster)\\b.*")
                 || folded.matches(".*\\blich\\b.{0,25}\\bvan hanh\\b.*")
                 || folded.matches(".*\\bphan cong\\b.{0,30}\\b(?:ca|truc|lich)\\b.*")
-                || folded.matches(".*\\b(?:mo|dong|huy)\\b.{0,15}\\bca\\b.*")) return "ca làm và phân công";
+                || folded.matches(".*\\b(?:mo|dong|huy|sinh|duyet)\\b.{0,15}\\bca\\b.*")) return "ca làm và phân công";
         if (folded.matches(".*\\b(?:thiet bi|dau doc|camera|ocr|nhan dien bien so|qr|ma qr|qr ve|qr phien)\\b.*")) return "thiết bị, mã QR và nhận diện biển số";
         return null;
     }
@@ -38,7 +66,9 @@ public final class AssistantBusinessRequestPolicy {
     public static String unsupported(AssistantIntent intent, String question) {
         String folded = AssistantIntentRouter.matching(question);
         String partner = partnerSubject(folded);
-        boolean explicitSupportCreation = folded.matches(".*\\b(?:tao|lap|mo).{0,35}(?:phieu ho tro|ticket|yeu cau ho tro)\\b.*");
+        boolean explicitSupportCreation = folded.matches(".*\\b(?:tao|lap|mo).{0,35}(?:phieu ho tro|ticket|yeu cau ho tro)\\b.*")
+                || AssistantIntentRouter.supportPreviewRequested(folded);
+        if (intent == AssistantIntent.WRITE_ACTION && AssistantIntentRouter.supportPreviewRequested(folded)) return null;
         boolean customerOwnRead = intent == AssistantIntent.PERSONAL_DATA && operationalSubject(folded) == null && folded.matches(
                 ".*\\b(?<!loai )(?:xe|phuong tien|ve(?: thang)?) cua (?:toi|minh|em)\\b.*");
         if (partner != null && !explicitSupportCreation && !customerOwnRead

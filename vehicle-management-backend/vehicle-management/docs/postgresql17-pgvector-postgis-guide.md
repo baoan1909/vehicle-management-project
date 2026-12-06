@@ -32,13 +32,13 @@ PostgreSQL quản lý quan hệ, constraint, enum/check, trigger/function, parti
 
 ## 3. Flyway hiện tại và ranh giới fresh install
 
-Hiện có **28 migrations** từ `V20261203160100__extensions_and_schemas.sql` tới `V20261203162800__runtime_functions_triggers_and_integrity_checks.sql`. Bộ này gộp trạng thái cuối của 169 migrations cũ qua ngày 28/11/2026 và được ghi rõ **fresh local installation only**.
+Hiện có **29 migrations**: baseline 28 file từ `V20261203160100__extensions_and_schemas.sql` tới `V20261203162800__runtime_functions_triggers_and_integrity_checks.sql`, cộng migration tiến tới `V20261206110000__widen_ai_tool_confirmation_status.sql`. Baseline gộp trạng thái cuối của 169 migrations cũ qua ngày 28/11/2026 và chỉ dành cho **fresh local installation**. Migration mới mở `ai.ai_tool_calls.status` từ 20 lên 32 ký tự để lưu hợp lệ `AWAITING_CONFIRMATION` (21 ký tự); giữ nguyên dữ liệu, CHECK và cơ chế xác nhận riêng trước khi ghi nghiệp vụ. DB đã cài baseline 28 chỉ cần chạy migration mới này theo quy trình rollout, không chạy lại hoặc sửa checksum baseline.
 
 Các tên migration 2026-09/10/11 trong báo cáo cũ là provenance, không phải file cần chạy thêm sau bộ gộp. Không lấy timestamp tên file làm ngày toàn hệ thống đã được nghiệm thu live.
 
 | Tình huống | Quy tắc |
 | --- | --- |
-| DB test/dev mới, trống | Dùng bộ 28 migrations hiện tại, kiểm tra extensions và reference counts |
+| DB test/dev mới, trống | Dùng đủ 29 migrations hiện tại (28 baseline + 1 forward), kiểm tra extensions và reference counts |
 | DB có Flyway history cũ | Không apply bộ gộp chồng lên; cần kế hoạch nâng cấp riêng và backup/restore đã thử |
 | Migration đã chạy trên môi trường dùng chung | Không sửa nội dung/checksum; thêm migration mới |
 | Checksum mismatch | Tìm nguyên nhân và đối chiếu artifact; không `repair` để che drift |

@@ -42,7 +42,7 @@ public class AiToolRegistry {
                             optionalText(arguments, "status", 1, 30);
                             if (arguments.hasNonNull("status")) com.ban.vehicle_management.shared.enumeration.parking.ParkingSessionStatus.valueOf(arguments.get("status").asText());
                         }),
-                write("create_support_ticket", "Create a support ticket from the current assistant conversation after user confirmation.",
+                write("create_support_ticket", "Propose a support-ticket confirmation preview from the current conversation. Calling this tool with the supplied categoryId, title and content prepares a preview only; the backend creates the ticket only after a separate explicit user confirmation. Never invent missing fields.",
                         schema("""
                                 {"categoryId":{"type":"string","format":"uuid"},"title":{"type":"string"},"content":{"type":"string"}}
                                 """, "categoryId", "title", "content"), "SUPPORT_TICKET_CREATE_OWN", this::validateCreateTicket)

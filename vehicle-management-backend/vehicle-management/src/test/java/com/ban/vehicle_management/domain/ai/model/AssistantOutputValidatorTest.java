@@ -163,6 +163,14 @@ class AssistantOutputValidatorTest {
                 Set.of("C1"), Set.of(chunkId), "Làm thẻ ở đâu?",
                 List.of("Bạn đăng ký thẻ tại quầy"), List.of(), false, true);
         assertTrue(AssistantOutputValidator.validate(envelope, context).valid());
+        AssistantResponseEnvelope unverified = new AssistantResponseEnvelope(
+                "9 thông báo chưa đọc không bị xóa [C1].", envelope.citations(), List.of(), 0.9, false);
+        assertTrue(AssistantOutputValidator.validate(unverified, context).violations()
+                .contains("UNVERIFIED_PRIVATE_RECORD_STATE"));
+        AssistantResponseEnvelope nonProof = new AssistantResponseEnvelope(
+                "Badge bằng 0 không chứng minh 9 thông báo đã bị xóa [C1].",
+                envelope.citations(), List.of(), 0.9, false);
+        assertTrue(AssistantOutputValidator.validate(nonProof, context).valid());
     }
 
     @Test

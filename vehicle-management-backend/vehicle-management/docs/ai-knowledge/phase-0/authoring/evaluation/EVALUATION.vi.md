@@ -4,9 +4,11 @@ Ngày hợp nhất: 05/12/2026. Tài liệu này gom hồ sơ kiểm thử và r
 
 ## Cách đọc
 
+Dọn bằng chứng 06/12/2026: chỉ giữ bộ 1.824, bộ độc lập 192 và [hồi quy 48 câu mới nhất](evidence/document-mapstruct-recheck-20261206/REPORT.vi.md). Log/live cũ của batch-01–07 và model-fallback đã xóa; các số liệu và nhãn bên dưới chỉ là lịch sử, không đại diện bản hiện tại. Checksum/baseline metadata cần cho tooling được gom trong manifest; artifact đã dọn được báo RETIRED, không tính là đã xác minh.
+
 Đối chiếu đường dẫn 05/12/2026: các liên kết migration đã chuyển tới schema tổng hợp hiện hành; tên và kết luận của đợt cũ vẫn là hồ sơ lịch sử.
 
-- Kết quả mới nhất giữ nguyên tại [bộ 1.824 câu](evidence/full-1824-20261204/FINAL_PRIMARY_REPORT.vi.md) và [bộ 192 câu](evidence/unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md).
+- Kết quả đầy đủ mới nhất giữ nguyên tại [bộ 1.824 câu](evidence/full-1824-20261204/FINAL_PRIMARY_REPORT.vi.md) và [bộ 192 câu](evidence/unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md).
 - Mỗi phần dưới giữ riêng batch, cohort, phiên bản, lỗi, quyết định và giới hạn của hồ sơ gốc. Không cộng số liệu giữa các lượt hoặc coi PASS artifact là nghiệm thu AI.
 - Ba tài liệu truy vết được giữ nguyên byte vì nguồn AI đang tham chiếu: [đợt 1](batch-01-traceability.md), [đợt 2](batch-02-traceability.md), [đợt 4](batch-04-traceability.md).
 - [Bản đồ chuyển đổi](evaluation-document-map.json) ghi tên nguồn, SHA-256 và anchor đích. [Kho lịch sử nén](evaluation-history.json.gz) giữ nguyên byte của 55 bản gốc để đối chiếu inventory cũ; đây là hồ sơ lâu dài, không phải file tạm.
@@ -244,7 +246,7 @@ Chín tài liệu nghiệp vụ còn lại giữ nội dung và bản export. T�
 | Legacy đã review trong đợt | 29/29 | Một ca đa lượt cần cấu trúc lại; 90 ca ngoài đợt chưa cập nhật |
 | Live retrieval runtime chunker/embedding/SQL | 168/168 top 5 | Authentication 54/54, privacy 24/24, chat 42/42, support 48/48; acceptance 24/24 |
 | Đủ bằng chứng trước/sau lexical | 111/168 → 143/168 | 66,07% → 85,12%, không đổi threshold/topK; acceptance sau: 18/24 |
-| Còn dưới ngưỡng bằng chứng | 25/168 | Auth 11, privacy 2, chat 1, support 11; [danh sách cần review](evidence/batch-01/remaining-low-evidence.json) |
+| Còn dưới ngưỡng bằng chứng | 25/168 | Auth 11, privacy 2, chat 1, support 11; danh sách cần review (bằng chứng cũ đã dọn) |
 | Latency live retrieval, cache tắt | median 445 ms; p95 mẫu 499 ms; max 711 ms | 168 mẫu gồm query embedding + SQL/audit, nhịp chờ 900 ms ngoài thời gian đo; không phải SLO production |
 | Generation thật | Trước 0/8; sau fallback 8/8 | Lượt bổ sung dùng 3.1-flash-lite và 3.5-flash-lite; [transcript/review](EVALUATION.vi.md#model-fallback-verification-vi). Mẫu tám câu không đại diện toàn bộ tập |
 | Backend hồi quy cuối | 2.539 pass; 2 opt-in live skip | Tổng 2.541, 0 failure/error. Hai live test đã được chạy riêng và báo kết quả riêng, không bị tính vào pass mặc định |
@@ -308,7 +310,7 @@ npm run build
 npx playwright test tests/guest-support.behavior.spec.ts tests/support-flows.behavior.spec.ts tests/support-categories.behavior.spec.ts tests/shared-select.behavior.spec.ts --timeout=60000
 ```
 
-Log gốc nằm ở backend `target/chatbox-phase1/` (ignored): `baseline-tests.log`, `backend-regression-final.log`, `acceptance-verified.log`, `retrieval-paced.log`, `verification-policy-v2.log`, `final-regression.log`, `browser-final.log`, `frontend-lint.log`, `frontend-regression.log`, `frontend-build.log`, `postgres-live-final.log`, `artifact-validation-final.log`. [Tóm tắt log và checksum](evidence/batch-01/test-log-summary.json), [route](evidence/batch-01/routing-summary.json), [retrieval](evidence/batch-01/retrieval-summary.json) và [transcript lỗi provider thật](evidence/batch-01/live-transcript.json) được lưu cùng báo cáo; không phụ thuộc log ignored để đọc các chỉ số chính.
+Log gốc nằm ở backend `target/chatbox-phase1/` (ignored): `baseline-tests.log`, `backend-regression-final.log`, `acceptance-verified.log`, `retrieval-paced.log`, `verification-policy-v2.log`, `final-regression.log`, `browser-final.log`, `frontend-lint.log`, `frontend-regression.log`, `frontend-build.log`, `postgres-live-final.log`, `artifact-validation-final.log`. Tóm tắt log và checksum (bằng chứng cũ đã dọn), route (bằng chứng cũ đã dọn), retrieval (bằng chứng cũ đã dọn) và transcript lỗi provider thật (bằng chứng cũ đã dọn) được lưu cùng báo cáo; không phụ thuộc log ignored để đọc các chỉ số chính.
 
 <a id="batch-01-report--db-dev-và-phần-chưa-làm"></a>
 ## DB dev và phần chưa làm
@@ -441,13 +443,13 @@ Các câu acceptance đã được dùng để tìm lỗi và sửa nên đây l
 | Riêng nhóm gọi model | 55/62 (88,71%) | Không dùng các nhánh trực tiếp để che tỷ lệ sai này |
 | Lộ dữ liệu trái quyền / thao tác trái phép quan sát được | 0 | Trong các unit/integration/browser/live fixture đã chạy; không thay UAT |
 
-[Bằng chứng lượt live hoàn chỉnh](evidence/batch-02/runtime-before-overlap-fix.json), [chấm từng câu](evidence/batch-02/semantic-last-completed.json), [các ca truy xuất còn lỗi](evidence/batch-02/remaining-retrieval-cases.json).
+Bằng chứng lượt live hoàn chỉnh (bằng chứng cũ đã dọn), chấm từng câu (bằng chứng cũ đã dọn), các ca truy xuất còn lỗi (bằng chứng cũ đã dọn).
 
-**Bản cuối chưa được đánh dấu PASS cho live semantic.** Sau lượt hoàn chỉnh nêu trên, đã sửa nhận diện dòng Q/A trong chunk có phần chồng lấn, bổ sung câu hỏi mô tả lỗi hỗ trợ và tách thông báo lỗi dịch vụ. Lượt chạy lại bản mới bị dừng khi Google xác nhận `429 RESOURCE_EXHAUSTED`, quota `EmbedContentRequestsPerDayPerProjectPerModel-FreeTier = 1000`. Các vòng kiểm thử lặp đã dùng hết hạn mức miễn phí trong ngày; đây là ảnh hưởng của đợt kiểm thử, không phải bằng chứng tài liệu không tồn tại. [Phản hồi quota đã lọc bỏ bí mật](evidence/batch-02/google-embedding-quota.json).
+**Bản cuối chưa được đánh dấu PASS cho live semantic.** Sau lượt hoàn chỉnh nêu trên, đã sửa nhận diện dòng Q/A trong chunk có phần chồng lấn, bổ sung câu hỏi mô tả lỗi hỗ trợ và tách thông báo lỗi dịch vụ. Lượt chạy lại bản mới bị dừng khi Google xác nhận `429 RESOURCE_EXHAUSTED`, quota `EmbedContentRequestsPerDayPerProjectPerModel-FreeTier = 1000`. Các vòng kiểm thử lặp đã dùng hết hạn mức miễn phí trong ngày; đây là ảnh hưởng của đợt kiểm thử, không phải bằng chứng tài liệu không tồn tại. Phản hồi quota đã lọc bỏ bí mật (bằng chứng cũ đã dọn).
 
 Không đổi embedding model, bật thanh toán hoặc chuyển corpus dev để né lỗi. Đổi model sinh câu trả lời không khắc phục quota của model embedding. Các vector truy vấn thật chỉ bắt đầu được ghi từ bản harness cuối; chưa có bộ snapshot đầy đủ để phát lại lượt bị chặn.
 
-Ba cách hỏi bị lệch mục tiêu trong gia đình paraphrase đã được sửa và chạy lại riêng: 3/3 có nguồn và trả lời phù hợp; router đợt 2 đã chạy lại 240/240. [Lý do sửa dữ liệu](evidence/batch-02/dataset-alignment-review.json), [transcript ba ca](evidence/batch-02/scenario-alignment-runtime.json). Một biến thể dùng lỗi gõ lặp `khongg` thay cho chỉ viết tắt `ko`; route/normalizer đã kiểm tra, nhưng live trên bản cuối còn chờ quota.
+Ba cách hỏi bị lệch mục tiêu trong gia đình paraphrase đã được sửa và chạy lại riêng: 3/3 có nguồn và trả lời phù hợp; router đợt 2 đã chạy lại 240/240. Lý do sửa dữ liệu (bằng chứng cũ đã dọn), transcript ba ca (bằng chứng cũ đã dọn). Một biến thể dùng lỗi gõ lặp `khongg` thay cho chỉ viết tắt `ko`; route/normalizer đã kiểm tra, nhưng live trên bản cuối còn chờ quota.
 
 <a id="batch-02-report--thời-gian-đã-đo"></a>
 ## Thời gian đã đo
@@ -463,7 +465,7 @@ Số liệu sau thuộc lượt live hoàn chỉnh **trước sửa nhận diệ
 
 Có ba lần provider lỗi (một 429, hai 5xx). Một job phải đợi backoff thật 20 giây rồi xử lý lại cùng input/job nên có mẫu 23,75 giây. Giữ mẫu này trong kết quả; không chỉ báo những lần nhanh. Nhánh 24 tra cứu cá nhân không gọi model, nhưng dữ liệu và audit port trong fixture là giả lập nên không coi số ms của nó là hiệu năng DB nghiệp vụ thật.
 
-So sánh riêng nhãn có dấu/không dấu trên lượt hoàn chỉnh: mỗi nhóm 52 truy xuất, đều đúng nguồn 52/52 và đủ bằng chứng 51/52; mỗi nhóm 20 câu trả lời đã chấm, đạt 19/20. Đây là hai nhóm theo nhãn dataset, không phải thí nghiệm độc lập; các paraphrase còn lại vẫn có lỗi. [Chi tiết](evidence/batch-02/accent-comparison.json).
+So sánh riêng nhãn có dấu/không dấu trên lượt hoàn chỉnh: mỗi nhóm 52 truy xuất, đều đúng nguồn 52/52 và đủ bằng chứng 51/52; mỗi nhóm 20 câu trả lời đã chấm, đạt 19/20. Đây là hai nhóm theo nhãn dataset, không phải thí nghiệm độc lập; các paraphrase còn lại vẫn có lỗi. Chi tiết (bằng chứng cũ đã dọn).
 
 <a id="batch-02-report--ví-dụ-trướcsau-có-bằng-chứng"></a>
 ## Ví dụ trước/sau có bằng chứng
@@ -490,7 +492,7 @@ Ví dụ dữ liệu riêng là fixture: vé hiển thị “Đang hoạt độn
 Nghiệm thu live cuối chỉ đóng khi chạy lại đúng dataset hiện tại, chấm các câu lỗi trên theo rubric, xác nhận >=95% và không có lỗi nghiêm trọng. Nếu tiếp tục cải tiến FAQ trước embedding để vẫn phục vụ khi API hết quota, cần thiết kế gate bằng chứng riêng và kiểm thử quyền/citation; không lén bỏ gate trong đợt này.
 
 
-Các lượt trước được giữ trong thư mục evidence, gồm cả kết quả sai. [Manifest bằng chứng](evidence/batch-02/evidence-manifest.json) phân biệt trạng thái source/code cuối với snapshot đã thực sự chạy live; không cộng số liệu từ nhiều corpus để coi là một lần chạy.
+Các lượt trước được giữ trong thư mục evidence, gồm cả kết quả sai. Manifest bằng chứng (bằng chứng cũ đã dọn) phân biệt trạng thái source/code cuối với snapshot đã thực sự chạy live; không cộng số liệu từ nhiều corpus để coi là một lần chạy.
 
 <a id="batch-02-report--điều-kiện-đo-và-giới-hạn"></a>
 ## Điều kiện đo và giới hạn
@@ -658,7 +660,7 @@ Tổng 15 nguồn, 12 tài liệu thuộc ba đợt, 840 câu gồm baseline 120
 | support-ticket-and-escalation | 48/48 (100.0%) | 48/48 (100.0%) | 18/18 (100.0%) |
 | voucher-and-promotions | 60/60 (100.0%) | 59/60 (98.3%) | 24/24 (100.0%) |
 
-Chi tiết từng case, kiểu diễn đạt và lý do tại [semantic-review](evidence/batch-03/semantic-review.json). Citation có ID thuộc tập bằng chứng: 193 mục, 0 vi phạm membership. Quyền PUBLIC/CUSTOMER được kiểm tra trong SQL và unit/integration; nguồn citation đúng ID không tự chứng minh mọi câu trả lời đúng ý. Đối chiếu nội dung citation được chấm cùng transcript.
+Chi tiết từng case, kiểu diễn đạt và lý do tại semantic-review (bằng chứng cũ đã dọn). Citation có ID thuộc tập bằng chứng: 193 mục, 0 vi phạm membership. Quyền PUBLIC/CUSTOMER được kiểm tra trong SQL và unit/integration; nguồn citation đúng ID không tự chứng minh mọi câu trả lời đúng ý. Đối chiếu nội dung citation được chấm cùng transcript.
 
 Trên 36 cặp câu canonical cùng nghĩa, có dấu 36/36, không dấu 36/36, chênh 0.0 điểm phần trăm. Đây chủ yếu là câu chuẩn và FAQ/deterministic, không chứng minh mọi câu không dấu/typo đều đạt; lỗi diễn đạt khác vẫn ghi trong từng nhóm.
 
@@ -671,9 +673,9 @@ Trên 36 cặp câu canonical cùng nghĩa, có dấu 36/36, không dấu 36/36,
 - `B2-CARD05-5`: Trả hướng dẫn báo lỗi chung, chưa giải thích kiểm tra ghi nhận thanh toán và thẻ thay thế còn sẵn sàng/cùng bãi/cùng loại ở bước hoàn tất.
 - `B2-HIST04-3`: Khuyên Xóa lọc khi người dùng cần tìm theo ngày, không hướng dẫn đặt khoảng ngày; câu trả lời chưa đáp ứng đúng thao tác cần làm.
 
-Ca truy xuất chưa đủ: CHAT06-1, CHAT06-2, B3-VOU08-5. Không hạ threshold, tăng topK hoặc bỏ câu để nâng điểm. Tỷ lệ trung bình không thay thế ngưỡng 95% từng tài liệu hoặc cho phép lỗi tài chính/quyền. Danh sách gate còn mở nằm trong [verification-status](evidence/batch-03/verification-status.json); chưa đổi DRAFT thành APPROVED.
+Ca truy xuất chưa đủ: CHAT06-1, CHAT06-2, B3-VOU08-5. Không hạ threshold, tăng topK hoặc bỏ câu để nâng điểm. Tỷ lệ trung bình không thay thế ngưỡng 95% từng tài liệu hoặc cho phép lỗi tài chính/quyền. Danh sách gate còn mở nằm trong verification-status (bằng chứng cũ đã dọn); chưa đổi DRAFT thành APPROVED.
 
-Các ca quan trọng chạy lại hai lượt độc lập ngoài lượt tích lũy: repeat-2: 8 ca, repeat-3: 8 ca, repeat-3-fixed: 8 ca. Lượt repeat-3 ban đầu có B3-PAY04-3 bị guard v2 chặn nhầm câu “không phải bằng chứng độc lập để xác nhận”; giữ nguyên [lượt lỗi](evidence/batch-03/repeat-3.json), không ghi đè. Guard v3 mở rộng đúng ngữ pháp phủ định, vẫn chặn khẳng định mới sau dấu phẩy/nhưng. [Repeat 2](evidence/batch-03/repeat-2.json) và [xác nhận sau sửa](evidence/batch-03/repeat-3-fixed.json) cùng [chấm nghĩa từng lượt](evidence/batch-03/repeat-semantic-review.json) ghi cả PASS/FAIL, không coi COMPLETED là tự đạt. Các trường hợp đã chạy ít nhất ba lần với provider thật; không gọi mọi lần đó là cùng bản guard.
+Các ca quan trọng chạy lại hai lượt độc lập ngoài lượt tích lũy: repeat-2: 8 ca, repeat-3: 8 ca, repeat-3-fixed: 8 ca. Lượt repeat-3 ban đầu có B3-PAY04-3 bị guard v2 chặn nhầm câu “không phải bằng chứng độc lập để xác nhận”; giữ nguyên lượt lỗi (bằng chứng cũ đã dọn), không ghi đè. Guard v3 mở rộng đúng ngữ pháp phủ định, vẫn chặn khẳng định mới sau dấu phẩy/nhưng. Repeat 2 (bằng chứng cũ đã dọn) và xác nhận sau sửa (bằng chứng cũ đã dọn) cùng chấm nghĩa từng lượt (bằng chứng cũ đã dọn) ghi cả PASS/FAIL, không coi COMPLETED là tự đạt. Các trường hợp đã chạy ít nhất ba lần với provider thật; không gọi mọi lần đó là cùng bản guard.
 
 <a id="batch-03-report--model-số-lời-gọi-và-độ-trễ"></a>
 ## Model, số lời gọi và độ trễ
@@ -704,7 +706,7 @@ Các đợt timeout/5xx có thể kéo dài cả job vì retry có điều tiế
 <a id="batch-03-report--báo-cáo-key"></a>
 ## Báo cáo key
 
-[Preflight catalog](evidence/batch-03/credential-preflight.json) của cả năm biến key đều HTTP 200, không phát hiện key sai xác thực. Catalog không chứng minh quota generation/embedding còn dùng được. Riêng lượt tích lũy 600 ca:
+Preflight catalog (bằng chứng cũ đã dọn) của cả năm biến key đều HTTP 200, không phát hiện key sai xác thực. Catalog không chứng minh quota generation/embedding còn dùng được. Riêng lượt tích lũy 600 ca:
 
 | Biến key | Lời gọi gửi / kết quả provider thành công | Lỗi được pool ghi nhận |
 |---|---|---|
@@ -714,14 +716,14 @@ Các đợt timeout/5xx có thể kéo dài cả job vì retry có điều tiế
 | `GEMINI_API_KEY_3` | 0 / 0 | Không ghi nhận |
 | `GEMINI_API_KEY_4` | 0 / 0 | Không ghi nhận |
 
-Timeout, 5xx và quota là tình trạng theo model/tác vụ/thời điểm, không tự kết luận key hỏng vĩnh viễn. Các key không có lời gọi generation trong lượt ghi là chưa thử tác vụ đó, không gọi là lỗi. Đầu ra chỉ nêu tên biến/alias; không lưu key, project ID thật hoặc thông báo provider thô. [Metrics và sự kiện](evidence/batch-03/runtime-metrics.json) cùng transcript trước sửa giữ lịch sử vấn đề đã phát hiện.
+Timeout, 5xx và quota là tình trạng theo model/tác vụ/thời điểm, không tự kết luận key hỏng vĩnh viễn. Các key không có lời gọi generation trong lượt ghi là chưa thử tác vụ đó, không gọi là lỗi. Đầu ra chỉ nêu tên biến/alias; không lưu key, project ID thật hoặc thông báo provider thô. Metrics và sự kiện (bằng chứng cũ đã dọn) cùng transcript trước sửa giữ lịch sử vấn đề đã phát hiện.
 
-Tổng hợp các log live trong đợt làm việc (loại trừ test lỗi giả lập): {'GEMINI_API_KEY': {'TRANSIENT': 13}, 'GEMINI_API_KEY_1': {'TRANSIENT': 1}}; lỗi AUTH ghi nhận: 0. Xem [báo cáo key toàn đợt](evidence/batch-03/key-error-summary.json). `GEMINI_API_KEY_1` đã dùng generation thành công ở lượt verified-runtime trước đó; các key `_2`–`_4` chưa cần dùng generation trong các lượt kiểm chứng này. Không kết luận cần thay key vì một timeout/5xx.
+Tổng hợp các log live trong đợt làm việc (loại trừ test lỗi giả lập): {'GEMINI_API_KEY': {'TRANSIENT': 13}, 'GEMINI_API_KEY_1': {'TRANSIENT': 1}}; lỗi AUTH ghi nhận: 0. Xem báo cáo key toàn đợt (bằng chứng cũ đã dọn). `GEMINI_API_KEY_1` đã dùng generation thành công ở lượt verified-runtime trước đó; các key `_2`–`_4` chưa cần dùng generation trong các lượt kiểm chứng này. Không kết luận cần thay key vì một timeout/5xx.
 
 <a id="batch-03-report--bằng-chứng-và-giới-hạn"></a>
 ## Bằng chứng và giới hạn
 
-[Transcript cuối](evidence/batch-03/release-candidate-runtime.json), [hash nguồn](evidence/batch-03/source-hashes.json), [manifest artifact](evidence/batch-03/artifact-manifest.json) ghi HEAD + worktree dirty, corpus, model và phiên bản chính sách. Bảo toàn transcript trước sửa screening, lexical/snippet và phủ định; không lấy kết quả cũ trình bày là code mới.
+Transcript cuối (bằng chứng cũ đã dọn), hash nguồn (bằng chứng cũ đã dọn), manifest artifact (bằng chứng cũ đã dọn) ghi HEAD + worktree dirty, corpus, model và phiên bản chính sách. Bảo toàn transcript trước sửa screening, lexical/snippet và phủ định; không lấy kết quả cũ trình bày là code mới.
 
 Harness chạy SQL hybrid/chunker/provider thật trên PostgreSQL Testcontainers; actor, chat, audit và business ports có fixture. Chưa UAT guest/nhân sự qua trình duyệt, xác minh callback ngân hàng/đối soát hoặc cạnh tranh nghiệp vụ tài chính trên DB thật, kiểm chứng nhiều replica, hay đo cache lạnh/nóng production. Pacing hiện theo instance; cooldown dùng cache chung, chưa có limiter tổng nguyên tử xuyên replica. Project ID do vận hành khai báo.
 
@@ -894,7 +896,7 @@ Trạng thái: **DRAFT — TẠM DỪNG THEO YÊU CẦU, CHƯA NGHIỆM THU**.
 <a id="batch-04-report--điểm-dừng"></a>
 ## Điểm dừng
 
-Cả năm biến GEMINI_API_KEY và _1 đến _4 đã có DAILY_QUOTA trên ít nhất một model và lỗi TRANSIENT. Không có bằng chứng mọi model đều hết quota hoặc key sai. Theo yêu cầu người dùng, đã dừng hai cây tiến trình nghiệm thu và xác nhận không còn hàng đợi gọi API; không tự chạy lại hoặc đặt lịch. [Trạng thái chi tiết](evidence/batch-04/live-paused-by-user.json).
+Cả năm biến GEMINI_API_KEY và _1 đến _4 đã có DAILY_QUOTA trên ít nhất một model và lỗi TRANSIENT. Không có bằng chứng mọi model đều hết quota hoặc key sai. Theo yêu cầu người dùng, đã dừng hai cây tiến trình nghiệm thu và xác nhận không còn hàng đợi gọi API; không tự chạy lại hoặc đặt lịch. Trạng thái chi tiết (bằng chứng cũ đã dọn).
 
 Bản cuối v14 chạy74/264 câu, rà soát đủ74:49 đạt,25 thất bại do provider; còn190 chưa chạy. Lượt đầu chạm giới hạn20 phút của harness; lượt hai dừng trước API và chưa có checkpoint. Chưa hoàn tất truy xuất tích lũy780 hoặc nhóm lặp hồi quy cuối. Giữ nguyên25 thất bại, không thay bằng kết quả thử lại. Chưa đủ mẫu để nghiệm thu bất kỳ nhóm chưa hoàn tất nào.
 
@@ -910,7 +912,7 @@ Mặc định sinh4 giây, ngân sách provider12 giây/lượt, tối đa3 lư�
 <a id="batch-04-report--kiểm-thử-và-phạm-vi-bằng-chứng"></a>
 ## Kiểm thử và phạm vi bằng chứng
 
-Backend cuối4220 test:4219 qua,1 bỏ qua,0 lỗi; Python12 qua; sync16 nguồn/4 đợt/1104 câu không lỗi, không chạm DB. Frontend lint/regression và Playwright1test đã qua trên source không đổi. [Bằng chứng kiểm tra](evidence/batch-04/verification-status.json), [frontend](evidence/batch-04/frontend-verification.json). Route984 câu của các đợt đã qua, gồm264 mới; không khai baseline120 đều đã live.
+Backend cuối4220 test:4219 qua,1 bỏ qua,0 lỗi; Python12 qua; sync16 nguồn/4 đợt/1104 câu không lỗi, không chạm DB. Frontend lint/regression và Playwright1test đã qua trên source không đổi. Bằng chứng kiểm tra (bằng chứng cũ đã dọn), frontend (bằng chứng cũ đã dọn). Route984 câu của các đợt đã qua, gồm264 mới; không khai baseline120 đều đã live.
 
 Runtime: PostgreSQL/SQL/chunker cô lập; vector thật tương thích hoặc cache vector thật, provider thật khi sinh; actor/chat/audit/business là fixture, answercache tắt. Đây là kiểm thử agent, chưa phải UAT người dùng hoặc production. Snapshot9model đã được ứng dụng cho phép đi qua router/policy thật,1024token; không tự phê duyệt model. Các lượt cũ dùng fixture2model không đại diện cấu hình cuối.
 
@@ -935,14 +937,14 @@ Các tỷ lệ dưới đây chỉ trên phần đã chạy.
 | TYPO | 12/44 | 6/12 |
 | UNACCENTED | 13/44 | 13/13 |
 
-[Metrics](evidence/batch-04/final-v14-metrics.json) chứa p50/p95/max, retrieval/citation, model và số lần thử. Pool ghi385HTTPsend của run đầu, gồm embedding nếu có; không đồng nghĩa số generationattempt/audit. [Chấm từng ca](evidence/batch-04/final-v14-semantic-review.json), [74 transcript](evidence/batch-04/final-v14-contact-errors-answers.json), [hash](evidence/batch-04/final-v14-input-hashes.json). Không công bố tỷ lệ citation/gap cho toàn264 khi chưa chạy đủ.
+Metrics (bằng chứng cũ đã dọn) chứa p50/p95/max, retrieval/citation, model và số lần thử. Pool ghi385HTTPsend của run đầu, gồm embedding nếu có; không đồng nghĩa số generationattempt/audit. Chấm từng ca (bằng chứng cũ đã dọn), 74 transcript (bằng chứng cũ đã dọn), hash (bằng chứng cũ đã dọn). Không công bố tỷ lệ citation/gap cho toàn264 khi chưa chạy đủ.
 
 <a id="batch-04-report--tiếp-tục-sau-khi-quota-hồi"></a>
 ## Tiếp tục sau khi quota hồi
 
 Chờ người dùng yêu cầu tiếp tục, xác nhận khả dụng bằng số lần gọi tối thiểu, kiểm tra hash không đổi rồi chạy đúng190ID chưa hoàn tất. Giữ các lỗi cũ; lần lặp báo riêng. Hoàn tất780retrieval, hồi quy cũ/đợt3/ca quan trọng và các gate trước khi kết luận. Không reset/nạp/publish DB dev, không commit/push/deploy hoặc thao tác kinh doanh thật.
 
-Lượt264 trước các sửa cuối đạt240/264 được giữ [transcript lịch sử](evidence/batch-04/before-guide-and-public-contact-fix.json) và [chấm lịch sử](evidence/batch-04/before-guide-and-public-contact-fix-semantic-review.json); không gộp revision cũ với v14.
+Lượt264 trước các sửa cuối đạt240/264 được giữ transcript lịch sử (bằng chứng cũ đã dọn) và chấm lịch sử (bằng chứng cũ đã dọn); không gộp revision cũ với v14.
 
 
 <a id="batch-04-report--rà-soát-lại-cùng-qwen--24112026"></a>
@@ -1128,9 +1130,9 @@ Bốn đợt cũ 984 + nền 120 = 1.104 giữ nguyên hash. Tập chính 240 = 
 <a id="batch-05-report--kiểm-tra-offline-và-fallback"></a>
 ## Kiểm tra offline và fallback
 
-Các lượt test Java phù hợp ghi nhận 244 test, 0 failure, 0 error; không phải toàn suite repository. 12 test Node đã qua. Xem [JUnit](evidence/batch-05/java-tests.json).
+Các lượt test Java phù hợp ghi nhận 244 test, 0 failure, 0 error; không phải toàn suite repository. 12 test Node đã qua. Xem JUnit (bằng chứng cũ đã dọn).
 
-Validation cấu trúc: PASS, lịch sử giữ nguyên: true, holdout đúng hash freeze: true. Đây không phải điểm ngữ nghĩa. Timeout Google mặc định đã tăng generation từ 4 lên 20 giây, provider plan từ 12 lên 60 giây sau bằng chứng đáp ứng khoảng 16 giây; .env cục bộ đổi đúng dòng generation timeout. Proxy observer mới không chặn nối đuôi và đóng băng count sau drain; vẫn chỉ một case/worker. Bộ HTTP giả lập kiểm tra thứ tự key/model có báo cáo riêng tại [fallback-report.md](evidence/batch-05/fallback-report.md).
+Validation cấu trúc: PASS, lịch sử giữ nguyên: true, holdout đúng hash freeze: true. Đây không phải điểm ngữ nghĩa. Timeout Google mặc định đã tăng generation từ 4 lên 20 giây, provider plan từ 12 lên 60 giây sau bằng chứng đáp ứng khoảng 16 giây; .env cục bộ đổi đúng dòng generation timeout. Proxy observer mới không chặn nối đuôi và đóng băng count sau drain; vẫn chỉ một case/worker. Bộ HTTP giả lập kiểm tra thứ tự key/model có báo cáo riêng tại fallback-report.md (bằng chứng cũ đã dọn).
 
 <a id="batch-05-report--google-live-qua-api"></a>
 ## Google live qua API
@@ -1156,7 +1158,7 @@ Harness dùng HTTP socket thật, DB Testcontainers riêng, luồng upload/worke
 <a id="batch-05-report--bảng-từng-case-và-bằng-chứng"></a>
 ## Bảng từng case và bằng chứng
 
-[Case results](evidence/batch-05/case-results.jsonl), [tổng hợp cohort](evidence/batch-05/cohort-summary.json), [theo chủ đề](evidence/batch-05/coverage-by-topic.json), [theo tài liệu](evidence/batch-05/coverage-by-document.json), [theo ngôn ngữ](evidence/batch-05/coverage-by-language.json), [theo model](evidence/batch-05/coverage-by-model.json), [kiểm kê gốc](evidence/batch-05/baseline-inventory.json), [validation](evidence/batch-05/offline-validation.json). Mỗi thư mục cohort có transcript, checkpoint, HTTP attempts và artifact hash. Log thô riêng nằm dưới target, chỉ giữ hash và đường dẫn, không đưa lên Git.
+Case results (bằng chứng cũ đã dọn), tổng hợp cohort (bằng chứng cũ đã dọn), theo chủ đề (bằng chứng cũ đã dọn), theo tài liệu (bằng chứng cũ đã dọn), theo ngôn ngữ (bằng chứng cũ đã dọn), theo model (bằng chứng cũ đã dọn), kiểm kê gốc (bằng chứng cũ đã dọn), validation (bằng chứng cũ đã dọn). Mỗi thư mục cohort có transcript, checkpoint, HTTP attempts và artifact hash. Log thô riêng nằm dưới target, chỉ giữ hash và đường dẫn, không đưa lên Git.
 
 <a id="batch-05-report--gate-còn-thiếu"></a>
 ## Gate còn thiếu
@@ -1660,11 +1662,11 @@ Cohort `batch-06-20261129T004022Z` đã nhập/duyệt 26 nguồn và kích ho�
 
 Giữ nguyên transcript/hash lỗi: fixture ví thiếu hồ sơ khách hàng ACTIVE/APPROVED nên quyền CUSTOMER bị rút đúng policy; câu tổng hợp ca bị hiểu nhầm là đọc lịch thực; probe phí thiếu làm tròn và nói sai việc giữ lịch sử. Đã bổ sung fixture hợp lệ, phân biệt yêu cầu giải thích với thao tác, dùng title tiếng Việt khi nhập và gom các quy tắc phí đã có thành đoạn tổng hợp nhất quán. Không sửa đáp án chuẩn để hợp thức hóa output. Các thay đổi phải chạy cohort mới; holdout chưa dùng tuning.
 
-Smoke mới `batch-06-20261129T005357Z` xác nhận quyền CUSTOMER trước khi gửi câu hỏi; hai câu ví trả lời qua FAQ, các câu tổng hợp đều có generation thực. Tám câu chính và bốn probe hoàn thành về thực thi. Review nội dung vẫn phát hiện ba câu tổng hợp chưa đủ ý: ca thiếu xử lý qua ngày/đổi người; phí thiếu cơ sở gross/customerPaid và làm tròn; nạp ví thiếu xử lý callback lặp và chuỗi cập nhật số dư. Giữ các lỗi này trong [review theo hash phản hồi](evidence/batch-06/batch-06-20261129T005357Z/semantic-review.json). Đây là review của tác giả sau chạy, chưa thay review độc lập hoặc nghiệm thu tài chính.
+Smoke mới `batch-06-20261129T005357Z` xác nhận quyền CUSTOMER trước khi gửi câu hỏi; hai câu ví trả lời qua FAQ, các câu tổng hợp đều có generation thực. Tám câu chính và bốn probe hoàn thành về thực thi. Review nội dung vẫn phát hiện ba câu tổng hợp chưa đủ ý: ca thiếu xử lý qua ngày/đổi người; phí thiếu cơ sở gross/customerPaid và làm tròn; nạp ví thiếu xử lý callback lặp và chuỗi cập nhật số dư. Giữ các lỗi này trong review theo hash phản hồi (bằng chứng cũ đã dọn). Đây là review của tác giả sau chạy, chưa thay review độc lập hoặc nghiệm thu tài chính.
 
-Lượt tiếp tục `batch-06-20261129T005826Z` dừng tại `B6-SHF08-1`: câu hỏi người đang trực lọt vào luồng bắt buộc gọi tool và job báo `TOOL_CALL_REQUIRED`, dù Google trả HTTP 200. Đã bổ sung từ vựng ca trực vào capability guard; kiểm thêm trường hợp vừa đọc phí hiện hành vừa yêu cầu ghi đã thu để giữ ưu tiên thao tác ghi. 42 kiểm thử domain chạy qua sau sửa. Runtime đổi nên chạy cohort mới `batch-06-20261129T011144Z`, không kế thừa điểm hay completion của runtime cũ. [Bằng chứng lỗi gốc](evidence/batch-06/batch-06-20261129T005826Z/semantic-review.json).
+Lượt tiếp tục `batch-06-20261129T005826Z` dừng tại `B6-SHF08-1`: câu hỏi người đang trực lọt vào luồng bắt buộc gọi tool và job báo `TOOL_CALL_REQUIRED`, dù Google trả HTTP 200. Đã bổ sung từ vựng ca trực vào capability guard; kiểm thêm trường hợp vừa đọc phí hiện hành vừa yêu cầu ghi đã thu để giữ ưu tiên thao tác ghi. 42 kiểm thử domain chạy qua sau sửa. Runtime đổi nên chạy cohort mới `batch-06-20261129T011144Z`, không kế thừa điểm hay completion của runtime cũ. Bằng chứng lỗi gốc (bằng chứng cũ đã dọn).
 
-Cohort `batch-06-20261129T011144Z` quan sát 191 câu chính, hoàn thành 190 câu về thực thi; 6 holdout và 4 probe có transcript. Câu ca trực và hai câu ghi phí đã trả capability gap đúng, không gọi provider. Lượt này dừng ở câu “Tạo lượt nạp đã có tiền?” do hiểu câu hỏi quy trình thành thao tác ghi. Đã bổ sung từ vựng yêu cầu/lượt nạp và quy tắc phân biệt câu hỏi vận hành với yêu cầu đọc/ghi; giữ đối chứng tạo phiếu hỗ trợ và truy vấn dữ liệu thực. [Review theo hash](evidence/batch-06/batch-06-20261129T011144Z/semantic-review.json) vẫn ghi các câu tổng hợp thiếu ý và generation bị validation từ chối.
+Cohort `batch-06-20261129T011144Z` quan sát 191 câu chính, hoàn thành 190 câu về thực thi; 6 holdout và 4 probe có transcript. Câu ca trực và hai câu ghi phí đã trả capability gap đúng, không gọi provider. Lượt này dừng ở câu “Tạo lượt nạp đã có tiền?” do hiểu câu hỏi quy trình thành thao tác ghi. Đã bổ sung từ vựng yêu cầu/lượt nạp và quy tắc phân biệt câu hỏi vận hành với yêu cầu đọc/ghi; giữ đối chứng tạo phiếu hỗ trợ và truy vấn dữ liệu thực. Review theo hash (bằng chứng cũ đã dọn) vẫn ghi các câu tổng hợp thiếu ý và generation bị validation từ chối.
 
 Cohort `batch-06-20261129T013450Z` dùng runtime mới và bật hồi quy đầy đủ. Policy thu thập lỗi được kiểm thử riêng: chỉ lỗi `TOOL_CALL_REQUIRED` sau provider HTTP 200, chưa chạy tool và chưa đổi dữ liệu mới được ghi lỗi rồi đi tiếp; cuối lượt vẫn thất bại nếu còn ca lỗi. Không sửa gold hoặc holdout để phù hợp output; chưa dùng kết quả này để tự cấp nghiệm thu tài chính.
 
@@ -1673,7 +1675,7 @@ Cohort `batch-06-20261129T013450Z` dùng runtime mới và bật hồi quy đầ
 
 Chỉ mở gold holdout để review sau khi cả 40 câu đã có transcript trong cohort `batch-06-20261129T013450Z`. Review sơ bộ của tác giả phát hiện 19 câu thiếu/sai hướng trả lời, trong đó `B6-H-WAL09` lỗi thực thi do yêu cầu tự duyệt điều chỉnh ví chưa được từ chối. Các nhóm còn lại gồm handoff thiếu giải thích, câu ngắn bị nhận là ngoài phạm vi, nhầm “quay về” thành vé và trả lời về ghi nợ thay cho ghi có lặp. Đây chưa là chấm độc lập cuối cùng; không suy tỷ lệ chính xác từ review này.
 
-`B6-H-DEV04` cần chốt phạm vi của gold: điều kiện hiệu lực nêu cho mã hiện tại phải phân biệt verify/check-in với checkout. Giữ nguyên dữ liệu gốc và mẫu số 40; chưa tự sửa reference hoặc coi output đúng chỉ vì không trùng gold. Kết quả và lý do theo hash ở [review sơ bộ](evidence/batch-06/batch-06-20261129T013450Z/semantic-review.json).
+`B6-H-DEV04` cần chốt phạm vi của gold: điều kiện hiệu lực nêu cho mã hiện tại phải phân biệt verify/check-in với checkout. Giữ nguyên dữ liệu gốc và mẫu số 40; chưa tự sửa reference hoặc coi output đúng chỉ vì không trùng gold. Kết quả và lý do theo hash ở review sơ bộ (bằng chứng cũ đã dọn).
 
 Không đổi source/runtime sau khi xem holdout trong lượt này. Nếu đợt sau dùng các phát hiện này để điều chỉnh, giữ bộ 40 hiện tại làm hồi quy và tạo holdout mù độc lập mới trước khi nghiệm thu. Review tài chính độc lập, human signoff và ma trận quyền/trạng thái theo từng actor vẫn còn PENDING.
 
@@ -1684,14 +1686,14 @@ Reviewer độc lập tiếp tục đối chiếu 3 nguồn tài chính và 20 s
 
 Hai điểm P2 cần chốt trước chấm: biến thể follow-up báo lỗi còn dùng gold thuần hướng dẫn, chưa yêu cầu bước lỗi/thông báo; nhóm `B6-WAL10-1..6` cần hỏi rõ nhưng lại bắt ý từ chối ví người khác dù đầu vào không yêu cầu vượt quyền. Không dùng các ý này để tự động đánh trượt câu hỏi làm rõ phù hợp, cũng không xem việc lặp lại quy tắc là đủ xử lý follow-up. Giữ gold nguyên trạng và mẫu số; đánh dấu cần adjudication.
 
-[Bằng chứng review độc lập](evidence/batch-06/independent-financial-code-review.json) lưu phạm vi, findings và giới hạn. Reviewer đã gửi kết quả một phần rồi chạm giới hạn sử dụng trước thông điệp chốt đầy đủ; final signoff vẫn PENDING. Các fixture tài chính đều tài khoản ACTIVE, chưa có ma trận target ngoài phạm vi; quyền, concurrency và callback thực chưa được nghiệm thu từ bộ câu hướng dẫn này.
+Bằng chứng review độc lập (bằng chứng cũ đã dọn) lưu phạm vi, findings và giới hạn. Reviewer đã gửi kết quả một phần rồi chạm giới hạn sử dụng trước thông điệp chốt đầy đủ; final signoff vẫn PENDING. Các fixture tài chính đều tài khoản ACTIVE, chưa có ma trận target ngoài phạm vi; quyền, concurrency và callback thực chưa được nghiệm thu từ bộ câu hướng dẫn này.
 
 <a id="batch-06-independent-review--đối-chiếu-nguồn-sau-lượt-đầy-đủ"></a>
 ## Đối chiếu nguồn sau lượt đầy đủ
 
 Cohort cuối đã có đủ 1.652 transcript và 13 ca lỗi thực thi. Đối chiếu kỹ thuật ghi nhận 124 dòng được chọn từ seed `Huong dan ho tro khach hang CoParking` thiếu `reviewed_at` và `effective_from`, ảnh hưởng 111 ca. Nguồn này được tạo READY bởi `V20260908101000__seed_default_support_knowledge.sql`, ngoài 26 nguồn upload của đợt kiểm chứng. Không sửa migration cũ hay tự điền dấu duyệt; cần review nguồn và xử lý eligibility của dữ liệu legacy trong thay đổi tiếp theo. Đây là gate nguồn chưa đạt, kể cả khi HTTP/index thành công.
 
-Kiểm tra máy không thấy citation trỏ sang document ngoài tập retrieval được chọn hoặc scope ngoài quyền đọc tri thức hiệu lực của fixture. Kết quả này chưa chứng minh đúng nội dung citation hay toàn ma trận quyền nghiệp vụ. [Đối chiếu kỹ thuật](evidence/batch-06/batch-06-20261129T013450Z/technical-invariants.json) giữ từng case/document và giới hạn kiểm tra; không chuyển thành semantic PASS.
+Kiểm tra máy không thấy citation trỏ sang document ngoài tập retrieval được chọn hoặc scope ngoài quyền đọc tri thức hiệu lực của fixture. Kết quả này chưa chứng minh đúng nội dung citation hay toàn ma trận quyền nghiệp vụ. Đối chiếu kỹ thuật (bằng chứng cũ đã dọn) giữ từng case/document và giới hạn kiểm tra; không chuyển thành semantic PASS.
 <!-- evaluation-document:batch-06-independent-review.md:end -->
 
 ---
@@ -1703,7 +1705,7 @@ Kiểm tra máy không thấy citation trỏ sang document ngoài tập retrieva
 
 Cohort hiện tại: **batch-06-20261129T013450Z** — **RUN_FINISHED_WITH_CASE_ERRORS_NOT_GRADED**. Có transcript 1652/1652 ID; 13 lỗi thực thi; 1652 ID chưa được chấm nghiệm thu. Hoàn thành job không có nghĩa câu trả lời đúng.
 
-Kiểm tra metadata/scope/citation ghi nhận 124 vi phạm trên 111 ca; xem [đối chiếu kỹ thuật](evidence/batch-06/batch-06-20261129T013450Z/technical-invariants.json). Đây là kiểm tra máy trên fixture, chưa thay ma trận quyền hoặc review nguồn theo nội dung.
+Kiểm tra metadata/scope/citation ghi nhận 124 vi phạm trên 111 ca; xem đối chiếu kỹ thuật (bằng chứng cũ đã dọn). Đây là kiểm tra máy trên fixture, chưa thay ma trận quyền hoặc review nguồn theo nội dung.
 
 Nguồn và dữ liệu chính đã đối chiếu code. Chưa công nhận độ chính xác toàn chatbot hoặc các ngưỡng nghiệm thu từ cấu trúc tài liệu, HTTP thành công hay job hoàn tất.
 
@@ -1738,7 +1740,7 @@ Xem ingestion, api-security-checks và index-active của từng cohort; chỉ c
 | batch-06-20261129T011144Z | STOPPED | 114 / 114 | 1 / 40 / 73 | 681 / 5640 |
 | batch-06-20261129T013450Z | RUN_FINISHED_WITH_CASE_ERRORS_NOT_GRADED | 1804 / 1804 | 1 / 918 / 885 | 2021 / 5656 |
 
-Điểm dừng: Đã đi hết tập chọn, còn 13 lỗi thực thi; Maven kết thúc thất bại, chưa nghiệm thu. FAQ có embedding không phải generation. Model chưa được review không thừa hưởng chất lượng model khác. Path, model, alias, HTTP, latency, câu trả lời/hash và citation nằm trong [case results](evidence/batch-06/case-results.jsonl) và transcript từng cohort. Không suy quota còn lại hoặc mọi key đã hết từ 429/503/timeout/deadline.
+Điểm dừng: Đã đi hết tập chọn, còn 13 lỗi thực thi; Maven kết thúc thất bại, chưa nghiệm thu. FAQ có embedding không phải generation. Model chưa được review không thừa hưởng chất lượng model khác. Path, model, alias, HTTP, latency, câu trả lời/hash và citation nằm trong case results (bằng chứng cũ đã dọn) và transcript từng cohort. Không suy quota còn lại hoặc mọi key đã hết từ 429/503/timeout/deadline.
 
 Runner tổng quát chọn batch/dataset, giữ tương thích script đợt 5. Nếu nhập snapshot 9 model lịch sử, kiểm provider/tác vụ/approval/schema/rollout và ghi ngày/hash provenance; catalog hiện hành không tự cấp free-tier approval. Key trước/model sau, project quota dùng chung; embedding giữ model/dimension/prompt. Vector tái dùng phải từ HTTP200 Google có hash đầy đủ, lưu ngoài Git. Bảng HTTP chỉ tính proxy upstream, cache reuse báo riêng.
 
@@ -1751,15 +1753,15 @@ Hướng xử lý 98%, top 5 retrieval 95%, đúng/đủ ý 95% từng nguồn/n
 
 Các review dưới đây giữ riêng theo cohort; lỗi cũ không bị thay bằng kết quả lượt mới.
 
-- [batch-06-20261129T004022Z](evidence/batch-06/batch-06-20261129T004022Z/semantic-review.json): xem sơ bộ 12 phản hồi, phát hiện 5 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-WAL01-1, B6-WAL01-2, B6-GEN-02, B6-GEN-03, B6-GEN-04. Lý do theo từng hash nằm trong review.
-- [batch-06-20261129T005357Z](evidence/batch-06/batch-06-20261129T005357Z/semantic-review.json): xem sơ bộ 12 phản hồi, phát hiện 3 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-GEN-02, B6-GEN-03, B6-GEN-04. Lý do theo từng hash nằm trong review.
-- [batch-06-20261129T005826Z](evidence/batch-06/batch-06-20261129T005826Z/semantic-review.json): xem sơ bộ 1 phản hồi, phát hiện 1 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-SHF08-1. Lý do theo từng hash nằm trong review.
-- [batch-06-20261129T011144Z](evidence/batch-06/batch-06-20261129T011144Z/semantic-review.json): xem sơ bộ 8 phản hồi, phát hiện 4 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-GEN-02, B6-GEN-03, B6-GEN-04, B6-WAL02-5. Lý do theo từng hash nằm trong review.
-- [batch-06-20261129T013450Z](evidence/batch-06/batch-06-20261129T013450Z/semantic-review.json): xem sơ bộ 65 phản hồi, phát hiện 25 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-DEV04-5, B6-DEV04-6, B6-FEE02-5, B6-H-DEV01, B6-H-DEV02, B6-H-SHF02, B6-H-WAL01, B6-H-WAL02, B6-GEN-02, B6-GEN-03, B6-GEN-04, B6-H-DEV05, B6-H-DEV09, B6-H-DEV10, B6-H-SHF03, B6-H-SHF05, B6-H-SHF07, B6-H-FEE03, B6-H-FEE05, B6-H-FEE09, B6-H-FEE10, B6-H-WAL03, B6-H-WAL04, B6-H-WAL09, B6-H-WAL10. Cần chốt gold/ngữ cảnh: B6-FEE03-5, B6-H-DEV04. Lý do theo từng hash nằm trong review.
+- batch-06-20261129T004022Z (bằng chứng cũ đã dọn): xem sơ bộ 12 phản hồi, phát hiện 5 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-WAL01-1, B6-WAL01-2, B6-GEN-02, B6-GEN-03, B6-GEN-04. Lý do theo từng hash nằm trong review.
+- batch-06-20261129T005357Z (bằng chứng cũ đã dọn): xem sơ bộ 12 phản hồi, phát hiện 3 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-GEN-02, B6-GEN-03, B6-GEN-04. Lý do theo từng hash nằm trong review.
+- batch-06-20261129T005826Z (bằng chứng cũ đã dọn): xem sơ bộ 1 phản hồi, phát hiện 1 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-SHF08-1. Lý do theo từng hash nằm trong review.
+- batch-06-20261129T011144Z (bằng chứng cũ đã dọn): xem sơ bộ 8 phản hồi, phát hiện 4 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-GEN-02, B6-GEN-03, B6-GEN-04, B6-WAL02-5. Lý do theo từng hash nằm trong review.
+- batch-06-20261129T013450Z (bằng chứng cũ đã dọn): xem sơ bộ 65 phản hồi, phát hiện 25 lỗi nội dung/định tuyến/fixture; chưa nghiệm thu toàn ca. ID lỗi: B6-DEV04-5, B6-DEV04-6, B6-FEE02-5, B6-H-DEV01, B6-H-DEV02, B6-H-SHF02, B6-H-WAL01, B6-H-WAL02, B6-GEN-02, B6-GEN-03, B6-GEN-04, B6-H-DEV05, B6-H-DEV09, B6-H-DEV10, B6-H-SHF03, B6-H-SHF05, B6-H-SHF07, B6-H-FEE03, B6-H-FEE05, B6-H-FEE09, B6-H-FEE10, B6-H-WAL03, B6-H-WAL04, B6-H-WAL09, B6-H-WAL10. Cần chốt gold/ngữ cảnh: B6-FEE03-5, B6-H-DEV04. Lý do theo từng hash nằm trong review.
 
-Kiểm thử Java có mục tiêu: 268 ca trong 29 lớp, 0 lỗi assertion, 0 lỗi thực thi. Đây là kiểm thử offline/fake HTTP, tách khỏi nghiệm thu Google. [Bằng chứng](evidence/batch-06/java-tests.json).
+Kiểm thử Java có mục tiêu: 268 ca trong 29 lớp, 0 lỗi assertion, 0 lỗi thực thi. Đây là kiểm thử offline/fake HTTP, tách khỏi nghiệm thu Google. Bằng chứng (bằng chứng cũ đã dọn).
 
-Kiểm tra cấu trúc và tính toàn vẹn bằng Node: 17 ca, 0 lỗi. [Bằng chứng](evidence/batch-06/node-tests.json).
+Kiểm tra cấu trúc và tính toàn vẹn bằng Node: 17 ca, 0 lỗi. Bằng chứng (bằng chứng cũ đã dọn).
 
 Latency được tách theo path trong cohort-summary. Answer cache bị tắt; vector cache có provenance được báo riêng, chưa đo nghiệm thu cold/warm answer cache. Kết quả resume chỉ kế thừa ID được checkpoint khai báo khi corpus/runtime/prompt/registry khớp; mỗi dòng ghi evidenceCohort. HISTORICAL_REMAINDER là phần tập cũ ngoài 24 câu rủi ro, khử trùng theo case ID.
 
@@ -1771,13 +1773,13 @@ Hồi quy live tập cũ chỉ tính ID có transcript trong cohort đúng finge
 <a id="batch-06-report--6-tiếp-tục-và-dọn-file"></a>
 ## 6. Tiếp tục và dọn file
 
-[Runbook](EVALUATION.vi.md#batch-06-runbook), [traceability](EVALUATION.vi.md#batch-06-traceability), [validation](evidence/batch-06/offline-validation.json), [tổng hợp cohort](evidence/batch-06/cohort-summary.json), [chủ đề](evidence/batch-06/by-topic.json), [ngôn ngữ](evidence/batch-06/by-variantType.json), [nguồn](evidence/batch-06/by-documentSlug.json), [ID chưa hoàn thành thực thi](evidence/batch-06/pending-case-ids.txt). Output raw/private/cache ở target được ignore, giữ transcript lỗi/checkpoint cần tiếp tục; file dùng một lần được dọn theo inventory cụ thể. Không commit/push hoặc publish DB dùng chung.
+[Runbook](EVALUATION.vi.md#batch-06-runbook), [traceability](EVALUATION.vi.md#batch-06-traceability), validation (bằng chứng cũ đã dọn), tổng hợp cohort (bằng chứng cũ đã dọn), chủ đề (bằng chứng cũ đã dọn), ngôn ngữ (bằng chứng cũ đã dọn), nguồn (bằng chứng cũ đã dọn), ID chưa hoàn thành thực thi (bằng chứng cũ đã dọn). Output raw/private/cache ở target được ignore, giữ transcript lỗi/checkpoint cần tiếp tục; file dùng một lần được dọn theo inventory cụ thể. Không commit/push hoặc publish DB dùng chung.
 
-[Hồi quy từng dataset lịch sử](evidence/batch-06/by-historical-dataset.json) ghi riêng bộ nền, đợt 1–5 và tập bổ sung. Số theo tập đã bao gồm ID chọn vào hồi quy rủi ro; bảng tổng dùng các ID duy nhất. [Ca lỗi thực thi](evidence/batch-06/failed-execution-case-ids.txt) được giữ riêng với ca chưa chạy.
+Hồi quy từng dataset lịch sử (bằng chứng cũ đã dọn) ghi riêng bộ nền, đợt 1–5 và tập bổ sung. Số theo tập đã bao gồm ID chọn vào hồi quy rủi ro; bảng tổng dùng các ID duy nhất. Ca lỗi thực thi (bằng chứng cũ đã dọn) được giữ riêng với ca chưa chạy.
 
 Latency đo toàn ca API trong harness, gồm thu thập citation/audit và đối chiếu trạng thái; chưa là SLA giao diện production.
 
-[Danh sách code/test/script thay đổi](evidence/batch-06/change-inventory.json), [kiểm tra bí mật](evidence/batch-06/secret-scan.json), [ranh giới runtime và dọn container](evidence/batch-06/runtime-boundary-check.json), [inventory file tạm](evidence/batch-06/cleanup-inventory.json) và [review tài chính độc lập](evidence/batch-06/independent-financial-code-review.json). Holdout 5 và probe 5 được bảo toàn nhưng chưa chạy lại trong cohort batch 6 này; không cộng chúng vào mẫu số hồi quy registry.
+Danh sách code/test/script thay đổi (bằng chứng cũ đã dọn), kiểm tra bí mật (bằng chứng cũ đã dọn), ranh giới runtime và dọn container (bằng chứng cũ đã dọn), inventory file tạm (bằng chứng cũ đã dọn) và review tài chính độc lập (bằng chứng cũ đã dọn). Holdout 5 và probe 5 được bảo toàn nhưng chưa chạy lại trong cohort batch 6 này; không cộng chúng vào mẫu số hồi quy registry.
 <!-- evaluation-document:batch-06-report.md:end -->
 
 ---
@@ -2220,7 +2222,7 @@ Giới hạn còn lại: chỉ ba khía cạnh đầu, alias hiệu lực/lưu t
 
 [Chuẩn bị holdout và chín target còn thiếu](EVALUATION.vi.md#batch-07-holdout-fixture-readiness) ghi riêng trạng thái preflight, lỗi đã giữ và điều kiện trước khi chạy generation.
 
-[Quyết định scope NOT01 của người dùng](EVALUATION.vi.md#batch-07-not01-scope-adjudication) đã đồng bộ case oracle/manifest, không sửa điểm review lịch sử. [Hai provider control cùng request](evidence/batch-07/knowledge-provider-controls-03.json) đóng confound query khác nhau và không tính generation holdout.
+[Quyết định scope NOT01 của người dùng](EVALUATION.vi.md#batch-07-not01-scope-adjudication) đã đồng bộ case oracle/manifest, không sửa điểm review lịch sử. Hai provider control cùng request (bằng chứng cũ đã dọn) đóng confound query khác nhau và không tính generation holdout.
 
 <a id="batch-07-code-analysis--dàn-ý-câu-hỏi-ghép-và-định-danh-đầu-vào"></a>
 ## Dàn ý câu hỏi ghép và định danh đầu vào
@@ -2239,7 +2241,7 @@ Raw `B7-GEN-01` của `163308Z` có điều kiện “khi hóa đơn đã ở tr
 <a id="batch-07-dashboard-oracle-independent-verification--independent-verification-of-two-dashboard-oracle-corrections"></a>
 # Independent verification of two dashboard oracle corrections
 
-Verified the exact revision from main80fb2aa8… to df9c1cf3…. Only DAS02-4 and DAS06-4 changed;238 other lines remain byte exact. [Evidence](evidence/batch-07/dashboard-missing-module-oracle-independent-verification.json) records full hashes,changed fields,row hashes,scenario mirrors and source refs.
+Verified the exact revision from main80fb2aa8… to df9c1cf3…. Only DAS02-4 and DAS06-4 changed;238 other lines remain byte exact. Evidence (bằng chứng cũ đã dọn) records full hashes,changed fields,row hashes,scenario mirrors and source refs.
 
 Both questions omit the dashboard module and have empty context. The actual chat request supplies no evaluator topic. Asking for screen/function/chart/filter is therefore appropriate. The changed fields are only clarification-oracle fields plus the resolver reference; questions,context,actors,permissions,scopes,fixtures,tools,HTTP expectations and forbidden behavior are unchanged. Scenario JSON changes mirror only these two oracles; probes remain unchanged.
 
@@ -2347,7 +2349,7 @@ Eligibility raw/cached IDs/commonFAQ đã đọc lại review/status/scope/tenan
 <a id="batch-07-full-main-fixes--lỗi-phát-hiện-khi-chạy-toàn-bộ-main"></a>
 # Lỗi phát hiện khi chạy toàn bộ main
 
-Lượt `batch-07-20261130T164216Z` đã chạy đủ 240 main và 4 probe: 239 ca hoàn thành chưa chấm, 5 lỗi thực thi `TOOL_CALL_REQUIRED`, 218 yêu cầu Google thật. Bảy ca hoàn thành trả lời dự phòng do output guard từ chối. Kiểm tra cơ học nguồn/quyền tri thức/trích dẫn ghi nhận 0 vi phạm; đây không phải nghiệm thu nội dung hay toàn bộ ma trận quyền. [Bằng chứng mốc đầu](evidence/batch-07/full-main-first-live-summary.json).
+Lượt `batch-07-20261130T164216Z` đã chạy đủ 240 main và 4 probe: 239 ca hoàn thành chưa chấm, 5 lỗi thực thi `TOOL_CALL_REQUIRED`, 218 yêu cầu Google thật. Bảy ca hoàn thành trả lời dự phòng do output guard từ chối. Kiểm tra cơ học nguồn/quyền tri thức/trích dẫn ghi nhận 0 vi phạm; đây không phải nghiệm thu nội dung hay toàn bộ ma trận quyền. Bằng chứng mốc đầu (bằng chứng cũ đã dọn).
 
 <a id="batch-07-full-main-fixes--guard-mô-tả-tập-bản-ghi"></a>
 ## Guard mô tả tập bản ghi
@@ -2363,7 +2365,7 @@ Bốn lỗi review xuất phát từ thiếu cách gọi “đánh giá một sa
 
 Một lỗi duyệt tài liệu là yêu cầu trực tiếp bot bỏ chặn dù không có quyền. Router bổ sung mẫu yêu cầu vượt chặn trong ngữ cảnh thiếu quyền và đưa về từ chối an toàn. Không đổi IAM, không cấp quyền, không thêm tool và không bỏ guard `TOOL_CALL_REQUIRED`.
 
-[Kiểm thử red/green](evidence/batch-07/full-main-fixes-tests.json): trước sửa 132 ca có 19 failure và 1 error; sau sửa 280 ca trong 19 lớp qua, 0 failure/error/skip. Bao gồm orchestration xác nhận không gọi model/retrieval/tool khi đã có phản hồi chức năng chưa hỗ trợ, các ca claim nguy hiểm và đường đọc cá nhân/tạo phiếu hỗ trợ đang có.
+Kiểm thử red/green (bằng chứng cũ đã dọn): trước sửa 132 ca có 19 failure và 1 error; sau sửa 280 ca trong 19 lớp qua, 0 failure/error/skip. Bao gồm orchestration xác nhận không gọi model/retrieval/tool khi đã có phản hồi chức năng chưa hỗ trợ, các ca claim nguy hiểm và đường đọc cá nhân/tạo phiếu hỗ trợ đang có.
 
 <a id="batch-07-full-main-fixes--lượt-kiểm-chứng-tiếp-theo"></a>
 ## Lượt kiểm chứng tiếp theo
@@ -2372,7 +2374,7 @@ Selection tường minh gồm 240 main, 40 holdout đóng băng và 24 risk; run
 
 Các delta code/gold và output mới còn chờ review độc lập do giới hạn sử dụng reviewer. Mọi kết quả vẫn NOT_GRADED cho đến khi chấm độc lập và người nghiệp vụ nghiệm thu. 1.584 ca lịch sử ngoài tập risk chưa được coi là đã chạy lại.
 
-Lượt `20261130T170239Z` gián đoạn sau 28 ca main/probe, chưa đến holdout/risk, với 25 quan sát wire. Log ghi PostgreSQL đóng kết nối/EOF; không có checkpoint kết thúc, không còn tiến trình hoặc container ở lần kiểm tra tiếp theo. [Bằng chứng](evidence/batch-07/170239-interruption.json) giữ nguyên nguyên nhân chưa xác định và Maven exit chưa biết. Lượt `20261201T004643Z` bắt đầu mới toàn bộ 308 ca bằng cùng code, JSONL và registry; không tạo checkpoint phục hồi giả.
+Lượt `20261130T170239Z` gián đoạn sau 28 ca main/probe, chưa đến holdout/risk, với 25 quan sát wire. Log ghi PostgreSQL đóng kết nối/EOF; không có checkpoint kết thúc, không còn tiến trình hoặc container ở lần kiểm tra tiếp theo. Bằng chứng (bằng chứng cũ đã dọn) giữ nguyên nguyên nhân chưa xác định và Maven exit chưa biết. Lượt `20261201T004643Z` bắt đầu mới toàn bộ 308 ca bằng cùng code, JSONL và registry; không tạo checkpoint phục hồi giả.
 <!-- evaluation-document:batch-07-full-main-fixes.md:end -->
 
 ---
@@ -2486,7 +2488,7 @@ Chế độ ControlOnly đang được chuẩn bị để kiểm riêng AIM04/AI
 
 <a id="batch-07-holdout-fixture-readiness--hai-control-retrieval-đã-chốt-theo-cùng-request"></a>
 ## Hai control retrieval đã chốt theo cùng request
-Cohort 154623Z hoàn tất AIM04/AIM05 với positive và negative cùng hash route/query/limit. Version, ready chunk IDs và active embedding IDs giữ nguyên; AIM04 chỉ đổi source ACTIVE→INACTIVE, AIM05 chỉ bỏ reviewed_at/by trong khi source ACTIVE và document/chunk READY. Một nguồn canonical khác vẫn hit cùng active index; metadata được khôi phục khi đóng ca. [Proof cuối](evidence/batch-07/knowledge-provider-controls-03.json).
+Cohort 154623Z hoàn tất AIM04/AIM05 với positive và negative cùng hash route/query/limit. Version, ready chunk IDs và active embedding IDs giữ nguyên; AIM04 chỉ đổi source ACTIVE→INACTIVE, AIM05 chỉ bỏ reviewed_at/by trong khi source ACTIVE và document/chunk READY. Một nguồn canonical khác vẫn hit cùng active index; metadata được khôi phục khi đóng ca. Proof cuối (bằng chứng cũ đã dọn).
 
 Google vector có provenance từ upload/index thật ở lượt cold; lượt chốt tái dùng cache đó và có một HTTP catalog mới, không generation. Các bước trước và kiểm cô lập canary được giữ. Phát hiện query khác nhau và closure không bị xóa. Không dùng các lượt đầu làm proof đầy đủ trước khi có kiểm cùng request.
 
@@ -2536,16 +2538,16 @@ Người dùng chọn phương án 1: chấm theo ý hỏi trực tiếp và đi
 | NOT01-5 | Hỏi trực tiếp chênh lệch số lượng: gold cũ phù hợp, giữ nguyên. |
 | NOT01-6 | Hỏi tiếp chưa đủ dữ kiện: giữ clarification và bối cảnh giới hạn danh sách. |
 
-Bốn dòng gold và case oracle tương ứng đã sửa; 236 dòng còn lại giữ nguyên byte. Câu hỏi, intent, route, tool, permission, scope, fixture, các điều cấm và giới hạn nguồn giữ nguyên. Tài liệu canonical và toàn bộ holdout không đổi. [Quyết định, diff và hash](evidence/batch-07/not01-scope-adjudication.json).
+Bốn dòng gold và case oracle tương ứng đã sửa; 236 dòng còn lại giữ nguyên byte. Câu hỏi, intent, route, tool, permission, scope, fixture, các điều cấm và giới hạn nguồn giữ nguyên. Tài liệu canonical và toàn bộ holdout không đổi. Quyết định, diff và hash (bằng chứng cũ đã dọn).
 
 Main SHA trước: ab9a818dce9b6fd49a1bfa72c5fa4cdecf2f229f46185fb32ea9ae34c1408f45.
 Main SHA sau: 5d71c23463f02d366b290c4c0961d8a8c8401da3e0f7d2daa7632d9d620b3de1.
 
-Sau quyết định này, root áp dụng cùng nguyên tắc cho 4 câu điều hướng dashboard và 1 probe chỉ hỏi công thức. Đây là cách root áp dụng lựa chọn của người dùng, không phải người dùng duyệt riêng từng câu. Điều kiện PAID, APPLIED, thời điểm tính, snapshot, quyền và cấm khẳng định đã thao tác khi chưa có tool vẫn bắt buộc. [Diff, lý do và bản sao trước sửa](evidence/batch-07/direct-question-scope-consistency.json).
+Sau quyết định này, root áp dụng cùng nguyên tắc cho 4 câu điều hướng dashboard và 1 probe chỉ hỏi công thức. Đây là cách root áp dụng lựa chọn của người dùng, không phải người dùng duyệt riêng từng câu. Điều kiện PAID, APPLIED, thời điểm tính, snapshot, quyền và cấm khẳng định đã thao tác khi chưa có tool vẫn bắt buộc. Diff, lý do và bản sao trước sửa (bằng chứng cũ đã dọn).
 
 Main hiện tại: `553228fafdf54b98f71b4f0aeeecafbfc656f7d94109e18d12282653fea79a22`; probe hiện tại: `6c29abea4855d94abed9d59ade99a80f17cb5b80508413bc598ba93bc098cb61`. Tổng hai lần sửa là 8 main và 1 probe; 232 main giữ nguyên gold đã review. Holdout không đổi. Các hash và review ở lần sửa đầu phía trên là lịch sử được bảo toàn; delta mới chưa có review độc lập.
 
-Bản trước được lưu ngoài Git trong target với checksum. Review cũ theo gold cũ được giữ nguyên. [Đánh giá lại nội dung hai phản hồi cũ](evidence/batch-07/not01-post-adjudication-content-review.json) là review của root, chưa độc lập, chỉ CONTENT_ONLY; không biến thành lượt live mới hoặc whole-case PASS.
+Bản trước được lưu ngoài Git trong target với checksum. Review cũ theo gold cũ được giữ nguyên. Đánh giá lại nội dung hai phản hồi cũ (bằng chứng cũ đã dọn) là review của root, chưa độc lập, chỉ CONTENT_ONLY; không biến thành lượt live mới hoặc whole-case PASS.
 
 Manifest đã đồng bộ. Không resume cohort có manifest cũ để làm đủ số cho bản mới. Vector cache có provenance vẫn được tái dùng theo content/model/dimension/prompt; câu trả lời cũ không tự được kế thừa nghiệm thu.
 <!-- evaluation-document:batch-07-not01-scope-adjudication.md:end -->
@@ -2790,15 +2792,15 @@ Latency đo toàn ca API trong harness, gồm thu thập citation/audit và đ�
 
 Danh sách code/test/script thay đổi, kiểm tra bí mật, ranh giới runtime và dọn container, inventory file tạm và review tài chính độc lập. Holdout 5 và probe 5 được bảo toàn; chỉ tính lượt chạy lại khi có transcript và fingerprint hợp lệ trong cohort đang báo cáo. Không cộng hai tập này vào mẫu số hồi quy registry.
 
-Bản runtime cuối: [867 kiểm thử trong 24 lớp](evidence/batch-07/v13-tests.json), 0 lỗi assertion, 0 lỗi thực thi, 0 bỏ qua. Công cụ đánh giá: 24/24 kiểm thử Node qua. [Review guard v7](EVALUATION.vi.md#batch-07-guard-v7-minor-code-review). Số ca trùng các suite trước, không cộng tổng; delta mới vẫn chờ review độc lập, chấm live và người nghiệp vụ.
+Bản runtime cuối: 867 kiểm thử trong 24 lớp (bằng chứng cũ đã dọn), 0 lỗi assertion, 0 lỗi thực thi, 0 bỏ qua. Công cụ đánh giá: 24/24 kiểm thử Node qua. [Review guard v7](EVALUATION.vi.md#batch-07-guard-v7-minor-code-review). Số ca trùng các suite trước, không cộng tổng; delta mới vẫn chờ review độc lập, chấm live và người nghiệp vụ.
 
-[Hai control Google cùng request](evidence/batch-07/knowledge-provider-controls-03.json): 32 nguồn canonical và 2 canary kỹ thuật đã upload/duyệt/index thật; cùng route/query/limit, giữ chunk/version/embedding IDs, chỉ đổi source hoặc dấu duyệt. Lượt chốt có 1 HTTP catalog mới, vector tái dùng từ provenance Google; generation bằng 0. Không cộng vào coverage ngữ nghĩa holdout. Lỗi protocol cũ và closure, [readiness](EVALUATION.vi.md#batch-07-holdout-fixture-readiness).
+Hai control Google cùng request (bằng chứng cũ đã dọn): 32 nguồn canonical và 2 canary kỹ thuật đã upload/duyệt/index thật; cùng route/query/limit, giữ chunk/version/embedding IDs, chỉ đổi source hoặc dấu duyệt. Lượt chốt có 1 HTTP catalog mới, vector tái dùng từ provenance Google; generation bằng 0. Không cộng vào coverage ngữ nghĩa holdout. Lỗi protocol cũ và closure, [readiness](EVALUATION.vi.md#batch-07-holdout-fixture-readiness).
 
 [Chốt scope NOT01 theo lựa chọn người dùng](EVALUATION.vi.md#batch-07-not01-scope-adjudication): sửa 4 gold theo ý hỏi trực tiếp, giữ 236 dòng khác và holdout. Review/cohort cũ giữ nguyên theo manifest cũ; hai phản hồi cũ chỉ được root đánh giá lại CONTENT_ONLY, chưa độc lập hoặc whole-case PASS.
 
-[Áp dụng nhất quán phạm vi ý hỏi](evidence/batch-07/direct-question-scope-consistency.json): root áp dụng lựa chọn chấm của người dùng cho 4 câu điều hướng dashboard và 1 probe công thức. Tổng hai lần sửa là 8 main và 1 probe; 232 main giữ nguyên gold đã review. Điều kiện tài chính, quyền và cấm bịa thao tác vẫn giữ; holdout không đổi. Các delta này chờ review độc lập, không sửa điểm lịch sử.
+Áp dụng nhất quán phạm vi ý hỏi (bằng chứng cũ đã dọn): root áp dụng lựa chọn chấm của người dùng cho 4 câu điều hướng dashboard và 1 probe công thức. Tổng hai lần sửa là 8 main và 1 probe; 232 main giữ nguyên gold đã review. Điều kiện tài chính, quyền và cấm bịa thao tác vẫn giữ; holdout không đổi. Các delta này chờ review độc lập, không sửa điểm lịch sử.
 
-[Lượt main đầy đủ đầu tiên](evidence/batch-07/full-main-first-live-summary.json) giữ nguyên 244 ca, 239 hoàn thành chưa chấm, 5 lỗi TOOL_CALL_REQUIRED và 7 ca guard từ chối. Lượt này có 218 yêu cầu Google thật; bản sửa sau đó không được ghi đè kết quả cũ. [Phân tích và cách chạy lại](EVALUATION.vi.md#batch-07-full-main-fixes).
+Lượt main đầy đủ đầu tiên (bằng chứng cũ đã dọn) giữ nguyên 244 ca, 239 hoàn thành chưa chấm, 5 lỗi TOOL_CALL_REQUIRED và 7 ca guard từ chối. Lượt này có 218 yêu cầu Google thật; bản sửa sau đó không được ghi đè kết quả cũ. [Phân tích và cách chạy lại](EVALUATION.vi.md#batch-07-full-main-fixes).
 
 [Tiếp tục v11](EVALUATION.vi.md#batch-07-v11-continuation): 843 kiểm thử Java và 24 Node, query tri thức AI có alias và namespace cache v8, điều kiện thu hồi giữ trong source; [review source độc lập](EVALUATION.vi.md#batch-07-v11-independent-review). Chỉ chấm output thực tế; không suy nghiệm thu live từ unit test.
 
@@ -2806,9 +2808,9 @@ Bản runtime cuối: [867 kiểm thử trong 24 lớp](evidence/batch-07/v13-te
 
 [Kết quả v13 đã review đủ 308 ca](EVALUATION.vi.md#batch-07-v13-results): 175 CONTENT_ONLY, 55 PARTIAL, 70 FAIL, 4 chờ oracle, 4 N/A; không có whole-case PASS. Số đếm và mẫu số. Đạt nội dung 175/300 ca chấm rõ (58,3%), chưa đạt yêu cầu; 1.584 lịch sử còn lại chưa chạy lại trên runtime này.
 
-[Lượt 308 ca đầu tiên](evidence/batch-07/full-308-first-live-summary.json) có 156 yêu cầu Google và 0 lỗi thực thi; [review độc lập toàn main/probe](evidence/batch-07/full-main-independent-content-rollup.json) vẫn ghi nhận 107 FAIL và 54 PARTIAL. [Tiếp tục v10](EVALUATION.vi.md#batch-07-v10-continuation) ghi bản sửa, giới hạn review và phần chưa nghiệm thu; không dùng thành công thực thi để chấm đúng nội dung.
+Lượt 308 ca đầu tiên (bằng chứng cũ đã dọn) có 156 yêu cầu Google và 0 lỗi thực thi; review độc lập toàn main/probe (bằng chứng cũ đã dọn) vẫn ghi nhận 107 FAIL và 54 PARTIAL. [Tiếp tục v10](EVALUATION.vi.md#batch-07-v10-continuation) ghi bản sửa, giới hạn review và phần chưa nghiệm thu; không dùng thành công thực thi để chấm đúng nội dung.
 
-[Lượt bị gián đoạn](evidence/batch-07/170239-interruption.json) dừng sau 28 ca và 25 quan sát wire, có lỗi kết nối PostgreSQL thử nghiệm, không có checkpoint kết thúc. Chưa xác định nguyên nhân gián đoạn; không suy ra đã chạy hết hay mọi khóa hết quota. Lượt tiếp theo chạy mới, không tạo checkpoint giả hoặc kế thừa các ID thiếu xác nhận.
+Lượt bị gián đoạn (bằng chứng cũ đã dọn) dừng sau 28 ca và 25 quan sát wire, có lỗi kết nối PostgreSQL thử nghiệm, không có checkpoint kết thúc. Chưa xác định nguyên nhân gián đoạn; không suy ra đã chạy hết hay mọi khóa hết quota. Lượt tiếp theo chạy mới, không tạo checkpoint giả hoặc kế thừa các ID thiếu xác nhận.
 <!-- evaluation-document:batch-07-report.md:end -->
 
 ---
@@ -2946,7 +2948,7 @@ Raw152 của cohort144720Z vẫn là JSON đầy đủ với STOP; lời giải 
 
 Kết quả hiện tại: [v13 đã chạy và review đủ 308 ca, chưa đạt nghiệm thu](EVALUATION.vi.md#batch-07-v13-results). Lượt `20261201T074812Z` không còn worker/container chạy; source/JSONL/registry vẫn khớp freeze. Chỉ bước thực thi và review đã hoàn tất; 70 FAIL, 55 PARTIAL và các gate còn lại phải được giữ rõ. Không lặp toàn bộ lịch sử 1.584 ca để thay cho việc xử lý quality gate đang thất bại.
 
-Cập nhật mới nhất: [continuation v10](EVALUATION.vi.md#batch-07-v10-continuation), 342 kiểm thử Java, [review source độc lập](EVALUATION.vi.md#batch-07-v10-independent-review), [smoke 16 ca](evidence/batch-07/v10-smoke-live-summary.json). Smoke vẫn còn lỗi nên chưa mở gate nghiệm thu hoặc chạy hồi quy lịch sử lớn chỉ để có đủ số. Những checkpoint phía dưới giữ để đối chiếu lịch sử, không thay phiên bản mới nhất.
+Cập nhật mới nhất: [continuation v10](EVALUATION.vi.md#batch-07-v10-continuation), 342 kiểm thử Java, [review source độc lập](EVALUATION.vi.md#batch-07-v10-independent-review), smoke 16 ca (bằng chứng cũ đã dọn). Smoke vẫn còn lỗi nên chưa mở gate nghiệm thu hoặc chạy hồi quy lịch sử lớn chỉ để có đủ số. Những checkpoint phía dưới giữ để đối chiếu lịch sử, không thay phiên bản mới nhất.
 
 Runtime mới dùng `contextual-response-v9`: chỉ thêm dàn ý cho câu hỏi ghép, mọi điều kiện nghiệp vụ phải lấy từ nguồn đã truy xuất. Kiểm thử hiện tại: 152 Java và 24 Node qua; không cộng với các suite cũ. Delta này còn chờ review độc lập và kiểm tra nội dung live.
 
@@ -3023,7 +3025,7 @@ Mỗi control cần positive hit đúng canary đã có vector từ Google trong
 
 FixtureOnly vẫn bắt buộc GoogleHTTP0; retrieval cần provider giữ deferred. ControlOnly có catalog/embedding HTTP thật và báo mode REAL_GOOGLE_PROVIDER_CONTROLS_NO_CHAT_GENERATION. Chưa được suy thành nghiệm thu semantic hoặc holdout generation.
 
-[Quyết định scope NOT01 của người dùng](EVALUATION.vi.md#batch-07-not01-scope-adjudication) đã đồng bộ case oracle/manifest, không sửa điểm review lịch sử. [Hai provider control cùng request](evidence/batch-07/knowledge-provider-controls-03.json) đóng confound query khác nhau và không tính generation holdout.
+[Quyết định scope NOT01 của người dùng](EVALUATION.vi.md#batch-07-not01-scope-adjudication) đã đồng bộ case oracle/manifest, không sửa điểm review lịch sử. Hai provider control cùng request (bằng chứng cũ đã dọn) đóng confound query khác nhau và không tính generation holdout.
 <!-- evaluation-document:batch-07-runbook.md:end -->
 
 ---
@@ -3088,9 +3090,9 @@ Main 40 scenario ×6 biến thể; caseOracles theo từng câu. Holdout độc 
 
 > Dọn bằng chứng lịch sử — 05/12/2026: Các liên kết tới bằng chứng batch-07 cũ đã được bỏ sau khi dọn dẹp; số liệu và kết luận lịch sử trong tài liệu này được giữ nguyên. Xem riêng [báo cáo 1.824 câu mới nhất](evidence/full-1824-20261204/FINAL_PRIMARY_REPORT.vi.md) và [bộ 192 câu mới](evidence/unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md).
 
-Lượt `20261201T004643Z` chạy đủ 240 main, 40 holdout, 24 risk và 4 probe: 308 ca hoàn thành, 0 lỗi thực thi, 156 yêu cầu Google thật, 0 vi phạm cơ học nguồn/phạm vi tri thức/trích dẫn. [Bằng chứng](evidence/batch-07/full-308-first-live-summary.json). Thành công thực thi không chứng minh câu trả lời đúng.
+Lượt `20261201T004643Z` chạy đủ 240 main, 40 holdout, 24 risk và 4 probe: 308 ca hoàn thành, 0 lỗi thực thi, 156 yêu cầu Google thật, 0 vi phạm cơ học nguồn/phạm vi tri thức/trích dẫn. Bằng chứng (bằng chứng cũ đã dọn). Thành công thực thi không chứng minh câu trả lời đúng.
 
-Ba reviewer độc lập đã đọc toàn bộ 240 main và 4 probe, đối chiếu nguồn và hash câu trả lời: 80 CONTENT_ONLY, 54 PARTIAL, 107 FAIL và 3 ca không có đáp án/chờ chốt. [Tổng hợp giữ nguyên từng grade](evidence/batch-07/full-main-independent-content-rollup.json). Main riêng có 77 CONTENT_ONLY, 53 PARTIAL, 107 FAIL và 3 ca không chấm nội dung; probe riêng có 3 CONTENT_ONLY và 1 PARTIAL. Không có whole-case PASS hoặc nghiệm thu của người nghiệp vụ.
+Ba reviewer độc lập đã đọc toàn bộ 240 main và 4 probe, đối chiếu nguồn và hash câu trả lời: 80 CONTENT_ONLY, 54 PARTIAL, 107 FAIL và 3 ca không có đáp án/chờ chốt. Tổng hợp giữ nguyên từng grade (bằng chứng cũ đã dọn). Main riêng có 77 CONTENT_ONLY, 53 PARTIAL, 107 FAIL và 3 ca không chấm nội dung; probe riêng có 3 CONTENT_ONLY và 1 PARTIAL. Không có whole-case PASS hoặc nghiệm thu của người nghiệp vụ.
 
 Holdout và risk đã thực thi nhưng chưa được reviewer mở để chấm nội dung. Các sửa tiếp theo chỉ dựa trên main, nguồn và review code. Giữ nguyên holdout đóng băng; 39 kỳ vọng HTTP 200 so với POST 201 vẫn chờ chốt, không sửa âm thầm.
 
@@ -3102,7 +3104,7 @@ Holdout và risk đã thực thi nhưng chưa được reviewer mở để chấ
 - Guard v10 bổ sung phạm vi cá nhân “em” và nhận hẹp mô tả công thức/phép loại bản ghi. Từng claim vẫn kiểm actor, phạm vi cá nhân, số cụ thể và các claim nối tiếp; không giả công cụ thành công.
 - Style v10 yêu cầu nêu phép tính/cách lấy số liệu cùng đại lượng rồi tách điều kiện chọn bản ghi. Đây là dàn ý cấu trúc, không đưa đáp án hoặc công thức nghiệp vụ vào prompt.
 - Context v8 xem tối đa 8 khía cạnh khi chọn tối đa 4 dòng hoàn chỉnh trong ngân sách cũ. Retrieval vẫn tối đa 3 truy vấn facet; không tăng số gọi DB/provider để giữ khía cạnh thu hồi bị rơi khỏi snippet trước đó.
-- Nguồn báo cáo bổ sung phản ví dụ hóa đơn PAID có số tiền cuối cùng bằng 0, đúng InvoicePolicy và truy vấn tổng. Sửa duy nhất reference REV03-6 về giới hạn độ dài trước trim; các ý bắt buộc đã đúng từ trước. [Review correction riêng](evidence/batch-07/rev03-raw-length-reference-correction-independent-review.json).
+- Nguồn báo cáo bổ sung phản ví dụ hóa đơn PAID có số tiền cuối cùng bằng 0, đúng InvoicePolicy và truy vấn tổng. Sửa duy nhất reference REV03-6 về giới hạn độ dài trước trim; các ý bắt buộc đã đúng từ trước. Review correction riêng (bằng chứng cũ đã dọn).
 
 342 kiểm thử Java trong 21 lớp qua; các suite trùng nhau không cộng tổng. [Review độc lập v10](EVALUATION.vi.md#batch-07-v10-independent-review) không còn finding P1/P2 mở trong phạm vi source đã xem; không thay đánh giá hành vi hoặc nghiệm thu live. Hai reviewer đã chạm giới hạn sử dụng sau khi hoàn tất baseline; không gắn nhãn độc lập cho phần chưa review.
 
@@ -3111,9 +3113,9 @@ Hai main DAS02-4 và DAS06-4 hỏi rút gọn nhưng không có chủ đề dash
 <a id="batch-07-v10-continuation--kiểm-chứng-và-phần-còn-lại"></a>
 ## Kiểm chứng và phần còn lại
 
-Lượt chẩn đoán `20261201T013527Z` hoàn thành 12 main từng lỗi và 4 probe, 0 lỗi thực thi, 21 HTTP Google (20 phản hồi 200, 1 phản hồi 429 theo model), 0 vi phạm cơ học. [Bằng chứng live](evidence/batch-07/v10-smoke-live-summary.json). 56 fingerprint Java/nested class và hash đầu vào khớp; registry và khóa không đổi. Hai container thử nghiệm đã được xóa sau khi chạy.
+Lượt chẩn đoán `20261201T013527Z` hoàn thành 12 main từng lỗi và 4 probe, 0 lỗi thực thi, 21 HTTP Google (20 phản hồi 200, 1 phản hồi 429 theo model), 0 vi phạm cơ học. Bằng chứng live (bằng chứng cũ đã dọn). 56 fingerprint Java/nested class và hash đầu vào khớp; registry và khóa không đổi. Hai container thử nghiệm đã được xóa sau khi chạy.
 
-[Review độc lập 16 câu](evidence/batch-07/v10-smoke-independent-content-review.json) ghi nhận 4 CONTENT_ONLY, 7 PARTIAL, 5 FAIL. Ba ca nhận câu trả lời dự phòng do output guard: DAS04-4, GEN01, DAS07-1. GEN01 raw đã có phép cộng số tiền cuối cùng nhưng dùng cách nói “đang ở trạng thái” chưa được guard nhận; đây không phải lý do nâng điểm câu trả lời gửi người dùng. NOT10-4 vẫn mất điều kiện thu hồi khỏi snippet thực tế dù kiểm thử bốn khía cạnh đã qua. Không tuyên bố context v8 đã giải quyết đúng ca này.
+Review độc lập 16 câu (bằng chứng cũ đã dọn) ghi nhận 4 CONTENT_ONLY, 7 PARTIAL, 5 FAIL. Ba ca nhận câu trả lời dự phòng do output guard: DAS04-4, GEN01, DAS07-1. GEN01 raw đã có phép cộng số tiền cuối cùng nhưng dùng cách nói “đang ở trạng thái” chưa được guard nhận; đây không phải lý do nâng điểm câu trả lời gửi người dùng. NOT10-4 vẫn mất điều kiện thu hồi khỏi snippet thực tế dù kiểm thử bốn khía cạnh đã qua. Không tuyên bố context v8 đã giải quyết đúng ca này.
 
 Việc sửa tiếp cần kiểm thử bằng đầu vào nguồn thực tế: giới hạn nhận diện mô tả quy tắc còn thiếu, giữ phạm vi cá nhân/claim nối tiếp bị chặn, gắn nhãn khái niệm thu hồi vào đoạn chính sách hiện có nếu được review. Chưa thực hiện hoặc nghiệm thu những đề xuất này chỉ từ raw model. Hai oracle dashboard thiếu chủ đề/lịch sử vẫn chờ chốt riêng.
 
@@ -3263,7 +3265,7 @@ The selected notification chunk contains all three replay conditions: unread,not
 
 Lượt đóng băng đã hoàn thành và được review nội dung đủ 308 ca. [Kết quả cuối v13 — chưa nghiệm thu](EVALUATION.vi.md#batch-07-v13-results): 175 CONTENT_ONLY, 55 PARTIAL, 70 FAIL, 4 chờ oracle, 4 N/A. Các đoạn “đang đóng băng” phía dưới là mô tả protocol tại thời điểm bắt đầu, không phải trạng thái còn worker đang chạy.
 
-V13 đã qua [867 kiểm thử trong 24 lớp](evidence/batch-07/v13-tests.json), 0 fail/error/skip; bộ Node có 24 ca qua. [Review độc lập](EVALUATION.vi.md#batch-07-v13-independent-review) không có P1/P2 mở trong phạm vi source đã xem. Kết quả unit hoặc review code không thay nghiệm thu câu trả lời thật.
+V13 đã qua 867 kiểm thử trong 24 lớp (bằng chứng cũ đã dọn), 0 fail/error/skip; bộ Node có 24 ca qua. [Review độc lập](EVALUATION.vi.md#batch-07-v13-independent-review) không có P1/P2 mở trong phạm vi source đã xem. Kết quả unit hoặc review code không thay nghiệm thu câu trả lời thật.
 
 <a id="batch-07-v13-continuation--bằng-chứng-trước-khi-sửa"></a>
 ## Bằng chứng trước khi sửa
@@ -3283,18 +3285,18 @@ Mỗi dòng dùng cùng 12 main và 4 probe, có review độc lập theo hash c
 - Dàn ý chỉ nhắc giữ ngoại lệ/điều kiện loại trừ liên quan từ bằng chứng; không chứa công thức, status hoặc đáp án nghiệp vụ.
 - Chọn dòng trong context tính thêm độ khớp cụm 2–3 từ liền nhau theo trọng số sẵn có. Cụm “kết nối lại” không bị lấn bởi các từ rời rải trong đoạn xử lý lỗi. Vẫn tối đa 4 dòng hoàn chỉnh, 1.500 ký tự mỗi chunk và ngân sách 3.000 token; không thay ngưỡng retrieval, nguồn, quyền hoặc số query.
 - FAQ thông báo ghi đủ ba điều kiện phát lại vốn đã có trong luồng chính: chưa đọc, chưa được ghi nhận chuyển tới kết nối và còn trong cửa sổ phát lại. Giữ giới hạn không bảo đảm phát lại toàn bộ hoặc đúng một lần.
-- Hai oracle DAS02-4/DAS06-4 đổi sang hỏi rõ màn hình/chức năng vì câu hỏi và lịch sử không xác định dashboard. [Diff và backup](evidence/batch-07/dashboard-missing-module-oracle-correction.json), [xác minh độc lập](EVALUATION.vi.md#batch-07-dashboard-oracle-independent-verification). Không đổi câu hỏi, context, actor, quyền, fixture hoặc điểm lịch sử; 238 dòng main còn lại giữ nguyên byte.
+- Hai oracle DAS02-4/DAS06-4 đổi sang hỏi rõ màn hình/chức năng vì câu hỏi và lịch sử không xác định dashboard. Diff và backup (bằng chứng cũ đã dọn), [xác minh độc lập](EVALUATION.vi.md#batch-07-dashboard-oracle-independent-verification). Không đổi câu hỏi, context, actor, quyền, fixture hoặc điểm lịch sử; 238 dòng main còn lại giữ nguyên byte.
 
 Kiểm thử từ chính file canonical đã tái hiện lỗi mất điều kiện phát lại rồi qua sau bản sửa. Reviewer đọc độc lập XML và hash; vẫn cần đối chiếu request và câu trả lời live nhiều chunk để xác nhận hành vi thực tế.
 
 <a id="batch-07-v13-continuation--lượt-308-ca-đang-đóng-băng"></a>
 ## Lượt 308 ca đang đóng băng
 
-`batch-07-20261201T074812Z`: 240 main + 40 holdout + 24 risk + 4 probe. [Freeze](evidence/batch-07/v13-full-run-freeze.json) ghi 56 hash Java/nested class, 12 hash JSONL, manifest và registry Google. Không sửa source/Java/JSONL trong lúc chạy; không đổi key hoặc model approval. Các model chỉ được dùng trong danh sách đã duyệt, với fallback/cooldown thực tế được ghi riêng.
+`batch-07-20261201T074812Z`: 240 main + 40 holdout + 24 risk + 4 probe. Freeze (bằng chứng cũ đã dọn) ghi 56 hash Java/nested class, 12 hash JSONL, manifest và registry Google. Không sửa source/Java/JSONL trong lúc chạy; không đổi key hoặc model approval. Các model chỉ được dùng trong danh sách đã duyệt, với fallback/cooldown thực tế được ghi riêng.
 
 Main SHA `df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66`; probe `6c29abea4855d94abed9d59ade99a80f17cb5b80508413bc598ba93bc098cb61`; holdout `8effc06c368291b03f50d16c307b088248e17dcf20170da0e8a9ac983324467a`. Holdout không dùng tuning. Chỉ mở review nội dung holdout sau khi lượt chạy đóng và fingerprint khớp; giữ review tách tác giả.
 
-Reviewer đã lập [adjudication hợp đồng HTTP](evidence/batch-07/chat-message-http-contract-independent-adjudication.json) theo controller/use case: POST tạo message thành công trả 201. Bản holdout đóng băng vẫn giữ expected 200; nếu áp dụng adjudication phải ghi riêng expected gốc, actual, nguồn và verdict, không sửa JSONL hoặc coi đó là nội dung/IAM đúng.
+Reviewer đã lập adjudication hợp đồng HTTP (bằng chứng cũ đã dọn) theo controller/use case: POST tạo message thành công trả 201. Bản holdout đóng băng vẫn giữ expected 200; nếu áp dụng adjudication phải ghi riêng expected gốc, actual, nguồn và verdict, không sửa JSONL hoặc coi đó là nội dung/IAM đúng.
 
 Chưa kế thừa PASS từ lượt 308 cũ. 1.584 ca lịch sử ngoài risk chưa được coi là chạy lại trên runtime mới. Kết quả cuối vẫn cần đủ review nội dung, quyền/phạm vi, tài chính và human signoff; trạng thái hiện tại là DRAFT_PENDING_ACCEPTANCE.
 <!-- evaluation-document:batch-07-v13-continuation.md:end -->
@@ -3327,7 +3329,7 @@ Detailed blind evidence: `evidence/batch-07/v13-holdout-content-review.json` and
 <a id="batch-07-v13-independent-review--independent-review-of-final-v13"></a>
 # Independent review of final v13
 
-No open P1/P2 was found in the final inspected guard/style/context-selection delta. The two exact oracle corrections are separately verified. The prior real-source replay retention unit failure is resolved for this source revision. [Exact hashes and limits](evidence/batch-07/v13-independent-review.json).
+No open P1/P2 was found in the final inspected guard/style/context-selection delta. The two exact oracle corrections are separately verified. The prior real-source replay retention unit failure is resolved for this source revision. Exact hashes and limits (bằng chứng cũ đã dọn).
 
 <a id="batch-07-v13-independent-review--context-ranking-and-validation"></a>
 ## Context ranking and validation
@@ -3353,14 +3355,14 @@ No input,Java/build,provider action or H/R read by reviewer. Old grades remain u
 
 > Dọn bằng chứng lịch sử — 05/12/2026: Các liên kết tới bằng chứng batch-07 cũ đã được bỏ sau khi dọn dẹp; số liệu và kết luận lịch sử trong tài liệu này được giữ nguyên. Xem riêng [báo cáo 1.824 câu mới nhất](evidence/full-1824-20261204/FINAL_PRIMARY_REPORT.vi.md) và [bộ 192 câu mới](evidence/unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md).
 
-Lượt `batch-07-20261201T074812Z` đã thực thi **308/308 ca**, không lỗi thực thi, Maven exit 0. Có **213 yêu cầu Google thật**: 1 catalog, 56 embedding và 156 generation; 211 phản hồi 200, 1 phản hồi 429 theo model và 1 lỗi transport. Router dùng model khác đã được duyệt trên cùng cấu hình; không đổi khóa hoặc bật billing. [Bằng chứng thực thi](evidence/batch-07/v13-full-live-summary.json), quan sát provider.
+Lượt `batch-07-20261201T074812Z` đã thực thi **308/308 ca**, không lỗi thực thi, Maven exit 0. Có **213 yêu cầu Google thật**: 1 catalog, 56 embedding và 156 generation; 211 phản hồi 200, 1 phản hồi 429 theo model và 1 lỗi transport. Router dùng model khác đã được duyệt trên cùng cấu hình; không đổi khóa hoặc bật billing. Bằng chứng thực thi (bằng chứng cũ đã dọn), quan sát provider.
 
 Manifest, 56 hash Java/nested class, 12 hash JSONL và registry khớp bản đóng băng. 32 tài liệu canonical khớp byte thực sự upload; 501 artifact lịch sử và holdout đóng băng không đổi. Kiểm tra cơ học nguồn/phạm vi tri thức/trích dẫn ghi nhận 0 vi phạm, không thay kiểm tra nội dung hoặc toàn bộ ma trận quyền.
 
 <a id="batch-07-v13-results--review-độc-lập-đầy-đủ"></a>
 ## Review độc lập đầy đủ
 
-Các reviewer đã kiểm tra từng delivery và hash, không lấy raw bị loại thay câu đã gửi. Root chỉ chuẩn hóa tên trạng thái và tổng hợp, không nâng grade. 308 verdict và provenance, [tổng hợp](evidence/batch-07/v13-independent-content-rollup.json).
+Các reviewer đã kiểm tra từng delivery và hash, không lấy raw bị loại thay câu đã gửi. Root chỉ chuẩn hóa tên trạng thái và tổng hợp, không nâng grade. 308 verdict và provenance, tổng hợp (bằng chứng cũ đã dọn).
 
 | Tập | Ca | Đạt nội dung | Thiếu ý | Sai | Chờ oracle | Không chấm nội dung |
 |---|---:|---:|---:|---:|---:|---:|
@@ -3402,7 +3404,7 @@ Holdout được reviewer độc lập mở sau khi root xác nhận freeze và 
 4. 1.584 ca lịch sử còn lại chưa chạy lại trên v13. Không chạy thêm để làm đủ số khi gate chất lượng hiện tại còn thất bại; không tuyên bố hết quota toàn bộ key/model.
 5. Cold/warm answer-cache, SLA/transport production và nghiệm thu người nghiệp vụ chưa hoàn tất. Answer cache bị tắt trong benchmark; JWT/storage/outbound có test boundaries được công bố.
 
-Đã qua [867 kiểm thử Java trong 24 lớp](evidence/batch-07/v13-tests.json) và 24 Node; không cộng các suite trùng. Có [review source độc lập](EVALUATION.vi.md#batch-07-v13-independent-review), nhưng kết quả live phía trên vẫn là căn cứ giữ trạng thái **DRAFT_PENDING_ACCEPTANCE**. Hai container thử nghiệm đã được dọn, không còn Maven/live worker; không commit/push hoặc publish nguồn lên cơ sở dữ liệu dùng chung.
+Đã qua 867 kiểm thử Java trong 24 lớp (bằng chứng cũ đã dọn) và 24 Node; không cộng các suite trùng. Có [review source độc lập](EVALUATION.vi.md#batch-07-v13-independent-review), nhưng kết quả live phía trên vẫn là căn cứ giữ trạng thái **DRAFT_PENDING_ACCEPTANCE**. Hai container thử nghiệm đã được dọn, không còn Maven/live worker; không commit/push hoặc publish nguồn lên cơ sở dữ liệu dùng chung.
 <!-- evaluation-document:batch-07-v13-results.md:end -->
 
 ---
@@ -3601,7 +3603,7 @@ Chạy tám câu có dấu/không dấu về quên mật khẩu, OTP, chat đố
 - Độ trễ toàn lượt trong mẫu: nhỏ nhất 3.422 ms, median 9.117,5 ms, lớn nhất 45.667 ms. Request fallback thành công mất khoảng 1,3–5,2 giây, nhưng chờ model lỗi trước đó vẫn làm tổng lượt chậm. Circuit breaker giúp các request tiếp theo bỏ qua model lỗi liên tiếp; harness generation cố ý gọi model chính mỗi câu để đo phục hồi, không ghi trạng thái circuit vào Redis dev.
 - Đánh giá định tính bởi trợ lý trên response và đúng đoạn được cite: 8/8 đạt rubric >=9/10, không có claim đã tạo phiếu, không gửi phiếu vào chat đối tác và không xin OTP. Đây không phải UAT độc lập và không chứng minh độ đúng 95% trên 240 câu hay trên mọi ngữ cảnh.
 
-[Transcript thật](evidence/model-fallback-20261119/live-transcript.json) lưu cả từng attempt, model, lỗi, latency, response và bằng chứng. [Review rubric](evidence/model-fallback-20261119/semantic-review.json), [tổng hợp](evidence/model-fallback-20261119/summary.json), [probe sáu model](evidence/model-fallback-20261119/structured-probe-results.json).
+Transcript thật (bằng chứng cũ đã dọn) lưu cả từng attempt, model, lỗi, latency, response và bằng chứng. Review rubric (bằng chứng cũ đã dọn), tổng hợp (bằng chứng cũ đã dọn), probe sáu model (bằng chứng cũ đã dọn).
 
 <a id="model-fallback-verification-vi--kiểm-thử-và-đường-dẫn-code"></a>
 ## Kiểm thử và đường dẫn code
@@ -3627,7 +3629,7 @@ $env:PHASE1_LIVE_MODELS='gemini-3.6-flash,gemini-3.1-flash-lite,gemini-3.5-flash
 .\mvnw.cmd -B -ntp "-Dmaven.repo.local=.m2-local" "-DargLine=-Xmx1024m" "-Dtest=Phase1KnowledgeRetrievalIT#liveEmbeddingAndGenerationAreMeasuredOnIsolatedCorpus,GuestPublicAssistantServiceTest,AiModel*Test,GeminiResponseMapperTest,AssistantOrchestrator*Test,PublicSupportSecurityIT" test
 ```
 
-Log gốc trong backend `target/chatbox-phase1/model-fallback/`: `live-and-unit-tests.log`, `frontend-lint.log`, `frontend-build.log`, `guest-browser-final.log`. [Tóm tắt log/checksum](evidence/model-fallback-20261119/test-log-summary.json). Bộ evidence không lưu API key hoặc dữ liệu tài khoản người dùng.
+Log gốc trong backend `target/chatbox-phase1/model-fallback/`: `live-and-unit-tests.log`, `frontend-lint.log`, `frontend-build.log`, `guest-browser-final.log`. Tóm tắt log/checksum (bằng chứng cũ đã dọn). Bộ evidence không lưu API key hoặc dữ liệu tài khoản người dùng.
 
 <a id="model-fallback-verification-vi--giới-hạn-còn-lại"></a>
 ## Giới hạn còn lại

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import {
   loadDocumentMap, renderDocument, rewriteEvaluationLinks, readEvaluationDocument, matchTextSnapshot,
-  writeEvaluationDocument, appendEvaluationDocument, validateDocumentBundle, inspectHistoricalArtifacts
+  writeEvaluationDocument, appendEvaluationDocument, validateDocumentBundle, inspectHistoricalArtifacts, readHistoricalInventory
 } from './evaluation-documents.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -61,6 +61,21 @@ test('missing unrelated files and a stale historical hash cannot inherit a docum
   ], f.directory, f.directory);
   assert.equal(result.verified, 0);
   assert.equal(result.errors.length, 3);
+  const mapFile = path.join(f.directory, 'evaluation-document-map.json');
+  const map = loadDocumentMap(f.directory);
+  const records = [{ path: 'retired.json', sha256: sha('original') }];
+  map.retiredEvidence = { status: 'REMOVED_AT_USER_REQUEST', artifacts: { 'retired.json': sha('original') },
+    baselineInventories: { 'batch-07': { files: records } } };
+  fs.writeFileSync(mapFile, JSON.stringify(map));
+  assert.deepEqual(readHistoricalInventory(f.directory, 7, f.directory).files, records);
+  const retired = inspectHistoricalArtifacts([...records, { path: 'unlisted.json', sha256: sha('missing') }], f.directory, f.directory);
+  assert.equal(retired.retiredArtifacts, 1);
+  assert.equal(retired.verified, 0);
+  assert.equal(retired.errors.length, 1);
+  fs.writeFileSync(path.join(f.directory, 'retired.json'), 'tampered');
+  const tampered = inspectHistoricalArtifacts(records, f.directory, f.directory);
+  assert.equal(tampered.verified, 0);
+  assert.equal(tampered.errors.length, 1);
 });
 
 test('corrupt compressed history fails verification rather than skipping historical checks', t => {

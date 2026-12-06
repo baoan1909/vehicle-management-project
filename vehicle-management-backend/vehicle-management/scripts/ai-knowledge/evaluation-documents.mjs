@@ -148,6 +148,13 @@ export function validateDocumentBundle(directory = evaluationDirectory) {
   return { documents: Object.keys(map.documents).length, archivedOriginals: Object.keys(archive.documents).length };
 }
 
+export function readHistoricalInventory(backend, batch, directory = evaluationDirectory) {
+  const name = `batch-${String(batch).padStart(2, '0')}`;
+  const file = path.join(directory, 'evidence', name, 'baseline-inventory.json');
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  return loadDocumentMap(directory)?.retiredEvidence?.baselineInventories?.[name] ?? null;
+}
+
 export function inspectHistoricalArtifacts(records, backend, directory = evaluationDirectory, errorPrefix = 'historical artifact changed: ') {
   const map = loadDocumentMap(directory);
   let archive;
@@ -155,6 +162,7 @@ export function inspectHistoricalArtifacts(records, backend, directory = evaluat
   let archivedDocumentsVerified = 0;
   let normalizedTextArtifactsVerified = 0;
   let archivedLineEndingNormalizations = 0;
+  let retiredArtifacts = 0;
   const errors = [];
   for (const record of records) {
     const file = path.resolve(backend, record.path);
@@ -165,6 +173,12 @@ export function inspectHistoricalArtifacts(records, backend, directory = evaluat
       if (!match.matched) errors.push(errorPrefix + record.path);
       else if (match.normalization === 'NONE') unchanged++;
       else normalizedTextArtifactsVerified++;
+      continue;
+    }
+    const retired = map?.retiredEvidence;
+    if (retired?.status === 'REMOVED_AT_USER_REQUEST'
+        && Object.hasOwn(retired.artifacts ?? {}, record.path.replaceAll('\\', '/'))) {
+      retiredArtifacts++;
       continue;
     }
     const name = path.basename(file);
@@ -187,5 +201,6 @@ export function inspectHistoricalArtifacts(records, backend, directory = evaluat
     errors.push(errorPrefix + record.path);
   }
   return { unchanged, archivedDocumentsVerified, normalizedTextArtifactsVerified, archivedLineEndingNormalizations,
+    ...(retiredArtifacts ? { retiredArtifacts } : {}),
     verified: unchanged + archivedDocumentsVerified + normalizedTextArtifactsVerified, errors };
 }

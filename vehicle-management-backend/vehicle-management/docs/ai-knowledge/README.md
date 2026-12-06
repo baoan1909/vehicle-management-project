@@ -17,3 +17,8 @@ Tích hợp local model và các công cụ nghiệm thu riêng đã được g�
 - [Đợt 6 — vận hành và bộ tri thức AI](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-06-report).
 
 - [Đợt 7 — báo cáo, thông báo, đánh giá và quản trị AI](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-07-report).
+
+- [Kết quả bộ độc lập 192 câu mới nhất](phase-0/authoring/evaluation/evidence/unseen-192-20261205/cohorts/candidate-02-independent-reasoning/REPORT.vi.md).
+- [Hồi quy 48 câu trên bản sửa mới nhất](phase-0/authoring/evaluation/evidence/document-mapstruct-recheck-20261206/REPORT.vi.md).
+
+Bằng chứng live các batch cũ đã dọn theo yêu cầu ngày 06/12/2026; mỗi bộ trên có phạm vi riêng, không dùng mẫu 48 câu thay kết quả toàn bộ.
