@@ -15,7 +15,7 @@ assert.match(operationPage, /getDevices\(\{ deviceType: "CAMERA", parkingLotId \
 
 assert.match(operationApi, /if \(parkingLotId\) query\.set\("parkingLotId", parkingLotId\)/);
 assert.ok(parkingSessionPage.includes('"PARKING_SCOPE_ASSIGNED"'), "Trang phiên gửi xe chưa nhận phạm vi bãi được phân công");
-assert.ok(parkingSessionPage.includes('assignedLotIds.map((parkingLotId) => fetchParkingZones("ACTIVE", parkingLotId))'), "Trang phiên gửi xe chưa tải khu vực theo từng bãi được phân công");
+assert.match(parkingSessionPage, /assignedLotIds\.map\(async \(parkingLotId\) => \([\s\S]*?getOperationZones\(\{ parkingLotId, status: "ACTIVE" \}\)/, "Trang phiên gửi xe chưa tải khu vực theo từng bãi được phân công qua API vận hành");
 assert.ok(parkingSessionPage.includes('Tất cả bãi được phân công'), "Bộ lọc phiên gửi xe chưa mô tả đúng phạm vi Manager");
 assert.match(operationApi, /fetchParkingZones\(status\?: ZoneStatus, parkingLotId\?: string\)/);
 
