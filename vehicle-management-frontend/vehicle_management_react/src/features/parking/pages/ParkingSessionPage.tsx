@@ -11,6 +11,7 @@ import {
   type VehicleTypeResponse,
   type ZoneResponse,
 } from "@/features/parking/api/parkingSessionApi";
+import { getOperationZones } from "@/features/parking/api/parkingOperationReadApi";
 import { cn } from "@/lib/cn";
 import { usePlatformMonitoringScope } from "@/shared/monitoring/PlatformMonitoringScope";
 import { addApplicationCalendarDays, formatApplicationDateTime, todayApplicationIsoDate } from "@/shared/time/applicationTime";
@@ -372,9 +373,18 @@ export function ParkingSessionPage() {
             ? parkingLots.map((lot) => lot.parkingLotId)
             : [parkingLotFilter];
           const zonesByParkingLot = await Promise.all(
-            assignedLotIds.map((parkingLotId) => fetchParkingZones("ACTIVE", parkingLotId)),
+            assignedLotIds.map(async (parkingLotId) => (
+              await getOperationZones({ parkingLotId, status: "ACTIVE" })
+            ).data),
           );
-          nextZones = zonesByParkingLot.flat();
+          nextZones = zonesByParkingLot.flat().map((zone) => ({
+            code: zone.code,
+            name: zone.name,
+            parkingLotId: zone.parkingLotId,
+            status: zone.status,
+            vehicleTypeId: zone.vehicleTypeId ?? undefined,
+            zoneId: zone.zoneId,
+          }));
         } else {
           nextZones = await fetchParkingZones(
             "ACTIVE",
