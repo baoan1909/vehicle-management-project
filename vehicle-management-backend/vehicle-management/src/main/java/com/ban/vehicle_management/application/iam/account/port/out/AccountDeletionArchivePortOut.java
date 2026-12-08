@@ -9,6 +9,8 @@ import java.util.UUID;
 
 public interface AccountDeletionArchivePortOut {
     List<DeletedAccountArchiveResult> findDeletedAccounts(int limit);
+    List<DeletedAccountArchiveResult> findDeletedAccountsPage(int page, int size);
+    List<ClosedOrganizationArchiveResult> findClosedOrganizationsPage(int page, int size);
     Optional<DeletedAccountArchiveResult> findDeletedAccount(UUID accountId);
     List<ClosedOrganizationArchiveResult> findClosedOrganizations(int limit);
     Optional<ClosedOrganizationArchiveResult> findClosedOrganization(UUID organizationId);

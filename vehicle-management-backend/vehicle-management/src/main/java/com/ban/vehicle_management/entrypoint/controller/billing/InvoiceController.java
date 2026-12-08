@@ -119,21 +119,14 @@ public class InvoiceController {
     ) {
         var pagination = paginationRequestConverter.resolve(request.page(), request.size());
 
-        return ResponseEntity.ok(ApiResponse.ok(
-                "Fetched invoice management list successfully",
-                invoiceApiMapper.toManagementPageResponse(invoicePortIn.getManagementInvoices(
-                        request.source(),
-                        request.status(),
-                        request.paymentMethod(),
-                        request.fromDate(),
-                        request.toDate(),
-                        request.keyword(),
-                        pagination.page(),
-                        pagination.size(),
-                        request.organizationId(),
-                        request.parkingLotId()
-                ))
-        ));
+        var result = com.ban.vehicle_management.entrypoint.export.DataExportPagination.customPage(
+                pagination.page(), pagination.size(),
+                (next, batch) -> invoiceApiMapper.toManagementPageResponse(invoicePortIn.getManagementInvoices(
+                        request.source(), request.status(), request.paymentMethod(), request.fromDate(), request.toDate(),
+                        request.keyword(), next, batch, request.organizationId(), request.parkingLotId())),
+                InvoiceManagementPageResponse::items,
+                rows -> new InvoiceManagementPageResponse(rows, 0, rows.size(), rows.size(), rows.isEmpty() ? 0 : 1));
+        return ResponseEntity.ok(ApiResponse.ok("Fetched invoice management list successfully", result));
     }
 
     @GetMapping("/management/summary")

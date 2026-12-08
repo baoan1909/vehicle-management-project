@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.notification;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.notification.userguide.mapper.UserGuideApiMapper;
 import com.ban.vehicle_management.application.notification.userguide.port.in.UserGuideFeaturePortIn;
 import com.ban.vehicle_management.domain.notification.userguide.model.UserGuideFeature;
@@ -60,7 +61,7 @@ public class UserGuideFeatureAdminController {
             @PageableDefault(size = 20, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC)
             Pageable pageable
     ) {
-        Page<UserGuideFeature> page = featurePortIn.listFeatures(filter.enabled(), filter.keyword(), pageable);
+        Page<UserGuideFeature> page = DataExportPagination.pages(pageable, next -> featurePortIn.listFeatures(filter.enabled(), filter.keyword(), next));
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched user guide features successfully",
                 apiMapper.toFeatureAdminPageResponse(page)));

@@ -184,6 +184,17 @@ public class SupportTicketUseCaseImpl implements SupportTicketPortIn {
 
     @Override
     @Transactional(readOnly = true)
+    public List<SupportTicket> getMyTicketsForExport(SupportTicketStatus status, String keyword) {
+        UUID requesterAccountId = accessGuard.requesterForOwnTickets().accountId();
+        List<SupportTicket> tickets = supportTicketPortOut.findAll(requesterAccountId, null, null, null, null,
+                null, null, status, null, normalizeKeyword(keyword));
+        tickets.forEach(accessGuard::ensureCanRead);
+        if (tickets.size() > 500_000) throw new IllegalArgumentException("Danh sách vượt 500.000 dòng, vui lòng thu hẹp bộ lọc");
+        return tickets;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<SupportTicket> getConversationTicketHistory(
             UUID conversationId,
             SupportTicketStatus status,

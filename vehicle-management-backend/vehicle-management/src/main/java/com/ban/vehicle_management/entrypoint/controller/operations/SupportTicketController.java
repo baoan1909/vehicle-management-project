@@ -109,7 +109,9 @@ public class SupportTicketController {
     ) {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched current requester support tickets successfully",
-                supportTicketApiMapper.toUserResponses(supportTicketPortIn.getMyTickets(status, keyword, limit))
+                supportTicketApiMapper.toUserResponses(com.ban.vehicle_management.entrypoint.export.DataExportPagination.fullList()
+                        ? supportTicketPortIn.getMyTicketsForExport(status, keyword)
+                        : supportTicketPortIn.getMyTickets(status, keyword, limit))
         ));
     }
 

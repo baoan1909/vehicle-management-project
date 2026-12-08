@@ -83,4 +83,21 @@ class SupportTicketOwnListLimitTest {
                 Set.of(), Set.of(), Set.of()
         );
     }
+
+    @Test
+    void exportReadsEveryOwnTicketAndRechecksEachRow() {
+        when(accessGuard.requesterForOwnTickets()).thenReturn(requester());
+        var rows = java.util.stream.IntStream.range(0, 250).mapToObj(index -> new SupportTicket()).toList();
+        when(supportTicketPortOut.findAll(ACCOUNT_ID, null, null, null, null, null, null, null, null, null)).thenReturn(rows);
+        assertEquals(250, useCase.getMyTicketsForExport(null, null).size());
+        verify(accessGuard, org.mockito.Mockito.times(250)).ensureCanRead(org.mockito.ArgumentMatchers.any(SupportTicket.class));
+    }
+
+    @Test
+    void exportCannotReadDataWithoutOwnTicketPermission() {
+        when(accessGuard.requesterForOwnTickets()).thenThrow(new org.springframework.security.access.AccessDeniedException("denied"));
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> useCase.getMyTicketsForExport(null, null));
+        org.mockito.Mockito.verifyNoInteractions(supportTicketPortOut);
+    }
 }

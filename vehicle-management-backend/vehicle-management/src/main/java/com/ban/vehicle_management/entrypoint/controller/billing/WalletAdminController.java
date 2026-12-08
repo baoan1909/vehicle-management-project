@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.billing;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.billing.wallet.mapper.WalletApiMapper;
 import com.ban.vehicle_management.application.billing.wallet.port.in.WalletAdminPortIn;
 import com.ban.vehicle_management.application.billing.wallet.port.in.WalletPortIn;
@@ -45,7 +46,7 @@ public class WalletAdminController {
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched wallets successfully",
-                walletApiMapper.toResponses(walletPortIn.listWallets(page, size))));
+                walletApiMapper.toResponses(DataExportPagination.lists(page, size, walletPortIn::listWallets))));
     }
 
     @GetMapping("/wallets/{walletId}")
@@ -63,7 +64,7 @@ public class WalletAdminController {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched wallet transactions successfully",
                 walletApiMapper.toTransactionResponses(
-                        walletPortIn.getWalletTransactions(walletId, page, size))));
+                        DataExportPagination.lists(page, size, (next, batch) -> walletPortIn.getWalletTransactions(walletId, next, batch)))));
     }
 
     @PatchMapping("/wallets/{walletId}/lock")

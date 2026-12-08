@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.ai;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.ai.mapper.KnowledgeIngestionJobApiMapper;
 import com.ban.vehicle_management.application.ai.port.in.KnowledgeIngestionJobPortIn;
 import com.ban.vehicle_management.entrypoint.dto.ai.knowledge.response.KnowledgeIngestionJobEventResponse;
@@ -43,7 +44,7 @@ public class KnowledgeIngestionJobController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Lấy danh sách công việc xử lý thành công",
-                mapper.toPageResponse(jobPortIn.listJobs(mapper.toQuery(filter), pageable))
+                mapper.toPageResponse(DataExportPagination.pages(pageable, next -> jobPortIn.listJobs(mapper.toQuery(filter), next)))
         ));
     }
 

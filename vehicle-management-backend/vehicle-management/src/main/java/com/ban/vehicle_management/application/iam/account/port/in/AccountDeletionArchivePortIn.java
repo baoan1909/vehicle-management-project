@@ -10,6 +10,8 @@ import java.util.UUID;
 
 public interface AccountDeletionArchivePortIn {
     List<DeletedAccountArchiveResult> getDeletedAccounts(int limit, String reason);
+    List<DeletedAccountArchiveResult> getDeletedAccountsForExport(String reason);
+    List<ClosedOrganizationArchiveResult> getClosedOrganizationsForExport(String reason);
     DeletedAccountArchiveResult getDeletedAccount(UUID accountId, String reason);
     List<ClosedOrganizationArchiveResult> getClosedOrganizations(int limit, String reason);
     ClosedOrganizationArchiveResult getClosedOrganization(UUID organizationId, String reason);

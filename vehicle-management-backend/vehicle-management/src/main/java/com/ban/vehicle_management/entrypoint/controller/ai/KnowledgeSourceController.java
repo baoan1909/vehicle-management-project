@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.ai;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.ai.mapper.KnowledgeDocumentApiMapper;
 import com.ban.vehicle_management.application.ai.mapper.KnowledgeSourceApiMapper;
 import com.ban.vehicle_management.application.ai.port.in.KnowledgeDocumentPortIn;
@@ -58,7 +59,7 @@ public class KnowledgeSourceController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Lấy danh sách nguồn kiến thức thành công",
-                mapper.toPageResponse(sourcePortIn.listSources(mapper.toQuery(filter), pageable))
+                mapper.toPageResponse(DataExportPagination.pages(pageable, next -> sourcePortIn.listSources(mapper.toQuery(filter), next)))
         ));
     }
 
@@ -109,7 +110,7 @@ public class KnowledgeSourceController {
     ) {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Lấy danh sách tài liệu của nguồn thành công",
-                documentMapper.toPageResponse(sourcePortIn.listDocuments(sourceId, pageable))
+                documentMapper.toPageResponse(DataExportPagination.pages(pageable, next -> sourcePortIn.listDocuments(sourceId, next)))
         ));
     }
 }

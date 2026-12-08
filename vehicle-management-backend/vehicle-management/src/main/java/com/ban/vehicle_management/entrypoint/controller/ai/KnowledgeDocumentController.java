@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.ai;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.ai.command.ArchiveKnowledgeDocumentCommand;
 import com.ban.vehicle_management.application.ai.command.PublishKnowledgeDocumentCommand;
 import com.ban.vehicle_management.application.ai.command.ReindexKnowledgeDocumentCommand;
@@ -82,7 +83,7 @@ public class KnowledgeDocumentController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Lấy danh sách tài liệu thành công",
-                mapper.toPageResponse(documentPortIn.listDocuments(mapper.toQuery(filter), pageable))
+                mapper.toPageResponse(DataExportPagination.pages(pageable, next -> documentPortIn.listDocuments(mapper.toQuery(filter), next)))
         ));
     }
 
