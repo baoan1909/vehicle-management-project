@@ -44,6 +44,22 @@ class ParkingRealtimeSubscriptionGuardTest {
     }
 
     @Test
+    void cardScanDestinationRequiresOperationPermissionAndLotScope() {
+        UUID lotId = UUID.randomUUID();
+        when(parkingLotPortOut.findById(lotId)).thenReturn(java.util.Optional.of(lot(lotId, UUID.randomUUID())));
+        String destination = "/topic/parking-lots/" + lotId + "/card-scans";
+        assertThrows(AccessDeniedException.class, () -> guard.authorizeSubscription(
+                access("CUSTOM", Set.of("PARKING_LOT_READ_ALL", "PARKING_SCOPE_ASSIGNED"),
+                        Set.of(), Set.of(lotId)), destination));
+        assertDoesNotThrow(() -> guard.authorizeSubscription(
+                access("CUSTOM", Set.of("PARKING_SESSION_CHECK_IN_ALL", "PARKING_SCOPE_ASSIGNED"),
+                        Set.of(), Set.of(lotId)), destination));
+        assertThrows(AccessDeniedException.class, () -> guard.authorizeSubscription(
+                access("CUSTOM", Set.of("PARKING_SESSION_CHECK_IN_ALL", "PARKING_SCOPE_ASSIGNED"),
+                        Set.of(), Set.of(UUID.randomUUID())), destination));
+    }
+
+    @Test
     void chatRequiresPermissionAndConversationRelationship() {
         UUID conversationId = UUID.randomUUID();
         CurrentAccountAccess actor = access("CUSTOM", Set.of("CHAT_CONVERSATION_READ_OWN"), Set.of(), Set.of());

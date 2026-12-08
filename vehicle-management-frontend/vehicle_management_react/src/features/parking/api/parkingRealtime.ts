@@ -13,7 +13,8 @@ export type ParkingRealtimeEvent = {
     | "PARKING_SPACE_HOLD_CREATED"
     | "PARKING_SPACE_HOLD_CANCELLED"
     | "PARKING_SPACE_HOLD_EXPIRED"
-    | "PARKING_SPACE_HOLD_CONSUMED";
+    | "PARKING_SPACE_HOLD_CONSUMED"
+    | "RFID_CARD_SCANNED";
   occurredAt: string;
   parkingLotId: string;
   levelId: string | null;
@@ -28,20 +29,24 @@ export type ParkingRealtimeEvent = {
 type ParkingRealtimeOptions = {
   parkingLotId: string | null;
   enabled?: boolean;
+  cardScansEnabled?: boolean;
   onEvent: (event: ParkingRealtimeEvent) => void;
+  onCardScan?: (event: ParkingRealtimeEvent) => void;
   onReconnect: () => void;
   onError?: (error: Error) => void;
 };
 
 export function useParkingRealtime({
   enabled = true,
+  cardScansEnabled = false,
   onError,
   onEvent,
+  onCardScan,
   onReconnect,
   parkingLotId,
 }: ParkingRealtimeOptions) {
-  const handlers = useRef({ onEvent, onReconnect, onError });
-  handlers.current = { onEvent, onReconnect, onError };
+  const handlers = useRef({ onEvent, onCardScan, onReconnect, onError });
+  handlers.current = { onEvent, onCardScan, onReconnect, onError };
 
   useEffect(() => {
     if (!enabled || !parkingLotId) return;
@@ -74,6 +79,16 @@ export function useParkingRealtime({
             handlers.current.onError?.(new Error("Invalid parking realtime event"));
           }
         });
+        if (cardScansEnabled) {
+          client.subscribe(`/topic/parking-lots/${parkingLotId}/card-scans`, (message) => {
+            try {
+              const event = JSON.parse(message.body) as ParkingRealtimeEvent;
+              if (event.eventType === "RFID_CARD_SCANNED") handlers.current.onCardScan?.(event);
+            } catch {
+              handlers.current.onError?.(new Error("Invalid RFID scan event"));
+            }
+          });
+        }
       },
       onStompError: (frame) => {
         handlers.current.onError?.(
@@ -100,7 +115,7 @@ export function useParkingRealtime({
       client.reconnectDelay = 0;
       void client.deactivate();
     };
-  }, [enabled, parkingLotId]);
+  }, [enabled, parkingLotId, cardScansEnabled]);
 }
 
 function buildParkingWebSocketUrl() {

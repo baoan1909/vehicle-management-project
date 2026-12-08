@@ -110,6 +110,7 @@ public class SecurityConfig {
                                 "/api/notifications/broadcast-announcements/active"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST,
+                                "/api/hardware/card-scans",
                                 "/api/public/parking-lots/telemetry/geolocation",
                                 "/api/public/support/requests",
                                 "/api/public/support/requests/access",

@@ -16,6 +16,8 @@ public interface DevicePortOut {
 
     Optional<Device> findById(UUID deviceId);
 
+    Optional<Device> findByDeviceCode(String deviceCode);
+
     List<Device> findAll(
             UUID parkingLotId,
             UUID laneId,
