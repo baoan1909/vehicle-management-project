@@ -1,8 +1,8 @@
-# ESP8266 + RC522: send card scans to the parking page
+# Kết nối ESP8266 + RC522 với trang vận hành bãi xe
 
-This step reads the **database UUID stored as ASCII in MIFARE Classic blocks 4, 5 and 6**. It does not change the immutable factory UID of the card. The ESP sends the UUID and the button's IN/OUT mode to the backend. The backend checks the registered reader, configured lane and card status, then sends an event to the parking operations page. The page selects the card and starts its existing camera flow when its conditions are met.
+Bước này đọc **UUID trong database đã được ghi dưới dạng ASCII vào các block 4, 5 và 6 của thẻ MIFARE Classic**. Đây là dữ liệu lưu trong thẻ, không phải UID gốc do nhà sản xuất cấp. ESP gửi UUID cùng chế độ IN/OUT từ nút bấm lên backend. Backend kiểm tra đầu đọc đã đăng ký, làn được cấu hình và trạng thái thẻ, rồi gửi sự kiện đến trang vận hành. Khi đủ điều kiện, trang sẽ chọn thẻ và bắt đầu quy trình chụp ảnh hiện có.
 
-## Wiring
+## Sơ đồ nối dây
 
 | RC522 | NodeMCU ESP8266 |
 | --- | --- |
@@ -14,25 +14,25 @@ This step reads the **database UUID stored as ASCII in MIFARE Classic blocks 4, 
 | 3.3V | 3V3 |
 | GND | GND |
 
-Connect the button between D0 and GND, with the existing 1 kΩ pull-up from D0 to 3V3. Connect the SG90 signal to D3; power the servo from the separate Arduino USB 5V supply, and connect Arduino GND to ESP GND. The sketch positions the servo at 0° and does not open it on a scan.
+Nối nút bấm giữa D0 và GND, giữ điện trở kéo lên 1 kΩ từ D0 đến 3V3 như mạch đã lắp. Nối dây tín hiệu của SG90 vào D3; cấp nguồn 5V riêng cho servo từ Arduino qua USB và nối chung GND của Arduino với GND của ESP. Sketch đưa servo về vị trí 0° và chưa mở barrier khi quẹt thẻ.
 
-## Backend setup
+## Cấu hình và thử nghiệm
 
-1. Set `RFID_SCAN_API_KEY` to a long random secret in the backend environment, then restart the backend. The endpoint is disabled when the variable is empty. Use the same value for `DEVICE_KEY` in the local Arduino sketch; keep the sketch and its secret out of Git.
-2. In **Device management**, create an active `CARD_READER` for the parking lot. Copy its generated `deviceCode` into `DEVICE_CODE` in the sketch. Set its JSON `config` to:
+1. Đặt biến môi trường `RFID_SCAN_API_KEY` của backend thành một chuỗi bí mật ngẫu nhiên đủ dài, rồi khởi động lại backend. Nếu biến này để trống, API nhận lượt quẹt sẽ bị vô hiệu hóa. Điền cùng giá trị vào `DEVICE_KEY` trong bản sketch trên máy bạn; không đưa sketch chứa mật khẩu hoặc khóa bí mật lên Git.
+2. Trong mục **Quản lý thiết bị**, tạo một `CARD_READER` đang hoạt động cho bãi xe. Sao chép `deviceCode` được tạo vào `DEVICE_CODE` trong sketch. Đặt trường JSON `config` như sau:
 
    ```json
    {
-     "checkInLaneId": "UUID_OF_ACTIVE_IN_LANE",
-     "checkOutLaneId": "UUID_OF_ACTIVE_OUT_LANE"
+     "checkInLaneId": "UUID_CUA_LAN_VAO_DANG_HOAT_DONG",
+     "checkOutLaneId": "UUID_CUA_LAN_RA_DANG_HOAT_DONG"
    }
    ```
 
-   Both lanes must belong to the device's parking lot and have the matching direction. Choose the IN and OUT lanes of the gate being simulated.
-3. Edit only the placeholder Wi-Fi credentials, `SCAN_URL`, `DEVICE_CODE`, and `DEVICE_KEY` in a **local copy** of [the Arduino sketch](esp8266_rc522_parking/esp8266_rc522_parking.ino). `SCAN_URL` uses the backend PC's LAN IPv4 address, port 8080 and `/vehicle-management/api/hardware/card-scans`.
-4. Open the sketch in Arduino IDE, select NodeMCU 1.0 and the correct COM port, and upload it. Serial Monitor uses 115200 baud.
-5. On the **Vận hành vào / ra bãi** page, select the same parking lot, enter the reader's `deviceCode` in **Mã đầu đọc RFID**, enable **Nhận quẹt RFID**, and keep the browser camera available. Only scans from that reader are handled by this browser. Press the hardware button to switch IN/OUT; the web page follows an accepted scan automatically.
+   Hai làn phải thuộc cùng bãi xe với thiết bị và có hướng IN/OUT tương ứng. Hãy chọn cặp làn của cổng đang mô phỏng.
+3. Tạo **bản sao cục bộ** của [sketch Arduino](esp8266_rc522_parking/esp8266_rc522_parking.ino), rồi thay các giá trị mẫu của Wi-Fi, `SCAN_URL`, `DEVICE_CODE` và `DEVICE_KEY`. `SCAN_URL` dùng địa chỉ IPv4 trong mạng LAN của máy chạy backend, cổng 8080 và đường dẫn `/vehicle-management/api/hardware/card-scans`.
+4. Mở sketch trong Arduino IDE, chọn **NodeMCU 1.0** và cổng COM phù hợp, rồi nạp chương trình. Đặt Serial Monitor ở tốc độ **115200 baud**.
+5. Trên trang **Vận hành vào / ra bãi**, chọn cùng bãi xe, nhập `deviceCode` của đầu đọc vào ô **Mã đầu đọc RFID** và bật **Nhận quẹt RFID**. Đảm bảo camera trong trình duyệt sẵn sàng. Trang này chỉ xử lý lượt quẹt từ đầu đọc đã chọn. Nhấn nút phần cứng để chuyển chế độ IN/OUT; khi backend nhận lượt quẹt hợp lệ, trang web sẽ tự chuyển sang chế độ tương ứng.
 
-The expected Serial Monitor response is `Backend HTTP: 202`. A 401 means the device key is wrong; 404 means the reader or card was not found; 409 means the reader, lane, lot or card state is unsuitable. A Wi-Fi failure or other HTTP error keeps the barrier closed. A 202 means the scan was accepted for delivery, **not** that check-in/check-out has completed. Continue the existing confirmation/payment workflow on the web. Barrier control after final confirmation is a separate step.
+Khi backend tiếp nhận lượt quẹt, Serial Monitor sẽ hiển thị `Backend HTTP: 202`. Mã 401 nghĩa là khóa thiết bị sai; 404 là không tìm thấy đầu đọc hoặc thẻ; 409 là đầu đọc, làn, bãi xe hoặc trạng thái thẻ không phù hợp. Nếu Wi-Fi hoặc HTTP gặp lỗi, barrier vẫn đóng. Mã 202 chỉ xác nhận **lượt quẹt đã được tiếp nhận**, chưa có nghĩa là check-in/check-out đã hoàn tất. Hãy tiếp tục quy trình xác nhận hoặc thanh toán trên web. Việc điều khiển barrier sau khi hoàn tất là bước riêng.
 
-The `X-Device-Key` header is sent over HTTP in this local demo. For a network outside the trusted LAN, use HTTPS before deploying this flow.
+Trong bản thử nghiệm nội bộ này, khóa `X-Device-Key` được gửi qua HTTP. Nếu triển khai ngoài mạng LAN tin cậy, cần dùng HTTPS.
