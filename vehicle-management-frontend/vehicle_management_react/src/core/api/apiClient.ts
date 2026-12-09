@@ -8,10 +8,13 @@ type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   skipAuth?: boolean;
   timeoutMs?: number;
+  responseType?: "json" | "download";
 };
 
+export type ApiDownload = { blob: Blob; filename: string; rowCount: number };
+
 export async function apiClient<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { skipAuth, timeoutMs, signal: externalSignal, ...requestOptions } = options;
+  const { skipAuth, timeoutMs, responseType, signal: externalSignal, ...requestOptions } = options;
   const controller = new AbortController();
   let timedOut = false;
   let timeoutId: number | undefined;
@@ -114,6 +117,13 @@ export async function apiClient<T>(path: string, options: RequestOptions = {}): 
         kind: "invalid-response",
         status: response.status,
       });
+    }
+
+    if (responseType === "download" && !contentType.includes("application/json")) {
+      const disposition = response.headers.get("content-disposition") ?? "";
+      const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+      const filename = encodedName ? decodeURIComponent(encodedName) : disposition.match(/filename="([^"]+)"/)?.[1] ?? "du-lieu";
+      return { blob: await response.blob(), filename, rowCount: Number(response.headers.get("x-export-row-count") ?? 0) } as T;
     }
 
     if (responseBody === null) {

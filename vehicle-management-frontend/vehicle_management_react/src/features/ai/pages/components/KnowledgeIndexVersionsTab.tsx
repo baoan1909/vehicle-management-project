@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Input, Modal, SelectMenu } from "@/components/ui";
 import { useToast } from "@/components/ui";
@@ -175,7 +176,8 @@ export function KnowledgeIndexVersionsTab() {
 
       <div className="tw-overflow-hidden tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white">
         <div className="tw-overflow-x-auto">
-          <table className="tw-min-w-[850px] tw-w-full tw-border-collapse tw-text-sm">
+          <ListExportButton source={{ dataset: "knowledge-indexes", pageKeys: versions.map(row => row.indexVersionId) }} />
+<table className="tw-min-w-[850px] tw-w-full tw-border-collapse tw-text-sm">
             <thead className="tw-bg-slate-50 tw-text-left tw-text-xs tw-font-black tw-uppercase tw-text-slate-500">
               <tr>{["Phiên bản", "Dùng với", "Trạng thái", "Nội dung đã chuẩn bị", "Cập nhật", "Thao tác"].map((header) => <th className="tw-px-3 tw-py-3" key={header}>{header}</th>)}</tr>
             </thead>

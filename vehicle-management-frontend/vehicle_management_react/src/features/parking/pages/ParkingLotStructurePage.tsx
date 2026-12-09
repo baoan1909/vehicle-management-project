@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -1564,6 +1565,7 @@ export function ParkingLotStructurePage() {
           onParkingLotChange={(parkingLotId) => navigate(`/admin/parking-structure?lotId=${encodeURIComponent(parkingLotId)}`)}
           actions={(
             <>
+              <ListExportButton sources={[{ dataset: "parking-levels", params: { lotId: activeLot?.parkingLotId }, pageKeys: visibleLevels.map(row => row.id), disabled: !activeLot }, { dataset: "parking-zones", context: { parkingLotId: activeLot?.parkingLotId }, pageKeys: zones.map(row => row.id), disabled: !activeLot }, { dataset: "parking-gates", pageKeys: gates.map(row => row.id), disabled: !activeLot, contextFilters: [...exportEq("parkingLotId", activeLot?.parkingLotId)] }, { dataset: "parking-lanes", pageKeys: lanes.map(row => row.id), disabled: !activeLot, contextFilters: [...exportEq("parkingLotId", activeLot?.parkingLotId)] }]} />
               {canDeleteLot ? (
                 <Button variant="danger" onClick={() => setDeleteTarget({ kind: "lot", id: activeLot.parkingLotId, label: activeLot.name })}>
                   <i className="far fa-trash-alt" aria-hidden="true" />Xóa bãi
@@ -1584,6 +1586,7 @@ export function ParkingLotStructurePage() {
               </span>
               <div className="tw-min-w-0">
                 <h1 className="tw-m-0 tw-text-[1.7rem] tw-font-extrabold tw-text-vm-slate-900">{lotName} · {lotCode}</h1>
+
                 <p className="tw-m-0 tw-mt-1.5 tw-flex tw-items-center tw-gap-2 tw-text-[0.86rem] tw-text-vm-slate-500"><i className="fas fa-map-marker-alt" aria-hidden="true" />{lotAddress}</p>
               </div>
             </div>
@@ -2232,6 +2235,7 @@ export function ParkingLotStructurePage() {
         onClose={() => setLotWizardOpen(false)}
         onCompleted={handleWizardCompleted}
       />
+
       <ParkingLotEditModal
         lot={activeLot}
         open={lotEditOpen}

@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -15,7 +16,7 @@ import {
   type PaymentMethod,
 } from "@/features/billing/api/invoiceManagementApi";
 import { cn } from "@/lib/cn";
-import { endOfApplicationDayIso, startOfApplicationDayIso, todayApplicationIsoDate } from "@/shared/time/applicationTime";
+import { endOfApplicationDayIso, startOfApplicationDayIso } from "@/shared/time/applicationTime";
 import { getParkingLots, type ParkingLotApiResponse } from "@/features/parking/api/parkingLotsApi";
 import { usePlatformMonitoringScope } from "@/shared/monitoring/PlatformMonitoringScope";
 import { useAuth } from "@/core/auth/useAuth";
@@ -400,34 +401,6 @@ export function InvoiceManagementPage() {
     }
   };
 
-  const exportData = async () => {
-    try {
-      const response = await getInvoiceManagementList({ ...filter, page: 0, size: 5000 });
-      const headers = ["Mã hóa đơn", "Bãi xe", "Khách hàng", "Biển số", "Nguồn phát sinh", "Ngày tạo", "Tổng tiền", "Hình thức", "Trạng thái"];
-      const rows = response.data.items.map((item) => [
-        item.invoiceNo,
-        item.parkingLotId ? lotNames.get(item.parkingLotId) ?? "Bãi không còn hoạt động" : "Chưa xác định",
-        item.customerName,
-        item.licensePlate ?? "",
-        sourceLabels[item.source],
-        item.createdAt ?? "",
-        item.finalAmount,
-        item.paymentMethod ? paymentMethodLabels[item.paymentMethod] : "Chưa thanh toán",
-        statusMeta[item.status].label,
-      ]);
-      const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\r\n")}`;
-      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `hoa-don-${todayApplicationIsoDate()}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-      toast.success(`Đã xuất ${rows.length} hóa đơn.`, "Xuất dữ liệu thành công");
-    } catch (error) {
-      toast.error(getErrorMessage(error), "Không thể xuất dữ liệu");
-    }
-  };
-
   const printInvoice = () => {
     if (!detail) return;
     const popup = window.open("", "_blank", "width=760,height=820");
@@ -450,7 +423,7 @@ export function InvoiceManagementPage() {
         <h1 className="tw-m-0 tw-text-[1.45rem] tw-font-black tw-text-vm-slate-900">Quản lý hóa đơn</h1>
         <div className="tw-flex tw-flex-wrap tw-gap-2">
           <Button variant="secondary" onClick={() => setRefreshKey((value) => value + 1)}><i className="fas fa-sync-alt" /> Làm mới</Button>
-          <Button onClick={() => void exportData()}><i className="fas fa-download" /> Xuất dữ liệu</Button>
+          <ListExportButton source={{ dataset: "invoices", pageKeys: items.map(row => row.invoiceId), query: { ...filter, page: page - 1, size: pageSize }, context: selectedScope }} />
         </div>
       </header>
 

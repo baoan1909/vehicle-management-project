@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { DateRangeInput, PaginationFooter, SelectMenu, useToast } from "@/components/ui";
@@ -189,6 +190,7 @@ export function ParkingLotReviewManagementPage() {
         <div>
           <p className="tw-m-0 tw-text-[0.7rem] tw-font-black tw-uppercase tw-tracking-[0.14em] tw-text-vm-primary">Chất lượng dịch vụ</p>
           <h1 className="tw-m-0 tw-mt-1 tw-font-[Cambria,Georgia,serif] tw-text-[clamp(2rem,3vw,2.8rem)] tw-font-bold tw-leading-tight tw-text-vm-slate-900">Đánh giá bãi xe</h1>
+          <ListExportButton source={{ dataset: "parking-reviews", pageKeys: data.content.map(row => `${row.reviewerCustomerId ?? ""}:${row.createdAt}:${row.parkingLotName ?? ""}`), query: { ...splitDateRange(dateRange), parkingLotId: parkingLotId || undefined, rating: rating || undefined, page, size: pageSize } }} />
           <p className="tw-m-0 tw-mt-2 tw-text-sm tw-font-semibold tw-text-vm-slate-500">Theo dõi trải nghiệm đã xác minh trong phạm vi bãi xe bạn quản lý hoặc được phân công.</p>
         </div>
         <button className="tw-inline-flex tw-h-10 tw-items-center tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-px-4 tw-text-xs tw-font-black tw-text-vm-slate-700 tw-shadow-sm hover:tw-border-blue-200 hover:tw-text-vm-primary disabled:tw-opacity-50" disabled={loading} onClick={() => void loadReviews()} type="button"><i className={`fas fa-sync-alt ${loading ? "tw-animate-spin" : ""}`} />Làm mới dữ liệu</button>

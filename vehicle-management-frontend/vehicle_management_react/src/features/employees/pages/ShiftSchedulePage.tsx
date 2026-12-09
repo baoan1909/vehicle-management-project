@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -1742,7 +1743,8 @@ export function ShiftSchedulePage() {
       <main className="tw-px-4 tw-py-4 lg:tw-px-5">
         <section data-user-guide-anchor="WORKFLOW.SHIFTS.OWN" className="tw-mx-auto tw-w-[min(100%,980px)] tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-5 tw-shadow-vm-card">
           <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
-            <div><h1 className="tw-m-0 tw-text-vm-page-title tw-text-vm-slate-900">Ca trực của tôi</h1><p className="tw-mt-1 tw-text-sm tw-text-vm-slate-500">Ca trực được phân công trong tuần này. Bạn có thể mở ca khi đến giờ bắt đầu.</p></div>
+            <div><h1 className="tw-m-0 tw-text-vm-page-title tw-text-vm-slate-900">Ca trực của tôi</h1>
+<ListExportButton source={{ dataset: "own-shift-assignments", pageKeys: ownSchedule.map(row => row.shiftAssignmentId), query: { fromDate: weekStartDate, toDate: weekEndDate } }} /><p className="tw-mt-1 tw-text-sm tw-text-vm-slate-500">Ca trực được phân công trong tuần này. Bạn có thể mở ca khi đến giờ bắt đầu.</p></div>
             <Button variant="secondary" disabled={loading} onClick={() => void loadData()}><i className="fas fa-sync-alt" /> Làm mới</Button>
           </div>
           {error ? <div role="alert" className="tw-mt-4 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-sm tw-text-amber-800">{error}</div> : null}
@@ -1785,6 +1787,7 @@ export function ShiftSchedulePage() {
           <div className="tw-mb-5 tw-flex tw-items-center tw-justify-between tw-gap-4 max-[1024px]:tw-flex-col max-[1024px]:tw-items-stretch">
             <div className="tw-flex tw-min-w-0 tw-items-center tw-gap-4">
               <h1 className="tw-m-0 tw-text-vm-page-title tw-tracking-normal tw-text-vm-slate-900">Ca trực & Phân công</h1>
+<ListExportButton sources={[{ dataset: workspace === "templates" ? "shift-templates" : workspace === "rules" ? "roster-rules" : workspace === "parkingAssignments" ? "parking-assignments" : "shifts", pageKeys: workspace === "templates" ? shiftTemplates.map(row => row.shiftTemplateId) : workspace === "rules" ? rosterRules.map(row => row.rosterRuleId) : workspace === "parkingAssignments" ? employeeParkingLotAssignments.map(row => row.assignmentId) : shifts.map(row => row.shiftId), params: { organizationId: parkingLots.find(lot => lot.parkingLotId === selectedLot)?.organizationId ?? parkingLots[0]?.organizationId }, query: workspace === "schedule" ? { fromDate: weekStartDate, toDate: weekEndDate, parkingLotId: selectedLot === "all" ? undefined : selectedLot, status: selectedStatus === "all" ? undefined : selectedStatus, shiftType: selectedShiftType === "all" ? undefined : selectedShiftType, keyword: searchValue } : {}, filters: workspace === "templates" || workspace === "rules" ? [...exportEq("parkingLotId", selectedLot)] : [] }, ...(workspace === "schedule" && canReadAllAssignments ? [{ dataset: "shift-assignments", pageKeys: assignments.map(row => row.shiftAssignmentId), query: { fromDate: weekStartDate, toDate: weekEndDate } }] : [])]} />
             </div>
             <div className="tw-flex tw-flex-shrink-0 tw-items-center tw-gap-3 max-[720px]:tw-grid max-[720px]:tw-grid-cols-1">
               {canAssignEmployeeToParkingLot ? (

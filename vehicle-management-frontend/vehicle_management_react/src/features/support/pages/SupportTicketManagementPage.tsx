@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -418,6 +419,7 @@ export function SupportTicketManagementPage() {
           <div>
             <div className="tw-flex tw-items-center tw-gap-2">
               <h1 className="tw-m-0 tw-text-[1.56rem] tw-font-black tw-tracking-[-0.03em] tw-text-vm-slate-900">Yêu cầu hỗ trợ</h1>
+          <ListExportButton source={{ dataset: activeTab === "REVIEW" ? "review-support-tickets" : "support-tickets", pageKeys: pageTickets.map(row => row.supportTicketId), filters: [...exportSearch(["title", "requesterNameSnapshot", "categoryName"], keyword), ...exportEq("status", statusFilter), ...exportEq("priority", priorityFilter), ...exportEq("assignedTo", assigneeFilter), ...exportEq("categoryId", categoryFilter)] }} />
               <span className="tw-inline-flex tw-items-center tw-gap-1.5 tw-rounded-full tw-bg-brand-50 tw-px-2.5 tw-py-1 tw-text-[0.7rem] tw-font-black tw-text-vm-primary"><i className="fas fa-shield-alt" />Điều phối vận hành</span>
             </div>
             <p className="tw-mb-0 tw-mt-1 tw-text-[0.84rem] tw-font-medium tw-text-vm-slate-500">Theo dõi yêu cầu của mọi tài khoản, tự nhận hoặc phân công người có đủ quyền xử lý.</p>

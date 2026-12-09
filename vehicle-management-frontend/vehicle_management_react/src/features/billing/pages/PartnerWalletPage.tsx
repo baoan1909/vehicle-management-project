@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/core/auth/useAuth";
 import { hasAnyPermission } from "@/shared/auth/permissions";
@@ -15,6 +16,7 @@ import {
 } from "@/features/billing/api/walletApi";
 
 type AllocationRow = {
+  key: string;
   date: string;
   txCount: number;
   lotName: string;
@@ -92,19 +94,7 @@ function demoValueForDay(isoDay: string) {
   return 2000000 + (hash % 51) * 100000;
 }
 
-const FALLBACK_ALLOCATION_ROWS: AllocationRow[] = [
-  { date: "12/04", txCount: 1245, lotName: "Bãi xe Thành Công", gross: 8750000, platformFee: 875000, voucherCommission: 437500, net: 7437500, settled: true },
-  { date: "11/04", txCount: 980, lotName: "Bãi xe Thành Công", gross: 6320000, platformFee: 632000, voucherCommission: 316000, net: 5372000, settled: true },
-  { date: "10/04", txCount: 1102, lotName: "Bãi xe Thành Công", gross: 7980000, platformFee: 798000, voucherCommission: 399000, net: 6783000, settled: true },
-  { date: "09/04", txCount: 876, lotName: "Bãi xe Thành Công", gross: 6150000, platformFee: 615000, voucherCommission: 307500, net: 5227500, settled: true },
-  { date: "08/04", txCount: 1310, lotName: "Bãi xe Thành Công", gross: 9420000, platformFee: 942000, voucherCommission: 471000, net: 8007000, settled: true },
-];
 
-const FALLBACK_PAYOUTS: PayoutRow[] = [
-  { requestedAt: "10/04/2025 09:12", amount: 20000000, status: "PENDING" },
-  { requestedAt: "03/04/2025 14:25", amount: 15000000, status: "COMPLETED" },
-  { requestedAt: "27/03/2025 10:08", amount: 10000000, status: "COMPLETED" },
-];
 
 function formatVnd(value: number) {
   return `${new Intl.NumberFormat("vi-VN").format(Math.round(value))} đ`;
@@ -139,10 +129,12 @@ function groupAllocationsByDay(allocations: RevenueAllocationResponse[]): Alloca
   for (const allocation of allocations) {
     const day = formatDayMonth(allocation.createdAt);
     if (!day) continue;
-    const current = groups.get(day) ?? {
+    const key = `${toIsoDate(new Date(allocation.createdAt))}:${allocation.parkingLotId ?? ""}`;
+    const current = groups.get(key) ?? {
+      key,
       date: day,
       txCount: 0,
-      lotName: "Bãi xe Thành Công",
+      lotName: allocation.parkingLotId ?? "Chưa xác định",
       gross: 0,
       platformFee: 0,
       voucherCommission: 0,
@@ -155,9 +147,9 @@ function groupAllocationsByDay(allocations: RevenueAllocationResponse[]): Alloca
     current.voucherCommission += allocation.voucherCommissionAmount ?? 0;
     current.net += allocation.partnerPayableAmount ?? 0;
     if (!allocation.settledAt) current.settled = false;
-    groups.set(day, current);
+    groups.set(key, current);
   }
-  return Array.from(groups.values()).reverse().slice(0, 5);
+  return Array.from(groups.values()).sort((a, b) => b.key.localeCompare(a.key)).slice(0, 5);
 }
 
 function toPayoutRows(payouts: PayoutRequestResponse[]): PayoutRow[] {
@@ -270,11 +262,11 @@ export function PartnerWalletPage() {
 
   const balances = wallet ?? FALLBACK_WALLET;
   const allocationRows = useMemo(
-    () => (allocations.length > 0 ? groupAllocationsByDay(allocations) : FALLBACK_ALLOCATION_ROWS),
+    () => (allocations.length > 0 ? groupAllocationsByDay(allocations) : []),
     [allocations],
   );
   const payoutRows = useMemo(
-    () => (payouts.length > 0 ? toPayoutRows(payouts) : FALLBACK_PAYOUTS),
+    () => (payouts.length > 0 ? toPayoutRows(payouts) : []),
     [payouts],
   );
   const dailyRevenue = useMemo<ChartPoint[]>(() => {
@@ -337,6 +329,7 @@ export function PartnerWalletPage() {
       <div className="tw-flex tw-flex-col tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-white tw-p-5 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">
       <div>
         <h1 className="tw-m-0 tw-text-[22px] tw-font-black tw-text-[#0F172A]">Ví đối tác</h1>
+          <ListExportButton sources={[{ dataset: "partner-allocations", pageKeys: allocationRows.map(row => row.key), query: { page: 0, size: 100 } }, { dataset: "partner-payouts", pageKeys: payouts.slice(0, showAllPayouts ? payouts.length : 3).map(row => row.payoutRequestId), query: { page: 0, size: 20 } }]} />
         <p className="tw-mb-0 tw-mt-1 tw-text-[13px] tw-font-medium tw-text-[#64748B]">
           Theo dõi doanh thu, đối soát và rút tiền về tài khoản ngân hàng
         </p>
@@ -444,7 +437,7 @@ export function PartnerWalletPage() {
             </thead>
             <tbody>
               {allocationRows.map((row) => (
-                <tr key={row.date} className="tw-border-0 tw-border-t tw-border-solid tw-border-[#EDF1F7]">
+                <tr key={row.key} className="tw-border-0 tw-border-t tw-border-solid tw-border-[#EDF1F7]">
                   <td className="tw-px-4 tw-py-3 tw-text-center tw-font-semibold tw-text-[#334155]">{row.date}</td>
                   <td className="tw-px-4 tw-py-3 tw-text-center tw-font-semibold tw-text-[#334155]">{new Intl.NumberFormat("vi-VN").format(row.txCount)}</td>
                   <td className="tw-px-4 tw-py-3 tw-text-center tw-font-medium tw-text-[#334155]">{row.lotName}</td>

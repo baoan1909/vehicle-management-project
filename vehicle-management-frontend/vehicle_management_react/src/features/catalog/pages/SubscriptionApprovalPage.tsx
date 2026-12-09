@@ -1,3 +1,4 @@
+import { ListExportButton, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/core/auth/useAuth";
@@ -781,6 +782,7 @@ export function SubscriptionApprovalPage() {
               <div>
                 <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-4">
                   <h1 className="tw-m-0 tw-text-vm-page-title tw-font-black tw-text-vm-slate-900">Duyệt đăng ký vé tháng & Gán thẻ</h1>
+          <ListExportButton source={{ dataset: "subscriptions", pageKeys: filteredRequests.map(row => row.subscriptionId), query: { ...splitDateRange(dateRange), customerId: customerIdFilter, status: statusFilter === "all" ? undefined : statusFilter, ticketTypeId: ticketTypeFilter === "all" ? undefined : ticketTypeFilter }, filters: [...exportSearch(["customerName", "licensePlate", "ticketTypeName"], searchValue)] }} />
                   <UserGuideHelpButton enabled={selectedGuideEnabled} guideCode={selectedGuideCode} />
                 </div>
               </div>

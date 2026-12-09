@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/core/auth/useAuth";
@@ -123,7 +124,7 @@ export function WalletManagementPage() {
 
   const rows = useMemo<WalletRow[]>(() => {
     const live = wallets.map(toRow);
-    const base = live.length > 0 ? live : FALLBACK_ROWS;
+    const base = live;
     const normalizedKeyword = keyword.trim().toLowerCase();
     return base.filter((row) => {
       if (kindFilter !== "all" && row.kind !== kindFilter) return false;
@@ -222,6 +223,7 @@ export function WalletManagementPage() {
       <div className="tw-flex tw-flex-col tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-white tw-p-5 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">
         <div>
           <h1 className="tw-m-0 tw-text-[22px] tw-font-black tw-text-[#0F172A]">Quản lý ví & giao dịch</h1>
+          <ListExportButton source={{ dataset: "wallets", pageKeys: rows.map(row => row.id), query: { page: 0, size: 200 }, filters: [...exportSearch(["walletId", "ownerName"], keyword), ...exportEq("walletKind", kindFilter), ...exportEq("walletState", statusFilter)] }} />
           <p className="tw-mb-0 tw-mt-1 tw-text-[13px] tw-font-medium tw-text-[#64748B]">
             Giám sát số dư, giao dịch và xử lý các trường hợp bất thường
           </p>
@@ -536,6 +538,7 @@ export function WalletManagementPage() {
               </>
             )}
 
+            {(detailTab === "transactions" || detailTab === "ledger") && selected ? <ListExportButton source={{ dataset: detailTab === "ledger" ? "wallet-ledger" : "wallet-transactions", params: { walletId: selected.id }, pageKeys: transactions.map(row => row.financialTransactionId), query: { page: 0, size: 20 } }} /> : null}
             {detailTab === "transactions" && (
               <ul className="tw-mb-0 tw-grid tw-list-none tw-gap-2 tw-p-0">
                 {(transactions.length > 0

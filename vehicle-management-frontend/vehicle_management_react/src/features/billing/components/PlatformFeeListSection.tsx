@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -409,6 +410,7 @@ export function PlatformFeeListSection({ onCreate, onOpenDetail, onPreview }: Li
     <div className="tw-grid tw-gap-4">
       <header className="tw-grid tw-gap-1">
         <h1 className="tw-m-0 tw-text-[1.75rem] tw-font-black tw-leading-tight tw-text-vm-slate-900">Quản lý phí sàn</h1>
+<ListExportButton source={{ dataset: "platform-fees", pageKeys: items.map(row => row.platformFeeTypeId), query: { keyword, status: status === "all" ? undefined : status, scopeType: scopeType === "all" ? undefined : scopeType, feeBasis: feeBasis === "all" ? undefined : feeBasis, page: page - 1, size: pageSize } }} />
         <p className="tw-m-0 tw-text-[0.9rem] tw-font-semibold tw-text-vm-slate-500">
           Thiết lập các khoản phí áp dụng cho toàn bộ đơn mua vé tháng trên sàn.
         </p>

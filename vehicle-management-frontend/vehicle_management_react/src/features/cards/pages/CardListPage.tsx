@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq } from "@/shared/export/ListExportButton";
 import { useEffect, useMemo, useState } from "react";
 import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 import {
@@ -18,7 +19,6 @@ import {
   type LostCardReportResponse,
 } from "@/features/cards/api/lostCardReportsApi";
 import { CardDetailPanel } from "@/features/cards/components/CardDetailPanel";
-import { CardExportDrawer } from "@/features/cards/components/CardExportDrawer";
 import { CardListTable, type CardTableAction } from "@/features/cards/components/CardListTable";
 import { CardManageHeader } from "@/features/cards/components/CardManageHeader";
 import { CardStatusTabs } from "@/features/cards/components/CardStatusTabs";
@@ -668,7 +668,6 @@ export function CardListPage() {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
-  const [isExportDrawerOpen, setIsExportDrawerOpen] = useState(false);
   const [isBatchCreateOpen, setIsBatchCreateOpen] = useState(false);
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
   const [isLostCardReportLoading, setIsLostCardReportLoading] = useState(false);
@@ -983,15 +982,7 @@ export function CardListPage() {
             <CardSummaryGrid items={summaryMetrics} />
             <div className="tw-flex tw-items-center tw-gap-[0.7rem] max-[900px]:tw-flex-col max-[900px]:tw-items-stretch">
               <CardStatusTabs activeValue={activeStatus} counts={statusCounts} onChange={setActiveStatus} tabs={cardStatusTabs} />
-              <button
-                className="tw-ml-auto tw-inline-flex tw-min-h-11 tw-flex-shrink-0 tw-items-center tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-4 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-700 tw-shadow-[0_8px_20px_rgba(15,23,42,0.04)] tw-transition-colors hover:tw-bg-vm-slate-25 [&_i:last-child]:tw-text-[0.8rem] [&_i:last-child]:tw-text-vm-slate-500 max-[900px]:tw-ml-0 max-[900px]:tw-w-fit"
-                type="button"
-                onClick={() => setIsExportDrawerOpen(true)}
-              >
-                <i className="fas fa-download" />
-                <span>Xuất dữ liệu</span>
-                <i className="fas fa-chevron-down" />
-              </button>
+              <ListExportButton source={{ dataset: "cards", pageKeys: pagedRecords.map(row => row.id), query: { keyword: searchValue, cardTypeId: cardTypeValue === "all" ? undefined : cardTypeValue }, filters: [...exportEq("status", activeStatus === "all" ? "all" : activeStatus.toUpperCase()), ...exportEq("subscriptionState", subscriptionStatusValue), ...exportEq("parkingLotId", parkingLotValue), ...exportEq("lostCardStatus", showParkingLotFilter || lostStatusValue === "all" ? "all" : lostStatusValue.toUpperCase())] }} />
             </div>
 
             <section data-user-guide-anchor="WORKFLOW.CARDS.LIST" className="tw-min-w-0">
@@ -1062,7 +1053,6 @@ export function CardListPage() {
         row={selectedRecord}
         onClose={() => setIsDetailDrawerOpen(false)}
       />
-      <CardExportDrawer isOpen={isExportDrawerOpen} totalRecords={filteredRecords.length} onClose={() => setIsExportDrawerOpen(false)} />
       <CardEditorModal cardTypeOptions={editorCardTypeOptions} parkingLotOptions={parkingLotOptions} autoSelectSingleLot={autoSelectAssignedLot} parkingLotError={parkingLotError} isOpen={isCreateModalOpen} isSaving={isSaving} onClose={() => setIsCreateModalOpen(false)} onSubmit={handleEditorSubmit} />
       <CardBatchCreateModal
         cardTypeOptions={editorCardTypeOptions}

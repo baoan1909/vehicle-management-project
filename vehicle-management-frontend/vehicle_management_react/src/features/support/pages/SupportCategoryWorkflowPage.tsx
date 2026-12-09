@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -514,6 +515,7 @@ export function SupportCategoryWorkflowPage() {
         <header className="tw-flex tw-items-start tw-justify-between tw-gap-4">
           <div>
             <h1 className="tw-m-0 tw-text-vm-page-title tw-text-vm-slate-900">Danh mục hỗ trợ & Quy trình xử lý yêu cầu</h1>
+          <ListExportButton source={{ dataset: "support-categories", pageKeys: paginatedRows.map(row => row.categoryId), filters: [...exportSearch(["code", "name", "description"], keyword), ...exportEq("status", status)] }} />
           </div>
           <div className="tw-flex tw-gap-2">
             <Button variant="secondary" disabled={loading} onClick={() => void loadData()}>

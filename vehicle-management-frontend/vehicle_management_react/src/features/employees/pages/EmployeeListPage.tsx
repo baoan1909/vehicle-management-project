@@ -1,10 +1,11 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { getRoleLabel as getAccountRoleLabel } from "@/shared/utils/accountStatus";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge, Button, Card, DatePicker, Drawer, EntityAvatar, InfoBanner, Modal, PaginationFooter, SelectMenu, VietnamAddressPicker, useToast, type VietnamAddressValue } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
-import { getApplicationTimeZone, todayApplicationIsoDate } from "@/shared/time/applicationTime";
+import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 import {
   activateEmployee,
   getEmployeeActivityTimeline,
@@ -326,31 +327,6 @@ function mergeEmployeeWithCurrent(updatedEmployee: Employee, currentEmployee?: E
 
 function escapeCsv(value: string) {
   return `"${value.replace(/"/g, '""')}"`;
-}
-
-function exportEmployees(rows: Employee[]) {
-  const columns = [
-    { label: "Mã nhân viên", value: (row: Employee) => row.code },
-    { label: "Họ tên", value: (row: Employee) => row.name },
-    { label: "Username", value: (row: Employee) => row.username },
-    { label: "Email", value: (row: Employee) => row.email },
-    { label: "Số điện thoại", value: (row: Employee) => row.phone },
-    { label: "Chức danh", value: (row: Employee) => row.jobTitle },
-    { label: "Vai trò", value: (row: Employee) => row.roleLabel },
-    { label: "Trạng thái", value: (row: Employee) => getEmployeeStatusLabel(row.status) },
-    { label: "Ngày vào làm", value: (row: Employee) => row.hiredAt },
-  ];
-  const header = columns.map((column) => escapeCsv(column.label)).join(",");
-  const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-  const blob = new Blob(["\ufeff", [header, body].filter(Boolean).join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `nhan-vien-${todayApplicationIsoDate()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 function EmployeeMetric({ icon, iconClassName, label, value }: { icon: string; iconClassName: string; label: string; value: string }) {
@@ -1143,10 +1119,7 @@ export function EmployeeListPage() {
               <i className="fas fa-plus" />
               Thêm mới nhân viên
             </Button>
-            <Button size="lg" variant="secondary" onClick={() => exportEmployees(filteredEmployees)} disabled={filteredEmployees.length === 0}>
-              <i className="fas fa-download" />
-              Xuất dữ liệu
-            </Button>
+            <ListExportButton source={{ dataset: "employees", pageKeys: paginatedEmployees.map(row => row.id), query: { parkingLotId: selectedParkingLotId === "all" ? undefined : selectedParkingLotId }, filters: [...exportSearch(["employeeCode", "userProfile.fullName", "accountEmail", "userProfile.phoneNumber"], searchValue), ...exportEq("status", selectedStatus)] }} />
           </div>
         </div>
 

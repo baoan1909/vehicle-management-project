@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 
@@ -853,6 +854,7 @@ export function DeviceManagementPage() {
             <h1 className="tw-m-0 tw-text-vm-page-title tw-text-vm-slate-900">
               Quản lý thiết bị
             </h1>
+          <ListExportButton source={{ dataset: "devices", pageKeys: paginatedDevices.map(row => row.deviceId), filters: [...exportSearch(["deviceCode", "name", "ipAddress"], keyword), ...exportEq("parkingLotId", parkingLotFilter), ...exportEq("laneId", laneFilter), ...exportEq("deviceType", typeFilter), ...exportEq("status", statusFilter)] }} />
             <p className="tw-mb-0 tw-mt-2 tw-text-[0.86rem] tw-font-semibold tw-text-vm-slate-500">
               Quản lý camera, kiosk, đầu đọc thẻ và thanh chắn theo dữ liệu vận hành thực tế
             </p>

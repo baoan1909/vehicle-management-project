@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import type { ReactNode } from "react";
@@ -556,6 +557,7 @@ export function OnboardingApprovalWorkspace({
             {!hideHeading ? (
               <div>
                 <h1 className={cn("tw-m-0 tw-text-vm-slate-900", embedded ? "tw-text-[1.1rem] tw-font-black" : "tw-text-vm-page-title")}>Duyệt onboarding</h1>
+          <ListExportButton source={{ dataset: activeKind === "system-admin" ? "onboarding-system" : activeKind === "customer" ? "onboarding-customers" : "onboarding-employees", pageKeys: items.map(row => row.request?.approvalRequestId ?? ""), query: { status: selectedStatus === "all" ? undefined : selectedStatus, keyword }, context: { roleCode: internalRoleCode } }} />
               </div>
             ) : <span />}
             <Button variant="secondary" onClick={() => void loadApprovals()}>

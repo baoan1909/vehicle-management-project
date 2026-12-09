@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -542,6 +543,7 @@ export function UserGuideManagementPage() {
       <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
         <div>
           <h1 className="tw-m-0 tw-text-[1.3rem] tw-font-black tw-text-vm-slate-900">Hướng dẫn sử dụng</h1>
+          <ListExportButton source={{ dataset: tab === "guides" ? "user-guides" : "guide-features", pageKeys: tab === "guides" ? guides.map(row => row.guideId) : features.map(row => row.featureId), query: tab === "features" ? { page: 0, size: 200 } : { page, size: pageSize, keyword: debouncedKeyword, status: status === "all" ? undefined : status, featureId: featureFilter === "all" ? undefined : featureFilter, displayType: displayTypeFilter === "all" ? undefined : displayTypeFilter } }} />
           <p className="tw-m-0 tw-text-[0.86rem] tw-font-semibold tw-text-vm-slate-500">
             Quản lý tính năng, nội dung từng bước, đối tượng, phiên bản và phát hành.
           </p>
@@ -811,6 +813,8 @@ export function UserGuideManagementPage() {
         {versionsLoading ? (
           <p className="tw-m-0 tw-py-6 tw-text-center tw-font-semibold tw-text-vm-slate-500">Đang tải phiên bản...</p>
         ) : versionsGuide ? (
+          <>
+          <ListExportButton source={{ dataset: "guide-versions", params: { guideId: versionsGuide.guideId }, pageKeys: versions.map(row => row.guideVersionId) }} />
           <UserGuideVersionPanel
             canPublish={canPublish}
             canUpdate={canUpdate}
@@ -823,6 +827,7 @@ export function UserGuideManagementPage() {
             saving={savingVersion}
             versions={versions}
           />
+          </>
         ) : null}
       </Drawer>
 

@@ -1,3 +1,4 @@
+import { ListExportButton, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { Badge, Button, Card, InfoBanner, Modal, SearchInput, SelectMenu, useToast } from "@/components/ui";
@@ -301,6 +302,7 @@ export function PartnerRegistrationManagementPage({
             <div>
               {!embedded ? <p className="tw-m-0 tw-text-[0.74rem] tw-font-black tw-uppercase tw-tracking-[0.12em] tw-text-vm-primary">Nền tảng CoParking</p> : null}
               <h1 className={cn("tw-m-0 tw-text-vm-slate-900", embedded ? "tw-text-[1.1rem] tw-font-black" : "tw-mt-1 tw-text-vm-page-title")}>Duyệt onboarding</h1>
+          <ListExportButton source={{ dataset: "partner-registrations", pageKeys: visibleRegistrations.map(row => row.approvalRequestId), query: { status: status === "all" ? undefined : status }, filters: [...exportSearch(["organizationName", "applicantFullName", "applicantEmail", "applicantPhoneNumber"], keyword)] }} />
               <p className="tw-m-0 tw-mt-2 tw-text-[0.9rem] tw-font-semibold tw-text-vm-slate-500">Xét duyệt đơn vị vận hành trước khi kích hoạt quyền quản trị đối tác.</p>
             </div>
           ) : <span />}

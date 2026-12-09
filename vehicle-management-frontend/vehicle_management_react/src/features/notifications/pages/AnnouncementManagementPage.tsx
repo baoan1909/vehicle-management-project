@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -1201,6 +1202,7 @@ export function AnnouncementManagementPage() {
           <h1 className="tw-m-0 tw-text-[1.72rem] tw-font-black tw-tracking-normal tw-text-vm-slate-950 max-[640px]:tw-text-[1.35rem]">
             Quản lý thông báo
           </h1>
+          <ListExportButton source={{ dataset: "announcements", pageKeys: page.rows.map(row => row.broadcastId), filters: [...exportSearch(["title", "message"], keyword), ...exportEq("status", statusFilter), ...exportEq("audienceType", audienceFilter), ...exportEq("notificationType", typeFilter)] }} />
           <div className="tw-flex tw-gap-2">
             <Button disabled={loading} variant="secondary" onClick={() => void loadData()}>
               <i className="fas fa-sync-alt" />

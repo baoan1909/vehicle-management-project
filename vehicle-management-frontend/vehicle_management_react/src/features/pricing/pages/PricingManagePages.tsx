@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -47,23 +48,6 @@ import {
 } from "@/features/pricing/components/pricingManageData";
 
 const pageSizeOptions = [5, 10, 20];
-
-type PricingExportFormat = "excel" | "csv" | "pdf";
-type PricingExportScope = "page" | "filtered" | "all";
-type PricingExportOptions = {
-  format: PricingExportFormat;
-  includeAudit: boolean;
-  includeDescription: boolean;
-  includeEffectivePeriod: boolean;
-  scope: PricingExportScope;
-};
-type PricingRuleExportOptions = {
-  format: PricingExportFormat;
-  includeFee: boolean;
-  includePriority: boolean;
-  includeTimeRange: boolean;
-  scope: PricingExportScope;
-};
 
 const statusOptions: SelectMenuOption[] = [
   { label: "Tất cả trạng thái", value: "all" },
@@ -137,49 +121,6 @@ function escapeHtml(value: string) {
 
 function escapeCsv(value: string) {
   return `"${value.replace(/"/g, '""')}"`;
-}
-
-function downloadTextFile(content: string, filename: string, type: string) {
-  const blob = new Blob(["\ufeff", content], { type });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-function openPrintableReport(title: string, tableHtml: string) {
-  const printWindow = window.open("", "_blank", "noopener,noreferrer");
-
-  if (!printWindow) return;
-
-  printWindow.document.write(`
-    <!doctype html>
-    <html lang="vi">
-      <head>
-        <meta charset="utf-8" />
-        <title>${escapeHtml(title)}</title>
-        <style>
-          body { font-family: Arial, sans-serif; color: #111827; margin: 24px; }
-          h1 { font-size: 20px; margin: 0 0 12px; }
-          table { border-collapse: collapse; width: 100%; font-size: 12px; }
-          th, td { border: 1px solid #dbe3ef; padding: 8px; text-align: left; }
-          th { background: #eff6ff; }
-        </style>
-      </head>
-      <body>
-        <h1>${escapeHtml(title)}</h1>
-        ${tableHtml}
-      </body>
-    </html>
-  `);
-  printWindow.document.close();
-  printWindow.focus();
-  printWindow.print();
 }
 
 function toNumber(value: number | null | undefined) {
@@ -411,133 +352,6 @@ function buildPriceRuleMetrics(records: PriceRuleRecord[]): PricingMetric[] {
   ];
 }
 
-function getPricePlanExportColumns(options: PricingExportOptions) {
-  const columns: Array<{ label: string; value: (row: PricePlanRecord) => string }> = [
-    { label: "Mã kế hoạch", value: (row) => row.code },
-    { label: "Tên kế hoạch", value: (row) => row.name },
-    { label: "Áp dụng", value: (row) => getAppliesToLabel(row.appliesTo) },
-    { label: "Trạng thái", value: (row) => statusOptions.find((option) => option.value === row.status)?.label ?? row.status }
-  ];
-
-  if (options.includeDescription) {
-    columns.push({ label: "Mô tả", value: (row) => row.description || "-" });
-  }
-
-  if (options.includeEffectivePeriod) {
-    columns.push(
-      { label: "Hiệu lực từ", value: (row) => row.effectiveFrom || "-" },
-      { label: "Hiệu lực đến", value: (row) => row.effectiveTo ?? "Không giới hạn" },
-    );
-  }
-
-  if (options.includeAudit) {
-    columns.push(
-      { label: "Ngày cập nhật", value: (row) => row.updatedDate },
-      { label: "Giờ cập nhật", value: (row) => row.updatedTime },
-    );
-  }
-
-  return columns;
-}
-
-function buildPricePlanExportTable(rows: PricePlanRecord[], options: PricingExportOptions) {
-  const columns = getPricePlanExportColumns(options);
-  const head = columns.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("");
-  const body = rows
-    .map((row) => `<tr>${columns.map((column) => `<td>${escapeHtml(column.value(row))}</td>`).join("")}</tr>`)
-    .join("");
-
-  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-}
-
-function exportPricePlans(rows: PricePlanRecord[], options: PricingExportOptions) {
-  const timestamp = todayApplicationIsoDate();
-  const filename = `ke-hoach-gia-${timestamp}`;
-
-  if (options.format === "csv") {
-    const columns = getPricePlanExportColumns(options);
-    const header = columns.map((column) => escapeCsv(column.label)).join(",");
-    const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-
-    downloadTextFile([header, body].filter(Boolean).join("\n"), `${filename}.csv`, "text/csv;charset=utf-8");
-    return;
-  }
-
-  const tableHtml = buildPricePlanExportTable(rows, options);
-  if (options.format === "pdf") {
-    openPrintableReport("Báo cáo kế hoạch giá", tableHtml);
-    return;
-  }
-
-  downloadTextFile(
-    `<!doctype html><html><head><meta charset="utf-8" /></head><body>${tableHtml}</body></html>`,
-    `${filename}.xls`,
-    "application/vnd.ms-excel;charset=utf-8",
-  );
-}
-
-function getPriceRuleExportColumns(options: PricingRuleExportOptions) {
-  const columns: Array<{ label: string; value: (row: PriceRuleRecord) => string }> = [
-    { label: "Tên quy tắc", value: (row) => row.ruleName },
-    { label: "Kế hoạch", value: (row) => row.pricePlanCode },
-    { label: "Loại xe", value: (row) => row.vehicleTypeName },
-    { label: "Loại vé", value: (row) => getTicketTypeLabel(row.ticketTypeCode, row.ticketTypeName) },
-    { label: "Đơn vị tính", value: (row) => getPriceRuleUnitLabel(row.unit) },
-    { label: "Giá", value: (row) => formatMoney(row.basePrice) },
-    { label: "Trạng thái", value: (row) => statusOptions.find((option) => option.value === row.status)?.label ?? row.status }
-  ];
-
-  if (options.includeTimeRange) {
-    columns.push({ label: "Khung giờ", value: (row) => (row.timeFrom && row.timeTo ? `${row.timeFrom}-${row.timeTo}` : "-") });
-  }
-
-  if (options.includeFee) {
-    columns.push({ label: "Phí mất thẻ", value: (row) => formatMoney(row.lostCardFee) });
-  }
-
-  if (options.includePriority) {
-    columns.push({ label: "Ưu tiên", value: (row) => String(row.priority) });
-  }
-
-  return columns;
-}
-
-function buildPriceRuleExportTable(rows: PriceRuleRecord[], options: PricingRuleExportOptions) {
-  const columns = getPriceRuleExportColumns(options);
-  const head = columns.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("");
-  const body = rows
-    .map((row) => `<tr>${columns.map((column) => `<td>${escapeHtml(column.value(row))}</td>`).join("")}</tr>`)
-    .join("");
-
-  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-}
-
-function exportPriceRules(rows: PriceRuleRecord[], options: PricingRuleExportOptions) {
-  const timestamp = todayApplicationIsoDate();
-  const filename = `quy-tac-gia-${timestamp}`;
-
-  if (options.format === "csv") {
-    const columns = getPriceRuleExportColumns(options);
-    const header = columns.map((column) => escapeCsv(column.label)).join(",");
-    const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-
-    downloadTextFile([header, body].filter(Boolean).join("\n"), `${filename}.csv`, "text/csv;charset=utf-8");
-    return;
-  }
-
-  const tableHtml = buildPriceRuleExportTable(rows, options);
-  if (options.format === "pdf") {
-    openPrintableReport("Báo cáo quy tắc giá", tableHtml);
-    return;
-  }
-
-  downloadTextFile(
-    `<!doctype html><html><head><meta charset="utf-8" /></head><body>${tableHtml}</body></html>`,
-    `${filename}.xls`,
-    "application/vnd.ms-excel;charset=utf-8",
-  );
-}
-
 function isEffectiveOnDate(row: PricePlanRecord, selectedDate: string) {
   if (!selectedDate) return true;
 
@@ -741,14 +555,14 @@ function PageHeader({
   guideCode,
   guideEnabled,
   onCreateClick,
-  onExportClick,
+  exportAction,
   title
 }: {
   createLabel: string;
   guideCode?: string;
   guideEnabled?: boolean;
   onCreateClick?: () => void;
-  onExportClick?: () => void;
+  exportAction?: ReactNode;
   title: string;
 }) {
   return (
@@ -758,7 +572,7 @@ function PageHeader({
         {guideCode ? <UserGuideHelpButton enabled={guideEnabled} guideCode={guideCode} /> : null}
       </div>
       <div className="tw-flex tw-items-center tw-gap-3 max-[760px]:tw-grid max-[760px]:tw-grid-cols-2">
-        <ActionButton icon="fas fa-download" onClick={onExportClick}>Xuất dữ liệu</ActionButton>
+        {exportAction}
         {onCreateClick ? (
           <div {...userGuideAnchorProps(title === "Kế hoạch giá" ? "PRICING.PLAN.CREATE" : "PRICING.RULE.CREATE")}>
             <ActionButton icon="fas fa-plus" primary onClick={onCreateClick}>{createLabel}</ActionButton>
@@ -779,358 +593,6 @@ function PricingPageShell({ children, guideAnchor }: { children: ReactNode; guid
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function PricingExportDrawer({
-  isOpen,
-  onClose,
-  onExport,
-  totalRecords
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  onExport: (options: PricingExportOptions) => void;
-  totalRecords: number;
-}) {
-  const [format, setFormat] = useState<PricingExportFormat>("excel");
-  const [scope, setScope] = useState<PricingExportScope>("filtered");
-  const [includeAudit, setIncludeAudit] = useState(true);
-  const [includeDescription, setIncludeDescription] = useState(true);
-  const [includeEffectivePeriod, setIncludeEffectivePeriod] = useState(true);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  const handleExport = () => {
-    onExport({
-      format,
-      includeAudit,
-      includeDescription,
-      includeEffectivePeriod,
-      scope
-    });
-    onClose();
-  };
-
-  return (
-    <div className="tw-fixed tw-inset-0 tw-z-[1200] tw-isolate tw-flex tw-justify-end" role="dialog" aria-modal="true" aria-labelledby="vm-pricing-export-title">
-      <button className="tw-absolute tw-inset-0 tw-border-0 tw-bg-slate-900/30 tw-p-0 tw-backdrop-blur-[3px]" type="button" aria-label="Đóng drawer xuất dữ liệu" onClick={onClose} />
-
-      <aside className="tw-relative tw-z-[1] tw-flex tw-h-full tw-w-[min(100%,430px)] tw-flex-col tw-bg-white tw-p-5 tw-shadow-vm-drawer max-[768px]:tw-w-full">
-        <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem] tw-border-0 tw-border-b tw-border-solid tw-border-slate-200/90 tw-pb-4">
-          <div>
-            <h3 id="vm-pricing-export-title" className="tw-m-0 tw-text-[1.15rem] tw-font-extrabold tw-text-slate-900">Xuất dữ liệu kế hoạch giá</h3>
-            <p className="tw-m-0 tw-mt-[0.4rem] tw-text-[0.9rem] tw-leading-[1.5] tw-text-slate-500">Chọn định dạng, phạm vi và các trường dữ liệu cần đưa vào báo cáo.</p>
-          </div>
-
-          <button className="tw-inline-flex tw-h-[38px] tw-w-[38px] tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-text-slate-700 hover:tw-bg-slate-50" type="button" aria-label="Đóng drawer" onClick={onClose}>
-            <i className="fas fa-times" />
-          </button>
-        </div>
-
-        <div className="tw-grid tw-min-h-0 tw-flex-1 tw-gap-4 tw-overflow-y-auto tw-py-4">
-          <section className="tw-grid tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-gradient-to-b tw-from-white tw-to-[#f8fbff] tw-p-4">
-            <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem]">
-              <h4 className="tw-m-0 tw-text-[0.95rem] tw-font-extrabold tw-text-slate-900">Định dạng file</h4>
-              <span className="tw-text-[0.8rem] tw-font-bold tw-text-slate-500">Xuất nhanh</span>
-            </div>
-
-            <div className="tw-grid tw-grid-cols-3 tw-gap-[0.7rem] max-[768px]:tw-grid-cols-1">
-              {[
-                { value: "excel" as const, label: "Excel", helper: "Bảng tổng hợp có thể mở bằng Excel" },
-                { value: "csv" as const, label: "CSV", helper: "Dữ liệu thô để nhập vào hệ thống khác" },
-                { value: "pdf" as const, label: "PDF", helper: "Mở bản in để lưu thành PDF" }
-              ].map((item) => (
-                <button
-                  key={item.value}
-                  className={cn(
-                    "tw-relative tw-inline-flex tw-min-h-10 tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-px-[0.62rem] tw-py-[0.42rem] tw-text-center tw-transition-colors",
-                    format === item.value ? "tw-border-brand-500/25 tw-bg-brand-50 tw-shadow-[inset_0_0_0_1px_rgba(37,99,235,0.08)]" : "hover:tw-bg-slate-50",
-                  )}
-                  type="button"
-                  onClick={() => setFormat(item.value)}
-                >
-                  <strong className="tw-font-extrabold tw-text-slate-900">{item.label}</strong>
-                  <span className="tw-group tw-absolute tw-right-[0.28rem] tw-top-[0.28rem] tw-inline-flex tw-h-3 tw-w-3 tw-items-center tw-justify-center tw-rounded-full tw-border tw-border-solid tw-border-slate-400/60 tw-text-[0.56rem] tw-font-extrabold tw-leading-none tw-text-slate-500" aria-hidden="true">
-                    ?
-                    <span className="tw-invisible tw-absolute tw-bottom-[calc(100%+8px)] tw-right-0 tw-z-[2] tw-w-max tw-max-w-[150px] tw-translate-y-1 tw-rounded-vm-md tw-bg-slate-900 tw-px-[0.55rem] tw-py-[0.4rem] tw-text-[0.72rem] tw-font-semibold tw-leading-[1.4] tw-text-white tw-opacity-0 tw-transition-all group-hover:tw-visible group-hover:tw-translate-y-0 group-hover:tw-opacity-100">
-                      {item.helper}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="tw-grid tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-gradient-to-b tw-from-white tw-to-[#f8fbff] tw-p-4">
-            <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem]">
-              <h4 className="tw-m-0 tw-text-[0.95rem] tw-font-extrabold tw-text-slate-900">Phạm vi dữ liệu</h4>
-              <span className="tw-text-[0.8rem] tw-font-bold tw-text-slate-500">{formatRecordCount(totalRecords)} bản ghi</span>
-            </div>
-
-            <div className="tw-grid tw-gap-[0.7rem]">
-              {[
-                { value: "page" as const, label: "Trang hiện tại", helper: "Lấy đúng các dòng đang hiển thị trong bảng" },
-                { value: "filtered" as const, label: "Theo bộ lọc hiện tại", helper: "Áp dụng tìm kiếm, trạng thái, đối tượng và ngày hiệu lực" },
-                { value: "all" as const, label: "Toàn bộ danh sách", helper: "Xuất toàn bộ kế hoạch giá đã tải từ hệ thống" }
-              ].map((item) => (
-                <button
-                  key={item.value}
-                  className={cn(
-                    "tw-flex tw-items-start tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-p-[0.9rem] tw-text-left tw-transition-colors",
-                    scope === item.value ? "tw-border-brand-500/25 tw-bg-brand-50 tw-shadow-[inset_0_0_0_1px_rgba(37,99,235,0.08)]" : "hover:tw-bg-slate-50",
-                  )}
-                  type="button"
-                  onClick={() => setScope(item.value)}
-                >
-                  <span className={cn("tw-mt-[0.15rem] tw-h-4 tw-w-4 tw-flex-shrink-0 tw-rounded-full tw-border-2 tw-border-solid tw-border-slate-400/45", scope === item.value ? "tw-border-brand-600 tw-shadow-[inset_0_0_0_4px_#2563eb]" : "")} aria-hidden="true" />
-                  <span className="tw-grid tw-gap-[0.2rem]">
-                    <strong className="tw-font-extrabold tw-text-slate-900">{item.label}</strong>
-                    <small className="tw-text-slate-500">{item.helper}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="tw-grid tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-gradient-to-b tw-from-white tw-to-[#f8fbff] tw-p-4">
-            <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem]">
-              <h4 className="tw-m-0 tw-text-[0.95rem] tw-font-extrabold tw-text-slate-900">Trường dữ liệu đi kèm</h4>
-              <span className="tw-text-[0.8rem] tw-font-bold tw-text-slate-500">Tùy chọn</span>
-            </div>
-
-            <div className="tw-grid tw-gap-[0.7rem]">
-              {[
-                { checked: includeDescription, label: "Mô tả kế hoạch", helper: "Ghi chú và mô tả nghiệp vụ", onChange: setIncludeDescription },
-                { checked: includeEffectivePeriod, label: "Thời gian hiệu lực", helper: "Ngày bắt đầu và ngày kết thúc", onChange: setIncludeEffectivePeriod },
-                { checked: includeAudit, label: "Mốc cập nhật", helper: "Ngày giờ cập nhật cuối cùng", onChange: setIncludeAudit }
-              ].map((item) => (
-                <label key={item.label} className="tw-relative tw-grid tw-cursor-pointer tw-grid-cols-[18px_minmax(0,1fr)] tw-items-center tw-gap-3 tw-py-[0.45rem]">
-                  <input className="tw-peer tw-absolute tw-h-px tw-w-px tw-opacity-0 tw-pointer-events-none" checked={item.checked} type="checkbox" onChange={(event) => item.onChange(event.target.checked)} />
-                  <span className="tw-inline-flex tw-h-[18px] tw-w-[18px] tw-items-center tw-justify-center tw-rounded tw-border tw-border-solid tw-border-slate-300 tw-bg-white tw-text-[0.65rem] tw-text-transparent peer-checked:tw-border-brand-600 peer-checked:tw-bg-brand-600 peer-checked:tw-text-white" aria-hidden="true">
-                    <i className="fas fa-check" />
-                  </span>
-                  <span className="tw-grid tw-gap-[0.2rem]">
-                    <strong className="tw-font-extrabold tw-text-slate-900">{item.label}</strong>
-                    <small className="tw-text-slate-500">{item.helper}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </section>
-
-          <div className="tw-grid tw-gap-1 tw-rounded-vm-lg tw-bg-[linear-gradient(135deg,rgba(37,99,235,0.1),rgba(96,165,250,0.08))] tw-p-4">
-            <span className="tw-text-slate-500">Sẵn sàng xuất</span>
-            <strong className="tw-text-[1.2rem] tw-font-extrabold tw-text-slate-900">{formatRecordCount(totalRecords)} bản ghi</strong>
-          </div>
-        </div>
-
-        <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem] tw-border-0 tw-border-t tw-border-solid tw-border-slate-200/90 tw-pt-4">
-          <button className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-[0.55rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-px-4 tw-font-bold tw-text-slate-700 hover:tw-bg-slate-50" type="button" onClick={onClose}>
-            Hủy
-          </button>
-          <button className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-[0.55rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-brand-600 tw-bg-gradient-to-br tw-from-brand-600 tw-to-brand-700 tw-px-4 tw-font-bold tw-text-white tw-shadow-[0_12px_24px_rgba(37,99,235,0.18)] hover:tw-translate-y-[-1px] active:tw-translate-y-0" type="button" onClick={handleExport}>
-            <i className="fas fa-file-export" />
-            <span>Xuất file</span>
-          </button>
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-function PricingRuleExportDrawer({
-  isOpen,
-  onClose,
-  onExport,
-  totalRecords
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  onExport: (options: PricingRuleExportOptions) => void;
-  totalRecords: number;
-}) {
-  const [format, setFormat] = useState<PricingExportFormat>("excel");
-  const [scope, setScope] = useState<PricingExportScope>("filtered");
-  const [includeFee, setIncludeFee] = useState(true);
-  const [includePriority, setIncludePriority] = useState(true);
-  const [includeTimeRange, setIncludeTimeRange] = useState(true);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  const handleExport = () => {
-    onExport({
-      format,
-      includeFee,
-      includePriority,
-      includeTimeRange,
-      scope
-    });
-    onClose();
-  };
-
-  return (
-    <div className="tw-fixed tw-inset-0 tw-z-[1200] tw-isolate tw-flex tw-justify-end" role="dialog" aria-modal="true" aria-labelledby="vm-price-rule-export-title">
-      <button className="tw-absolute tw-inset-0 tw-border-0 tw-bg-slate-900/30 tw-p-0 tw-backdrop-blur-[3px]" type="button" aria-label="Đóng drawer xuất dữ liệu" onClick={onClose} />
-
-      <aside className="tw-relative tw-z-[1] tw-flex tw-h-full tw-w-[min(100%,430px)] tw-flex-col tw-bg-white tw-p-5 tw-shadow-vm-drawer max-[768px]:tw-w-full">
-        <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem] tw-border-0 tw-border-b tw-border-solid tw-border-slate-200/90 tw-pb-4">
-          <div>
-            <h3 id="vm-price-rule-export-title" className="tw-m-0 tw-text-[1.15rem] tw-font-extrabold tw-text-slate-900">Xuất dữ liệu quy tắc giá</h3>
-            <p className="tw-m-0 tw-mt-[0.4rem] tw-text-[0.9rem] tw-leading-[1.5] tw-text-slate-500">Chọn định dạng, phạm vi và các trường dữ liệu cần đưa vào báo cáo.</p>
-          </div>
-
-          <button className="tw-inline-flex tw-h-[38px] tw-w-[38px] tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-text-slate-700 hover:tw-bg-slate-50" type="button" aria-label="Đóng drawer" onClick={onClose}>
-            <i className="fas fa-times" />
-          </button>
-        </div>
-
-        <div className="tw-grid tw-min-h-0 tw-flex-1 tw-gap-4 tw-overflow-y-auto tw-py-4">
-          <section className="tw-grid tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-gradient-to-b tw-from-white tw-to-[#f8fbff] tw-p-4">
-            <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem]">
-              <h4 className="tw-m-0 tw-text-[0.95rem] tw-font-extrabold tw-text-slate-900">Định dạng file</h4>
-              <span className="tw-text-[0.8rem] tw-font-bold tw-text-slate-500">Xuất nhanh</span>
-            </div>
-
-            <div className="tw-grid tw-grid-cols-3 tw-gap-[0.7rem] max-[768px]:tw-grid-cols-1">
-              {[
-                { value: "excel" as const, label: "Excel", helper: "Bảng tổng hợp có thể mở bằng Excel" },
-                { value: "csv" as const, label: "CSV", helper: "Dữ liệu thô để nhập vào hệ thống khác" },
-                { value: "pdf" as const, label: "PDF", helper: "Mở bản in để lưu thành PDF" }
-              ].map((item) => (
-                <button
-                  key={item.value}
-                  className={cn(
-                    "tw-relative tw-inline-flex tw-min-h-10 tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-px-[0.62rem] tw-py-[0.42rem] tw-text-center tw-transition-colors",
-                    format === item.value ? "tw-border-brand-500/25 tw-bg-brand-50 tw-shadow-[inset_0_0_0_1px_rgba(37,99,235,0.08)]" : "hover:tw-bg-slate-50",
-                  )}
-                  type="button"
-                  onClick={() => setFormat(item.value)}
-                >
-                  <strong className="tw-font-extrabold tw-text-slate-900">{item.label}</strong>
-                  <span className="tw-group tw-absolute tw-right-[0.28rem] tw-top-[0.28rem] tw-inline-flex tw-h-3 tw-w-3 tw-items-center tw-justify-center tw-rounded-full tw-border tw-border-solid tw-border-slate-400/60 tw-text-[0.56rem] tw-font-extrabold tw-leading-none tw-text-slate-500" aria-hidden="true">
-                    ?
-                    <span className="tw-invisible tw-absolute tw-bottom-[calc(100%+8px)] tw-right-0 tw-z-[2] tw-w-max tw-max-w-[150px] tw-translate-y-1 tw-rounded-vm-md tw-bg-slate-900 tw-px-[0.55rem] tw-py-[0.4rem] tw-text-[0.72rem] tw-font-semibold tw-leading-[1.4] tw-text-white tw-opacity-0 tw-transition-all group-hover:tw-visible group-hover:tw-translate-y-0 group-hover:tw-opacity-100">
-                      {item.helper}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="tw-grid tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-gradient-to-b tw-from-white tw-to-[#f8fbff] tw-p-4">
-            <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem]">
-              <h4 className="tw-m-0 tw-text-[0.95rem] tw-font-extrabold tw-text-slate-900">Phạm vi dữ liệu</h4>
-              <span className="tw-text-[0.8rem] tw-font-bold tw-text-slate-500">{formatRecordCount(totalRecords)} bản ghi</span>
-            </div>
-
-            <div className="tw-grid tw-gap-[0.7rem]">
-              {[
-                { value: "page" as const, label: "Trang hiện tại", helper: "Lấy đúng các dòng đang hiển thị trong bảng" },
-                { value: "filtered" as const, label: "Theo bộ lọc hiện tại", helper: "Áp dụng tìm kiếm, nhóm, kế hoạch, xe, vé và trạng thái" },
-                { value: "all" as const, label: "Toàn bộ danh sách", helper: "Xuất toàn bộ quy tắc giá đã tải từ hệ thống" }
-              ].map((item) => (
-                <button
-                  key={item.value}
-                  className={cn(
-                    "tw-flex tw-items-start tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-p-[0.9rem] tw-text-left tw-transition-colors",
-                    scope === item.value ? "tw-border-brand-500/25 tw-bg-brand-50 tw-shadow-[inset_0_0_0_1px_rgba(37,99,235,0.08)]" : "hover:tw-bg-slate-50",
-                  )}
-                  type="button"
-                  onClick={() => setScope(item.value)}
-                >
-                  <span className={cn("tw-mt-[0.15rem] tw-h-4 tw-w-4 tw-flex-shrink-0 tw-rounded-full tw-border-2 tw-border-solid tw-border-slate-400/45", scope === item.value ? "tw-border-brand-600 tw-shadow-[inset_0_0_0_4px_#2563eb]" : "")} aria-hidden="true" />
-                  <span className="tw-grid tw-gap-[0.2rem]">
-                    <strong className="tw-font-extrabold tw-text-slate-900">{item.label}</strong>
-                    <small className="tw-text-slate-500">{item.helper}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="tw-grid tw-gap-[0.8rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/90 tw-bg-gradient-to-b tw-from-white tw-to-[#f8fbff] tw-p-4">
-            <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem]">
-              <h4 className="tw-m-0 tw-text-[0.95rem] tw-font-extrabold tw-text-slate-900">Trường dữ liệu đi kèm</h4>
-              <span className="tw-text-[0.8rem] tw-font-bold tw-text-slate-500">Tùy chọn</span>
-            </div>
-
-            <div className="tw-grid tw-gap-[0.7rem]">
-              {[
-                { checked: includeTimeRange, label: "Khung giờ", helper: "Giờ bắt đầu và giờ kết thúc của vé lượt", onChange: setIncludeTimeRange },
-                { checked: includeFee, label: "Phí mất thẻ", helper: "Mức phí áp dụng khi mất thẻ", onChange: setIncludeFee },
-                { checked: includePriority, label: "Thứ tự ưu tiên", helper: "Ưu tiên chọn rule khi có nhiều quy tắc", onChange: setIncludePriority }
-              ].map((item) => (
-                <label key={item.label} className="tw-relative tw-grid tw-cursor-pointer tw-grid-cols-[18px_minmax(0,1fr)] tw-items-center tw-gap-3 tw-py-[0.45rem]">
-                  <input className="tw-peer tw-absolute tw-h-px tw-w-px tw-opacity-0 tw-pointer-events-none" checked={item.checked} type="checkbox" onChange={(event) => item.onChange(event.target.checked)} />
-                  <span className="tw-inline-flex tw-h-[18px] tw-w-[18px] tw-items-center tw-justify-center tw-rounded tw-border tw-border-solid tw-border-slate-300 tw-bg-white tw-text-[0.65rem] tw-text-transparent peer-checked:tw-border-brand-600 peer-checked:tw-bg-brand-600 peer-checked:tw-text-white" aria-hidden="true">
-                    <i className="fas fa-check" />
-                  </span>
-                  <span className="tw-grid tw-gap-[0.2rem]">
-                    <strong className="tw-font-extrabold tw-text-slate-900">{item.label}</strong>
-                    <small className="tw-text-slate-500">{item.helper}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </section>
-
-          <div className="tw-grid tw-gap-1 tw-rounded-vm-lg tw-bg-[linear-gradient(135deg,rgba(37,99,235,0.1),rgba(96,165,250,0.08))] tw-p-4">
-            <span className="tw-text-slate-500">Sẵn sàng xuất</span>
-            <strong className="tw-text-[1.2rem] tw-font-extrabold tw-text-slate-900">{formatRecordCount(totalRecords)} bản ghi</strong>
-          </div>
-        </div>
-
-        <div className="tw-flex tw-items-start tw-justify-between tw-gap-[0.9rem] tw-border-0 tw-border-t tw-border-solid tw-border-slate-200/90 tw-pt-4">
-          <button className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-[0.55rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-px-4 tw-font-bold tw-text-slate-700 hover:tw-bg-slate-50" type="button" onClick={onClose}>
-            Hủy
-          </button>
-          <button className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-[0.55rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-brand-600 tw-bg-gradient-to-br tw-from-brand-600 tw-to-brand-700 tw-px-4 tw-font-bold tw-text-white tw-shadow-[0_12px_24px_rgba(37,99,235,0.18)] hover:tw-translate-y-[-1px] active:tw-translate-y-0" type="button" onClick={handleExport}>
-            <i className="fas fa-file-export" />
-            <span>Xuất file</span>
-          </button>
-        </div>
-      </aside>
     </div>
   );
 }
@@ -2120,7 +1582,6 @@ export function PricePlanListPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
   const [isDetailPanelOpen, setIsDetailPanelOpen] = useState(false);
-  const [isExportDrawerOpen, setIsExportDrawerOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
   const [statusTarget, setStatusTarget] = useState<PricePlanRecord | null>(null);
@@ -2135,8 +1596,6 @@ export function PricePlanListPage() {
 
   useEffect(() => {
     if (userGuide.activeGuide?.code !== "PRICE_PLAN_SETUP") return;
-
-    setIsExportDrawerOpen(false);
     setIsDetailPanelOpen(false);
 
     if (userGuide.currentStep?.anchorKey === "PRICING.PLAN.STATUS") {
@@ -2274,17 +1733,6 @@ export function PricePlanListPage() {
     }
   };
 
-  const handleExportPlans = (options: PricingExportOptions) => {
-    const rows =
-      options.scope === "page"
-        ? page.rows
-        : options.scope === "filtered"
-          ? filteredRecords
-          : records;
-
-    exportPricePlans(rows, options);
-  };
-
   return (
     <PricingPageShell guideAnchor="WORKFLOW.PRICING.PLANS">
       <PageHeader
@@ -2293,7 +1741,7 @@ export function PricePlanListPage() {
         guideEnabled={pricePlanGuideEnabled}
         title="Kế hoạch giá"
         onCreateClick={canCreate ? () => setIsCreatePanelOpen(true) : undefined}
-        onExportClick={() => setIsExportDrawerOpen(true)}
+        exportAction={<ListExportButton source={{ dataset: "price-plans", pageKeys: page.rows.map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("pricingStatus", statusValue), ...exportEq("appliesTo", appliesToValue), ...(effectiveDate ? [{ fields: ["effectiveFrom", "effectiveTo"], operator: "effectiveOn" as const, values: [effectiveDate] }] : [])] }} />}
       />
       {records.some((row) => row.status === "draft") ? <div role="status" className="tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {records.filter((row) => row.status === "draft").length} kế hoạch giá nháp chưa áp dụng. <button type="button" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</button></div> : null}
       <MetricGrid items={buildPricePlanMetrics(records)} />
@@ -2377,7 +1825,6 @@ export function PricePlanListPage() {
         }}
         onConfirm={handleConfirmPlanStatus}
       />
-      <PricingExportDrawer isOpen={isExportDrawerOpen} totalRecords={filteredRecords.length} onClose={() => setIsExportDrawerOpen(false)} onExport={handleExportPlans} />
     </PricingPageShell>
   );
 }
@@ -2395,7 +1842,6 @@ export function PriceRuleListPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [referencesReady, setReferencesReady] = useState(false);
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
-  const [isExportDrawerOpen, setIsExportDrawerOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [planValue, setPlanValue] = useState("all");
   const [vehicleTypeValue, setVehicleTypeValue] = useState("all");
@@ -2421,8 +1867,6 @@ export function PriceRuleListPage() {
 
   useEffect(() => {
     if (userGuide.activeGuide?.code !== "PRICE_RULE_SETUP") return;
-
-    setIsExportDrawerOpen(false);
     setIsDetailPanelOpen(false);
     setStatusTarget(null);
     const anchorKey = userGuide.currentStep?.anchorKey;
@@ -2705,17 +2149,6 @@ export function PriceRuleListPage() {
     }
   };
 
-  const handleExportRules = (options: PricingRuleExportOptions) => {
-    const rows =
-      options.scope === "page"
-        ? page.rows
-        : options.scope === "filtered"
-          ? filteredRecords
-          : records;
-
-    exportPriceRules(rows, options);
-  };
-
   return (
     <PricingPageShell guideAnchor="WORKFLOW.PRICING.RULES">
       <PageHeader
@@ -2726,7 +2159,7 @@ export function PriceRuleListPage() {
         onCreateClick={canCreate && Boolean(selectedParkingLotId)
           ? () => setIsCreatePanelOpen(true)
           : undefined}
-        onExportClick={() => setIsExportDrawerOpen(true)}
+        exportAction={<ListExportButton source={{ dataset: "price-rules", pageKeys: page.rows.map(row => row.id), context: { parkingLotId: selectedParkingLotId }, filters: [...exportSearch(["ruleName", "pricePlanName", "pricePlanCode", "vehicleTypeName", "ticketTypeName", "parkingLotName"], searchValue), ...exportEq("pricingStatus", statusValue), ...exportEq("vehicleTypeId", vehicleTypeValue), ...exportEq("ticketTypeId", ticketTypeValue)], disabled: !selectedParkingLotId }} />}
       />
       <section className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
         <div className="tw-grid tw-grid-cols-1 tw-gap-2 min-[900px]:tw-grid-cols-[minmax(0,1fr)_auto] min-[900px]:tw-gap-x-3">
@@ -2880,7 +2313,6 @@ export function PriceRuleListPage() {
         }}
         onConfirm={handleConfirmRuleStatus}
       />
-      <PricingRuleExportDrawer isOpen={isExportDrawerOpen} totalRecords={filteredRecords.length} onClose={() => setIsExportDrawerOpen(false)} onExport={handleExportRules} />
     </PricingPageShell>
   );
 }

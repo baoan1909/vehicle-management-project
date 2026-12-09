@@ -24,7 +24,7 @@ type CatalogHeaderProps = {
   guideCode?: string;
   guideEnabled?: boolean;
   onCreateClick?: () => void;
-  onExportClick?: () => void;
+  exportAction?: ReactNode;
   title: string;
 };
 
@@ -190,7 +190,7 @@ export function CatalogIcon({
   );
 }
 
-export function CatalogHeader({ createLabel, guideCode, guideEnabled, onCreateClick, onExportClick, title }: CatalogHeaderProps) {
+export function CatalogHeader({ createLabel, guideCode, guideEnabled, onCreateClick, exportAction, title }: CatalogHeaderProps) {
   return (
     <div className="tw-flex tw-items-center tw-justify-between tw-gap-4 max-[760px]:tw-flex-col max-[760px]:tw-items-stretch">
       <div className="tw-flex tw-items-center tw-gap-4 max-[760px]:tw-flex-col max-[760px]:tw-items-stretch">
@@ -205,11 +205,7 @@ export function CatalogHeader({ createLabel, guideCode, guideEnabled, onCreateCl
             <span>{createLabel}</span>
           </button>
         ) : null}
-        <button className="tw-inline-flex tw-min-h-12 tw-items-center tw-justify-center tw-gap-[0.7rem] tw-whitespace-nowrap tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-bg-white tw-px-[1.15rem] tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-700 tw-shadow-[0_8px_20px_rgba(15,23,42,0.04)]" type="button" onClick={onExportClick}>
-          <i className="fas fa-download" />
-          <span>Xuất dữ liệu</span>
-          <i className="fas fa-chevron-down" />
-        </button>
+        {exportAction}
       </div>
     </div>
   );

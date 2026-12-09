@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 import { useState } from "react";
@@ -93,6 +94,7 @@ export function AccountDeletionArchivePage() {
           <div className="tw-mt-5 tw-grid tw-grid-cols-2 tw-gap-4 max-[900px]:tw-grid-cols-1">
             {canReadAccounts ? <Card className="tw-p-4">
               <h2 className="tw-m-0 tw-text-lg tw-font-black">Account đã xóa</h2>
+<ListExportButton source={{ dataset: "deleted-accounts", pageKeys: accounts.map(row => row.accountId), context: { reason }, disabled: !reason.trim() }} />
               <div className="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2">
                 <input className="tw-min-w-64 tw-flex-1 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-px-3" placeholder="Account UUID (để trống để tải danh sách)" value={accountId} onChange={(event) => setAccountId(event.target.value)} />
                 <Button loading={loading === "accounts"} type="button" onClick={() => void run("accounts", async () => {
@@ -113,6 +115,7 @@ export function AccountDeletionArchivePage() {
 
             {canReadOrganizations ? <Card className="tw-p-4">
               <h2 className="tw-m-0 tw-text-lg tw-font-black">Tổ chức đã đóng</h2>
+<ListExportButton source={{ dataset: "closed-organizations", pageKeys: organizations.map(row => row.organizationId), context: { reason }, disabled: !reason.trim() }} />
               <div className="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2">
                 <input className="tw-min-w-64 tw-flex-1 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-px-3" placeholder="Organization UUID (để trống để tải danh sách)" value={organizationId} onChange={(event) => setOrganizationId(event.target.value)} />
                 <Button loading={loading === "organizations"} type="button" onClick={() => void run("organizations", async () => {
@@ -134,6 +137,7 @@ export function AccountDeletionArchivePage() {
 
           {canLookupIdentity ? <Card className="tw-mt-4 tw-p-4">
             <h2 className="tw-m-0 tw-text-lg tw-font-black">Tra cứu định danh cũ bằng HMAC fingerprint</h2>
+<ListExportButton source={{ dataset: "deleted-identities", pageKeys: identityMatches.map(row => row.accountId), context: { reason }, disabled: !reason.trim(), body: { identityType, value: identityValue, reason } }} />
             <div className="tw-mt-3 tw-grid tw-grid-cols-[220px_1fr_auto] tw-gap-2 max-[800px]:tw-grid-cols-1">
               <SelectMenu ariaLabel="Loại định danh"
                   triggerClassName={"tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-px-3"}
@@ -147,7 +151,8 @@ export function AccountDeletionArchivePage() {
           </Card> : null}
 
           {canReadAudit && audit ? <Card className="tw-mt-4 tw-p-4">
-            <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2"><h2 className="tw-m-0 tw-text-lg tw-font-black">Tiến trình yêu cầu {audit.requestId}</h2><Badge tone="neutral">{getEnumLabel("deletionStatus", audit.status)}</Badge></div>
+            <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2"><h2 className="tw-m-0 tw-text-lg tw-font-black">Tiến trình yêu cầu {audit.requestId}</h2>
+<ListExportButton source={{ dataset: "deletion-cleanup", pageKeys: audit.cleanupItems.map(row => row.cleanupItemId), context: { reason }, disabled: !reason.trim(), params: { requestId: audit.requestId } }} /><Badge tone="neutral">{getEnumLabel("deletionStatus", audit.status)}</Badge></div>
             <p className="tw-mb-0 tw-mt-2 tw-text-sm tw-text-vm-slate-600">Yêu cầu: {formatTime(audit.requestedAt)} · Dự kiến: {formatTime(audit.scheduledDeletionAt)} · Hoàn tất: {formatTime(audit.completedAt)} · Số lần xử lý: {audit.attemptCount}</p>
             {audit.lastErrorCode ? <p className="tw-mb-0 tw-mt-2 tw-font-bold tw-text-amber-700">Mã lỗi gần nhất: {audit.lastErrorCode}</p> : null}
             <div className="tw-mt-4 tw-overflow-x-auto"><table className="tw-w-full tw-min-w-[600px] tw-border-collapse tw-text-sm"><thead><tr className="tw-bg-vm-slate-25 tw-text-left"><th className="tw-p-2">Dữ liệu cần dọn dẹp</th><th className="tw-p-2">Trạng thái</th><th className="tw-p-2">Lịch chạy</th><th className="tw-p-2">Số lần thử</th></tr></thead><tbody>{audit.cleanupItems.map((item) => <tr key={item.cleanupItemId} className="tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100"><td className="tw-p-2">{getEnumLabel("cleanupResource", item.resourceType)}</td><td className="tw-p-2">{getEnumLabel("cleanupStatus", item.status)}</td><td className="tw-p-2">{formatTime(item.scheduledAt)}</td><td className="tw-p-2">{item.attemptCount}</td></tr>)}</tbody></table></div>

@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -533,6 +534,7 @@ export function ParkingSessionPage() {
           <div className="tw-grid tw-gap-6 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">
             <header>
               <h1 className="tw-m-0 tw-text-vm-page-title tw-font-black tw-text-vm-slate-900">Phiên gửi xe</h1>
+          <ListExportButton source={{ dataset: "parking-sessions", pageKeys: visibleSessions.map(row => row.parkingSessionId), query: { ...splitDateRange(dateRange), keyword: searchValue, vehicleTypeId: vehicleTypeFilter === "all" ? undefined : vehicleTypeFilter, zoneId: zoneFilter === "all" ? undefined : zoneFilter }, filters: [...exportSearch(["cardNumber", "licensePlateIn", "licensePlateOut"], searchValue), ...exportEq("status", activeTab === "open" ? "OPEN" : activeTab === "closed" ? "CLOSED" : "all"), ...exportEq("parkingLotId", parkingLotFilter), ...exportEq("hasMissingEvidence", activeTab === "missing_evidence" ? "true" : "all")] }} />
               <p className="tw-m-0 tw-mt-2 tw-text-[0.92rem] tw-font-semibold tw-text-vm-slate-500">Quản lý phiên check-in/check-out và bằng chứng vận hành.</p>
             </header>
 

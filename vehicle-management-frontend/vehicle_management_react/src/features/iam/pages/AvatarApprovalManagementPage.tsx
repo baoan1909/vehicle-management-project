@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge, Button, Card, SelectMenu, useToast } from "@/components/ui";
@@ -91,6 +92,7 @@ export function AvatarApprovalManagementPage() {
             <div>
               <p className="tw-m-0 tw-text-xs tw-font-black tw-uppercase tw-tracking-[.12em] tw-text-vm-primary">Quản trị hồ sơ</p>
               <h1 className="tw-m-0 tw-mt-1 tw-text-vm-page-title tw-font-black tw-text-vm-slate-900">Duyệt ảnh đại diện</h1>
+          <ListExportButton source={{ dataset: "avatars", pageKeys: items.map(row => row.approvalRequestId), query: { status: filter === "ALL" ? undefined : filter } }} />
               <p className="tw-mb-0 tw-mt-2 tw-text-sm tw-font-semibold tw-text-vm-slate-500">Ảnh cũ tiếp tục hiển thị cho đến khi ảnh mới được phê duyệt.</p>
             </div>
             <div className="tw-flex tw-items-center tw-gap-3">

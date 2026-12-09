@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import { getPermissionActionLabel, getPermissionModuleLabel, getPermissionScopeLabel } from "@/features/iam/utils/permissionLabels";
 import { useEffect, useMemo, useState } from "react";
@@ -1596,6 +1597,7 @@ export function RolePermissionPage() {
             <header className="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-pb-[0.65rem] tw-pl-[0.2rem] tw-pr-[0.35rem] tw-pt-[0.3rem] max-[992px]:tw-flex-col max-[992px]:tw-items-stretch">
               <div className="tw-flex tw-items-center tw-gap-4 max-[992px]:tw-flex-col max-[992px]:tw-items-stretch">
                 <h2 className="tw-m-0 tw-text-[25px] tw-font-extrabold tw-leading-none tw-text-slate-900">Phân quyền vai trò</h2>
+          <ListExportButton sources={[{ dataset: "roles", pageKeys: filteredRoles.map(row => row.id), filters: [...exportSearch(["code", "name", "description"], roleSearch), ...exportEq("isSystem", roleFilter === "system" ? "true" : roleFilter === "custom" ? "false" : "all"), ...exportEq("isActive", roleFilter === "inactive" ? "false" : "all")] }, ...(selectedRoleId ? [{ dataset: "role-permissions", pageKeys: filteredModules.map(module => module.key), columnKeys: ["module", ...permissionMatrixActions.map(action => action.key)], filters: [...exportSearch(["moduleLabel", "moduleKey"], permissionSearch), ...exportEq("scope", selectedScope)], params: { roleId: selectedRoleId } }] : [])]} />
                 <button className="tw-inline-flex tw-items-center tw-gap-[0.55rem] tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.93rem] tw-font-bold tw-text-vm-primary" type="button">
                   <i className="far fa-question-circle" />
                   <span>Hướng dẫn &amp; Trợ giúp</span>

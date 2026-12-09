@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
@@ -818,11 +819,7 @@ export function AccountListPage() {
                   <i className="fas fa-plus" />
                   Tạo tài khoản
                 </Button> : null}
-                <Button size="lg" variant="secondary">
-                  <i className="fas fa-download" />
-                  Xuất dữ liệu
-                  <i className="fas fa-chevron-down tw-text-[0.72rem]" />
-                </Button>
+                <ListExportButton source={{ dataset: "accounts", pageKeys: filteredAccounts.map(row => row.accountId), query: { accountStatus: selectedStatus === "all" ? undefined : selectedStatus, roleCode: selectedRole === "all" ? undefined : selectedRole, keyword } }} />
               </div>
             ) : null}
           </div>

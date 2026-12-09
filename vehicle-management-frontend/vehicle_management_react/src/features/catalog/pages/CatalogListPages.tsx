@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -5,7 +6,7 @@ import { useAuth } from "@/core/auth/useAuth";
 import { Button, Modal, useToast } from "@/components/ui";
 import { hasAnyPermission } from "@/shared/auth/permissions";
 import { Drawer } from "@/shared/components/ui/Drawer";
-import { getApplicationTimeZone, todayApplicationIsoDate } from "@/shared/time/applicationTime";
+import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 import { ParkingLotCatalogControls } from "@/features/catalog/components/ParkingLotCatalogControls";
 import { useParkingLotCatalogScope } from "@/features/catalog/hooks/useParkingLotCatalogScope";
 import { userGuideAnchorProps, useUserGuideActivation } from "@/features/user-guide";
@@ -154,29 +155,6 @@ function escapeCsv(value: string) {
   return `"${value.replace(/"/g, '""')}"`;
 }
 
-function exportTicketTypes(rows: TicketCatalogRecord[]) {
-  const columns = [
-    { label: "Mã loại vé", value: (row: TicketCatalogRecord) => row.code },
-    { label: "Tên loại vé", value: (row: TicketCatalogRecord) => row.name },
-    { label: "Thời hạn", value: (row: TicketCatalogRecord) => row.duration },
-    { label: "Trạng thái", value: (row: TicketCatalogRecord) => (row.status === "active" ? "Đang hoạt động" : "Ngừng dùng") },
-    { label: "Số rule giá", value: (row: TicketCatalogRecord) => String(row.priceRuleCount) },
-    { label: "Mô tả", value: (row: TicketCatalogRecord) => row.description || "-" }
-  ];
-  const header = columns.map((column) => escapeCsv(column.label)).join(",");
-  const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-  const blob = new Blob(["\ufeff", [header, body].filter(Boolean).join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `loai-ve-${todayApplicationIsoDate()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
 function getVehicleIcon(code: string): VehicleCatalogRecord["icon"] {
   const normalizedCode = code.toUpperCase();
 
@@ -217,29 +195,6 @@ function buildVehicleMetrics(records: VehicleCatalogRecord[]): CatalogMetric[] {
     { label: "Đang hoạt động", value: String(records.filter((row) => row.status === "active").length), delta: "Có thể áp dụng", tone: "green", icon: "check" },
     { label: "Ngừng dùng", value: String(records.filter((row) => row.status === "inactive").length), delta: "Không dùng cho cấu hình mới", tone: "red", icon: "x" }
   ];
-}
-
-function exportVehicleTypes(rows: VehicleCatalogRecord[]) {
-  const columns = [
-    { label: "Mã loại xe", value: (row: VehicleCatalogRecord) => row.code },
-    { label: "Tên loại xe", value: (row: VehicleCatalogRecord) => row.name },
-    { label: "Trạng thái", value: (row: VehicleCatalogRecord) => (row.status === "active" ? "Đang hoạt động" : "Ngừng dùng") },
-    { label: "Số xe liên kết", value: (row: VehicleCatalogRecord) => String(row.linkedCount) },
-    { label: "Số rule giá", value: (row: VehicleCatalogRecord) => String(row.priceRuleCount) },
-    { label: "Mô tả", value: (row: VehicleCatalogRecord) => row.description || "-" }
-  ];
-  const header = columns.map((column) => escapeCsv(column.label)).join(",");
-  const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-  const blob = new Blob(["\ufeff", [header, body].filter(Boolean).join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `loai-phuong-tien-${todayApplicationIsoDate()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 const statusOptions = [
@@ -711,7 +666,7 @@ export function TicketListPage() {
   return (
     <CatalogPageShell>
       <div {...userGuideAnchorProps("CATALOG_TICKET.HEADER")}>
-        <CatalogHeader createLabel="Thêm loại vé" guideCode="CATALOG_TICKET_TYPE_SETUP" guideEnabled={ticketGuideEnabled} title="Loại vé" onCreateClick={canCreate ? handleOpenCreate : undefined} onExportClick={() => exportTicketTypes(filteredRecords)} />
+        <CatalogHeader createLabel="Thêm loại vé" guideCode="CATALOG_TICKET_TYPE_SETUP" guideEnabled={ticketGuideEnabled} title="Loại vé" onCreateClick={canCreate ? handleOpenCreate : undefined} exportAction={<ListExportButton source={{ dataset: "ticket-types", contextFilters: [...exportEq("parkingLotId", lotScope.selectedLotId), ...exportEq("organizationId", lotScope.selectedLot?.organizationId)], pageKeys: page.items.map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("status", statusValue === "all" ? "all" : statusValue.toUpperCase()), ...exportEq("status", activeStatus === "all" ? "all" : activeStatus.toUpperCase()), ...exportEq("hasPrice", priceRuleValue === "has-price" ? "true" : priceRuleValue === "all" ? "all" : "false")] }} />} />
       </div>
       <div {...userGuideAnchorProps("CATALOG_TICKET.LOT_SCOPE")}>
         <ParkingLotCatalogControls
@@ -1041,7 +996,7 @@ export function VehicleListPage() {
   return (
     <CatalogPageShell>
       <div {...userGuideAnchorProps("CATALOG_VEHICLE.HEADER")}>
-        <CatalogHeader createLabel="Thêm loại xe" guideCode="CATALOG_VEHICLE_TYPE_SETUP" guideEnabled={vehicleGuideEnabled} title="Loại phương tiện" onCreateClick={canCreate ? handleOpenCreate : undefined} onExportClick={() => exportVehicleTypes(filteredRecords)} />
+        <CatalogHeader createLabel="Thêm loại xe" guideCode="CATALOG_VEHICLE_TYPE_SETUP" guideEnabled={vehicleGuideEnabled} title="Loại phương tiện" onCreateClick={canCreate ? handleOpenCreate : undefined} exportAction={<ListExportButton source={{ dataset: "vehicle-types", contextFilters: [...exportEq("parkingLotId", lotScope.selectedLotId), ...exportEq("organizationId", lotScope.selectedLot?.organizationId)], pageKeys: page.items.map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("lifecycleStatus", statusValue === "all" ? "all" : statusValue.toUpperCase())] }} />} />
       </div>
       <div {...userGuideAnchorProps("CATALOG_VEHICLE.LOT_SCOPE")}>
         <ParkingLotCatalogControls
