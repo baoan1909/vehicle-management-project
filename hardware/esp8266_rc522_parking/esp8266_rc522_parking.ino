@@ -6,18 +6,22 @@
 #include <Servo.h>
 
 // Fill these locally. Do not commit real Wi-Fi passwords or device keys.
-const char* WIFI_SSID = "YOUR_WIFI_SSID";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-const char* SCAN_URL = "http://YOUR_PC_IP:8080/vehicle-management/api/hardware/card-scans";
-const char* DEVICE_CODE = "YOUR_CARD_READER_DEVICE_CODE";
-const char* DEVICE_KEY = "YOUR_RFID_SCAN_API_KEY";
+const char* WIFI_SSID = "TUYET ANH";
+const char* WIFI_PASSWORD = "28082015";
+const char* SCAN_URL = "http://192.168.123.213:8080/vehicle-management/api/hardware/card-scans";
+const char* DEVICE_CODE = "CRD-40CA7DD18570";
+const char* DEVICE_KEY = "123456";
 
 constexpr uint8_t RFID_SS_PIN = D2;
 constexpr uint8_t RFID_RST_PIN = D1;
 constexpr uint8_t MODE_BUTTON_PIN = D0; // External pull-up to 3V3, button to GND.
 constexpr uint8_t BARRIER_SERVO_PIN = D3;
+constexpr uint8_t BUZZER_PIN = D4; // Active-low module; D4 stays HIGH during boot.
 constexpr unsigned long BUTTON_DEBOUNCE_MS = 50;
 constexpr unsigned long SCAN_COOLDOWN_MS = 2500;
+constexpr unsigned long COMMAND_POLL_MS = 1000;
+constexpr unsigned long BARRIER_OPEN_MS = 2500;
+constexpr unsigned long BUZZER_BEEP_MS = 100;
 
 MFRC522 rfid(RFID_SS_PIN, RFID_RST_PIN);
 Servo barrier;
@@ -26,6 +30,86 @@ bool lastButtonReading = HIGH;
 bool stableButtonState = HIGH;
 unsigned long buttonChangedAt = 0;
 unsigned long lastScanAt = 0;
+unsigned long lastCommandPollAt = 0;
+unsigned long barrierOpenedAt = 0;
+bool barrierOpen = false;
+String lastCommandId;
+
+void connectWiFi();
+
+void beepScanAccepted() {
+  digitalWrite(BUZZER_PIN, LOW);
+  delay(BUZZER_BEEP_MS);
+  digitalWrite(BUZZER_PIN, HIGH);
+}
+
+String barrierCommandUrl() {
+  String url(SCAN_URL);
+  url.replace("/card-scans", "/barrier-commands");
+  return url;
+}
+
+void updateBarrier() {
+  if (barrierOpen && millis() - barrierOpenedAt >= BARRIER_OPEN_MS) {
+    barrier.write(0);
+    barrierOpen = false;
+    Serial.println(F("Barrier closed."));
+  }
+}
+
+void acknowledgeBarrierCommand(const String& commandId) {
+  WiFiClient client;
+  HTTPClient http;
+  const String url = barrierCommandUrl() + "/" + commandId + "/ack?deviceCode=" + DEVICE_CODE;
+  if (!http.begin(client, url)) return;
+  http.setTimeout(3000);
+  http.addHeader("X-Device-Key", DEVICE_KEY);
+  const int status = http.POST("");
+  Serial.print(F("Barrier ACK HTTP: "));
+  Serial.println(status);
+  http.end();
+}
+
+void pollBarrierCommand() {
+  if (millis() - lastCommandPollAt < COMMAND_POLL_MS) return;
+  lastCommandPollAt = millis();
+  if (WiFi.status() != WL_CONNECTED) {
+    connectWiFi();
+    return;
+  }
+
+  WiFiClient client;
+  HTTPClient http;
+  const String url = barrierCommandUrl() + "/next?deviceCode=" + DEVICE_CODE;
+  if (!http.begin(client, url)) return;
+  http.setTimeout(3000);
+  http.addHeader("X-Device-Key", DEVICE_KEY);
+  const int status = http.GET();
+  if (status == 200) {
+    const String body = http.getString();
+    const String marker = "\"commandId\":\"";
+    const int start = body.indexOf(marker);
+    const int valueStart = start < 0 ? -1 : start + marker.length();
+    const int valueEnd = valueStart < 0 ? -1 : body.indexOf('"', valueStart);
+    if (valueStart >= 0 && valueEnd > valueStart && body.indexOf("\"action\":\"OPEN\"") >= 0) {
+      const String commandId = body.substring(valueStart, valueEnd);
+      if (commandId != lastCommandId) {
+        lastCommandId = commandId;
+        barrier.write(90);
+        barrierOpenedAt = millis();
+        barrierOpen = true;
+        Serial.println(F("Barrier opened after successful check-in/out."));
+      }
+      http.end();
+      acknowledgeBarrierCommand(commandId);
+      return;
+    }
+  } else if (status != 204) {
+    Serial.print(F("Barrier poll HTTP: "));
+    Serial.println(status);
+  }
+  http.end();
+}
 
 void updateModeButton() {
   const bool reading = digitalRead(MODE_BUTTON_PIN);
@@ -92,6 +176,7 @@ void connectWiFi() {
   unsigned long startedAt = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - startedAt < 12000) {
     updateModeButton();
+    updateBarrier();
     delay(100);
   }
   if (WiFi.status() == WL_CONNECTED) {
@@ -123,6 +208,7 @@ void sendScan(const String& uid, bool directionIsIn) {
   Serial.println(status);
   if (status == 202) {
     Serial.println(F("Scan accepted. Continue check-in/out on the web."));
+    beepScanAccepted();
   } else if (status > 0) {
     Serial.println(http.getString());
   } else {
@@ -134,9 +220,11 @@ void sendScan(const String& uid, bool directionIsIn) {
 void setup() {
   Serial.begin(115200);
   delay(300);
+  digitalWrite(BUZZER_PIN, HIGH);
+  pinMode(BUZZER_PIN, OUTPUT);
   pinMode(MODE_BUTTON_PIN, INPUT); // D0 has the external pull-up in this circuit.
   barrier.attach(BARRIER_SERVO_PIN);
-  barrier.write(0); // This step only submits scans. The barrier stays closed.
+  barrier.write(0);
   SPI.begin();
   rfid.PCD_Init();
   Serial.print(F("RC522 Version: 0x"));
@@ -146,7 +234,9 @@ void setup() {
 }
 
 void loop() {
+  updateBarrier();
   updateModeButton();
+  pollBarrierCommand();
   if (!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) return;
 
   String uid;

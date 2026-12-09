@@ -18,6 +18,7 @@ import com.ban.vehicle_management.application.accesscontrol.subscription.service
 import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePortOut;
 import com.ban.vehicle_management.application.catalog.pricerule.port.out.PriceRulePortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
+import com.ban.vehicle_management.application.hardware.device.port.in.BarrierCommandPortIn;
 import com.ban.vehicle_management.application.parking.gate.port.out.GatePortOut;
 import com.ban.vehicle_management.application.parking.lane.port.out.LanePortOut;
 import com.ban.vehicle_management.application.parking.parkingevent.port.out.ParkingEventPortOut;
@@ -113,6 +114,9 @@ class ParkingCheckOutUseCaseImplTest {
     @Mock
     private FileAccessPort fileAccessPort;
 
+    @Mock
+    private BarrierCommandPortIn barrierCommands;
+
     private ParkingCheckOutUseCaseImpl parkingCheckOutUseCase;
 
     @BeforeEach
@@ -139,6 +143,7 @@ class ParkingCheckOutUseCaseImplTest {
                 subscriptionPortOut,
                 new SubscriptionQrTokenService()
         );
+        parkingCheckOutUseCase.setBarrierCommands(barrierCommands);
     }
 
     @Test
@@ -207,6 +212,7 @@ class ParkingCheckOutUseCaseImplTest {
         assertEquals(data.parkingSessionId(), result.invoice().getParkingSessionId());
         assertEquals(new BigDecimal("5000"), result.invoice().getAmount());
         assertEquals(ParkingEventType.CHECK_OUT_PENDING, result.parkingEvent().getEventType());
+        verify(barrierCommands, never()).scheduleAfterCommit(any(), any(), any(), any());
         assertEquals("https://files.test/license-plate", result.parkingEvent().getLicensePlateImagePath());
         assertEquals("https://files.test/vehicle", result.parkingEvent().getVehicleImagePath());
         assertEquals("https://files.test/person", result.parkingEvent().getPersonImagePath());
@@ -267,6 +273,8 @@ class ParkingCheckOutUseCaseImplTest {
         assertEquals(CardStatus.ASSIGNED, card.getStatus());
         assertEquals("SUBSCRIPTION", result.customerType());
         assertEquals("OPEN", result.barrierAction());
+        verify(barrierCommands).scheduleAfterCommit(eq(card.getUid()), eq(data.laneId()),
+                eq(LaneDirection.OUT), eq(result.parkingEvent().getParkingEventId()));
         assertNull(result.invoice());
         verify(priceRulePortOut, never()).findActiveVisitorRuleByTime(any(), any(), any(), any());
         verify(invoicePortOut, never()).save(any(Invoice.class));

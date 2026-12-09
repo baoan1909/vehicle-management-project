@@ -11,6 +11,7 @@ import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPo
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionPortOut;
 import com.ban.vehicle_management.application.catalog.cardtype.port.out.CardTypePortOut;
 import com.ban.vehicle_management.application.hardware.device.model.CardScanCommand;
+import com.ban.vehicle_management.application.hardware.device.port.out.BarrierCommandStorePortOut;
 import com.ban.vehicle_management.application.hardware.device.port.out.DevicePortOut;
 import com.ban.vehicle_management.application.hardware.device.port.out.DeviceScanTokenPortOut;
 import com.ban.vehicle_management.application.parking.lane.port.out.LanePortOut;
@@ -51,6 +52,7 @@ class CardScanUseCaseImplTest {
     @Mock private SubscriptionPortOut subscriptions;
     @Mock private ParkingSessionPortOut sessions;
     @Mock private ParkingRealtimePublisherPortOut publisher;
+    @Mock private BarrierCommandStorePortOut barrierCommands;
     @InjectMocks private CardScanUseCaseImpl useCase;
 
     private final UUID lotId = UUID.randomUUID();
@@ -94,6 +96,7 @@ class CardScanUseCaseImplTest {
         assertEquals("RFID_CARD_SCANNED", event.getValue().eventType());
         assertEquals(inLaneId.toString(), event.getValue().summary().get("laneId"));
         assertEquals(uid, event.getValue().summary().get("cardUid"));
+        verify(barrierCommands).rememberScan("RFID_TEST", uid, inLaneId, LaneDirection.IN);
     }
 
     @Test
@@ -108,6 +111,7 @@ class CardScanUseCaseImplTest {
         var result = useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.OUT), "test-key");
 
         assertEquals(outLaneId, result.laneId());
+        verify(barrierCommands).rememberScan("RFID_TEST", uid, outLaneId, LaneDirection.OUT);
         verify(publisher).publish(any(ParkingRealtimeEvent.class));
     }
 
@@ -120,6 +124,7 @@ class CardScanUseCaseImplTest {
         assertThrows(ConflictException.class,
                 () -> useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.IN), "test-key"));
         verify(publisher, never()).publish(any());
+        verify(barrierCommands, never()).rememberScan(any(), any(), any(), any());
     }
 
     @Test
@@ -136,6 +141,7 @@ class CardScanUseCaseImplTest {
         assertThrows(ConflictException.class,
                 () -> useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.IN), "test-key"));
         verify(publisher, never()).publish(any());
+        verify(barrierCommands, never()).rememberScan(any(), any(), any(), any());
     }
 
     private void stubLane(UUID laneId, LaneDirection direction) {

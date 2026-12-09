@@ -89,6 +89,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,
+                                "/api/hardware/barrier-commands/next",
                                 "/api/user-guides/resolve",
                                 "/api/user-guides/*",
                                 "/api/public/support/categories",
@@ -110,6 +111,7 @@ public class SecurityConfig {
                                 "/api/notifications/broadcast-announcements/active"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST,
+                                "/api/hardware/barrier-commands/*/ack",
                                 "/api/hardware/card-scans",
                                 "/api/public/parking-lots/telemetry/geolocation",
                                 "/api/public/support/requests",

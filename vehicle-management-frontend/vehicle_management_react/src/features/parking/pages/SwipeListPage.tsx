@@ -19,7 +19,7 @@ import {
   type ParkingSpaceApi,
 } from "@/features/parking/api/parkingLayoutApi";
 import { useParkingRealtime, type ParkingRealtimeEvent } from "@/features/parking/api/parkingRealtime";
-import { type ZoneApiResponse } from "@/features/parking/api/parkingTopologyApi";
+import { getGates, type GateApiResponse, type ZoneApiResponse } from "@/features/parking/api/parkingTopologyApi";
 import {
   checkInParkingSession,
   checkOutParkingSession,
@@ -75,7 +75,7 @@ const CARD_TYPE_VISITOR = "VISITOR";
 const LOCAL_CAMERA_ID = "local-browser-camera";
 const LOCAL_CAMERA_LABEL = "Camera mặc định";
 const PENDING_VNPAY_CHECKOUT_KEY = "parking.pending-vnpay-checkout";
-const DEFAULT_CHECK_IN_VEHICLE_TYPE_KEY = "parking.operations.default-check-in-vehicle-type-id";
+const DEFAULT_CHECK_IN_VEHICLE_TYPE_BY_LANE_KEY = "parking.operations.default-check-in-vehicle-type-by-lane";
 
 type PendingVnpayCheckOut = {
   invoiceId: string;
@@ -129,13 +129,14 @@ function clearPendingVnpayCheckOut() {
   sessionStorage.removeItem(PENDING_VNPAY_CHECKOUT_KEY);
 }
 
-function readDefaultCheckInVehicleTypeId() {
-  if (typeof window === "undefined") return "";
-
+function readDefaultCheckInVehicleTypesByLane(): Record<string, string> {
+  if (typeof window === "undefined") return {};
   try {
-    return window.localStorage.getItem(DEFAULT_CHECK_IN_VEHICLE_TYPE_KEY) ?? "";
+    const value = JSON.parse(window.localStorage.getItem(DEFAULT_CHECK_IN_VEHICLE_TYPE_BY_LANE_KEY) ?? "{}");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
   } catch {
-    return "";
+    return {};
   }
 }
 
@@ -148,9 +149,9 @@ function readHardwareReaderCode() {
   }
 }
 
-function writeDefaultCheckInVehicleTypeId(vehicleTypeId: string) {
+function writeDefaultCheckInVehicleTypesByLane(defaults: Record<string, string>) {
   try {
-    window.localStorage.setItem(DEFAULT_CHECK_IN_VEHICLE_TYPE_KEY, vehicleTypeId);
+    window.localStorage.setItem(DEFAULT_CHECK_IN_VEHICLE_TYPE_BY_LANE_KEY, JSON.stringify(defaults));
     return true;
   } catch {
     return false;
@@ -277,6 +278,7 @@ function FilterSelect({
           portalFitContent
           portalViewportPadding={portalViewportPadding}
           selectedOptionAdornment={selectedOptionAdornment}
+          truncateTriggerLabel
           value={value}
           clearValue={options[0]?.value}
           onChange={onChange}
@@ -323,16 +325,16 @@ function CheckInVehicleTypeSelect({
             const optionIsDefault = option.value === defaultValue;
             return {
               ariaLabel: optionIsDefault
-                ? `${option.label} là loại xe mặc định`
-                : `Đặt ${option.label} làm loại xe mặc định`,
+                ? `${option.label} là loại xe mặc định của làn này`
+                : `Đặt ${option.label} làm loại xe mặc định của làn này`,
               content: optionIsDefault
                 ? <span className="tw-whitespace-nowrap">Mặc định</span>
                 : <i className="far fa-star tw-text-[0.82rem]" />,
               disabled: optionIsDefault,
               onSelect: () => onSetDefault(option.value),
               title: optionIsDefault
-                ? "Loại xe mặc định khi mở check-in"
-                : `Đặt ${option.label} làm mặc định`,
+                ? "Loại xe mặc định của làn này"
+                : `Đặt ${option.label} làm mặc định cho làn này`,
             };
           }}
           options={options}
@@ -362,6 +364,7 @@ export function SwipeListPage() {
   const [parkingLots, setParkingLots] = useState<ParkingLotApiResponse[]>([]);
   const [parkingLotId, setParkingLotId] = useState("");
   const [zones, setZones] = useState<ZoneApiResponse[]>([]);
+  const [gates, setGates] = useState<GateApiResponse[]>([]);
   const [parkingLevels, setParkingLevels] = useState<ParkingLevelApi[]>([]);
   const [checkOutZoneSpaces, setCheckOutZoneSpaces] = useState<ParkingSpaceApi[]>([]);
   const [cards, setCards] = useState<ParkingCardResponse[]>([]);
@@ -371,6 +374,7 @@ export function SwipeListPage() {
   const [cameraId, setCameraId] = useState("");
   const [cardUid, setCardUid] = useState("");
   const [hardwareScanEnabled, setHardwareScanEnabled] = useState(false);
+  const [hardwareRealtimeStatus, setHardwareRealtimeStatus] = useState<"connecting" | "connected" | "disconnected">("connecting");
   const [hardwareReaderCode, setHardwareReaderCode] = useState(readHardwareReaderCode);
   const [pendingHardwareScan, setPendingHardwareScan] = useState<{
     cardUid: string;
@@ -379,7 +383,7 @@ export function SwipeListPage() {
     parkingLotId: string;
   } | null>(null);
   const [vehicleTypeId, setVehicleTypeId] = useState("");
-  const [defaultCheckInVehicleTypeId, setDefaultCheckInVehicleTypeId] = useState(readDefaultCheckInVehicleTypeId);
+  const [defaultCheckInVehicleTypesByLane, setDefaultCheckInVehicleTypesByLane] = useState(readDefaultCheckInVehicleTypesByLane);
   const [licensePlate, setLicensePlate] = useState("");
   const [committedLicensePlate, setCommittedLicensePlate] = useState("");
   const [note, setNote] = useState("");
@@ -611,12 +615,32 @@ export function SwipeListPage() {
       { label: mode === "check-out" ? "Loại xe trong phiên gửi" : "Loại xe đã đăng ký", value: lockedVehicleTypeId },
     ];
   }, [checkOutPreview?.parkingSession.vehicleTypeId, mode, selectedRegisteredVehicleTypeId, vehicleTypeOptions]);
+  const defaultCheckInVehicleTypeId = defaultCheckInVehicleTypesByLane[`${parkingLotId}:${laneId}`] ?? "";
   const resolvedDefaultCheckInVehicleTypeId = useMemo(
     () => vehicleTypes.some((vehicleType) => vehicleType.vehicleTypeId === defaultCheckInVehicleTypeId)
       ? defaultCheckInVehicleTypeId
       : "",
     [defaultCheckInVehicleTypeId, vehicleTypes],
   );
+  const laneVehicleTypeIds = useMemo(() => {
+    const gateId = lanes.find((lane) => lane.laneId === laneId)?.gateId;
+    const zoneId = gates.find((gate) => gate.gateId === gateId)?.zoneId;
+    const zone = zones.find((item) => item.zoneId === zoneId);
+    if (!zone) return null;
+    const acceptedIds = zone.vehicleTypeIds?.length
+      ? zone.vehicleTypeIds
+      : zone.vehicleTypeId ? [zone.vehicleTypeId] : [];
+    return acceptedIds.filter((id) => vehicleTypes.some((vehicleType) => vehicleType.vehicleTypeId === id));
+  }, [gates, laneId, lanes, vehicleTypes, zones]);
+  const validLaneDefaultVehicleTypeId = laneVehicleTypeIds === null
+    || laneVehicleTypeIds.includes(resolvedDefaultCheckInVehicleTypeId)
+    ? resolvedDefaultCheckInVehicleTypeId
+    : "";
+  const automaticCheckInVehicleTypeId = laneVehicleTypeIds === null
+    ? validLaneDefaultVehicleTypeId
+    : laneVehicleTypeIds.length === 1
+      ? laneVehicleTypeIds[0]
+      : validLaneDefaultVehicleTypeId;
   const checkInVehicleTypeDisabled = isQrOperation || selectedIsRegisteredCard;
   const checkInPreviewRequest = useMemo(() => {
     const normalizedPlate = licensePlate.trim();
@@ -871,6 +895,7 @@ export function SwipeListPage() {
       "PARKING_SESSION_CHECK_IN_ALL", "PARKING_SESSION_CHECK_OUT_ALL",
     ]),
     onEvent: handleParkingRealtimeEvent,
+    onConnectionChange: setHardwareRealtimeStatus,
     onCardScan: (event) => {
       const direction = event.summary?.direction;
       if (direction !== "IN" && direction !== "OUT") return;
@@ -968,11 +993,13 @@ export function SwipeListPage() {
     let active = true;
     if (!parkingLotId) {
       setZones([]);
+      setGates([]);
       setParkingLevels([]);
       return undefined;
     }
 
     setZones([]);
+    setGates([]);
     setParkingLevels([]);
     setParkingLotError("");
     void Promise.all([
@@ -980,11 +1007,17 @@ export function SwipeListPage() {
       getLevelsByLot(parkingLotId),
     ]).then(([zoneResponse, levelResponse]) => {
       if (!active) return;
-      setZones(zoneResponse.data ?? []);
+      const nextZones = zoneResponse.data ?? [];
+      setZones(nextZones);
       setParkingLevels(levelResponse.data ?? []);
+      void Promise.allSettled(nextZones.map((zone) => getGates({ zoneId: zone.zoneId, status: "ACTIVE" })))
+        .then((gateResults) => {
+          if (active) setGates(gateResults.flatMap((result) => result.status === "fulfilled" ? result.value.data ?? [] : []));
+        });
     }).catch((error) => {
       if (!active) return;
       setZones([]);
+      setGates([]);
       setParkingLevels([]);
       setParkingLotError(error instanceof Error ? error.message : "Không tải được topology bãi xe.");
     });
@@ -1207,17 +1240,6 @@ export function SwipeListPage() {
   }, [clearCheckInPreview, mode]);
 
   useEffect(() => {
-    if (
-      !defaultCheckInVehicleTypeId
-      || vehicleTypes.length === 0
-      || resolvedDefaultCheckInVehicleTypeId
-    ) return;
-
-    writeDefaultCheckInVehicleTypeId("");
-    setDefaultCheckInVehicleTypeId("");
-  }, [defaultCheckInVehicleTypeId, resolvedDefaultCheckInVehicleTypeId, vehicleTypes]);
-
-  useEffect(() => {
     if (mode !== "check-in") return;
     if (selectedLocksVehicleType) {
       setVehicleTypeId(selectedRegisteredVehicleTypeId);
@@ -1227,8 +1249,8 @@ export function SwipeListPage() {
       setVehicleTypeId("");
       return;
     }
-    setVehicleTypeId(resolvedDefaultCheckInVehicleTypeId);
-  }, [isQrCheckIn, mode, resolvedDefaultCheckInVehicleTypeId, selectedIsRegisteredCard, selectedLocksVehicleType, selectedParkingCard?.cardId, selectedRegisteredVehicleTypeId]);
+    setVehicleTypeId(automaticCheckInVehicleTypeId);
+  }, [automaticCheckInVehicleTypeId, isQrCheckIn, mode, selectedIsRegisteredCard, selectedLocksVehicleType, selectedParkingCard?.cardId, selectedRegisteredVehicleTypeId]);
 
   useEffect(() => {
     if (mode !== "check-out") {
@@ -1353,7 +1375,7 @@ export function SwipeListPage() {
 
     const captureKey = isQrOperation
       ? `${mode}:qr:${subscriptionQrPayload}`
-      : `${mode}:${matchedCard?.uid || matchedCard?.cardNumber}:${selectedRequiresVehicleType ? vehicleTypeId : "subscription"}`;
+      : `${mode}:${matchedCard?.uid || matchedCard?.cardNumber}`;
     if (!captureKey || lastAutoCapturedCardRef.current === captureKey) return;
 
     if (isQrOperation && licensePlateImage) {
@@ -1372,8 +1394,8 @@ export function SwipeListPage() {
     setOcrResult(null);
     setOcrStatus("recognizing");
     setOcrMessage(isQrOperation
-      ? `Đã xác nhận QR, camera đang tự chụp ảnh biển số để đối chiếu khi ${mode === "check-in" ? "xe vào" : "xe ra"}...`
-      : "Đã chọn thẻ, camera đang tự chụp ảnh biển số...");
+      ? `Đã xác nhận QR, camera đang tự chụp ba ảnh để đối chiếu khi ${mode === "check-in" ? "xe vào" : "xe ra"}...`
+      : "Đã chọn thẻ, camera đang tự chụp ảnh biển số, xe và người/tài xế...");
     setAutoCaptureKey((current) => current + 1);
   }, [canCaptureCurrentCard, cardUid, cardsLoaded, clearCheckInPreview, isQrOperation, licensePlateImage, mode, selectedParkingCard, selectedRequiresVehicleType, subscriptionQrPayload, vehicleTypeId]);
 
@@ -1410,15 +1432,23 @@ export function SwipeListPage() {
 
   function handleSetDefaultCheckInVehicleType(nextVehicleTypeId: string) {
     if (
-      !nextVehicleTypeId
+      !parkingLotId
+      || !laneId
+      || !nextVehicleTypeId
       || checkInVehicleTypeDisabled
-      || nextVehicleTypeId === resolvedDefaultCheckInVehicleTypeId
+      || nextVehicleTypeId === validLaneDefaultVehicleTypeId
     ) return;
+
+    if (laneVehicleTypeIds && !laneVehicleTypeIds.includes(nextVehicleTypeId)) {
+      toast.warning("Loại xe này không được nhận ở khu của làn đang chọn.", "Không thể đặt mặc định");
+      return;
+    }
 
     const selectedVehicleTypeName = vehicleTypes.find(
       (vehicleType) => vehicleType.vehicleTypeId === nextVehicleTypeId,
     )?.name?.trim() || "Loại xe đã chọn";
-    if (!writeDefaultCheckInVehicleTypeId(nextVehicleTypeId)) {
+    const nextDefaults = { ...defaultCheckInVehicleTypesByLane, [`${parkingLotId}:${laneId}`]: nextVehicleTypeId };
+    if (!writeDefaultCheckInVehicleTypesByLane(nextDefaults)) {
       toast.error(
         "Trình duyệt không cho phép lưu lựa chọn mặc định. Vui lòng kiểm tra quyền lưu trữ của trình duyệt.",
         "Không thể lưu loại xe mặc định",
@@ -1426,10 +1456,11 @@ export function SwipeListPage() {
       return;
     }
 
-    setDefaultCheckInVehicleTypeId(nextVehicleTypeId);
+    setDefaultCheckInVehicleTypesByLane(nextDefaults);
     handleVehicleTypeChange(nextVehicleTypeId);
+    const laneName = lanes.find((lane) => lane.laneId === laneId)?.code || "đang chọn";
     toast.success(
-      `${selectedVehicleTypeName} sẽ được chọn sẵn mỗi khi mở tab check-in trên thiết bị này.`,
+      `${selectedVehicleTypeName} sẽ được chọn sẵn cho làn ${laneName} trên thiết bị này.`,
       "Đã đặt loại xe mặc định",
     );
   }
@@ -1475,9 +1506,16 @@ export function SwipeListPage() {
     setOcrMessage("Đã chọn biển số dự đoán, có thể sửa trực tiếp nếu chưa đúng.");
   }
 
-  const handleAutoCaptureFailed = useCallback(() => {
-    setOcrStatus("error");
-    setOcrMessage("Không chụp được ảnh từ camera. Vui lòng bấm Chụp ảnh hoặc Tải ảnh lên.");
+  const handleAutoCaptureFailed = useCallback((missingScenes: Array<"lane" | "vehicle" | "driver">) => {
+    if (missingScenes.includes("lane")) {
+      setOcrStatus("error");
+      setOcrMessage("Không chụp được ảnh biển số. Vui lòng bấm Chụp ảnh hoặc Tải ảnh lên.");
+    }
+    const otherMissing = missingScenes.filter((scene) => scene !== "lane")
+      .map((scene) => scene === "vehicle" ? "ảnh xe" : "ảnh người/tài xế");
+    if (otherMissing.length) {
+      setSubmitError(`Không tự chụp được ${otherMissing.join(" và ")}. Vui lòng chụp lại trước khi xác nhận.`);
+    }
   }, []);
 
   const handleRequireCapturePrerequisites = useCallback(() => {
@@ -1990,20 +2028,6 @@ export function SwipeListPage() {
           <div className="tw-grid tw-grid-cols-[minmax(260px,390px)_minmax(0,1fr)] tw-items-center tw-gap-3 max-[860px]:tw-grid-cols-1">
             <div className="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-x-[1.05rem] tw-gap-y-2">
               <h1 className="tw-m-0 tw-text-[1.36rem] tw-font-black tw-leading-tight tw-text-slate-950">Vận hành vào / ra bãi</h1>
-              <input aria-label="Mã đầu đọc RFID" className="tw-w-44 tw-rounded-md tw-border tw-border-slate-300 tw-bg-white tw-px-2 tw-py-1 tw-text-sm"
-                placeholder="Mã đầu đọc RFID" value={hardwareReaderCode}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setHardwareReaderCode(value);
-                  if (!value.trim()) setHardwareScanEnabled(false);
-                  setPendingHardwareScan(null);
-                  try { window.localStorage.setItem("parking-operations-rfid-reader-code", value); } catch { /* Optional preference. */ }
-                }} />
-              <label className="tw-flex tw-cursor-pointer tw-items-center tw-gap-2 tw-text-sm tw-font-semibold tw-text-slate-700">
-                <input type="checkbox" checked={hardwareScanEnabled} disabled={!hardwareReaderCode.trim()}
-                  onChange={(event) => setHardwareScanEnabled(event.target.checked)} />
-                Nhận quẹt RFID
-              </label>
               <UserGuideHelpButton
                 aria-label={`Mở hướng dẫn ${mode === "check-in" ? "xe vào" : "xe ra"}`}
                 className="tw-inline-flex tw-min-h-0 tw-items-center tw-gap-2 tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.93rem] tw-font-bold tw-leading-[1.1] tw-text-vm-primary hover:tw-text-vm-primary-hover disabled:tw-cursor-not-allowed disabled:tw-opacity-50"
@@ -2037,11 +2061,36 @@ export function SwipeListPage() {
             <div className="tw-max-w-[390px]" {...userGuideAnchorProps("PARKING_OPERATION.MODE")}>
               <OperationModeTabs mode={mode} onChange={setMode} />
             </div>
-            {mode === "check-in" ? (
-              <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-gap-2.5 max-[860px]:tw-grid-cols-1">
+            <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-items-center tw-gap-2.5 max-[860px]:tw-grid-cols-1">
+              <div className="tw-col-span-2 tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-end tw-gap-x-3 tw-gap-y-1 max-[860px]:tw-col-span-1 max-[860px]:tw-justify-start">
+                <input aria-label="Mã đầu đọc RFID" className="tw-w-44 tw-rounded-md tw-border tw-border-slate-300 tw-bg-white tw-px-2 tw-py-1 tw-text-sm"
+                  placeholder="Mã đầu đọc RFID" value={hardwareReaderCode}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setHardwareReaderCode(value);
+                    if (!value.trim()) setHardwareScanEnabled(false);
+                    setPendingHardwareScan(null);
+                    try { window.localStorage.setItem("parking-operations-rfid-reader-code", value); } catch { /* Optional preference. */ }
+                  }} />
+                <label className="tw-flex tw-cursor-pointer tw-items-center tw-gap-2 tw-whitespace-nowrap tw-text-sm tw-font-semibold tw-text-slate-700">
+                  <input type="checkbox" checked={hardwareScanEnabled} disabled={!hardwareReaderCode.trim()}
+                    onChange={(event) => setHardwareScanEnabled(event.target.checked)} />
+                  Nhận quẹt RFID
+                </label>
+                {hardwareScanEnabled ? (
+                  <span role="status" className={cn(
+                    "tw-whitespace-nowrap tw-text-xs tw-font-bold",
+                    hardwareRealtimeStatus === "connected" ? "tw-text-emerald-700" : "tw-text-amber-700",
+                  )}>
+                    {hardwareRealtimeStatus === "connected" ? "RFID: đã kết nối"
+                      : hardwareRealtimeStatus === "connecting" ? "RFID: đang kết nối..." : "RFID: mất kết nối"}
+                  </span>
+                ) : null}
+              </div>
+              {mode === "check-in" ? (
                 <div className="tw-col-start-3 max-[860px]:tw-col-start-auto" {...userGuideAnchorProps("PARKING_OPERATION.VEHICLE_TYPE")}>
                   <CheckInVehicleTypeSelect
-                    defaultValue={resolvedDefaultCheckInVehicleTypeId}
+                    defaultValue={validLaneDefaultVehicleTypeId}
                     disabled={checkInVehicleTypeDisabled}
                     error={visibleFormValidationErrors.vehicleTypeId}
                     options={formVehicleTypeOptions}
@@ -2050,8 +2099,8 @@ export function SwipeListPage() {
                     onSetDefault={handleSetDefaultCheckInVehicleType}
                   />
                 </div>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </div>
         </header>
 

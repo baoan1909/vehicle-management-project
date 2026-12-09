@@ -32,6 +32,7 @@ type ParkingRealtimeOptions = {
   cardScansEnabled?: boolean;
   onEvent: (event: ParkingRealtimeEvent) => void;
   onCardScan?: (event: ParkingRealtimeEvent) => void;
+  onConnectionChange?: (status: "connecting" | "connected" | "disconnected") => void;
   onReconnect: () => void;
   onError?: (error: Error) => void;
 };
@@ -42,11 +43,12 @@ export function useParkingRealtime({
   onError,
   onEvent,
   onCardScan,
+  onConnectionChange,
   onReconnect,
   parkingLotId,
 }: ParkingRealtimeOptions) {
-  const handlers = useRef({ onEvent, onCardScan, onReconnect, onError });
-  handlers.current = { onEvent, onCardScan, onReconnect, onError };
+  const handlers = useRef({ onEvent, onCardScan, onConnectionChange, onReconnect, onError });
+  handlers.current = { onEvent, onCardScan, onConnectionChange, onReconnect, onError };
 
   useEffect(() => {
     if (!enabled || !parkingLotId) return;
@@ -68,6 +70,7 @@ export function useParkingRealtime({
         };
       },
       onConnect: () => {
+        handlers.current.onConnectionChange?.("connected");
         if (reconnected) {
           handlers.current.onReconnect();
         }
@@ -91,12 +94,17 @@ export function useParkingRealtime({
         }
       },
       onStompError: (frame) => {
+        handlers.current.onConnectionChange?.("disconnected");
         handlers.current.onError?.(
           new Error(frame.body || frame.headers.message || "Parking realtime error"),
         );
       },
       onWebSocketError: () => {
+        handlers.current.onConnectionChange?.("disconnected");
         handlers.current.onError?.(new Error("Parking realtime connection error"));
+      },
+      onWebSocketClose: () => {
+        if (active) handlers.current.onConnectionChange?.("disconnected");
       },
     });
 
@@ -105,9 +113,11 @@ export function useParkingRealtime({
       void client.deactivate().then(() => {
         if (!active) return;
         client.reconnectDelay = 5000;
+        handlers.current.onConnectionChange?.("connecting");
         client.activate();
       });
     });
+    handlers.current.onConnectionChange?.("connecting");
     client.activate();
     return () => {
       active = false;

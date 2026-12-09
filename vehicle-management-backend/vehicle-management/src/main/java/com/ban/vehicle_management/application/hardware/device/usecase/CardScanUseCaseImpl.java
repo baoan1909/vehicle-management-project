@@ -5,6 +5,7 @@ import com.ban.vehicle_management.application.accesscontrol.subscription.port.ou
 import com.ban.vehicle_management.application.catalog.cardtype.port.out.CardTypePortOut;
 import com.ban.vehicle_management.application.hardware.device.model.CardScanCommand;
 import com.ban.vehicle_management.application.hardware.device.model.CardScanResult;
+import com.ban.vehicle_management.application.hardware.device.port.out.BarrierCommandStorePortOut;
 import com.ban.vehicle_management.application.hardware.device.port.in.CardScanPortIn;
 import com.ban.vehicle_management.application.hardware.device.port.out.DevicePortOut;
 import com.ban.vehicle_management.application.hardware.device.port.out.DeviceScanTokenPortOut;
@@ -43,13 +44,15 @@ public class CardScanUseCaseImpl implements CardScanPortIn {
     private final SubscriptionPortOut subscriptions;
     private final ParkingSessionPortOut sessions;
     private final ParkingRealtimePublisherPortOut publisher;
+    private final BarrierCommandStorePortOut barrierCommands;
     private final ParkingCheckInPolicy checkInPolicy = new ParkingCheckInPolicy();
     private final ParkingCheckOutPolicy checkOutPolicy = new ParkingCheckOutPolicy();
 
     public CardScanUseCaseImpl(DevicePortOut devices, DeviceScanTokenPortOut tokenVerifier,
                                LanePortOut lanes, CardPortOut cards,
                                CardTypePortOut cardTypes, SubscriptionPortOut subscriptions,
-                               ParkingSessionPortOut sessions, ParkingRealtimePublisherPortOut publisher) {
+                               ParkingSessionPortOut sessions, ParkingRealtimePublisherPortOut publisher,
+                               BarrierCommandStorePortOut barrierCommands) {
         this.devices = devices;
         this.tokenVerifier = tokenVerifier;
         this.lanes = lanes;
@@ -58,6 +61,7 @@ public class CardScanUseCaseImpl implements CardScanPortIn {
         this.subscriptions = subscriptions;
         this.sessions = sessions;
         this.publisher = publisher;
+        this.barrierCommands = barrierCommands;
     }
 
     @Override
@@ -126,6 +130,7 @@ public class CardScanUseCaseImpl implements CardScanPortIn {
                         "direction", command.direction().name(),
                         "deviceCode", deviceCode,
                         "cardUid", cardUid)));
+        barrierCommands.rememberScan(device.getDeviceCode(), cardUid, laneId, command.direction());
         return result;
     }
 

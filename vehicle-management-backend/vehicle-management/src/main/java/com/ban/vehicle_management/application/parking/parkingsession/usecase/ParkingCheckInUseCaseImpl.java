@@ -8,6 +8,7 @@ import com.ban.vehicle_management.domain.parking.checkinspacehold.model.CheckInS
 import com.ban.vehicle_management.domain.parking.checkinspacehold.policy.CheckInSpaceHoldPolicy;
 
 import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPortOut;
+import com.ban.vehicle_management.application.hardware.device.port.in.BarrierCommandPortIn;
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionPortOut;
 import com.ban.vehicle_management.application.accesscontrol.subscription.service.SubscriptionQrTokenService;
 import com.ban.vehicle_management.application.catalog.cardtype.port.out.CardTypePortOut;
@@ -63,6 +64,7 @@ import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.enumeration.parking.ManualOccupancyType;
 import com.ban.vehicle_management.shared.enumeration.parking.CheckInSpaceHoldStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingEventType;
+import com.ban.vehicle_management.shared.enumeration.parking.LaneDirection;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceAllocationStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.TrackingMode;
@@ -101,6 +103,12 @@ public class ParkingCheckInUseCaseImpl {
     private static final int MAX_QR_PAYLOAD_LENGTH = 128;
     private CustomerReservationAdmissionPortIn reservationAdmissionPortIn;
     private CheckInSpaceHoldPortOut checkInSpaceHoldPortOut;
+    private BarrierCommandPortIn barrierCommands;
+
+    @Autowired
+    public void setBarrierCommands(BarrierCommandPortIn barrierCommands) {
+        this.barrierCommands = barrierCommands;
+    }
 
     @Autowired
     public void setCheckInSpaceHoldPortOut(CheckInSpaceHoldPortOut checkInSpaceHoldPortOut) {
@@ -436,6 +444,12 @@ public class ParkingCheckInUseCaseImpl {
             UUID subscriptionId = customerContext.subscription() == null
                     ? null
                     : customerContext.subscription().getSubscriptionId();
+
+            if (barrierCommands != null && customerContext.card() != null) {
+                barrierCommands.scheduleAfterCommit(customerContext.card().getUid(), lane.getLaneId(),
+                        LaneDirection.IN,
+                        savedParkingEvent.getParkingEventId());
+            }
 
             return new CheckInResult(
                     savedParkingSession,
