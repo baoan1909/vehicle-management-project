@@ -17,19 +17,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/hardware/barrier-commands")
 public class DeviceBarrierCommandController {
     private final BarrierCommandPortIn commands;
+    private final BarrierCommandResponsePresenter presenter;
 
-    public DeviceBarrierCommandController(BarrierCommandPortIn commands) {
+    public DeviceBarrierCommandController(BarrierCommandPortIn commands,
+                                          BarrierCommandResponsePresenter presenter) {
         this.commands = commands;
+        this.presenter = presenter;
     }
 
     @GetMapping("/next")
     public ResponseEntity<ApiResponse<BarrierCommandResponse>> next(
             @RequestParam String deviceCode,
             @RequestHeader(value = "X-Device-Key", required = false) String deviceToken) {
-        return commands.pending(deviceCode, deviceToken)
-                .map(command -> ResponseEntity.ok(ApiResponse.ok("Barrier command pending",
-                        new BarrierCommandResponse(command.commandId(), command.action()))))
-                .orElseGet(() -> ResponseEntity.noContent().build());
+        return presenter.present(commands.pending(deviceCode, deviceToken));
     }
 
     @PostMapping("/{commandId}/ack")
