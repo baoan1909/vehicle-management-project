@@ -7,6 +7,7 @@ import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPo
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionPortOut;
 import com.ban.vehicle_management.application.accesscontrol.subscription.service.SubscriptionQrTokenService;
 import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePortOut;
+import com.ban.vehicle_management.application.hardware.device.port.in.BarrierCommandPortIn;
 import com.ban.vehicle_management.application.catalog.pricerule.port.out.PriceRulePortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.parking.gate.port.out.GatePortOut;
@@ -58,6 +59,7 @@ import com.ban.vehicle_management.domain.parking.zone.model.Zone;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingEventType;
+import com.ban.vehicle_management.shared.enumeration.parking.LaneDirection;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSessionStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
 import com.ban.vehicle_management.shared.enumeration.storage.StorageBucket;
@@ -131,6 +133,12 @@ public class ParkingCheckOutUseCaseImpl implements ParkingCheckoutCompletionPort
     private final ParkingCheckoutPricePolicy parkingCheckoutPricePolicy = new ParkingCheckoutPricePolicy();
     private CustomerReservationPortOut reservationPortOut;
     private ParkingSessionChargeService parkingSessionChargeService;
+    private BarrierCommandPortIn barrierCommands;
+
+    @Autowired
+    public void setBarrierCommands(BarrierCommandPortIn barrierCommands) {
+        this.barrierCommands = barrierCommands;
+    }
 
     @Autowired
     public void setReservationPortOut(CustomerReservationPortOut reservationPortOut) {
@@ -355,6 +363,12 @@ public class ParkingCheckOutUseCaseImpl implements ParkingCheckoutCompletionPort
             ParkingEvent savedParkingEvent = parkingEventPortOut.save(parkingEvent);
             publishAvailabilityChanged(savedParkingSession);
             resolveParkingEventImageUrls(savedParkingEvent);
+
+            if (barrierCommands != null && card != null) {
+                barrierCommands.scheduleAfterCommit(card.getUid(), lane.getLaneId(),
+                        LaneDirection.OUT,
+                        savedParkingEvent.getParkingEventId());
+            }
 
             Invoice invoice = null;
 
@@ -596,6 +610,11 @@ public class ParkingCheckOutUseCaseImpl implements ParkingCheckoutCompletionPort
         pendingEvent.setEventTime(checkOutTime);
         parkingEventPolicy.validateState(pendingEvent);
         parkingEventPortOut.save(pendingEvent);
+        if (barrierCommands != null) {
+            barrierCommands.scheduleAfterCommit(card.getUid(), pendingEvent.getLaneId(),
+                    LaneDirection.OUT,
+                    pendingEvent.getParkingEventId());
+        }
     }
 
     @Transactional(readOnly = true)

@@ -92,10 +92,10 @@ assert.doesNotMatch(operationPage, /ParkingSpaceSelectionDrawer|selectedParkingS
 assert.match(operationPage, /Vui lòng quẹt hoặc quét lại thẻ/);
 assert.match(operationPage, /invoice\?\.status === "PAID"/);
 assert.match(operationPage, /label: vehicleType\.name\?\.trim\(\)/);
-assert.match(operationPage, /DEFAULT_CHECK_IN_VEHICLE_TYPE_KEY/);
-assert.match(operationPage, /localStorage\.setItem\(DEFAULT_CHECK_IN_VEHICLE_TYPE_KEY, vehicleTypeId\)/);
+assert.match(operationPage, /DEFAULT_CHECK_IN_VEHICLE_TYPE_BY_LANE_KEY/);
+assert.match(operationPage, /localStorage\.setItem\(DEFAULT_CHECK_IN_VEHICLE_TYPE_BY_LANE_KEY, JSON\.stringify\(defaults\)\)/);
 assert.match(operationPage, /const checkInVehicleTypeDisabled = isQrOperation \|\| selectedIsRegisteredCard/);
-assert.match(operationPage, /setVehicleTypeId\(resolvedDefaultCheckInVehicleTypeId\)/);
+assert.match(operationPage, /setVehicleTypeId\(automaticCheckInVehicleTypeId\)/);
 assert.match(operationPage, /<CheckInVehicleTypeSelect[\s\S]*?onSetDefault=\{handleSetDefaultCheckInVehicleType\}/);
 assert.match(operationPage, /getOptionAction=\{\(option\) =>/);
 assert.match(operationPage, /<span className="tw-whitespace-nowrap">Mặc định<\/span>/);

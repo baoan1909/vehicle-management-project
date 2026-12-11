@@ -28,7 +28,11 @@ public class ParkingRealtimeRabbitConsumer {
             return;
         }
         try {
-            messagingTemplate.convertAndSend("/topic/parking-lots/" + event.parkingLotId(), event);
+            String destination = "/topic/parking-lots/" + event.parkingLotId();
+            if ("RFID_CARD_SCANNED".equals(event.eventType())) {
+                destination += "/card-scans";
+            }
+            messagingTemplate.convertAndSend(destination, event);
         } catch (RuntimeException exception) {
             Metrics.counter("parking.realtime.forward.failure").increment();
             LOGGER.warn("Failed to forward parking realtime event {} {}", event.eventType(), event.eventId(),
