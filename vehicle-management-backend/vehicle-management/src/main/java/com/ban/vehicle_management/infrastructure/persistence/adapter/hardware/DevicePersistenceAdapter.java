@@ -58,6 +58,12 @@ public class DevicePersistenceAdapter implements DevicePortOut {
     }
 
     @Override
+    public Optional<Device> findByDeviceCode(String deviceCode) {
+        return deviceRepository.findByDeviceCode(deviceCode)
+                .map(devicePersistenceMapper::toDomain);
+    }
+
+    @Override
     public List<Device> findAll(
             UUID parkingLotId,
             UUID laneId,

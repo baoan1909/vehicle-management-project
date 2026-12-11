@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 public class ParkingRealtimeSubscriptionGuard {
 
     private static final String LOT_TOPIC_PREFIX = "/topic/parking-lots/";
+    private static final String CARD_SCAN_SUFFIX = "/card-scans";
     private static final String CHAT_QUEUE = "/user/queue/chat";
     private static final String CHAT_TOPIC = "/user/topic/chat";
     private static final String CHAT_CONVERSATION_PREFIX = "/user/queue/chat/conversations/";
@@ -68,7 +69,9 @@ public class ParkingRealtimeSubscriptionGuard {
     }
 
     private void authorizeParkingSubscription(CurrentAccountAccess actor, String destination) {
-        String lotIdText = destination.substring(LOT_TOPIC_PREFIX.length());
+        boolean cardScans = destination.endsWith(CARD_SCAN_SUFFIX);
+        String lotIdText = destination.substring(LOT_TOPIC_PREFIX.length(),
+                cardScans ? destination.length() - CARD_SCAN_SUFFIX.length() : destination.length());
         if (lotIdText.isBlank() || lotIdText.contains("/")) {
             deny();
         }
@@ -76,6 +79,9 @@ public class ParkingRealtimeSubscriptionGuard {
             UUID lotId = UUID.fromString(lotIdText);
             ParkingLot parkingLot = parkingLotPortOut.findById(lotId)
                     .orElseThrow(ParkingRealtimeSubscriptionGuard::denied);
+            if (cardScans) {
+                ensureHasAnyPermission(actor, Set.of("PARKING_SESSION_CHECK_IN_ALL", "PARKING_SESSION_CHECK_OUT_ALL"));
+            }
             ensureCanSubscribe(actor, parkingLot);
         } catch (IllegalArgumentException exception) {
             deny();

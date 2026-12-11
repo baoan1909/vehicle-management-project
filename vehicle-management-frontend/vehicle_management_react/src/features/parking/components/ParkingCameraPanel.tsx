@@ -10,6 +10,7 @@ type CaptureResult = {
 
 type OcrStatus = "idle" | "recognizing" | "success" | "review" | "error";
 type CameraStatus = "ACTIVE" | "OFFLINE" | "MAINTENANCE" | "RETIRED";
+type CaptureScene = "lane" | "driver" | "vehicle";
 
 const LANE_IMAGE_MAX_EDGE = 1280;
 const LANE_IMAGE_JPEG_QUALITY = 0.86;
@@ -19,11 +20,11 @@ type CameraCaptureBoxProps = {
   label: string;
   onCaptureChange?: (capture: CaptureResult | null) => void;
   restoredImageUrl?: string;
-  scene: "lane" | "driver" | "vehicle";
+  scene: CaptureScene;
 };
 
 export type CameraCaptureBoxHandle = {
-  captureFrame: () => boolean;
+  captureFrame: () => Promise<boolean>;
   clear: (restartCamera?: boolean) => void;
   startCamera: () => Promise<void>;
   stopCamera: () => void;
@@ -62,6 +63,7 @@ const CameraCaptureBox = forwardRef<CameraCaptureBoxHandle, CameraCaptureBoxProp
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isStartingCameraRef = useRef(false);
+  const captureGenerationRef = useRef(0);
 
   useEffect(() => {
     setRestoredImageDismissed(false);
@@ -110,6 +112,7 @@ const CameraCaptureBox = forwardRef<CameraCaptureBoxHandle, CameraCaptureBoxProp
   }
 
   function clearCapture(restartCamera = true) {
+    captureGenerationRef.current += 1;
     if (capture?.url) URL.revokeObjectURL(capture.url);
     setCapture(null);
     setRestoredImageDismissed(true);
@@ -119,6 +122,7 @@ const CameraCaptureBox = forwardRef<CameraCaptureBoxHandle, CameraCaptureBoxProp
   }
 
   function uploadFile(file: File) {
+    captureGenerationRef.current += 1;
     if (capture?.url) URL.revokeObjectURL(capture.url);
     const nextCapture = { file, url: URL.createObjectURL(file) };
     setCapture(nextCapture);
@@ -135,29 +139,25 @@ const CameraCaptureBox = forwardRef<CameraCaptureBoxHandle, CameraCaptureBoxProp
     uploadFile,
   }));
 
-  function captureFrame() {
+  async function captureFrame() {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!video || !canvas || !context || !video.videoWidth || !video.videoHeight) return false;
 
+    const captureGeneration = ++captureGenerationRef.current;
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     context.drawImage(video, 0, 0);
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) return;
-        if (capture?.url) URL.revokeObjectURL(capture.url);
-        const url = URL.createObjectURL(blob);
-        const file = new File([blob], `${scene}_${Date.now()}.jpg`, { type: blob.type });
-        const nextCapture = { file, url };
-        setCapture(nextCapture);
-        onCaptureChange?.(nextCapture);
-        stopCamera();
-      },
-      "image/jpeg",
-      0.86,
-    );
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+    if (!blob || captureGeneration !== captureGenerationRef.current) return false;
+    if (capture?.url) URL.revokeObjectURL(capture.url);
+    const url = URL.createObjectURL(blob);
+    const file = new File([blob], `${scene}_${Date.now()}.jpg`, { type: blob.type });
+    const nextCapture = { file, url };
+    setCapture(nextCapture);
+    onCaptureChange?.(nextCapture);
+    stopCamera();
     return true;
   }
 
@@ -282,7 +282,7 @@ type ParkingCameraPanelProps = {
   restoredLicensePlateImageUrl?: string;
   restoredPersonImageUrl?: string;
   restoredVehicleImageUrl?: string;
-  onAutoCaptureFailed?: () => void;
+  onAutoCaptureFailed?: (missingScenes: CaptureScene[]) => void;
   onLicensePlateImageChange: (file: File | null) => void;
   onPersonImageChange: (file: File | null) => void;
   onVehicleImageChange: (file: File | null) => void;
@@ -390,21 +390,33 @@ export function ParkingCameraPanel({
     let cancelled = false;
     let attempt = 0;
     let timeoutId: number | undefined;
+    const pendingScenes = new Set<CaptureScene>(["lane", "vehicle", "driver"]);
+    const cameras = [
+      { scene: "lane", camera: laneCameraRef },
+      { scene: "vehicle", camera: vehicleCameraRef },
+      { scene: "driver", camera: driverCameraRef },
+    ] as const;
 
-    const tryCapture = () => {
+    const tryCapture = async () => {
       if (cancelled) return;
-      const captured = laneCameraRef.current?.captureFrame() ?? false;
-      if (captured) return;
+      const results = await Promise.all(cameras.filter(({ scene }) => pendingScenes.has(scene))
+        .map(async ({ scene, camera }) => ({ scene, captured: await camera.current?.captureFrame() ?? false })));
+      if (cancelled) return;
+      results.forEach(({ scene, captured }) => { if (captured) pendingScenes.delete(scene); });
+      if (pendingScenes.size === 0) return;
       if (attempt >= 8) {
-        onAutoCaptureFailed?.();
+        onAutoCaptureFailed?.([...pendingScenes]);
         return;
       }
       attempt += 1;
-      timeoutId = window.setTimeout(tryCapture, 250);
+      void Promise.all(cameras.filter(({ scene }) => pendingScenes.has(scene))
+        .map(({ camera }) => camera.current?.startCamera()));
+      timeoutId = window.setTimeout(() => void tryCapture(), 250);
     };
 
-    void laneCameraRef.current?.startCamera().finally(() => {
-      timeoutId = window.setTimeout(tryCapture, 300);
+    void Promise.all(cameras.map(({ camera }) => camera.current?.startCamera())).then(() => {
+      if (cancelled) return;
+      timeoutId = window.setTimeout(() => void tryCapture(), 300);
     });
 
     return () => {
@@ -428,19 +440,19 @@ export function ParkingCameraPanel({
 
     vehicleCameraRef.current?.stopCamera();
     let attempt = 0;
-    const tryCapture = () => {
-      const captured = laneCameraRef.current?.captureFrame() ?? false;
+    const tryCapture = async () => {
+      const captured = await laneCameraRef.current?.captureFrame() ?? false;
       if (captured) return;
       if (attempt >= 8) {
-        onAutoCaptureFailed?.();
+        onAutoCaptureFailed?.(["lane"]);
         return;
       }
       attempt += 1;
-      window.setTimeout(tryCapture, 250);
+      window.setTimeout(() => void tryCapture(), 250);
     };
 
     void laneCameraRef.current?.startCamera().finally(() => {
-      window.setTimeout(tryCapture, 120);
+      window.setTimeout(() => void tryCapture(), 120);
     });
   }
 
@@ -448,15 +460,15 @@ export function ParkingCameraPanel({
     if (!ensureCanCaptureMedia()) return;
 
     let attempt = 0;
-    const tryCapture = () => {
-      const captured = driverCameraRef.current?.captureFrame() ?? false;
+    const tryCapture = async () => {
+      const captured = await driverCameraRef.current?.captureFrame() ?? false;
       if (captured || attempt >= 8) return;
       attempt += 1;
-      window.setTimeout(tryCapture, 250);
+      window.setTimeout(() => void tryCapture(), 250);
     };
 
     void driverCameraRef.current?.startCamera().finally(() => {
-      window.setTimeout(tryCapture, 120);
+      window.setTimeout(() => void tryCapture(), 120);
     });
   }
 
@@ -465,15 +477,15 @@ export function ParkingCameraPanel({
 
     laneCameraRef.current?.stopCamera();
     let attempt = 0;
-    const tryCapture = () => {
-      const captured = vehicleCameraRef.current?.captureFrame() ?? false;
+    const tryCapture = async () => {
+      const captured = await vehicleCameraRef.current?.captureFrame() ?? false;
       if (captured || attempt >= 8) return;
       attempt += 1;
-      window.setTimeout(tryCapture, 250);
+      window.setTimeout(() => void tryCapture(), 250);
     };
 
     void vehicleCameraRef.current?.startCamera().finally(() => {
-      window.setTimeout(tryCapture, 120);
+      window.setTimeout(() => void tryCapture(), 120);
     });
   }
 

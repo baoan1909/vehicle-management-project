@@ -81,6 +81,9 @@ spring:
         enabled: false
 
 app:
+  hardware:
+    rfid:
+      scan-api-key: ${RFID_SCAN_API_KEY:}
   iam:
     account-deletion:
       # Inject from a secret manager. Never put the actual HMAC key in source or time.properties.

@@ -13,7 +13,8 @@ export type ParkingRealtimeEvent = {
     | "PARKING_SPACE_HOLD_CREATED"
     | "PARKING_SPACE_HOLD_CANCELLED"
     | "PARKING_SPACE_HOLD_EXPIRED"
-    | "PARKING_SPACE_HOLD_CONSUMED";
+    | "PARKING_SPACE_HOLD_CONSUMED"
+    | "RFID_CARD_SCANNED";
   occurredAt: string;
   parkingLotId: string;
   levelId: string | null;
@@ -28,20 +29,26 @@ export type ParkingRealtimeEvent = {
 type ParkingRealtimeOptions = {
   parkingLotId: string | null;
   enabled?: boolean;
+  cardScansEnabled?: boolean;
   onEvent: (event: ParkingRealtimeEvent) => void;
+  onCardScan?: (event: ParkingRealtimeEvent) => void;
+  onConnectionChange?: (status: "connecting" | "connected" | "disconnected") => void;
   onReconnect: () => void;
   onError?: (error: Error) => void;
 };
 
 export function useParkingRealtime({
   enabled = true,
+  cardScansEnabled = false,
   onError,
   onEvent,
+  onCardScan,
+  onConnectionChange,
   onReconnect,
   parkingLotId,
 }: ParkingRealtimeOptions) {
-  const handlers = useRef({ onEvent, onReconnect, onError });
-  handlers.current = { onEvent, onReconnect, onError };
+  const handlers = useRef({ onEvent, onCardScan, onConnectionChange, onReconnect, onError });
+  handlers.current = { onEvent, onCardScan, onConnectionChange, onReconnect, onError };
 
   useEffect(() => {
     if (!enabled || !parkingLotId) return;
@@ -63,6 +70,7 @@ export function useParkingRealtime({
         };
       },
       onConnect: () => {
+        handlers.current.onConnectionChange?.("connected");
         if (reconnected) {
           handlers.current.onReconnect();
         }
@@ -74,14 +82,29 @@ export function useParkingRealtime({
             handlers.current.onError?.(new Error("Invalid parking realtime event"));
           }
         });
+        if (cardScansEnabled) {
+          client.subscribe(`/topic/parking-lots/${parkingLotId}/card-scans`, (message) => {
+            try {
+              const event = JSON.parse(message.body) as ParkingRealtimeEvent;
+              if (event.eventType === "RFID_CARD_SCANNED") handlers.current.onCardScan?.(event);
+            } catch {
+              handlers.current.onError?.(new Error("Invalid RFID scan event"));
+            }
+          });
+        }
       },
       onStompError: (frame) => {
+        handlers.current.onConnectionChange?.("disconnected");
         handlers.current.onError?.(
           new Error(frame.body || frame.headers.message || "Parking realtime error"),
         );
       },
       onWebSocketError: () => {
+        handlers.current.onConnectionChange?.("disconnected");
         handlers.current.onError?.(new Error("Parking realtime connection error"));
+      },
+      onWebSocketClose: () => {
+        if (active) handlers.current.onConnectionChange?.("disconnected");
       },
     });
 
@@ -90,9 +113,11 @@ export function useParkingRealtime({
       void client.deactivate().then(() => {
         if (!active) return;
         client.reconnectDelay = 5000;
+        handlers.current.onConnectionChange?.("connecting");
         client.activate();
       });
     });
+    handlers.current.onConnectionChange?.("connecting");
     client.activate();
     return () => {
       active = false;
@@ -100,7 +125,7 @@ export function useParkingRealtime({
       client.reconnectDelay = 0;
       void client.deactivate();
     };
-  }, [enabled, parkingLotId]);
+  }, [enabled, parkingLotId, cardScansEnabled]);
 }
 
 function buildParkingWebSocketUrl() {

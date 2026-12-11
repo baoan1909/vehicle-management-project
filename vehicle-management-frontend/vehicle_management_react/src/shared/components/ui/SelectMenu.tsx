@@ -43,6 +43,7 @@ type SelectMenuProps = {
   searchable?: boolean | "auto";
   searchPlaceholder?: string;
   selectedOptionAdornment?: ReactNode;
+  truncateTriggerLabel?: boolean;
   triggerClassName?: string;
   triggerLabel?: string;
   value: string;
@@ -67,6 +68,7 @@ export function SelectMenu({
   searchable = "auto",
   searchPlaceholder = "Tìm kiếm...",
   selectedOptionAdornment,
+  truncateTriggerLabel = false,
   triggerClassName,
   triggerLabel,
   value,
@@ -368,6 +370,7 @@ export function SelectMenu({
         aria-label={ariaLabel}
         className={cn(
           "vm-select-menu-trigger tw-group tw-flex !tw-h-auto tw-min-h-[42px] tw-w-full tw-items-center tw-justify-between tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white !tw-py-2 tw-pl-[0.95rem] tw-pr-[0.8rem] tw-text-left tw-text-[0.92rem] tw-font-semibold tw-text-[#111827] tw-shadow-[0_4px_10px_rgba(15,23,42,0.025)] tw-transition focus-visible:tw-outline-none",
+          truncateTriggerLabel ? "tw-min-w-0 tw-overflow-hidden" : "",
           "hover:tw-border-vm-slate-200 hover:tw-shadow-[0_0_0_3px_rgba(148,163,184,0.08)] focus-visible:tw-border-brand-200 focus-visible:tw-shadow-[0_0_0_3px_rgba(37,99,235,0.08)]",
           disabled ? "tw-cursor-not-allowed tw-bg-vm-slate-25 tw-text-vm-slate-500 hover:tw-border-vm-slate-100 hover:tw-shadow-none" : "",
           open ? "tw-border-brand-200 tw-shadow-[0_0_0_3px_rgba(37,99,235,0.08)]" : "",
@@ -380,7 +383,10 @@ export function SelectMenu({
           setOpen((current) => !current);
         }}
       >
-        <span className="tw-min-w-0 tw-flex-1 tw-whitespace-normal tw-break-words tw-leading-5">{triggerLabel ?? selected?.label}</span>
+        <span className={cn(
+          "tw-min-w-0 tw-flex-1 tw-leading-5",
+          truncateTriggerLabel ? "tw-truncate" : "tw-whitespace-normal tw-break-words",
+        )}>{triggerLabel ?? selected?.label}</span>
         {canClear ? (
           <span
             className="tw-ml-auto tw-inline-flex tw-h-[18px] tw-w-[18px] tw-flex-shrink-0 tw-scale-90 tw-items-center tw-justify-center tw-rounded-full tw-bg-slate-900/15 tw-text-[0.62rem] tw-text-vm-slate-700 tw-opacity-0 tw-transition hover:tw-bg-slate-900/25 hover:tw-text-vm-slate-900 group-hover:tw-scale-100 group-hover:tw-opacity-100 focus-visible:tw-scale-100 focus-visible:tw-opacity-100 focus-visible:tw-outline-none"
