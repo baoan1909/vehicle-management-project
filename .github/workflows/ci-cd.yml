@@ -174,7 +174,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: ${{ env.BACKEND_DIR }}/pom.xml
+          cache-dependency-path: |
+            ${{ env.BACKEND_DIR }}/pom.xml
+            .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
         run: chmod +x mvnw
@@ -184,6 +186,11 @@ jobs:
         run: |
           echo "## Backend build" >> "$GITHUB_STEP_SUMMARY"
           /usr/bin/time -f "Duration: %E" bash "$GITHUB_WORKSPACE/.github/scripts/run-maven-ci.sh" -DskipTests package
+
+      # Surefire resolves its JUnit Platform provider only when tests execute.
+      # Download it here before setup-java saves the cache used by job 07.
+      - name: Warm Surefire provider in Maven cache
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/run-maven-ci.sh" -Dtest=ThinControllerArchitectureTest test
 
       - name: Upload backend package
         if: always()
@@ -215,7 +222,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: ${{ env.BACKEND_DIR }}/pom.xml
+          cache-dependency-path: |
+            ${{ env.BACKEND_DIR }}/pom.xml
+            .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
         run: chmod +x mvnw
@@ -276,7 +285,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: ${{ env.BACKEND_DIR }}/pom.xml
+          cache-dependency-path: |
+            ${{ env.BACKEND_DIR }}/pom.xml
+            .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
         run: chmod +x mvnw
@@ -395,10 +406,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          # setup-java caches ~/.m2/repository using the backend pom.xml key.
-          # This is the same cache strategy as the backend build job.
+          # Share the same Maven cache key as the backend build job.
           cache: maven
-          cache-dependency-path: ${{ env.BACKEND_DIR }}/pom.xml
+          cache-dependency-path: |
+            ${{ env.BACKEND_DIR }}/pom.xml
+            .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
         working-directory: ${{ env.BACKEND_DIR }}
@@ -457,7 +469,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: ${{ env.BACKEND_DIR }}/pom.xml
+          cache-dependency-path: |
+            ${{ env.BACKEND_DIR }}/pom.xml
+            .github/workflows/ci-cd.yml
 
       - name: Populate Maven cache for filesystem scan
         working-directory: ${{ env.BACKEND_DIR }}
