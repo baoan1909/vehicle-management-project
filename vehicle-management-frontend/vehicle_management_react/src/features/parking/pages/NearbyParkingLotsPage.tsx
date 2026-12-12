@@ -148,6 +148,7 @@ export function NearbyParkingLotsPage() {
   const [userLocation, setUserLocation] = useState<MapPoint | null>(null);
   const [locationLabel, setLocationLabel] = useState("");
   const [lots, setLots] = useState<NearbyParkingLot[]>([]);
+  const [hasSearched, setHasSearched] = useState(false);
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [focusedLot, setFocusedLot] = useState<FocusedParkingLot | null>(null);
   const [bookingLotId, setBookingLotId] = useState<string | null>(null);
@@ -175,6 +176,8 @@ export function NearbyParkingLotsPage() {
   });
   const searchSequence = useRef(0);
   const geolocationInFlightRef = useRef(false);
+  const autoLocateAttemptedRef = useRef(false);
+  const manualLocationSelectedRef = useRef(false);
   const lookupSequence = useRef(0);
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
@@ -261,6 +264,7 @@ export function NearbyParkingLotsPage() {
 
   const searchNearby = useCallback(async (point: MapPoint, nextRadiusKm = radiusKm) => {
     const sequence = ++searchSequence.current;
+    setHasSearched(true);
     setIsSearching(true);
     setError(null);
     setFocusedLot(null);
@@ -279,28 +283,30 @@ export function NearbyParkingLotsPage() {
     }
   }, [radiusKm]);
 
-  function handleFindNearMe(nextRadiusKm = radiusKm) {
+  function locateAndSearch(isManualRetry = false) {
     if (geolocationInFlightRef.current) return;
     if (!featureStatus?.customerParkingMapEnabled || !featureStatus.publicNearbySearchEnabled) {
       setError("Bản đồ tìm bãi hiện chưa được bật.");
       return;
     }
-    setNotice(null);
-    setError(null);
-    setShowFallback(false);
-    setPickingEnabled(false);
-    setResultsTab("nearby");
+    if (isManualRetry) {
+      setNotice(null);
+      setError(null);
+      setShowFallback(false);
+      setPickingEnabled(false);
+      setResultsTab("nearby");
+    }
 
     if (import.meta.env.PROD && !window.isSecureContext) {
       void recordGeolocationOutcome("INSECURE_CONTEXT").catch(() => undefined);
       setError("Định vị trên production chỉ hoạt động qua HTTPS. Hãy dùng Tìm địa chỉ để chọn khu vực.");
-      setShowFallback(true);
+      if (isManualRetry) setShowFallback(true);
       return;
     }
     if (!("geolocation" in navigator)) {
       void recordGeolocationOutcome("UNSUPPORTED").catch(() => undefined);
       setError("Trình duyệt này không hỗ trợ định vị. Hãy dùng Tìm địa chỉ để chọn khu vực.");
-      setShowFallback(true);
+      if (isManualRetry) setShowFallback(true);
       return;
     }
 
@@ -316,18 +322,20 @@ export function NearbyParkingLotsPage() {
         };
         setIsLocating(false);
         void recordGeolocationOutcome("GRANTED").catch(() => undefined);
+        if (!isManualRetry && manualLocationSelectedRef.current) return;
         setUserLocation(point);
         setLocationLabel("Vị trí hiện tại của bạn");
         if (position.coords.accuracy > LOW_ACCURACY_THRESHOLD_METERS) {
           void recordGeolocationOutcome("LOW_ACCURACY").catch(() => undefined);
           setNotice(`Vị trí có độ chính xác thấp (khoảng ${Math.round(position.coords.accuracy)} m). Bạn có thể dùng Tìm địa chỉ để chọn lại khu vực.`);
         }
-        void searchNearby(point, nextRadiusKm);
+        void searchNearby(point);
       },
       (geolocationError) => {
         geolocationInFlightRef.current = false;
         setIsLocating(false);
-        setShowFallback(true);
+        if (!isManualRetry && manualLocationSelectedRef.current) return;
+        if (isManualRetry) setShowFallback(true);
         if (geolocationError.code === geolocationError.PERMISSION_DENIED) {
           void recordGeolocationOutcome("DENIED").catch(() => undefined);
           setError("Bạn đã từ chối quyền vị trí. Hãy cho phép GPS trong trình duyệt hoặc dùng Tìm địa chỉ.");
@@ -342,6 +350,13 @@ export function NearbyParkingLotsPage() {
       { enableHighAccuracy: true, maximumAge: 0, timeout: 12_000 },
     );
   }
+
+  useEffect(() => {
+    if (!featureStatus?.customerParkingMapEnabled || !featureStatus.publicNearbySearchEnabled
+      || autoLocateAttemptedRef.current) return;
+    autoLocateAttemptedRef.current = true;
+    locateAndSearch();
+  }, [featureStatus]);
 
   async function handleAddressSearch(nextAddress: ParkingAddressValue): Promise<boolean> {
     if (!featureStatus?.geocodingProviderEnabled) {
@@ -363,6 +378,7 @@ export function NearbyParkingLotsPage() {
         return false;
       }
       const point = { latitude: location.latitude, longitude: location.longitude };
+      manualLocationSelectedRef.current = true;
       setUserLocation(point);
       setLocationLabel(location.displayName);
       setAddress(nextAddress);
@@ -379,6 +395,7 @@ export function NearbyParkingLotsPage() {
   }
 
   function handlePickLocation(point: MapPoint) {
+    manualLocationSelectedRef.current = true;
     setUserLocation(point);
     setLocationLabel("Điểm bạn chọn trên bản đồ");
     setPickingEnabled(false);
@@ -419,8 +436,7 @@ export function NearbyParkingLotsPage() {
     setRadiusInput(String(nextRadius));
     setRadiusKm(nextRadius);
     setSelectedLotId(null);
-    if (userLocation) void searchNearby(userLocation, nextRadius);
-    else handleFindNearMe(nextRadius);
+    if (hasSearched && userLocation) void searchNearby(userLocation, nextRadius);
   }
 
   function openLookupDirections(record: {
@@ -501,21 +517,10 @@ export function NearbyParkingLotsPage() {
               <i className="fas fa-location-arrow" aria-hidden="true" /> Tìm bãi xe
             </span>
             <h1 className="tw-mb-3 tw-mt-4 tw-text-3xl tw-font-black tw-leading-tight sm:tw-text-5xl">Tìm bãi xe gần bạn trong vài giây</h1>
-            <p className="tw-mb-6 tw-max-w-2xl tw-text-sm tw-leading-6 tw-text-blue-100 sm:tw-text-base">
-              Vị trí chỉ được dùng cho lần tìm kiếm hiện tại, không lưu vào trình duyệt và không tự động thu thập khi bạn mở trang.
+            <p data-user-guide-anchor="CUSTOMER.NEARBY.LOCATION_MODE" className="tw-mb-4 tw-max-w-2xl tw-text-sm tw-leading-6 tw-text-blue-100 sm:tw-text-base">
+              Khi bạn cho phép truy cập vị trí, trang tự hiển thị bản đồ và các bãi trong bán kính đã chọn. Bạn cũng có thể tìm theo địa chỉ hoặc chọn điểm trên bản đồ. Vị trí không được lưu vào trình duyệt.
             </p>
-            <button
-              data-user-guide-anchor="CUSTOMER.NEARBY.LOCATION_MODE"
-              className="tw-inline-flex tw-min-h-12 tw-items-center tw-justify-center tw-gap-2 tw-rounded-full tw-border-0 tw-bg-white tw-px-6 tw-font-black tw-text-blue-800 tw-shadow-lg tw-transition hover:tw-bg-blue-50 disabled:tw-cursor-wait disabled:tw-opacity-70"
-              type="button"
-              disabled={isLocating}
-              aria-busy={isLocating}
-              onClick={() => handleFindNearMe()}
-            >
-              <i className={`fas ${isLocating ? "fa-spinner fa-spin" : "fa-crosshairs"}`} aria-hidden="true" />
-              {isLocating ? "Đang lấy vị trí..." : "Tìm bãi gần tôi"}
-            </button>
-            <UserGuideHelpButton className="tw-ml-4 !tw-text-white hover:!tw-text-blue-100" enabled={nearbyGuideEnabled} guideCode="CUSTOMER_NEARBY_PARKING_DISCOVERY" />
+            <UserGuideHelpButton className="!tw-text-white hover:!tw-text-blue-100" enabled={nearbyGuideEnabled} guideCode="CUSTOMER_NEARBY_PARKING_DISCOVERY" />
           </div>
         </section>
 
@@ -572,7 +577,7 @@ export function NearbyParkingLotsPage() {
         <section className="tw-mt-4 tw-grid tw-gap-4 lg:tw-grid-cols-[minmax(0,1.45fr)_minmax(340px,.75fr)]" aria-label="Kết quả tìm bãi xe">
           <div data-user-guide-anchor="CUSTOMER.NEARBY.MAP" ref={mapContainerRef} className="tw-relative tw-min-h-[360px] tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-shadow-sm lg:tw-sticky lg:tw-top-[88px] lg:tw-h-[calc(100vh-112px)] lg:tw-min-h-[540px]">
             <MapErrorBoundary onError={() => setMapFailed(true)}>
-              <NearbyParkingMap
+              {userLocation || pickingEnabled ? <NearbyParkingMap
                 focusedLot={focusedLot}
                 lots={lots}
                 onMapError={() => setMapFailed(true)}
@@ -582,7 +587,25 @@ export function NearbyParkingLotsPage() {
                 radiusKm={radiusKm}
                 selectedLotId={selectedLotId}
                 userLocation={userLocation}
-              />
+              /> : (
+                <div className="tw-grid tw-h-full tw-min-h-[360px] tw-place-items-center tw-bg-slate-50 tw-p-8 tw-text-center" role="status">
+                  <div>
+                    <i className={`fas ${isLocating ? "fa-spinner fa-spin" : "fa-map-marker-alt"} tw-mb-3 tw-text-3xl tw-text-blue-600`} aria-hidden="true" />
+                    <p className="tw-m-0 tw-font-extrabold tw-text-slate-800">
+                      {isLocating ? "Đang xác định vị trí của bạn..." : "Chưa có vị trí để hiển thị bản đồ"}
+                    </p>
+                    {!isLocating ? (
+                      <>
+                        <p className="tw-mt-2 tw-text-sm tw-text-slate-600">Bạn có thể thử định vị lại, tìm địa chỉ hoặc chọn điểm trên bản đồ.</p>
+                        <button type="button" onClick={() => locateAndSearch(true)}
+                          className="tw-mt-3 tw-rounded-full tw-border-0 tw-bg-vm-primary tw-px-5 tw-py-2 tw-font-bold tw-text-white hover:tw-bg-vm-primary-hover">
+                          Thử lại định vị
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
+              )}
             </MapErrorBoundary>
             {pickingEnabled ? (
               <div className="tw-pointer-events-none tw-absolute tw-left-3 tw-right-3 tw-top-3 tw-z-[500] tw-rounded-full tw-bg-brand-50/95 tw-px-4 tw-py-2 tw-text-center tw-text-sm tw-font-black tw-text-vm-primary tw-shadow">
@@ -674,7 +697,7 @@ export function NearbyParkingLotsPage() {
             <section data-user-guide-anchor="CUSTOMER.NEARBY.RESULT_LIST" id="parking-nearby-panel" role="tabpanel" aria-labelledby="parking-nearby-tab" hidden={resultsTab !== "nearby"} tabIndex={0}>
               <div data-user-guide-anchor="CUSTOMER.NEARBY.LOT_ACTIONS" className="tw-mb-3 tw-flex tw-items-end tw-justify-between tw-gap-3">
                 <h2 className="tw-m-0 tw-text-2xl tw-font-black tw-text-slate-950">Bãi xe trong {radiusKm} km</h2>
-                {userLocation && !isSearching ? <span className="tw-text-sm tw-font-bold tw-text-slate-500">{lots.length} bãi</span> : null}
+                {hasSearched && userLocation && !isSearching ? <span className="tw-text-sm tw-font-bold tw-text-slate-500">{lots.length} bãi</span> : null}
               </div>
             {locationLabel ? (
               <p className="tw-rounded-vm-md tw-bg-blue-50 tw-p-3 tw-text-sm tw-font-bold tw-text-blue-900">
@@ -694,8 +717,13 @@ export function NearbyParkingLotsPage() {
             ) : !userLocation ? (
               <div className="tw-rounded-vm-lg tw-border tw-border-dashed tw-border-slate-300 tw-bg-white tw-p-8 tw-text-center">
                 <i className="fas fa-route tw-text-4xl tw-text-slate-300" aria-hidden="true" />
-                <p className="tw-mb-1 tw-mt-4 tw-font-black tw-text-slate-900">Chưa có vị trí tìm kiếm</p>
-                <p className="tw-m-0 tw-text-sm tw-text-slate-600">Bấm “Tìm bãi gần tôi” hoặc dùng lựa chọn thủ công.</p>
+                <p className="tw-mb-1 tw-mt-4 tw-font-black tw-text-slate-900">{isLocating ? "Đang xác định vị trí của bạn" : "Chưa có vị trí tìm kiếm"}</p>
+                <p className="tw-m-0 tw-text-sm tw-text-slate-600">{isLocating ? "Danh sách bãi sẽ xuất hiện sau khi định vị xong." : "Bạn có thể thử định vị lại hoặc chọn khu vực thủ công."}</p>
+              </div>
+            ) : !hasSearched ? (
+              <div className="tw-rounded-vm-lg tw-border tw-border-dashed tw-border-slate-300 tw-bg-white tw-p-8 tw-text-center" role="status">
+                <i className="fas fa-search-location tw-text-4xl tw-text-slate-300" aria-hidden="true" />
+                <p className="tw-mb-1 tw-mt-4 tw-font-black tw-text-slate-900">Đang chuẩn bị tìm bãi xe...</p>
               </div>
             ) : !error && lots.length === 0 ? (
               <div className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-8 tw-text-center" role="status">
