@@ -93,13 +93,15 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSessionEn
             @Param("parkingLotIds") Collection<UUID> parkingLotIds);
 
     @Query(value = """
-            select session.vehicle_type_id as "vehicleTypeId",
-                   type.name as "vehicleTypeName",
+            select coalesce(type.canonical_vehicle_type_id, type.vehicle_type_id) as "vehicleTypeId",
+                   type.code as "vehicleTypeCode",
+                   coalesce(canonical_type.name, type.name) as "vehicleTypeName",
                    count(*) as "total"
             from parking.parking_sessions session
             left join catalog.vehicle_types type on type.vehicle_type_id = session.vehicle_type_id
+            left join catalog.vehicle_types canonical_type on canonical_type.vehicle_type_id = type.canonical_vehicle_type_id
             where session.check_in_time >= :from and session.check_in_time < :to
-            group by session.vehicle_type_id, type.name
+            group by 1, 2, 3
             order by "total" desc
             """, nativeQuery = true)
     List<VehicleTypeCountProjection> findDashboardVehicleTypeCounts(
@@ -107,14 +109,16 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSessionEn
             @Param("to") Instant to);
 
     @Query(value = """
-            select session.vehicle_type_id as "vehicleTypeId",
-                   type.name as "vehicleTypeName",
+            select coalesce(type.canonical_vehicle_type_id, type.vehicle_type_id) as "vehicleTypeId",
+                   type.code as "vehicleTypeCode",
+                   coalesce(canonical_type.name, type.name) as "vehicleTypeName",
                    count(*) as "total"
             from parking.parking_sessions session
             left join catalog.vehicle_types type on type.vehicle_type_id = session.vehicle_type_id
+            left join catalog.vehicle_types canonical_type on canonical_type.vehicle_type_id = type.canonical_vehicle_type_id
             where session.check_in_time >= :from and session.check_in_time < :to
               and session.parking_lot_id in (:parkingLotIds)
-            group by session.vehicle_type_id, type.name
+            group by 1, 2, 3
             order by "total" desc
             """, nativeQuery = true)
     List<VehicleTypeCountProjection> findDashboardVehicleTypeCountsForParkingLots(
