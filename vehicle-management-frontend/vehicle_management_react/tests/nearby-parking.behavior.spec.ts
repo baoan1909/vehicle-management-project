@@ -59,7 +59,8 @@ test("nearby map stays mounted and searches again when radius changes", async ({
   await mockNearbyParkingApi(page, requestedRadii);
 
   await page.goto("/parking-lots/nearby");
-  await page.getByRole("button", { name: "Tìm bãi gần tôi" }).click();
+  await expect.poll(() => requestedRadii).toEqual(["5"]);
+  await expect(page.getByRole("button", { name: "Tìm bãi gần tôi" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Bãi xe trong 5 km" })).toBeVisible();
   await expect(page.getByText("Bản đồ chưa thể tải")).toHaveCount(0);
 
@@ -79,6 +80,8 @@ test("manual radius accepts only integers, validates the range and accepts sugge
   const radii: string[] = [];
   await mockNearbyParkingApi(page, radii);
   await page.goto("/parking-lots/nearby");
+  await expect.poll(() => radii).toEqual(["5"]);
+  radii.length = 0;
   const input = page.getByRole("combobox", { name: "Bán kính tùy chỉnh (km)" });
   const form = page.getByRole("form", { name: "Nhập bán kính tìm kiếm", exact: true });
   await input.fill("2");
@@ -126,6 +129,8 @@ test("radius input uses one focus border, opens shared suggestions and supports 
   await mockNearbyParkingApi(page, radii);
   await page.setViewportSize({ width: 1440, height: 1080 });
   await page.goto("/parking-lots/nearby");
+  await expect.poll(() => radii).toEqual(["5"]);
+  radii.length = 0;
   const form = page.getByRole("form", { name: "Nhập bán kính tìm kiếm", exact: true });
   const input = form.getByRole("combobox", { name: "Bán kính tùy chỉnh (km)" });
   await expect(page.getByRole("button", { name: /^[135] km$/ })).toHaveCount(0);
@@ -170,7 +175,7 @@ test("radius input uses one focus border, opens shared suggestions and supports 
   await expect(input).toHaveValue("1");
 });
 
-test("Apply acquires location once, prevents duplicate requests and reuses it even for the same radius", async ({ page }) => {
+test("opening page locates and searches automatically; Apply reuses the location", async ({ page }) => {
   const radii: string[] = [];
   await mockNearbyParkingApi(page, radii);
   await page.addInitScript(() => {
@@ -184,28 +189,32 @@ test("Apply acquires location once, prevents duplicate requests and reuses it ev
     };
   });
   await page.goto("/parking-lots/nearby");
+  await expect.poll(() => page.evaluate(() => (window as Window & { geolocationCalls: number }).geolocationCalls)).toBe(1);
+  await expect(page.getByText("Đang xác định vị trí của bạn...")).toBeVisible();
+  await expect(page.locator(".leaflet-container")).toHaveCount(0);
+  expect(radii).toEqual([]);
+  await page.evaluate(() => (window as Window & { finishGeolocation: () => void }).finishGeolocation());
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  await expect.poll(() => radii).toEqual(["5"]);
+  await expect(page.getByRole("button", { name: "Tìm bãi gần tôi" })).toHaveCount(0);
   const form = page.getByRole("form", { name: "Nhập bán kính tìm kiếm", exact: true });
   const input = form.getByRole("combobox", { name: "Bán kính tùy chỉnh (km)" });
   await input.fill("0");
   await form.getByRole("button", { name: "Áp dụng", exact: true }).click();
-  expect(await page.evaluate(() => (window as Window & { geolocationCalls: number }).geolocationCalls)).toBe(0);
+  expect(radii).toEqual(["5"]);
   await input.fill("7");
   await form.getByRole("button", { name: "Áp dụng", exact: true }).click();
-  await expect(form.getByRole("button", { name: "Đang lấy vị trí...", exact: true })).toBeDisabled();
-  expect(radii).toEqual([]);
-  await form.evaluate((element) => (element as HTMLFormElement).requestSubmit());
+  await expect.poll(() => radii).toEqual(["5", "7"]);
   expect(await page.evaluate(() => (window as Window & { geolocationCalls: number }).geolocationCalls)).toBe(1);
-  await page.evaluate(() => (window as Window & { finishGeolocation: () => void }).finishGeolocation());
-  await expect.poll(() => radii).toEqual(["7"]);
   await input.fill("50");
   await form.getByRole("button", { name: "Áp dụng", exact: true }).click();
-  await expect.poll(() => radii).toEqual(["7", "50"]);
+  await expect.poll(() => radii).toEqual(["5", "7", "50"]);
   await form.getByRole("button", { name: "Áp dụng", exact: true }).click();
-  await expect.poll(() => radii).toEqual(["7", "50", "50"]);
+  await expect.poll(() => radii).toEqual(["5", "7", "50", "50"]);
   expect(await page.evaluate(() => (window as Window & { geolocationCalls: number }).geolocationCalls)).toBe(1);
 });
 
-test("Apply handles denied location through the existing address fallback", async ({ page }) => {
+test("denied automatic location offers retry and the existing address fallback", async ({ page }) => {
   const radii: string[] = [];
   await mockNearbyParkingApi(page, radii);
   await mockAddressApi(page, []);
@@ -215,10 +224,11 @@ test("Apply handles denied location through the existing address fallback", asyn
     });
   });
   await page.goto("/parking-lots/nearby");
-  const form = page.getByRole("form", { name: "Nhập bán kính tìm kiếm", exact: true });
-  await form.getByRole("button", { name: "Áp dụng", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Bạn đã từ chối quyền vị trí");
+  await expect(page.getByRole("button", { name: "Thử lại định vị" })).toBeVisible();
+  await page.getByRole("button", { name: "Thử lại định vị" }).click();
   await expect(page.getByRole("dialog", { name: "Khu vực tìm kiếm", exact: true })).toBeVisible();
+  await expect(page.locator(".leaflet-container")).toHaveCount(0);
   expect(radii).toEqual([]);
 });
 
@@ -254,19 +264,20 @@ test("result tabs preserve lookup and keep the map mounted", async ({ page }, te
   await page.goto("/parking-lots/nearby");
   const nearby = page.getByRole("tab", { name: "Kết quả gần nhất" });
   const lookup = page.getByRole("tab", { name: "Tra cứu vị trí đỗ xe" });
+  const lookupPlateInput = page.locator("#parking-plate-lookup");
   await expect(nearby).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Biển số xe", { exact: true })).toBeHidden();
+  await expect(lookupPlateInput).toBeHidden();
   await page.locator(".leaflet-container").evaluate((element) => element.setAttribute("data-test-mounted", "yes"));
   await lookup.click();
   await expect(page.getByRole("heading", { name: "Bãi xe trong 5 km" })).toBeHidden();
-  await page.getByLabel("Biển số xe", { exact: true }).fill("60A-999.99");
+  await lookupPlateInput.fill("60A-999.99");
   await page.getByRole("button", { name: "Tra cứu", exact: true }).click();
   await expect(page.getByText("Không có phiên gửi xe đang mở", { exact: false })).toBeVisible();
   await nearby.click();
   await nearby.press("ArrowRight");
   await expect(lookup).toBeFocused();
   await expect(lookup).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Biển số xe", { exact: true })).toHaveValue("60A-999.99");
+  await expect(lookupPlateInput).toHaveValue("60A-999.99");
   await expect(page.getByText("Không có phiên gửi xe đang mở", { exact: false })).toBeVisible();
   await expect(page.locator(".leaflet-container")).toHaveAttribute("data-test-mounted", "yes");
   await expect(page.getByRole("link", { name: "Trợ giúp", exact: true })).toHaveCount(0);
@@ -283,6 +294,8 @@ test("address dropdown searches only on Apply and restores the applied selection
   await mockAddressApi(page, queries, true, wardPathGate);
   await page.setViewportSize({ width: 1440, height: 1080 });
   await page.goto("/parking-lots/nearby");
+  await expect.poll(() => radii).toEqual(["5"]);
+  radii.length = 0;
   const trigger = page.getByRole("button", { name: "Tìm địa chỉ", exact: true });
   const mapButton = page.getByRole("button", { name: "Chọn điểm trên bản đồ", exact: true });
   await expect(trigger).toBeVisible();
@@ -370,6 +383,8 @@ test("map picking remains available before address and is mutually exclusive wit
   await mockNearbyParkingApi(page, radii);
   await mockAddressApi(page, []);
   await page.goto("/parking-lots/nearby");
+  await expect.poll(() => radii).toEqual(["5"]);
+  radii.length = 0;
   await page.getByRole("button", { name: "Chọn điểm trên bản đồ", exact: true }).click();
   await expect(page.getByRole("button", { name: "Đang chờ chọn điểm", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Tìm địa chỉ", exact: true }).click();
@@ -391,7 +406,7 @@ test("nearby ticket action spans the two existing actions and opens the matching
     summary: { averageRating: 0, reviewCount: 0, distribution: {} }, content: [], totalElements: 0, totalPages: 0,
   }) }));
   await page.goto("/parking-lots/nearby");
-  await page.getByRole("button", { name: "Tìm bãi gần tôi" }).click();
+  await expect(page.getByRole("button", { name: "Tìm bãi gần tôi" })).toHaveCount(0);
   const card = page.getByRole("article").filter({ hasText: lot.name });
   await card.getByRole("button", { name: /Bãi xe HCMUTE/ }).click();
   const ticket = card.getByRole("link", { name: "Đăng ký vé", exact: true });

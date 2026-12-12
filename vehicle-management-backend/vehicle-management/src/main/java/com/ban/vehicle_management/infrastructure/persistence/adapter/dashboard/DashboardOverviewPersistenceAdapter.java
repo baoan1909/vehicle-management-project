@@ -24,8 +24,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -33,6 +36,20 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPortOut {
+    private record VehicleTypeGroup(UUID id, String code, String name, long count) {
+    }
+
+    private static String vehicleTypeLabel(VehicleTypeGroup group, Map<String, Integer> nameCounts,
+            Map<String, Integer> nameAndCodeCounts) {
+        String nameKey = group.name().toLowerCase(Locale.ROOT);
+        if (nameCounts.get(nameKey) == 1) return group.name();
+        String suffix = group.code();
+        if (nameAndCodeCounts.get(nameKey + "|" + suffix) > 1) {
+            suffix += " · " + group.id().toString().substring(0, 8);
+        }
+        return group.name() + " (" + suffix + ")";
+    }
+
     private final InvoiceRepository invoiceRepository;
     private final PlatformFeeAssessmentRepository platformFeeAssessmentRepository;
     private final ParkingSessionRepository parkingSessionRepository;
@@ -130,14 +147,42 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
     public VehicleTypeRatioResponse getVehicleTypeRatio(Instant from, Instant to, Set<UUID> parkingLotIds) {
         if (parkingLotIds.isEmpty()) return new VehicleTypeRatioResponse(0, List.of());
         var rows = parkingSessionRepository.findDashboardVehicleTypeCountsForParkingLots(from, to, parkingLotIds);
-        long total = rows.stream().mapToLong(VehicleTypeCountProjection::getTotal).sum();
-        var items = rows.stream().map(row -> new VehicleTypeRatioItemResponse(
-                row.getVehicleTypeId(),
-                row.getVehicleTypeName() == null ? "Không xác định" : row.getVehicleTypeName(),
-                row.getTotal(),
-                total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(row.getTotal())
-                        .multiply(BigDecimal.valueOf(100))
-                        .divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP))).toList();
+        return toVehicleTypeRatio(rows);
+    }
+
+    static VehicleTypeRatioResponse toVehicleTypeRatio(List<VehicleTypeCountProjection> rows) {
+        Map<UUID, VehicleTypeGroup> groups = new LinkedHashMap<>();
+        for (VehicleTypeCountProjection row : rows) {
+            String rawCode = row.getVehicleTypeCode();
+            String code = rawCode == null || rawCode.isBlank()
+                    ? "UNKNOWN" : rawCode.trim().toUpperCase(Locale.ROOT);
+            String name = row.getVehicleTypeName() == null || row.getVehicleTypeName().isBlank()
+                    ? "Không xác định" : row.getVehicleTypeName().trim();
+            UUID id = row.getVehicleTypeId();
+            groups.merge(id, new VehicleTypeGroup(id, code, name, row.getTotal()),
+                    (existing, next) -> new VehicleTypeGroup(id, existing.code(), existing.name(),
+                            existing.count() + next.count()));
+        }
+
+        long total = groups.values().stream().mapToLong(VehicleTypeGroup::count).sum();
+        Map<String, Integer> nameCounts = new HashMap<>();
+        Map<String, Integer> nameAndCodeCounts = new HashMap<>();
+        groups.values().forEach(group -> {
+            String nameKey = group.name().toLowerCase(Locale.ROOT);
+            nameCounts.merge(nameKey, 1, Integer::sum);
+            nameAndCodeCounts.merge(nameKey + "|" + group.code(), 1, Integer::sum);
+        });
+        var items = groups.values().stream()
+                .sorted(Comparator.comparingLong(VehicleTypeGroup::count).reversed()
+                        .thenComparing(group -> group.id().toString()))
+                .map(group -> new VehicleTypeRatioItemResponse(
+                        group.id(),
+                        vehicleTypeLabel(group, nameCounts, nameAndCodeCounts),
+                        group.count(),
+                        total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(group.count())
+                                .multiply(BigDecimal.valueOf(100))
+                                .divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP)))
+                .toList();
         return new VehicleTypeRatioResponse(total, items);
     }
 

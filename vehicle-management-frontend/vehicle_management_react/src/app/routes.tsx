@@ -146,7 +146,7 @@ const routeDefinitions: Omit<RouteDefinition, "permissions">[] = [
   { path: "/", title: "Giới thiệu CoParking", layout: "client", element: <AboutPage /> },
   { path: "/parking-lots/nearby", title: "Tìm bãi xe gần tôi", layout: "client", element: <NearbyParkingLotsPage /> },
   { path: "/parking-lots/:parkingLotId/reserve", title: "Đặt chỗ trước", layout: "client", element: <CustomerReservationPage /> },
-  { path: "/reservations", title: "Đặt chỗ đã lưu", layout: "client", element: <CustomerReservationPage /> },
+  { path: "/reservations", title: "Đặt chỗ trước", layout: "client", element: <CustomerReservationPage /> },
   { path: "/reservations/:reservationId", title: "Chi tiết đặt chỗ", layout: "client", element: <CustomerReservationPage /> },
   { path: "/pricing", title: "Bảng giá dịch vụ đỗ xe", layout: "client", element: <PricingPage /> },
   { path: "/pricing/:parkingLotId", title: "Chi tiết bảng giá bãi xe", layout: "client", element: <PricingPage /> },

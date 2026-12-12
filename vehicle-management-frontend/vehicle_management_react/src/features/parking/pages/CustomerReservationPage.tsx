@@ -1,7 +1,9 @@
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "@/core/auth/useAuth";
+import { hasAnyPermission } from "@/shared/auth/permissions";
 import { VNPAY_MINIMUM_AMOUNT } from "@/features/billing/api/invoicePaymentsApi";
 import { LayoutCanvas, type CanvasSelection, type LayoutSpaceVisualState } from "@/features/parking/components/LayoutCanvas";
 
@@ -10,6 +12,8 @@ import {
   cancelCustomerReservation,
   cancelOwnedReservation,
   createCustomerReservation,
+  discardGuestReservationAccess,
+  discardLegacyGuestReservationHistory,
   getCustomerReservation,
   getOwnedReservation,
   getMyReservations,
@@ -25,6 +29,21 @@ import {
 } from "@/features/parking/api/customerReservationApi";
 
 const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amount)}đ`;
+type ReservationListItem = { reservation: CustomerReservation; owned: boolean };
+
+async function loadReservationList(accountId: string | null, canReadOwnedReservations: boolean): Promise<ReservationListItem[]> {
+  const [saved, owned] = await Promise.all([
+    getSavedReservations(accountId),
+    canReadOwnedReservations ? getMyReservations().then((response) => response.data ?? []) : Promise.resolve([]),
+  ]);
+  const ownedIds = new Set(owned.map((reservation) => reservation.reservationId));
+  return [
+    ...owned.map((reservation) => ({ reservation, owned: true })),
+    ...saved.filter((reservation) => !ownedIds.has(reservation.reservationId))
+      .map((reservation) => ({ reservation, owned: false })),
+  ];
+}
+
 const dateTime = (value: string | null) => value
   ? new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—";
 
@@ -101,9 +120,12 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   const parkingLotId = modalParkingLotId ?? routeParkingLotId;
   const reservationId = modalReservationId ?? routeReservationId;
   const location = useLocation();
+  const { authenticationStatus, user } = useAuth();
+  const accountId = user?.id ?? null;
+  const canReadOwnedReservations = hasAnyPermission(user, ["PAYMENT_CREATE_OWN"]);
   const publicFlow = !location.pathname.startsWith("/customer/");
   const [lots, setLots] = useState<PublicParkingLotDirectoryItem[]>([]);
-  const [reservations, setReservations] = useState<CustomerReservation[]>([]);
+  const [reservations, setReservations] = useState<ReservationListItem[]>([]);
   const [current, setCurrent] = useState<CustomerReservation | null>(null);
   const [sepayPayment, setSepayPayment] = useState<ReservationPaymentStart | null>(null);
   const [vehicleTypeId, setVehicleTypeId] = useState("");
@@ -116,24 +138,59 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const accountIdRef = useRef(accountId);
+  const returningFromPaymentRef = useRef(false);
   const selectedZone = options.find((option) => option.zoneId === zoneId);
 
   useEffect(() => {
+    discardLegacyGuestReservationHistory();
+  }, []);
+
+  useEffect(() => {
+    if (accountId) return;
+    const onPageHide = () => {
+      if (!returningFromPaymentRef.current) discardGuestReservationAccess();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      if (!returningFromPaymentRef.current) discardGuestReservationAccess();
+    };
+  }, [accountId]);
+
+  useLayoutEffect(() => {
+    accountIdRef.current = accountId;
+    setReservations([]);
+    setCurrent(null);
+    setSepayPayment(null);
+    setError("");
+    setBusy(false);
+    setLoading(true);
+  }, [accountId]);
+
+  useEffect(() => {
+    if (authenticationStatus === "initializing" || (authenticationStatus !== "unauthenticated" && !accountId)) {
+      if (authenticationStatus === "error") {
+        setError("Không thể xác định tài khoản hiện tại. Vui lòng đăng nhập lại.");
+        setLoading(false);
+      }
+      return;
+    }
     let active = true;
+    const isCurrentAccount = () => active && accountIdRef.current === accountId;
     setLoading(true);
     setError("");
     const request = reservationId
-      ? (publicFlow ? getCustomerReservation(reservationId) : getOwnedReservation(reservationId))
-        .then((response) => { if (active) setCurrent(response.data); })
+      ? (publicFlow ? getCustomerReservation(reservationId, accountId) : getOwnedReservation(reservationId))
+        .then((response) => { if (isCurrentAccount()) setCurrent(response.data); })
       : parkingLotId
-        ? getPublicParkingLotDirectory().then((response) => { if (active) setLots(response.data ?? []); })
-        : publicFlow
-          ? getSavedReservations().then((values) => { if (active) setReservations(values); })
-          : getMyReservations().then((response) => { if (active) setReservations(response.data ?? []); });
-    void request.catch((cause: unknown) => { if (active) setError(errorMessage(cause)); })
-      .finally(() => { if (active) setLoading(false); });
+        ? getPublicParkingLotDirectory().then((response) => { if (isCurrentAccount()) setLots(response.data ?? []); })
+        : loadReservationList(accountId, canReadOwnedReservations)
+          .then((values) => { if (isCurrentAccount()) setReservations(values); });
+    void request.catch((cause: unknown) => { if (isCurrentAccount()) setError(errorMessage(cause)); })
+      .finally(() => { if (isCurrentAccount()) setLoading(false); });
     return () => { active = false; };
-  }, [parkingLotId, publicFlow, reservationId]);
+  }, [accountId, authenticationStatus, canReadOwnedReservations, parkingLotId, publicFlow, reservationId]);
 
   useEffect(() => {
     if (!parkingLotId || !vehicleTypeId) return;
@@ -164,13 +221,14 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   useEffect(() => {
     const activeReservationId = current?.reservationId ?? reservationId;
     if (!activeReservationId || current?.status !== "PENDING_PAYMENT") return;
+    let active = true;
     const timer = window.setInterval(() => {
-      void (publicFlow ? getCustomerReservation(activeReservationId) : getOwnedReservation(activeReservationId))
-        .then((response) => setCurrent(response.data))
+      void (publicFlow ? getCustomerReservation(activeReservationId, accountId) : getOwnedReservation(activeReservationId))
+        .then((response) => { if (active && accountIdRef.current === accountId) setCurrent(response.data); })
         .catch(() => undefined);
     }, 4000);
-    return () => window.clearInterval(timer);
-  }, [reservationId, current?.reservationId, current?.status, publicFlow]);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [accountId, reservationId, current?.reservationId, current?.status, publicFlow]);
 
   const lot = useMemo(() => lots.find((item) => item.parkingLotId === parkingLotId), [lots, parkingLotId]);
   const availableSpaces = useMemo(() => selectedZone?.spaces ?? [], [selectedZone]);
@@ -196,6 +254,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
 
   async function submit() {
     if (!parkingLotId || !selectedZone || !vehicleTypeId || !policyAccepted) return;
+    const requestAccountId = accountId;
     setBusy(true);
     setError("");
     try {
@@ -206,9 +265,11 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
         vehicleTypeId,
         licensePlate: licensePlate.trim(),
         policyAccepted,
-      });
+      }, accountId);
+      if (accountIdRef.current !== requestAccountId) return;
       if (created.data.paymentMethod === "VNPAY") {
         prepareReservationReturn(created.data.paymentMethod, created.data.reservation.reservationId, Boolean(onClose));
+        returningFromPaymentRef.current = true;
         window.location.assign(created.data.paymentUrl);
         return;
       }
@@ -223,45 +284,52 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
         expiresAt: created.data.paymentExpiresAt,
       });
     } catch (cause) {
-      setError(errorMessage(cause));
-      if (parkingLotId && vehicleTypeId) {
+      if (accountIdRef.current === requestAccountId) setError(errorMessage(cause));
+      if (accountIdRef.current === requestAccountId && parkingLotId && vehicleTypeId) {
         void getReservationOptions(parkingLotId, vehicleTypeId)
-          .then((response) => setOptions(response.data ?? []))
+          .then((response) => { if (accountIdRef.current === requestAccountId) setOptions(response.data ?? []); })
           .catch(() => undefined);
       }
     } finally {
-      setBusy(false);
+      if (accountIdRef.current === requestAccountId) setBusy(false);
     }
   }
 
   async function payPending(reservation: CustomerReservation) {
+    const requestAccountId = accountId;
     setBusy(true);
     setError("");
     try {
-      const payment = await startReservationPayment(reservation, !publicFlow, Boolean(onClose));
+      const payment = await startReservationPayment(reservation, accountId, !publicFlow, Boolean(onClose));
+      if (accountIdRef.current !== requestAccountId) return;
       if (payment.paymentMethod === "VNPAY") {
+        returningFromPaymentRef.current = true;
         window.location.assign(payment.paymentUrl);
         return;
       }
       setSepayPayment(payment);
     } catch (cause) {
-      setError(errorMessage(cause));
-      setBusy(false);
+      if (accountIdRef.current === requestAccountId) {
+        setError(errorMessage(cause));
+        setBusy(false);
+      }
     }
   }
 
   async function cancel(reservation: CustomerReservation) {
     if (!window.confirm("Hủy đặt chỗ sẽ giải phóng chỗ ngay và không hoàn tiền đã trả. Bạn xác nhận hủy?")) return;
+    const requestAccountId = accountId;
     setBusy(true);
     setError("");
     try {
-      setCurrent((await (publicFlow
-        ? cancelCustomerReservation(reservation.reservationId)
-        : cancelOwnedReservation(reservation.reservationId))).data);
+      const response = await (publicFlow
+        ? cancelCustomerReservation(reservation.reservationId, accountId)
+        : cancelOwnedReservation(reservation.reservationId));
+      if (accountIdRef.current === requestAccountId) setCurrent(response.data);
     } catch (cause) {
-      setError(errorMessage(cause));
+      if (accountIdRef.current === requestAccountId) setError(errorMessage(cause));
     } finally {
-      setBusy(false);
+      if (accountIdRef.current === requestAccountId) setBusy(false);
     }
   }
 
@@ -270,8 +338,8 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
       <div className="tw-mb-5 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
         <h1 className="tw-m-0 tw-text-2xl tw-font-black tw-text-slate-950">Đặt chỗ trước</h1>
         <div className="tw-flex tw-items-center tw-gap-4">
-          <Link to={publicFlow ? "/reservations" : "/customer/reservations"}
-            className="tw-text-sm tw-font-bold">Đặt chỗ của tôi</Link>
+          <Link to={accountId ? (canReadOwnedReservations ? "/customer/reservations" : "/reservations") : "/parking-lots/nearby?tab=lookup"}
+            className="tw-text-sm tw-font-bold">{accountId ? "Đặt chỗ của tôi" : "Tra cứu vị trí đỗ xe"}</Link>
           {onClose ? <button type="button" onClick={onClose} aria-label="Đóng form đặt chỗ" autoFocus
             className="tw-rounded-lg tw-border-0 tw-bg-slate-100 tw-px-3 tw-py-1 tw-text-xl tw-font-bold tw-text-slate-700">×</button> : null}
         </div>
@@ -335,13 +403,15 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
 
       {!reservationId && !parkingLotId && !loading ? (
         <section className="tw-space-y-3">
-          {reservations.length === 0 ? <p>Trình duyệt này chưa lưu đặt chỗ nào.</p> : reservations.map((item) => (
-            <Link key={item.reservationId} to={`${publicFlow ? "/reservations" : "/customer/reservations"}/${item.reservationId}`}
+          {!accountId ? <p>Khách vãng lai có thể xem kết quả khi đang đặt chỗ. Sau khi rời trang, vui lòng tra cứu vị trí đỗ xe bằng biển số.</p> : null}
+          {accountId ? (reservations.length === 0 ? <p>Bạn chưa có đặt chỗ nào.</p> : reservations.map(({ reservation, owned }) => (
+            <Link key={reservation.reservationId} to={`${owned ? "/customer/reservations" : "/reservations"}/${reservation.reservationId}`}
               className="tw-block tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4">
-              <strong>{item.licensePlate}</strong> · {statusLabel(item.status)} · {money(item.prepaidAmount)}
+              <strong>{reservation.licensePlate}</strong> · {statusLabel(reservation.status)} · {money(reservation.prepaidAmount)}
             </Link>
-          ))}
-          <Link to="/parking-lots/nearby">Tìm bãi xe</Link>
+          ))) : null}
+          <Link to={accountId ? "/parking-lots/nearby" : "/parking-lots/nearby?tab=lookup"}>
+            {accountId ? "Tìm bãi xe" : "Tra cứu vị trí đỗ xe"}</Link>
         </section>
       ) : null}
 
