@@ -113,14 +113,15 @@ function lookupRemainingPercent(paidAt: string, deadline: string, now: number) {
   return Math.max(0, Math.min(100, (deadlineTime - now) / (deadlineTime - startTime) * 100));
 }
 
-function createDirectionsUrl(origin: MapPoint, destination: NearbyParkingLot) {
+function createDirectionsUrl(origin: MapPoint | null, destination: Pick<NearbyParkingLot, "latitude" | "longitude">) {
   const url = new URL("https://www.google.com/maps/dir/");
-  url.search = new URLSearchParams({
+  const query = new URLSearchParams({
     api: "1",
-    origin: `${origin.latitude},${origin.longitude}`,
+    ...(origin ? { origin: `${origin.latitude},${origin.longitude}` } : {}),
     destination: `${destination.latitude},${destination.longitude}`,
     travelmode: "driving",
-  }).toString();
+  });
+  url.search = query.toString();
   return url.toString();
 }
 
@@ -138,6 +139,7 @@ export function NearbyParkingLotsPage() {
   const { activeGuide, currentStep } = useUserGuide();
   const [searchParams, setSearchParams] = useSearchParams();
   const modalReservationId = searchParams.get("reservationId");
+  const requestedTab = searchParams.get("tab");
   const [featureStatus, setFeatureStatus] = useState<ParkingMapFeatureStatus | null>(null);
   const [featureStatusError, setFeatureStatusError] = useState(false);
   const [radiusKm, setRadiusKm] = useState(5);
@@ -149,7 +151,9 @@ export function NearbyParkingLotsPage() {
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [focusedLot, setFocusedLot] = useState<FocusedParkingLot | null>(null);
   const [bookingLotId, setBookingLotId] = useState<string | null>(null);
-  const [resultsTab, setResultsTab] = useState<"nearby" | "lookup" | "prepayment">("nearby");
+  const [resultsTab, setResultsTab] = useState<"nearby" | "lookup" | "prepayment">(
+    () => requestedTab === "lookup" ? "lookup" : "nearby",
+  );
   const [lookupPlate, setLookupPlate] = useState("");
   const [lookupResult, setLookupResult] = useState<ParkingPlateLookup | null>(null);
   const [lookupBusy, setLookupBusy] = useState(false);
@@ -173,6 +177,13 @@ export function NearbyParkingLotsPage() {
   const geolocationInFlightRef = useRef(false);
   const lookupSequence = useRef(0);
   const mapContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (requestedTab !== "lookup") return;
+    setResultsTab("lookup");
+    setBookingLotId(null);
+  }, [requestedTab]);
+
   const closeReservationModal = useCallback(() => {
     setBookingLotId(null);
     if (modalReservationId) setSearchParams({}, { replace: true });
@@ -412,7 +423,7 @@ export function NearbyParkingLotsPage() {
     else handleFindNearMe(nextRadius);
   }
 
-  function focusLookupLot(record: {
+  function openLookupDirections(record: {
     parkingLotId: string;
     parkingLotName: string | null;
     latitude: number | null;
@@ -420,14 +431,15 @@ export function NearbyParkingLotsPage() {
   }) {
     if (record.latitude == null || record.longitude == null
       || !Number.isFinite(record.latitude) || !Number.isFinite(record.longitude)) {
-      setLookupError("Bãi xe này chưa có tọa độ để hiển thị trên bản đồ.");
+      setLookupError("Bãi xe này chưa có tọa độ để mở chỉ đường.");
       return;
     }
     setLookupError("");
     setSelectedLotId(record.parkingLotId);
     setFocusedLot({ parkingLotId: record.parkingLotId, name: record.parkingLotName ?? "Bãi xe đã tra cứu",
       latitude: record.latitude, longitude: record.longitude });
-    mapContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.open(createDirectionsUrl(null, { latitude: record.latitude, longitude: record.longitude }),
+      "_blank", "noopener,noreferrer");
   }
 
   const reservationModal = bookingLotId || modalReservationId ? (
@@ -612,23 +624,25 @@ export function NearbyParkingLotsPage() {
                 ) : null}
                 {lookupResult?.sessions.map((session, index) => (
                   <article key={`${session.parkingLotName}-${session.checkInTime}-${index}`}
-                    role="button" tabIndex={0} onClick={() => focusLookupLot(session)}
-                    onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); focusLookupLot(session); } }}
+                    role="button" tabIndex={0} onClick={() => openLookupDirections(session)}
+                    onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openLookupDirections(session); } }}
+                    aria-label={`Mở Google Maps chỉ đường đến ${session.parkingLotName ?? "bãi xe"}`}
                     className="tw-cursor-pointer tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4 tw-shadow-sm tw-transition hover:tw-border-blue-500 hover:tw-shadow-md focus-visible:tw-outline focus-visible:tw-outline-2 focus-visible:tw-outline-blue-600">
                     <h3 className="tw-mt-0 tw-text-base tw-font-black tw-text-slate-950">Phiên gửi xe đang diễn ra</h3>
                     <p className="tw-mb-1 tw-text-sm">Biển số: <strong>{session.licensePlate}</strong> · Loại xe: <strong>{session.vehicleTypeName ?? "Chưa rõ"}</strong></p>
                     <p className="tw-mb-1 tw-text-sm">Check-in: <strong>{formatLookupDate(session.checkInTime)}</strong></p>
                     <p className="tw-mb-1 tw-text-sm">Bãi xe: <strong>{session.parkingLotName ?? "Chưa rõ"}</strong></p>
                     <p className="tw-mb-0 tw-text-sm">Vị trí: <strong>{formatLookupLocation(session.parkingLevelName, session.zoneName, session.parkingSpaceCode)}</strong></p>
-                    <p className="tw-mb-0 tw-mt-2 tw-text-xs tw-font-bold tw-text-blue-700">Nhấn để xem bãi xe trên bản đồ</p>
+                    <p className="tw-mb-0 tw-mt-2 tw-text-xs tw-font-bold tw-text-blue-700">Nhấn để mở chỉ đường trên Google Maps</p>
                   </article>
                 ))}
                 {activeLookupReservations.map((reservation, index) => {
                   const remainingPercent = lookupRemainingPercent(reservation.paidAt, reservation.checkInDeadline, lookupNow);
                   return (
                     <article key={`${reservation.parkingLotName}-${reservation.checkInDeadline}-${index}`}
-                      role="button" tabIndex={0} onClick={() => focusLookupLot(reservation)}
-                      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); focusLookupLot(reservation); } }}
+                      role="button" tabIndex={0} onClick={() => openLookupDirections(reservation)}
+                      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openLookupDirections(reservation); } }}
+                      aria-label={`Mở Google Maps chỉ đường đến ${reservation.parkingLotName ?? "bãi xe"}`}
                       className="tw-cursor-pointer tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4 tw-shadow-sm tw-transition hover:tw-border-blue-500 hover:tw-shadow-md focus-visible:tw-outline focus-visible:tw-outline-2 focus-visible:tw-outline-blue-600">
                       <h3 className="tw-mt-0 tw-text-base tw-font-black tw-text-slate-950">Đặt chỗ còn hiệu lực</h3>
                       <p className="tw-mb-1 tw-text-sm">Biển số: <strong>{reservation.licensePlate}</strong> · Đã trả trước: <strong>{new Intl.NumberFormat("vi-VN").format(reservation.prepaidAmount)}đ</strong></p>
@@ -646,7 +660,7 @@ export function NearbyParkingLotsPage() {
                         <div className="tw-h-full tw-rounded-full tw-bg-blue-600 tw-transition-[width] tw-duration-1000"
                           style={{ width: `${remainingPercent}%` }} />
                       </div>
-                      <p className="tw-mb-0 tw-mt-2 tw-text-xs tw-font-bold tw-text-blue-700">Nhấn để xem bãi xe trên bản đồ</p>
+                      <p className="tw-mb-0 tw-mt-2 tw-text-xs tw-font-bold tw-text-blue-700">Nhấn để mở chỉ đường trên Google Maps</p>
                     </article>
                   );
                 })}
