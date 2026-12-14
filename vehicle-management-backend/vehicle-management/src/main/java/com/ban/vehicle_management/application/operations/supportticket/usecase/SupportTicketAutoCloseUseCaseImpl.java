@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SupportTicketAutoCloseUseCaseImpl implements SupportTicketAutoClosePortIn {
+    private static final com.ban.vehicle_management.application.operations.supportticket.mapper.SupportTicketTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.operations.supportticket.mapper.SupportTicketTransferMapper.class);
+
 
     private final SupportTicketPortOut supportTicketPortOut;
     private final SupportTicketConversationService ticketConversationService;
@@ -74,14 +76,6 @@ public class SupportTicketAutoCloseUseCaseImpl implements SupportTicketAutoClose
         if (notificationPortIn == null) {
             return;
         }
-        notificationPortIn.sendWebNotification(new SendNotificationCommand(
-                ticket.getRequesterAccountId(),
-                NotificationType.SUPPORT_TICKET_CLOSED,
-                "Ticket đã tự động đóng",
-                "Ticket hỗ trợ đã đóng sau 24 giờ không phát sinh trao đổi mới.",
-                "operations",
-                "support_tickets",
-                ticket.getSupportTicketId()
-        ));
+        notificationPortIn.sendWebNotification(GENERATED_TRANSFERS.mapSendNotificationCommandTransfer2(java.util.Objects.requireNonNull(ticket), NotificationType.SUPPORT_TICKET_CLOSED, "Ticket \u0111\u00e3 t\u1ef1 \u0111\u1ed9ng \u0111\u00f3ng", "Ticket h\u1ed7 tr\u1ee3 \u0111\u00e3 \u0111\u00f3ng sau 24 gi\u1edd kh\u00f4ng ph\u00e1t sinh trao \u0111\u1ed5i m\u1edbi.", "operations", "support_tickets"));
     }
 }

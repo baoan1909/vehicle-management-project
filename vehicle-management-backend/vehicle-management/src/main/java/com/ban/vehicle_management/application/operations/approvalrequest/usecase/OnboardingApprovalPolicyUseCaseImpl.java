@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OnboardingApprovalPolicyUseCaseImpl implements OnboardingApprovalPolicyPortIn {
+    private static final com.ban.vehicle_management.application.operations.approvalrequest.mapper.ApprovalPolicyResultMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.operations.approvalrequest.mapper.ApprovalPolicyResultMapper.class);
+
 
     public static final String REVIEW_PARTNER_REGISTRATION_ALL = "ORGANIZATION_REGISTRATION_REVIEW_ALL";
     public static final String REVIEW_CUSTOMER_ALL = "ONBOARDING_APPROVAL_REVIEW_CUSTOMER_ALL";
@@ -156,13 +159,6 @@ public class OnboardingApprovalPolicyUseCaseImpl implements OnboardingApprovalPo
             OnboardingApprovalPolicy partner,
             AvatarApprovalPolicy avatar
     ) {
-        return new OnboardingApprovalPoliciesResult(
-                customer.isAutoApproveEnabled(),
-                customer.getEffectiveFrom(),
-                partner.isAutoApproveEnabled(),
-                partner.getEffectiveFrom(),
-                avatar.isAutoApproveEnabled(),
-                avatar.getEffectiveFrom()
-        );
+        return GENERATED_VALUES.toOnboardingApprovalPoliciesResult(java.util.Objects.requireNonNull(customer), java.util.Objects.requireNonNull(partner), java.util.Objects.requireNonNull(avatar));
     }
 }

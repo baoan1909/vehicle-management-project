@@ -99,6 +99,16 @@ public record CurrentAccountAccess(
         return EFFECTIVE_ACCESS_POLICY.resolveEffectivePermissionCodes(toAccessState(), permissionCodes);
     }
 
+    /** Selects the customer profile surface without granting business permissions. */
+    public boolean hasCustomerContext() {
+        if (permissionCodes.contains("PARKING_SCOPE_PLATFORM")) return false;
+        if (customerStatus != null || customerApprovalStatus != null) return true;
+        if (employeeStatus != null || hasActivePartnerOrganizationMembership || !assignedParkingLotIds.isEmpty()) return false;
+        var prerequisites = new com.ban.vehicle_management.domain.iam.account.policy.PermissionAccessPrerequisitePolicy();
+        return permissionCodes.stream().anyMatch(permission -> prerequisites.classificationFor(permission)
+                == com.ban.vehicle_management.domain.iam.account.policy.PermissionAccessPrerequisitePolicy.PermissionPrerequisite.CUSTOMER_APPROVED);
+    }
+
     /** Stable opaque equality token; no PII is included in the canonical input. */
     public String accessRevision() {
         String canonical = String.join("|", value(accountId), value(roleId), value(roleCode),

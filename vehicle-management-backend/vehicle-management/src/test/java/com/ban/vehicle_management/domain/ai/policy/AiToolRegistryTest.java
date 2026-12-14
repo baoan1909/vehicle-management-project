@@ -29,6 +29,8 @@ class AiToolRegistryTest {
         assertEquals("categoryId", createSchema.get("required").get(0).asText());
         assertEquals("title", createSchema.get("required").get(1).asText());
         assertEquals("content", createSchema.get("required").get(2).asText());
+        assertEquals(true, registry.require("create_support_ticket").requiresConfirmation());
+        assertEquals(true, registry.require("create_support_ticket").description().contains("preview only"));
     }
 
     private JsonNode schema(String toolName) throws Exception {

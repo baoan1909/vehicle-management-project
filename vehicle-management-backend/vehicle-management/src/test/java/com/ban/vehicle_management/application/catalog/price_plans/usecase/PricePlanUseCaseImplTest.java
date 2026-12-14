@@ -42,6 +42,9 @@ class PricePlanUseCaseImplTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(pricePlanPortOut.findOrganizationIdById(any(UUID.class))).thenAnswer(invocation ->
+                pricePlanPortOut.findById(invocation.getArgument(0)).map(item -> item.getOrganizationId() == null ? ORGANIZATION_ID : item.getOrganizationId()));
+        lenient().when(pricePlanPortOut.findByIdForUpdate(any(UUID.class))).thenAnswer(invocation -> pricePlanPortOut.findById(invocation.getArgument(0)));
         lenient().when(catalogAccessGuard.writableOrganizationId()).thenReturn(ORGANIZATION_ID);
         lenient().when(catalogAccessGuard.visibleOrganizationIds()).thenReturn(Set.of(ORGANIZATION_ID));
     }
@@ -172,5 +175,54 @@ class PricePlanUseCaseImplTest {
         pricePlan.setEffectiveFrom(LocalDate.of(2027, 1, 1));
         pricePlan.setEffectiveTo(LocalDate.of(2027, 12, 31));
         return pricePlan;
+    }
+
+    @Test
+    void activeContentCannotBeEditedEvenWithoutUsage() {
+        UUID id = UUID.randomUUID();
+        PricePlan existing = new PricePlan();
+        existing.setPricePlanId(id);
+        existing.setOrganizationId(ORGANIZATION_ID);
+        existing.setIsActive(true);
+        when(pricePlanPortOut.findById(id)).thenReturn(Optional.of(existing));
+
+        assertThrows(com.ban.vehicle_management.shared.exception.ConflictException.class,
+                () -> pricePlanUseCase.updatePricePlan(id, new PricePlan()));
+
+        verify(currentAccountPortIn).requirePermission("PRICE_PLAN_UPDATE_ALL");
+        verify(pricePlanPortOut).findByIdForUpdate(id);
+        verify(pricePlanPortOut, never()).save(any(PricePlan.class));
+    }
+
+    @Test
+    void draftPlanRemainsEditable() {
+        UUID id = UUID.randomUUID();
+        PricePlan existing = validVisitorPricePlan();
+        existing.setPricePlanId(id);
+        existing.setLifecycleStatus(com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus.DRAFT);
+        PricePlan edit = validVisitorPricePlan();
+        edit.setName("Updated draft plan");
+        when(pricePlanPortOut.findById(id)).thenReturn(Optional.of(existing));
+        when(pricePlanPortOut.save(any(PricePlan.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        PricePlan result = pricePlanUseCase.updatePricePlan(id, edit);
+        assertEquals("Updated draft plan", result.getName());
+        assertEquals(com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus.DRAFT, result.getLifecycleStatus());
+    }
+
+    @Test
+    void updateUsesStateReloadedAfterScopeLockInsteadOfAnEarlierDraft() {
+        UUID id = UUID.randomUUID();
+        PricePlan active = validVisitorPricePlan();
+        active.setPricePlanId(id);
+        active.setLifecycleStatus(com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus.ACTIVE);
+        org.mockito.Mockito.doReturn(Optional.of(ORGANIZATION_ID)).when(pricePlanPortOut).findOrganizationIdById(id);
+        org.mockito.Mockito.doReturn(Optional.of(active)).when(pricePlanPortOut).findByIdForUpdate(id);
+        org.mockito.Mockito.clearInvocations(pricePlanPortOut, catalogAccessGuard);
+        assertThrows(ConflictException.class, () -> pricePlanUseCase.updatePricePlan(id, validVisitorPricePlan()));
+        verify(pricePlanPortOut, never()).findById(id);
+        verify(pricePlanPortOut, never()).save(any(PricePlan.class));
+        var order = org.mockito.Mockito.inOrder(catalogAccessGuard, pricePlanPortOut);
+        order.verify(catalogAccessGuard).ensureWritable(ORGANIZATION_ID);
+        order.verify(pricePlanPortOut).findByIdForUpdate(id);
     }
 }

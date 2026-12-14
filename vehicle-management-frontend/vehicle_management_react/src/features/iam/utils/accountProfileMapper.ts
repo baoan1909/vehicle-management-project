@@ -44,6 +44,7 @@ export function mergeAuthorizationSnapshot(currentUser: CurrentUser, access: Cur
     accountStatus: access.accountStatus,
     customerApprovalStatus: access.customerApprovalStatus ?? undefined,
     customerStatus: access.customerStatus ?? undefined,
+    customerContext: access.customerContext === true,
     email: access.email ?? currentUser.email,
     employeeStatus: access.employeeStatus ?? undefined,
     id: access.accountId,

@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.infrastructure.persistence.adapter.iam;
 
+import org.springframework.data.domain.PageRequest;
+import com.ban.vehicle_management.infrastructure.mapper.operations.ApprovalRequestPersistenceMapper;
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.application.iam.account.port.out.AccountProfilePortOut;
 import com.ban.vehicle_management.domain.iam.account.model.Account;
 import com.ban.vehicle_management.domain.iam.account.model.AccountProfileState;
@@ -42,6 +45,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.iam.IamTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.iam.IamTransferMapper.class);
+
 
     private static final String PARTNER_REGISTRATION_REQUEST_TYPE = "PARTNER_REGISTRATION";
     private static final String PARTNER_REGISTRATION_TARGET_SCHEMA = "iam";
@@ -52,6 +57,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
     private static final EffectiveAccountAccessPolicy EFFECTIVE_ACCESS_POLICY =
             new EffectiveAccountAccessPolicy();
 
+    private final ApprovalRequestPersistenceMapper approvalRequestPersistenceMapper;
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
     private final RolePermissionRepository rolePermissionRepository;
@@ -81,8 +87,10 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
             AccountPersistenceMapper accountPersistenceMapper,
             UserProfilePersistenceMapper userProfilePersistenceMapper,
             CustomerPersistenceMapper customerPersistenceMapper,
-            EmployeePersistenceMapper employeePersistenceMapper
+            EmployeePersistenceMapper employeePersistenceMapper,
+            ApprovalRequestPersistenceMapper approvalRequestPersistenceMapper
     ) {
+        this.approvalRequestPersistenceMapper = approvalRequestPersistenceMapper;
         this.accountRepository = accountRepository;
         this.roleRepository = roleRepository;
         this.rolePermissionRepository = rolePermissionRepository;
@@ -97,6 +105,27 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
         this.userProfilePersistenceMapper = userProfilePersistenceMapper;
         this.customerPersistenceMapper = customerPersistenceMapper;
         this.employeePersistenceMapper = employeePersistenceMapper;
+    }
+
+    @Override
+    public Optional<ApprovalRequest> findPendingOnboarding(UUID accountId) {
+        return approvalRequestRepository.findOwnOnboarding(accountId, ApprovalRequestStatus.PENDING,
+                List.of("SYSTEM_ADMIN_ONBOARDING", "PARTNER_REGISTRATION", "INTERNAL_EMPLOYEE_ONBOARDING", "CUSTOMER_ONBOARDING"),
+                PageRequest.of(0, 1)).stream().findFirst()
+                .map(approvalRequestPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Optional<ApprovalRequest> findPendingOnboardingForUpdate(UUID accountId) {
+        return approvalRequestRepository.findOwnOnboardingForUpdate(accountId, ApprovalRequestStatus.PENDING,
+                List.of("SYSTEM_ADMIN_ONBOARDING", "PARTNER_REGISTRATION", "INTERNAL_EMPLOYEE_ONBOARDING", "CUSTOMER_ONBOARDING"),
+                PageRequest.of(0, 1)).stream().findFirst()
+                .map(approvalRequestPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public void savePendingOnboarding(ApprovalRequest request) {
+        approvalRequestRepository.saveAndFlush(approvalRequestPersistenceMapper.toEntity(request));
     }
 
     @Override
@@ -131,7 +160,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
                 .orElseThrow(() -> new NotFoundException("Account does not exist"));
 
         saveUserProfile(userProfile);
-        accountEntity.setUserProfileId(userProfile.getUserProfileId());
+        GENERATED_TRANSFERS.applyAccountEntityTransfer2(java.util.Objects.requireNonNull(userProfile), accountEntity);
 
         return accountPersistenceMapper.toDomain(accountRepository.save(accountEntity));
     }
@@ -146,8 +175,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
         customer.setCustomerCode(IdentifierGenerationUtils.generateCustomerCode(customer.getCustomerId()));
         customerRepository.save(customerPersistenceMapper.toEntity(customer));
 
-        accountEntity.setUserProfileId(userProfile.getUserProfileId());
-        accountEntity.setStatus(AccountStatus.ACTIVE);
+        GENERATED_TRANSFERS.applyAccountEntityTransfer3(java.util.Objects.requireNonNull(userProfile), AccountStatus.ACTIVE, accountEntity);
 
         return accountPersistenceMapper.toDomain(accountRepository.save(accountEntity));
     }
@@ -160,7 +188,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
         saveUserProfile(userProfile);
         employeeRepository.save(employeePersistenceMapper.toEntity(employee));
 
-        accountEntity.setUserProfileId(userProfile.getUserProfileId());
+        GENERATED_TRANSFERS.applyAccountEntityTransfer4(java.util.Objects.requireNonNull(userProfile), accountEntity);
         return accountPersistenceMapper.toDomain(accountRepository.save(accountEntity));
     }
 
@@ -194,17 +222,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
             UserProfileEntity userProfileEntity,
             UserProfile userProfile
     ) {
-        userProfileEntity.setFullName(userProfile.getFullName());
-        userProfileEntity.setPhoneNumber(userProfile.getPhoneNumber());
-        userProfileEntity.setDateOfBirth(userProfile.getDateOfBirth());
-        userProfileEntity.setGender(userProfile.getGender());
-        userProfileEntity.setAddressDetail(userProfile.getAddressDetail());
-        userProfileEntity.setProvinceCode(userProfile.getProvinceCode());
-        userProfileEntity.setWardCode(userProfile.getWardCode());
-        userProfileEntity.setDistrictCode(userProfile.getDistrictCode());
-        userProfileEntity.setAddressDisplay(userProfile.getAddressDisplay());
-        userProfileEntity.setIdentifyCard(userProfile.getIdentifyCard());
-        userProfileEntity.setStatus(userProfile.getStatus());
+        GENERATED_TRANSFERS.applyUserProfileEntityTransfer5(java.util.Objects.requireNonNull(userProfile), userProfileEntity);
         return userProfileEntity;
     }
 
@@ -217,56 +235,7 @@ public class AccountProfilePersistenceAdapter implements AccountProfilePortOut {
         String roleCode = roleEntity == null ? null : roleEntity.getCode();
         ApprovalRequestEntity partnerApproval = resolveLatestPartnerApproval(accountEntity.getAccountId(), roleCode);
 
-        return new AccountProfileState(
-                accountEntity.getAccountId(),
-                accountEntity.getUsername(),
-                accountEntity.getEmail(),
-                accountEntity.getKeycloakUserId(),
-                roleCode,
-                userProfileId,
-                userProfileEntity == null ? null : userProfileEntity.getFullName(),
-                userProfileEntity == null ? null : userProfileEntity.getDateOfBirth(),
-                userProfileEntity == null ? null : userProfileEntity.getGender(),
-                userProfileEntity == null ? null : userProfileEntity.getPhoneNumber(),
-                userProfileEntity == null ? null : userProfileEntity.getAddressDetail(),
-                userProfileEntity == null ? null : userProfileEntity.getProvinceCode(),
-                userProfileEntity == null ? null : userProfileEntity.getWardCode(),
-                userProfileEntity == null ? null : userProfileEntity.getDistrictCode(),
-                userProfileEntity == null ? null : userProfileEntity.getAddressDisplay(),
-                userProfileEntity == null ? null : userProfileEntity.getIdentifyCard(),
-                null,
-                userProfileEntity == null ? null : userProfileEntity.getStatus(),
-                employeeEntity == null ? null : employeeEntity.getEmployeeId(),
-                employeeEntity == null ? null : employeeEntity.getEmployeeCode(),
-                employeeEntity == null ? null : employeeEntity.getJobTitle(),
-                employeeEntity == null ? null : employeeEntity.getHiredAt(),
-                employeeEntity == null ? null : employeeEntity.getStatus(),
-                customerEntity == null ? null : customerEntity.getCustomerId(),
-                customerEntity == null ? null : customerEntity.getCustomerCode(),
-                customerEntity == null ? null : customerEntity.getCustomerType(),
-                customerEntity == null ? null : customerEntity.getStatus(),
-                customerEntity == null ? null : customerEntity.getApprovalStatus(),
-                accountEntity.getStatus(),
-                resolveEffectivePermissionCodes(
-                        accountEntity,
-                        roleCode,
-                        roleEntity != null && Boolean.TRUE.equals(roleEntity.getIsActive()),
-                        employeeEntity,
-                        customerEntity
-                ),
-                partnerApproval == null ? null : partnerApproval.getApprovalRequestId(),
-                partnerApproval == null ? null : enumName(partnerApproval.getStatus()),
-                partnerApproval == null ? null : partnerApproval.getNote(),
-                organizationCode(partnerApproval),
-                organizationName(partnerApproval),
-                organizationAddressDetail(partnerApproval),
-                organizationProvinceCode(partnerApproval),
-                organizationWardCode(partnerApproval),
-                organizationDistrictCode(partnerApproval),
-                organizationAddressDisplay(partnerApproval),
-                approvedOrganizationId(partnerApproval),
-                approvedOrganizationStatus(partnerApproval)
-        );
+        return GENERATED_TRANSFERS.mapAccountProfileStateTransfer1(java.util.Objects.requireNonNull(accountEntity), roleCode, userProfileId, userProfileEntity == null ? null : userProfileEntity.getFullName(), userProfileEntity == null ? null : userProfileEntity.getDateOfBirth(), userProfileEntity == null ? null : userProfileEntity.getGender(), userProfileEntity == null ? null : userProfileEntity.getPhoneNumber(), userProfileEntity == null ? null : userProfileEntity.getAddressDetail(), userProfileEntity == null ? null : userProfileEntity.getProvinceCode(), userProfileEntity == null ? null : userProfileEntity.getWardCode(), userProfileEntity == null ? null : userProfileEntity.getDistrictCode(), userProfileEntity == null ? null : userProfileEntity.getAddressDisplay(), userProfileEntity == null ? null : userProfileEntity.getIdentifyCard(), userProfileEntity == null ? null : userProfileEntity.getStatus(), employeeEntity == null ? null : employeeEntity.getEmployeeId(), employeeEntity == null ? null : employeeEntity.getEmployeeCode(), employeeEntity == null ? null : employeeEntity.getJobTitle(), employeeEntity == null ? null : employeeEntity.getHiredAt(), employeeEntity == null ? null : employeeEntity.getStatus(), customerEntity == null ? null : customerEntity.getCustomerId(), customerEntity == null ? null : customerEntity.getCustomerCode(), customerEntity == null ? null : customerEntity.getCustomerType(), customerEntity == null ? null : customerEntity.getStatus(), customerEntity == null ? null : customerEntity.getApprovalStatus(), resolveEffectivePermissionCodes(accountEntity, roleCode, roleEntity != null && Boolean.TRUE.equals(roleEntity.getIsActive()), employeeEntity, customerEntity), partnerApproval == null ? null : partnerApproval.getApprovalRequestId(), partnerApproval == null ? null : enumName(partnerApproval.getStatus()), partnerApproval == null ? null : partnerApproval.getNote(), organizationCode(partnerApproval), organizationName(partnerApproval), organizationAddressDetail(partnerApproval), organizationProvinceCode(partnerApproval), organizationWardCode(partnerApproval), organizationDistrictCode(partnerApproval), organizationAddressDisplay(partnerApproval), approvedOrganizationId(partnerApproval), approvedOrganizationStatus(partnerApproval));
     }
 
     private OrganizationEntity resolveApprovedOrganization(ApprovalRequestEntity approval) {

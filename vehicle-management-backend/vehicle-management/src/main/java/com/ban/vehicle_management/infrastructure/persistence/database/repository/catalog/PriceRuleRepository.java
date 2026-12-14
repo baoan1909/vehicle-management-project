@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.infrastructure.persistence.database.repository.catalog;
 
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.catalog.PriceRuleEntity;
+import com.ban.vehicle_management.infrastructure.persistence.database.projection.catalog.PriceRuleScopeProjection;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -12,9 +13,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.repository.query.Param;
 
 public interface PriceRuleRepository extends JpaRepository<PriceRuleEntity, UUID>, JpaSpecificationExecutor<PriceRuleEntity> {
+    @Query("select rule.organizationId as organizationId, rule.parkingLotId as parkingLotId from PriceRuleEntity rule where rule.priceRuleId = :priceRuleId")
+    Optional<PriceRuleScopeProjection> findScopeById(@Param("priceRuleId") UUID priceRuleId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select rule from PriceRuleEntity rule where rule.priceRuleId = :priceRuleId")
+    Optional<PriceRuleEntity> findByIdForUpdate(@Param("priceRuleId") UUID priceRuleId);
 
     @Modifying
     @Query(value = """
@@ -38,6 +46,9 @@ public interface PriceRuleRepository extends JpaRepository<PriceRuleEntity, UUID
                 and target_ticket.source_catalog_id = source_ticket.ticket_type_id
             where template.code = 'COPARKING_INTERNAL'
               and source.parking_lot_id is null
+              and target_plan.is_active
+              and target_plan.effective_from <= (now() at time zone 'Asia/Ho_Chi_Minh')::date
+              and (target_plan.effective_to is null or target_plan.effective_to >= (now() at time zone 'Asia/Ho_Chi_Minh')::date)
             on conflict (parking_lot_id, source_catalog_id)
                 where parking_lot_id is not null and source_catalog_id is not null
             do nothing

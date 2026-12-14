@@ -1,16 +1,16 @@
-> Đợt 7 — 30/11/2026: 32 nguồn DRAFT, 1.824 câu trong registry; main mới 240, holdout 40 và 4 generation probe giữ riêng. [Báo cáo đợt 7](evaluation/batch-07-report.md), [runbook](evaluation/batch-07-runbook.md). Chưa nghiệm thu; các mốc bên dưới là lịch sử.
+> Đợt 7 — 30/11/2026: 32 nguồn DRAFT, 1.824 câu trong registry; main mới 240, holdout 40 và 4 generation probe giữ riêng. [Báo cáo đợt 7](evaluation/EVALUATION.vi.md#batch-07-report), [runbook](evaluation/EVALUATION.vi.md#batch-07-runbook). Chưa nghiệm thu; các mốc bên dưới là lịch sử.
 
-> Đợt 6 — 29/11/2026: 26 nguồn DRAFT, 1.584 câu trong registry; 240 câu mới, 40 holdout và 4 probe mới giữ riêng. Xem [báo cáo đợt 6](evaluation/batch-06-report.md). Những mốc đợt trước bên dưới là lịch sử.
+> Đợt 6 — 29/11/2026: 26 nguồn DRAFT, 1.584 câu trong registry; 240 câu mới, 40 holdout và 4 probe mới giữ riêng. Xem [báo cáo đợt 6](evaluation/EVALUATION.vi.md#batch-06-report). Những mốc đợt trước bên dưới là lịch sử.
 
-> Đợt 5 — 27/11/2026: 21 tài liệu DRAFT, registry 1.344 câu (1.104 cũ + 240 mới); holdout 40, bổ sung cũ 24 và 4 probe giữ riêng. Xem [báo cáo đợt 5](evaluation/batch-05-report.md). Các mốc đợt 4 bên dưới là lịch sử.
+> Đợt 5 — 27/11/2026: 21 tài liệu DRAFT, registry 1.344 câu (1.104 cũ + 240 mới); holdout 40, bổ sung cũ 24 và 4 probe giữ riêng. Xem [báo cáo đợt 5](evaluation/EVALUATION.vi.md#batch-05-report). Các mốc đợt 4 bên dưới là lịch sử.
 
 # Phase 0 — Chốt nghiệp vụ và baseline trợ lý AI
 
-> Đợt 4 — 23/11/2026: 16 tài liệu, bốn đợt và 1.104 câu. Xem [báo cáo đợt 4](evaluation/batch-04-report.md); mọi bản tri thức đang làm mới vẫn DRAFT và chưa publish.
+> Đợt 4 — 23/11/2026: 16 tài liệu, bốn đợt và 1.104 câu. Xem [báo cáo đợt 4](evaluation/EVALUATION.vi.md#batch-04-report); mọi bản tri thức đang làm mới vẫn DRAFT và chưa publish.
 
-> Lịch sử đợt 3 — 20/11/2026: nguồn hiện có 15 tài liệu, 12 tài liệu được làm mới qua ba đợt và 840 câu tích lũy. Xem [báo cáo đợt 3](evaluation/batch-03-report.md). Metadata APPROVED của các quyết định baseline bên dưới không có nghĩa corpus DRAFT đã được nghiệm thu hoặc publish. Cấu hình nhiều key/model và giới hạn vận hành được ghi ở [runbook](../../GEMINI_CREDENTIAL_FAILOVER.vi.md).
+> Lịch sử đợt 3 — 20/11/2026: nguồn hiện có 15 tài liệu, 12 tài liệu được làm mới qua ba đợt và 840 câu tích lũy. Xem [báo cáo đợt 3](evaluation/EVALUATION.vi.md#batch-03-report). Metadata APPROVED của các quyết định baseline bên dưới không có nghĩa corpus DRAFT đã được nghiệm thu hoặc publish. Cấu hình nhiều key/model và giới hạn vận hành được ghi ở [runbook](../../GEMINI_CREDENTIAL_FAILOVER.vi.md).
 
-> Cập nhật đợt 1 — 19/11/2026: xem [bằng chứng/truy vết](evaluation/batch-01-traceability.md), [manifest](knowledge-manifest.json) và [báo cáo đợt 1](evaluation/batch-01-report.md). Baseline 14/09/2026 được giữ để truy vết; các nhận định runtime có delta dưới đây thay thế nhận định cũ tương ứng. Chưa tự phê duyệt/publish knowledge.
+> Cập nhật đợt 1 — 19/11/2026: xem [bằng chứng/truy vết](evaluation/batch-01-traceability.md), [manifest](knowledge-manifest.json) và [báo cáo đợt 1](evaluation/EVALUATION.vi.md#batch-01-report). Baseline 14/09/2026 được giữ để truy vết; các nhận định runtime có delta dưới đây thay thế nhận định cũ tương ứng. Chưa tự phê duyệt/publish knowledge.
 
 
 | Thuộc tính | Giá trị |
@@ -57,20 +57,20 @@ Bộ tài liệu này chốt baseline nghiệp vụ, định tuyến intent, quy
 
 ## Danh mục artifact
 
-- [Hiện trạng](current-state-audit.md)
-- [Bản đồ năng lực](business-capability-map.md)
-- [Ma trận truy vết](business-traceability-matrix.md)
-- [Ma trận intent](intent-routing-matrix.md)
-- [Ma trận tool và quyền](tool-permission-matrix.md)
-- [Access scope và quản trị](access-scope-and-governance.md)
-- [Hợp đồng phản hồi](assistant-response-contract.md)
+- [Hiện trạng](AUTHORING_GUIDE.vi.md#current-state-audit)
+- [Bản đồ năng lực](AUTHORING_GUIDE.vi.md#business-capability-map)
+- [Ma trận truy vết](AUTHORING_GUIDE.vi.md#business-traceability-matrix)
+- [Ma trận intent](AUTHORING_GUIDE.vi.md#intent-routing-matrix)
+- [Ma trận tool và quyền](AUTHORING_GUIDE.vi.md#tool-permission-matrix)
+- [Access scope và quản trị](AUTHORING_GUIDE.vi.md#access-scope-and-governance)
+- [Hợp đồng phản hồi](AUTHORING_GUIDE.vi.md#assistant-response-contract)
 - [Decision log](decision-log.md)
 - [Câu hỏi nghiệp vụ mở](open-business-questions.md)
 - [ADR](adr/)
 - [Tài liệu tri thức](knowledge/)
 - [Bộ câu hỏi vàng](evaluation/golden-questions.jsonl)
-- [Báo cáo phân bổ](evaluation/golden-question-summary.md)
-- [Báo cáo kiểm tra dataset](evaluation/dataset-validation-report.md)
+- [Báo cáo phân bổ](evaluation/EVALUATION.vi.md#golden-question-summary)
+- [Báo cáo kiểm tra dataset](evaluation/EVALUATION.vi.md#dataset-validation-report)
 
 ## Quy ước trạng thái bằng chứng
 
@@ -102,7 +102,7 @@ Dataset baseline vẫn 120 câu, thêm batch-01 gồm 240 câu thuộc 40 scenar
 
 ## Đợt 2 và kiểm tra tích lũy
 
-Bổ sung phương tiện, vòng đời vé, thẻ/mất thẻ và lịch sử gửi xe; cả bốn ở phiên bản 2.0.0 DRAFT. Manifest hiện có 13 nguồn, 8 tài liệu thuộc hai đợt và 600 câu hỏi gồm baseline. Xem [báo cáo đợt 2](evaluation/batch-02-report.md), [truy vết code](evaluation/batch-02-traceability.md) và [rubric](evaluation/batch-02-rubric.md). Không publish hoặc reset DB dev tự động.
+Bổ sung phương tiện, vòng đời vé, thẻ/mất thẻ và lịch sử gửi xe; cả bốn ở phiên bản 2.0.0 DRAFT. Manifest hiện có 13 nguồn, 8 tài liệu thuộc hai đợt và 600 câu hỏi gồm baseline. Xem [báo cáo đợt 2](evaluation/EVALUATION.vi.md#batch-02-report), [truy vết code](evaluation/batch-02-traceability.md) và [rubric](evaluation/EVALUATION.vi.md#batch-02-rubric). Không publish hoặc reset DB dev tự động.
 
 Kết thúc đợt 2: kiểm thử cục bộ đã qua; gate Gemini bản cuối chưa đóng vì hạn mức embedding ngày đã hết. Không dùng kết quả artifact/unit để đổi DRAFT thành APPROVED; xem báo cáo và verification-status trong evidence.
 
@@ -111,4 +111,4 @@ Kết thúc đợt 2: kiểm thử cục bộ đã qua; gate Gemini bản cuối
 Bọc ghi chú kỹ thuật/nguồn truy vết bằng `<!-- authoring-only:start -->` và `<!-- authoring-only:end -->`. Script sync loại khối này trước khi xuất, giữ hash nguồn đầy đủ và hash import riêng. Marker thiếu, đảo thứ tự hoặc lồng nhau làm kiểm tra thất bại; không publish khi lỗi. Nội dung điều kiện và giới hạn cần cho người dùng phải nằm ngoài khối nội bộ. Bốn tài liệu đợt 4 áp dụng quy ước này; không tự loại các hạn chế nghiệp vụ ở tài liệu cũ.
 
 ### Trạng thái rà soát ngày 24/11/2026
-Mốc lịch sử trước đợt 5: corpus có 16 nguồn DRAFT, 1.104 câu trong registry (baseline120 và bốn đợt). Đợt4 có264 câu/44 tình huống; chưa có holdout mù. Kết quả có tính nghiệm thu phải lấy từ [báo cáo đợt 4](evaluation/batch-04-report.md), không suy từ số test hoặc nhãn APPROVED của tài liệu quản trị cũ. Chưa nạp/publish corpus vào DB dev.
+Mốc lịch sử trước đợt 5: corpus có 16 nguồn DRAFT, 1.104 câu trong registry (baseline120 và bốn đợt). Đợt4 có264 câu/44 tình huống; chưa có holdout mù. Kết quả có tính nghiệm thu phải lấy từ [báo cáo đợt 4](evaluation/EVALUATION.vi.md#batch-04-report), không suy từ số test hoặc nhãn APPROVED của tài liệu quản trị cũ. Chưa nạp/publish corpus vào DB dev.

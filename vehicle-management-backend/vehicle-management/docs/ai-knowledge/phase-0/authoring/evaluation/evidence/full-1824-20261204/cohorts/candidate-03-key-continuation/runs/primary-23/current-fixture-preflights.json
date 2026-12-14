@@ -1,0 +1,17 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/notifications",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "1ffa0975bfb31053cbc766936fecdd5a85b703cf2d749384f86979a5f1475549",
+  "rollbackBoundary" : "NOT_REQUIRED"
+}, {
+  "method" : "GET",
+  "path" : "/api/notifications/unread/count",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "84ebc521a82b9604ad27eb66149a77b2cd6cee059ae2331b5f71c1f72b759494",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

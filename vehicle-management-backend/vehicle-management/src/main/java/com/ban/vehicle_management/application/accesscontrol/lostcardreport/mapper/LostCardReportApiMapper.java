@@ -31,10 +31,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import org.mapstruct.Mapper;
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", uses = ParkingSessionApiMapper.class)
 public interface LostCardReportApiMapper {
+    com.ban.vehicle_management.application.accesscontrol.lostcardreport.mapper.LostCardResultMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.accesscontrol.lostcardreport.mapper.LostCardResultMapper.class);
+
 
     default UUID toReplacementCardId(ResolveLostCardReportRequest request) {
         return request == null ? null : request.newCardId();
@@ -69,34 +73,7 @@ public interface LostCardReportApiMapper {
             return null;
         }
 
-        return new LostCardReportListItemResponse(
-                item.lostCardReportId(),
-                item.parkingLotId(),
-                buildReportCode(item),
-                item.cardId(),
-                item.customerId(),
-                item.parkingSessionId(),
-                item.subscriptionId(),
-                item.licensePlate(),
-                item.notificationTime(),
-                item.timeOfLost(),
-                item.ticketPrice(),
-                item.lostCardFee(),
-                item.totalAmount(),
-                item.reporterName(),
-                item.reporterPhone(),
-                item.identifyCard(),
-                item.registrationLicense(),
-                item.context(),
-                item.status(),
-                item.invoiceId(),
-                item.invoiceNo(),
-                item.invoiceStatus(),
-                item.createdAt(),
-                item.createdBy(),
-                item.updatedAt(),
-                item.updatedBy()
-        );
+        return mapLostCardReportListItemResponseTransfer2(java.util.Objects.requireNonNull(item), buildReportCode(item));
     }
 
     default List<LostCardReportListItemResponse> toListItemResponses(List<LostCardReportListItemResult> items) {
@@ -125,18 +102,7 @@ public interface LostCardReportApiMapper {
             return null;
         }
 
-        return new LostCardReportDetailResponse(
-                toResponse(detail.lostCardReport()),
-                detail.oldCardNumber(),
-                detail.customerName(),
-                detail.licensePlate(),
-                toParkingSessionResponse(detail.parkingSession()),
-                toSubscriptionResponse(detail.subscription()),
-                toInvoiceDetailResponse(detail.invoiceDetail()),
-                detail.checkInLicensePlateImagePath(),
-                detail.checkInVehicleImagePath(),
-                detail.checkInPersonImagePath()
-        );
+        return mapLostCardReportDetailResponseTransfer1(toResponse(detail.lostCardReport()), java.util.Objects.requireNonNull(detail), toParkingSessionResponse(detail.parkingSession()), toSubscriptionResponse(detail.subscription()), toInvoiceDetailResponse(detail.invoiceDetail()));
     }
 
     private String buildReportCode(LostCardReportListItemResult item) {
@@ -152,82 +118,53 @@ public interface LostCardReportApiMapper {
         return "LC-" + datePart + "-" + idPart;
     }
 
-    private ParkingSessionResponse toParkingSessionResponse(ParkingSession parkingSession) {
-        if (parkingSession == null) {
-            return null;
-        }
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "parkingSessionId", source = "parkingSessionId")
+    @Mapping(target = "cardId", source = "cardId")
+    @Mapping(target = "customerId", source = "customerId")
+    @Mapping(target = "customerVehicleId", source = "customerVehicleId")
+    @Mapping(target = "vehicleTypeId", source = "vehicleTypeId")
+    @Mapping(target = "zoneId", source = "zoneId")
+    @Mapping(target = "licensePlateIn", source = "licensePlateIn")
+    @Mapping(target = "licensePlateOut", source = "licensePlateOut")
+    @Mapping(target = "checkInTime", source = "checkInTime")
+    @Mapping(target = "checkOutTime", source = "checkOutTime")
+    @Mapping(target = "status", source = "status")
+    @Mapping(target = "totalPrice", source = "totalPrice")
+    @org.mapstruct.Named("lostCardParkingSession")
+    ParkingSessionResponse toParkingSessionResponse(ParkingSession parkingSession);
 
-        ParkingSessionResponse response = new ParkingSessionResponse();
-        response.setParkingSessionId(parkingSession.getParkingSessionId());
-        response.setCardId(parkingSession.getCardId());
-        response.setCustomerId(parkingSession.getCustomerId());
-        response.setCustomerVehicleId(parkingSession.getCustomerVehicleId());
-        response.setVehicleTypeId(parkingSession.getVehicleTypeId());
-        response.setZoneId(parkingSession.getZoneId());
-        response.setLicensePlateIn(parkingSession.getLicensePlateIn());
-        response.setLicensePlateOut(parkingSession.getLicensePlateOut());
-        response.setCheckInTime(parkingSession.getCheckInTime());
-        response.setCheckOutTime(parkingSession.getCheckOutTime());
-        response.setStatus(parkingSession.getStatus());
-        response.setTotalPrice(parkingSession.getTotalPrice());
-        return response;
-    }
-
-    private SubscriptionAdminResponse toSubscriptionResponse(Subscription subscription) {
-        if (subscription == null) {
-            return null;
-        }
-
-        SubscriptionAdminResponse response = new SubscriptionAdminResponse();
-        response.setSubscriptionId(subscription.getSubscriptionId());
-        response.setCustomerId(subscription.getCustomerId());
-        response.setCustomerVehicleId(subscription.getCustomerVehicleId());
-        response.setCardId(subscription.getCardId());
-        response.setTicketTypeId(subscription.getTicketTypeId());
-        response.setPriceRuleId(subscription.getPriceRuleId());
-        response.setRequestedEffectiveFrom(subscription.getRequestedEffectiveFrom());
-        response.setEffectiveFrom(subscription.getEffectiveFrom());
-        response.setEffectiveTo(subscription.getEffectiveTo());
-        response.setPrice(subscription.getPrice());
-        response.setStatus(subscription.getStatus());
-        response.setApprovedBy(subscription.getApprovedBy());
-        response.setApprovedAt(subscription.getApprovedAt());
-        response.setRejectionReason(subscription.getRejectionReason());
-        response.setRejectedBy(subscription.getRejectedBy());
-        response.setRejectedAt(subscription.getRejectedAt());
-        response.setCardReceiptDate(subscription.getCardReceiptDate());
-        response.setCreatedAt(subscription.getCreatedAt());
-        response.setCreatedBy(subscription.getCreatedBy());
-        response.setUpdatedAt(subscription.getUpdatedAt());
-        response.setUpdatedBy(subscription.getUpdatedBy());
-        return response;
-    }
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "subscriptionId", source = "subscriptionId")
+    @Mapping(target = "customerId", source = "customerId")
+    @Mapping(target = "customerVehicleId", source = "customerVehicleId")
+    @Mapping(target = "cardId", source = "cardId")
+    @Mapping(target = "ticketTypeId", source = "ticketTypeId")
+    @Mapping(target = "priceRuleId", source = "priceRuleId")
+    @Mapping(target = "requestedEffectiveFrom", source = "requestedEffectiveFrom")
+    @Mapping(target = "effectiveFrom", source = "effectiveFrom")
+    @Mapping(target = "effectiveTo", source = "effectiveTo")
+    @Mapping(target = "price", source = "price")
+    @Mapping(target = "status", source = "status")
+    @Mapping(target = "approvedBy", source = "approvedBy")
+    @Mapping(target = "approvedAt", source = "approvedAt")
+    @Mapping(target = "rejectionReason", source = "rejectionReason")
+    @Mapping(target = "rejectedBy", source = "rejectedBy")
+    @Mapping(target = "rejectedAt", source = "rejectedAt")
+    @Mapping(target = "cardReceiptDate", source = "cardReceiptDate")
+    @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "createdBy", source = "createdBy")
+    @Mapping(target = "updatedAt", source = "updatedAt")
+    @Mapping(target = "updatedBy", source = "updatedBy")
+    @org.mapstruct.Named("lostCardSubscription")
+    SubscriptionAdminResponse toSubscriptionResponse(Subscription subscription);
 
     private InvoiceDetailResponse toInvoiceDetailResponse(InvoiceDetail detail) {
         if (detail == null || detail.getInvoice() == null) {
             return null;
         }
 
-        return new InvoiceDetailResponse(
-                detail.getInvoice().getInvoiceId(),
-                detail.getInvoice().getParkingLotId(),
-                detail.getInvoice().getInvoiceNo(),
-                detail.getInvoice().getCustomerId(),
-                detail.getInvoice().getParkingSessionId(),
-                detail.getInvoice().getSubscriptionId(),
-                detail.getInvoice().getLostCardReportId(),
-                detail.getInvoice().getAmount(),
-                detail.getInvoice().getDiscountAmount(),
-                detail.getInvoice().getFinalAmount(),
-                detail.getInvoice().getStatus(),
-                detail.getInvoice().getIssuedAt(),
-                detail.getInvoice().getPaidAt(),
-                detail.getInvoice().getCreatedAt(),
-                detail.getInvoice().getCreatedBy(),
-                detail.getInvoice().getUpdatedAt(),
-                detail.getInvoice().getUpdatedBy(),
-                toPaymentResponses(detail.getPayments())
-        );
+        return mapInvoiceDetail(detail.getInvoice(), toPaymentResponses(detail.getPayments()));
     }
 
     private List<PaymentResponse> toPaymentResponses(List<Payment> payments) {
@@ -245,16 +182,68 @@ public interface LostCardReportApiMapper {
             return null;
         }
 
-        return new PaymentResponse(
-                payment.getPaymentId(),
-                payment.getInvoiceId(),
-                payment.getPaymentMethod(),
-                payment.getAmount(),
-                payment.getTransactionRef(),
-                payment.getStatus(),
-                payment.getPaidAt(),
-                payment.getReceivedBy(),
-                payment.getNote()
-        );
+        return GENERATED_VALUES.toPaymentResponse(java.util.Objects.requireNonNull(payment));
     }
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "invoiceId", source = "invoice.invoiceId")
+    @Mapping(target = "parkingLotId", source = "invoice.parkingLotId")
+    @Mapping(target = "invoiceNo", source = "invoice.invoiceNo")
+    @Mapping(target = "customerId", source = "invoice.customerId")
+    @Mapping(target = "parkingSessionId", source = "invoice.parkingSessionId")
+    @Mapping(target = "subscriptionId", source = "invoice.subscriptionId")
+    @Mapping(target = "lostCardReportId", source = "invoice.lostCardReportId")
+    @Mapping(target = "amount", source = "invoice.amount")
+    @Mapping(target = "discountAmount", source = "invoice.discountAmount")
+    @Mapping(target = "finalAmount", source = "invoice.finalAmount")
+    @Mapping(target = "status", source = "invoice.status")
+    @Mapping(target = "issuedAt", source = "invoice.issuedAt")
+    @Mapping(target = "paidAt", source = "invoice.paidAt")
+    @Mapping(target = "createdAt", source = "invoice.createdAt")
+    @Mapping(target = "createdBy", source = "invoice.createdBy")
+    @Mapping(target = "updatedAt", source = "invoice.updatedAt")
+    @Mapping(target = "updatedBy", source = "invoice.updatedBy")
+    @Mapping(target = "payments", source = "payments")
+    InvoiceDetailResponse mapInvoiceDetail(com.ban.vehicle_management.domain.billing.invoice.model.Invoice invoice, List<PaymentResponse> payments);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "lostCardReport", source = "value0")
+    @org.mapstruct.Mapping(target = "oldCardNumber", source = "source0.oldCardNumber")
+    @org.mapstruct.Mapping(target = "customerName", source = "source0.customerName")
+    @org.mapstruct.Mapping(target = "licensePlate", source = "source0.licensePlate")
+    @org.mapstruct.Mapping(target = "parkingSession", source = "value2")
+    @org.mapstruct.Mapping(target = "subscription", source = "value3")
+    @org.mapstruct.Mapping(target = "invoice", source = "value4")
+    @org.mapstruct.Mapping(target = "checkInLicensePlateImagePath", source = "source0.checkInLicensePlateImagePath")
+    @org.mapstruct.Mapping(target = "checkInVehicleImagePath", source = "source0.checkInVehicleImagePath")
+    @org.mapstruct.Mapping(target = "checkInPersonImagePath", source = "source0.checkInPersonImagePath")
+    com.ban.vehicle_management.entrypoint.dto.accesscontrol.lostcardreport.response.LostCardReportDetailResponse mapLostCardReportDetailResponseTransfer1(com.ban.vehicle_management.entrypoint.dto.accesscontrol.lostcardreport.response.LostCardReportResponse value0, com.ban.vehicle_management.application.accesscontrol.lostcardreport.model.result.LostCardReportDetailResult source0, com.ban.vehicle_management.entrypoint.dto.parking.parkingsession.response.ParkingSessionResponse value2, com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionAdminResponse value3, com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceDetailResponse value4);
+
+    @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
+    @org.mapstruct.Mapping(target = "lostCardReportId", source = "source0.lostCardReportId")
+    @org.mapstruct.Mapping(target = "parkingLotId", source = "source0.parkingLotId")
+    @org.mapstruct.Mapping(target = "reportCode", source = "value1")
+    @org.mapstruct.Mapping(target = "cardId", source = "source0.cardId")
+    @org.mapstruct.Mapping(target = "customerId", source = "source0.customerId")
+    @org.mapstruct.Mapping(target = "parkingSessionId", source = "source0.parkingSessionId")
+    @org.mapstruct.Mapping(target = "subscriptionId", source = "source0.subscriptionId")
+    @org.mapstruct.Mapping(target = "licensePlate", source = "source0.licensePlate")
+    @org.mapstruct.Mapping(target = "notificationTime", source = "source0.notificationTime")
+    @org.mapstruct.Mapping(target = "timeOfLost", source = "source0.timeOfLost")
+    @org.mapstruct.Mapping(target = "ticketPrice", source = "source0.ticketPrice")
+    @org.mapstruct.Mapping(target = "lostCardFee", source = "source0.lostCardFee")
+    @org.mapstruct.Mapping(target = "totalAmount", expression = "java(source0.totalAmount())")
+    @org.mapstruct.Mapping(target = "reporterName", source = "source0.reporterName")
+    @org.mapstruct.Mapping(target = "reporterPhone", source = "source0.reporterPhone")
+    @org.mapstruct.Mapping(target = "identifyCard", source = "source0.identifyCard")
+    @org.mapstruct.Mapping(target = "registrationLicense", source = "source0.registrationLicense")
+    @org.mapstruct.Mapping(target = "context", source = "source0.context")
+    @org.mapstruct.Mapping(target = "status", source = "source0.status")
+    @org.mapstruct.Mapping(target = "invoiceId", source = "source0.invoiceId")
+    @org.mapstruct.Mapping(target = "invoiceNo", source = "source0.invoiceNo")
+    @org.mapstruct.Mapping(target = "invoiceStatus", source = "source0.invoiceStatus")
+    @org.mapstruct.Mapping(target = "createdAt", source = "source0.createdAt")
+    @org.mapstruct.Mapping(target = "createdBy", source = "source0.createdBy")
+    @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
+    @org.mapstruct.Mapping(target = "updatedBy", source = "source0.updatedBy")
+    com.ban.vehicle_management.entrypoint.dto.accesscontrol.lostcardreport.response.LostCardReportListItemResponse mapLostCardReportListItemResponseTransfer2(com.ban.vehicle_management.application.accesscontrol.lostcardreport.model.result.LostCardReportListItemResult source0, java.lang.String value1);
 }

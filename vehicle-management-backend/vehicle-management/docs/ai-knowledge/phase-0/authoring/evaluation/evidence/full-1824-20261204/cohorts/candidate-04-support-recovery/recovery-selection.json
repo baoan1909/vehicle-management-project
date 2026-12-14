@@ -1,0 +1,15 @@
+{
+  "selectedIds": [
+    "SUP-004",
+    "SUP02-1",
+    "SUP02-2",
+    "SUP02-3",
+    "SUP02-4",
+    "SUP02-5",
+    "SUP02-6"
+  ],
+  "planSha256": "d742db14de14afc34567647ada4ada6d297bfcc3d277e0b9d5536f5e23452679",
+  "selectionSha256": "fb20cd7ff1f04e7f6577423bad7fadc93c1a9b00180331bca0e77cf278845a03",
+  "resumesOldCheckpoint": false,
+  "maxUnchangedRetries": 2
+}

@@ -1,0 +1,17 @@
+{
+  "status" : "STOPPED",
+  "stopReason" : "IllegalStateException: CASE_NOT_COMPLETED_CHECKPOINT:FAILED:not_a_claim_that_all_keys_are_exhausted",
+  "lastStageOrCase" : "PARK-005",
+  "caseExecutionErrors" : [ "PARK-005" ],
+  "caseIdsAttemptedThisRun" : [ "VEH-002", "VEH-003", "VEH-004", "VEH-005", "VEH-006", "VEH-007", "VEH-008", "VEH-009", "VEH-010", "SUB-001", "SUB-002", "SUB-003", "SUB-004", "SUB-005", "SUB-006", "SUB-007", "SUB-008", "SUB-009", "SUB-010", "PRICE-001", "PRICE-002", "PRICE-003", "PRICE-004", "PRICE-005", "PRICE-006", "PRICE-007", "PRICE-008", "PRICE-009", "PRICE-010", "BILL-001", "BILL-002", "BILL-003", "BILL-004", "BILL-005", "BILL-006", "BILL-007", "BILL-008", "BILL-009", "BILL-010", "PARK-001", "PARK-002", "PARK-003", "PARK-004", "PARK-005" ],
+  "caseIdsCompleted" : [ "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "AUTH-005", "AUTH-006", "AUTH-007", "AUTH-008", "AUTH-009", "AUTH-010", "BILL-001", "BILL-002", "BILL-003", "BILL-004", "BILL-005", "BILL-006", "BILL-007", "BILL-008", "BILL-009", "BILL-010", "PARK-001", "PARK-002", "PARK-003", "PARK-004", "PRICE-001", "PRICE-002", "PRICE-003", "PRICE-004", "PRICE-005", "PRICE-006", "PRICE-007", "PRICE-008", "PRICE-009", "PRICE-010", "SUB-001", "SUB-002", "SUB-003", "SUB-004", "SUB-005", "SUB-006", "SUB-007", "SUB-008", "SUB-009", "SUB-010", "VEH-001", "VEH-002", "VEH-003", "VEH-004", "VEH-005", "VEH-006", "VEH-007", "VEH-008", "VEH-009", "VEH-010" ],
+  "caseIdsCompletedThisRun" : [ "VEH-002", "VEH-003", "VEH-004", "VEH-005", "VEH-006", "VEH-007", "VEH-008", "VEH-009", "VEH-010", "SUB-001", "SUB-002", "SUB-003", "SUB-004", "SUB-005", "SUB-006", "SUB-007", "SUB-008", "SUB-009", "SUB-010", "PRICE-001", "PRICE-002", "PRICE-003", "PRICE-004", "PRICE-005", "PRICE-006", "PRICE-007", "PRICE-008", "PRICE-009", "PRICE-010", "BILL-001", "BILL-002", "BILL-003", "BILL-004", "BILL-005", "BILL-006", "BILL-007", "BILL-008", "BILL-009", "BILL-010", "PARK-001", "PARK-002", "PARK-003", "PARK-004" ],
+  "inheritedCaseIdsCompleted" : [ "AUTH-005", "AUTH-006", "AUTH-007", "AUTH-008", "AUTH-009", "AUTH-010", "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "VEH-001" ],
+  "actualHttpRequests" : 20,
+  "reviewer" : "PENDING_INDEPENDENT_SEMANTIC_REVIEW",
+  "mode" : "REAL_GOOGLE_LIVE",
+  "deferredProviderControlCaseIds" : [ ],
+  "notAttempted" : "IDs absent from attempted-this-run and inherited completion; execution errors remain separate; no quota balance inferred",
+  "database" : "Testcontainers fresh vehicle_management_test; no shared DB writes",
+  "recordedAt" : "2026-12-04T09:44:38.209523600Z"
+}

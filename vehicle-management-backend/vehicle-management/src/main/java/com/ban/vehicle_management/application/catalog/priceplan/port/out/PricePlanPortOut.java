@@ -22,4 +22,7 @@ public interface PricePlanPortOut {
     boolean existsByCodeAndPricePlanIdNot(String code, UUID pricePlanId);
     boolean existsActiveOverlap(PricePlanAppliesTo appliesTo, LocalDate effectiveFrom, LocalDate effectiveTo, UUID excludedPricePlanId);
     boolean hasRules(UUID pricePlanId);
+
+    Optional<PricePlan> findByIdForUpdate(UUID id);
+    Optional<UUID> findOrganizationIdById(UUID id);
 }

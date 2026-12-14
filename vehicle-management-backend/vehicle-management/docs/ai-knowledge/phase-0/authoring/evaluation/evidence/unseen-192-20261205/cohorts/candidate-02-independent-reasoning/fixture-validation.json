@@ -1,0 +1,14 @@
+{
+  "status": "PASS_FIXTURE_192_ONLY_NOT_AI_QUALITY",
+  "validatedAtUtc": "2026-12-05T09:59:22.991470+00:00",
+  "cases": 192,
+  "googleHttpRequests": 0,
+  "aiAnswers": 0,
+  "preparedPlanSha256": "42bd9fd239a87b9dc13ca658a5c96a3eb84856cdcac4defb38d0d63f9d62d68c",
+  "checkpointSha256": "4a6c998bc2dd231b8408b2315a930e0917c7e3a1b996731daba2e444b4c30bc2",
+  "fixtureTranscriptSha256": "c5dc97206d8505771cd1a810dd40015a7c3735db57b5385bdd5c07db3d891d10",
+  "fixtureExecutionStatuses": {
+    "COMPLETED_UNGRADED": 192
+  },
+  "knownPendingOwnSupportException": "UNS30-04 valid own support scope; pending profile removes AI customer knowledge permission, no substantive retrieval expectation."
+}

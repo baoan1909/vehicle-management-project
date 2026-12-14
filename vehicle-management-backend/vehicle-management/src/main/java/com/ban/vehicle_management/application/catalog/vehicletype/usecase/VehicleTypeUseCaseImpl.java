@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.application.catalog.vehicletype.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
+import com.ban.vehicle_management.shared.enumeration.catalog.CatalogRevisionKind;
+import com.ban.vehicle_management.domain.catalog.revision.policy.CatalogRevisionPolicy;
 import com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.catalog.authorization.CatalogAccessGuard;
@@ -79,15 +82,29 @@ public class VehicleTypeUseCaseImpl implements VehicleTypePortIn {
     @Override
     @Transactional
     public VehicleType updateVehicleType(UUID vehicleTypeId, VehicleType vehicleType, UUID parkingLotId) {
+        return updateRevision(vehicleTypeId, vehicleType, parkingLotId, false);
+    }
+
+    @Override
+    @Transactional
+    public VehicleType applyRevision(UUID vehicleTypeId, VehicleType vehicleType, ApprovalRequest approval) {
+        CatalogRevisionPolicy.requireTarget(approval, CatalogRevisionKind.VEHICLE_TYPE, vehicleTypeId);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
+        return updateRevision(vehicleTypeId, vehicleType, null, true);
+    }
+
+    private VehicleType updateRevision(UUID vehicleTypeId, VehicleType vehicleType, UUID parkingLotId, boolean approvedRevision) {
         currentAccountPortIn.requirePermission(VEHICLE_TYPE_UPDATE_ALL);
-        VehicleType existingVehicleType = findExistingVehicleType(vehicleTypeId);
-        if (parkingLotId == null) {
-            catalogAccessGuard.ensureWritable(existingVehicleType.getOrganizationId());
-        } else {
-            catalogAccessGuard.ensureWritable(existingVehicleType.getOrganizationId(), parkingLotId);
+        VehicleType existingVehicleType = lockWritableVehicleType(vehicleTypeId, parkingLotId);
+
+        if (approvedRevision && !(existingVehicleType.getLifecycleStatus() == CatalogLifecycleStatus.ACTIVE)) {
+            throw new ConflictException("Bản đang áp dụng đã thay đổi. Hãy tải lại danh sách.");
+        }
+        if (!approvedRevision && existingVehicleType.getLifecycleStatus() == CatalogLifecycleStatus.ACTIVE) {
+            throw new ConflictException("Loại phương tiện đang áp dụng không thể chỉnh sửa. Hãy tạo bản nháp mới.");
         }
 
-        if (vehicleType.getIsActive() != null
+        if (!approvedRevision && vehicleType.getIsActive() != null
                 && !vehicleType.getIsActive().equals(existingVehicleType.getIsActive())) {
             throw new BadRequestException("Use the dedicated vehicle type activation or deactivation action");
         }
@@ -129,8 +146,7 @@ public class VehicleTypeUseCaseImpl implements VehicleTypePortIn {
     @Transactional
     public void deactivateVehicleType(UUID vehicleTypeId, boolean cascadePriceRules) {
         currentAccountPortIn.requirePermission(VEHICLE_TYPE_DELETE_ALL);
-        VehicleType existingVehicleType = findExistingVehicleType(vehicleTypeId);
-        catalogAccessGuard.ensureWritable(existingVehicleType.getOrganizationId());
+        VehicleType existingVehicleType = lockWritableVehicleType(vehicleTypeId, null);
         if (existingVehicleType.getLifecycleStatus() == CatalogLifecycleStatus.INACTIVE) {
             return;
         }
@@ -161,8 +177,7 @@ public class VehicleTypeUseCaseImpl implements VehicleTypePortIn {
     @Transactional
     public VehicleType activateVehicleType(UUID vehicleTypeId) {
         currentAccountPortIn.requirePermission(VEHICLE_TYPE_UPDATE_ALL);
-        VehicleType existingVehicleType = findExistingVehicleType(vehicleTypeId);
-        catalogAccessGuard.ensureWritable(existingVehicleType.getOrganizationId());
+        VehicleType existingVehicleType = lockWritableVehicleType(vehicleTypeId, null);
         if (Boolean.TRUE.equals(existingVehicleType.getIsActive())) {
             return existingVehicleType;
         }
@@ -222,6 +237,19 @@ public class VehicleTypeUseCaseImpl implements VehicleTypePortIn {
         if (impact.openParkingSessionCount() > 0) {
             throw new ConflictException("Vehicle type still has open parking sessions");
         }
+    }
+
+    private VehicleType lockWritableVehicleType(UUID id, UUID parkingLotId) {
+        UUID organizationId = vehicleTypePort.findOrganizationIdById(id)
+                .orElseThrow(() -> new NotFoundException("VehicleType not found"));
+        if (parkingLotId == null) catalogAccessGuard.ensureWritable(organizationId);
+        else catalogAccessGuard.ensureWritable(organizationId, parkingLotId);
+        VehicleType item = vehicleTypePort.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("VehicleType not found"));
+        if (!organizationId.equals(item.getOrganizationId())) {
+            throw new ConflictException("Cấu hình đã thay đổi phạm vi. Hãy tải lại trước khi tiếp tục.");
+        }
+        return item;
     }
 }
 

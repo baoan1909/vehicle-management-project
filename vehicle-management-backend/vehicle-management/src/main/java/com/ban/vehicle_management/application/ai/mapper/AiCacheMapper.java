@@ -16,6 +16,9 @@ import org.mapstruct.Mapper;
  */
 @Mapper(componentModel = "spring")
 public interface AiCacheMapper {
+    com.ban.vehicle_management.application.ai.mapper.AiValueMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.ai.mapper.AiValueMapper.class);
+
 
     CachedHybridRow toCachedRow(HybridSearchRow row);
 
@@ -31,9 +34,7 @@ public interface AiCacheMapper {
         if (row == null) {
             return null;
         }
-        return new KnowledgeSearchResult(
-                row.documentId(), row.chunkId(), row.title(), row.content(), row.summary(),
-                row.sourcePage(), row.sourceSection(), row.fusedScore());
+        return GENERATED_VALUES.toKnowledgeSearchResult(java.util.Objects.requireNonNull(row));
     }
 
     default List<KnowledgeSearchResult> toSearchResults(List<CachedHybridRow> rows) {

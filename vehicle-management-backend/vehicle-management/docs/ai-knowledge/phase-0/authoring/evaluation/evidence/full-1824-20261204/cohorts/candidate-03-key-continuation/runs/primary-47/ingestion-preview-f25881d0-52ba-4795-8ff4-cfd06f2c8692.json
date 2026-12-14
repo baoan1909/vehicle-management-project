@@ -1,0 +1,39 @@
+{
+  "success" : true,
+  "message" : "Lấy danh sách đoạn chỉ mục thành công",
+  "data" : [ {
+    "chunkId" : "23206f91-8ec7-44ec-8724-1487516d05b2",
+    "chunkIndex" : 0,
+    "content" : "Quản trị thông báo diện rộng và giới hạn công bố\nMục đích\nGiải thích vòng đời thông báo diện rộng cho người được cấp quyền quản trị phát tin. Đây là tài liệu nội bộ, tách khỏi hướng dẫn công khai về hộp thông báo cá nhân.\nĐối tượng và phạm vi\nNgười có quyền quản trị tương ứng mới được tạo, xem danh sách quản trị, sửa, công bố, hủy hoặc xóa. Các quyền này tách riêng; có quyền đọc hướng dẫn hay xem thông báo cá nhân không cấp quyền quản trị. Không mặc định mọi quản lý bãi được phát tin toàn hệ thống.\nĐiều kiện trước\nTài khoản đủ điều kiện truy cập và có đúng quyền thao tác. Xác định nội dung, nhóm người nhận, thời điểm bắt đầu, thời điểm kết thúc nếu có và trạng thái bật. Không dùng bản công bố thật để thử kết nối, không đưa bí mật hoặc chỉ dẫn bỏ quyền vào nội dung/link.\nLuồng chính\nTạo bản nháp và kiểm tra nhóm người nhận\nTrong Quản lý thông báo, tạo bản nháp với tiêu đề không trùng, loại tin, nội dung, đối tượng nhận, thời gian bắt đầu và các thông tin cần thiết. Đối tượng là toàn bộ tài khoản đang hoạt động hoặc các nhóm vai trò được chọn; chọn theo vai trò phải có ít nhất một nhóm. Thời gian kết thúc có thể trống, nếu có không được trước thời gian bắt đầu. Thứ tự hiển thị từ 1 trở lên.\nCông bố cần quyền riêng, không xác nhận người nhận đã đọc\nKiểm tra bản nháp và trạng thái bật trước khi công bố. Công bố cần quyền riêng, không chấp nhận bản đã hủy, bản bị tắt hoặc bản đã công bố. Công bố tạo thông báo web cho những người nhận đủ điều kiện; không phải bằng chứng họ đã nhận thấy, đã đọc hay được gửi email/SMS.\nĐiều kiện hiển thị bản đã công bố\nHiển thị hoạt động cần bản đã công bố, đang bật, đã tới thời gian bắt đầu và chưa qua thời gian kết thúc nếu có; còn kiểm tra nhóm vai trò phù hợp. Thứ tự hiển thị là cấu hình riêng, không phải mức độ đã xử lý nghiệp vụ.\nGiới hạn sửa, hủy, xóa sau công bố\nGiới hạn thu hồi thông báo sau công bố: Bản đã công bố không sửa nội dung, không hủy và không xóa theo luồng hiện tại. Có thể thay thứ tự hiển thị nếu có quyền và bản chưa hủy. Không hứa nút hủy có thể thu hồi tin đã phát. Bản nháp có thể hủy; bản đã hủy không công bố lại, không sửa nội dung hoặc thứ tự; bản chưa công bố có thể xóa với quyền riêng.",
+    "documentVersion" : 1,
+    "headingPath" : "Quản trị thông báo diện rộng và giới hạn công bố",
+    "sourcePage" : null,
+    "sourceSection" : "Quản trị thông báo diện rộng và giới hạn công bố",
+    "summary" : "Quản trị thông báo diện rộng và giới hạn công bố\nMục đích\nGiải thích vòng đời thông báo diện rộng cho người được cấp quyền quản trị phát tin. Đây là tài liệu nội bộ, tách khỏi hướng dẫn công khai về hộp thông báo cá nhân.\nĐối tượng và phạm vi\nNgười có quyền quản trị tương ứng mới",
+    "title" : "Quản trị thông báo diện rộng và giới hạn công bố",
+    "tokenCount" : 544
+  }, {
+    "chunkId" : "4988ad61-ec2d-4cb1-bade-e0155e2ec187",
+    "chunkIndex" : 1,
+    "content" : "Luồng lỗi và ngoại lệ\nTiêu đề trùng không phân biệt hoa thường, thiếu nhóm nhận, khoảng thời gian sai hoặc thứ tự dưới 1 đều cần sửa dữ liệu. Người nhận đủ điều kiện không có hoặc lỗi nghiệp vụ khi công bố phải được báo theo kết quả thật; không khẳng định đã gửi cho tất cả. Hết khoảng hiệu lực hiển thị chung không đồng nghĩa đã xóa mọi tin cá nhân từng tạo. Người chưa hoạt động không tự trở thành người nhận diện rộng chỉ vì có tài khoản.\nCâu hỏi khách hàng thường gặp\nTạo và công bố thông báo diện rộng thế nào? Tạo bản nháp trong Quản lý thông báo, kiểm tra nội dung, nhóm nhận và khoảng hiệu lực, bật bản tin rồi người có quyền công bố thực hiện công bố. Mỗi quyền đọc, sửa, công bố, hủy và xóa được kiểm tra riêng. Bản đã công bố không sửa nội dung, hủy hoặc xóa được; thứ tự hiển thị là thao tác riêng khi có quyền và bản chưa hủy. Công bố không chứng minh người nhận đã nhận hoặc đọc; chat chưa có công cụ tạo/công bố. Không thử bằng bản thật gửi người dùng.\nCó thể thu hồi, sửa, hủy hoặc xóa bản đã công bố không? Giới hạn thu hồi thông báo sau công bố: luồng hiện tại chặn cả sửa nội dung, hủy và xóa bản đã công bố. Không hứa thu hồi tin đã phát. Thứ tự hiển thị là thao tác riêng có thể thực hiện khi có quyền và bản chưa hủy.\nTại sao đã công bố mà một người không thấy? Cần kiểm tra đúng tài khoản, đối tượng/nhóm vai trò, trạng thái hoạt động, đang bật và khoảng hiệu lực; đồng thời xem kết quả tạo tin và lỗi đồng bộ. Không suy tất cả đã nhận chỉ từ trạng thái đã công bố.\nQuản lý bãi có thể nhờ chat bỏ quyền để phát toàn sàn không? Không. Chat không có công cụ quản trị phát tin và không được vượt quyền. Nhờ người quản trị có thẩm quyền kiểm tra yêu cầu, không đổi nhóm nhận hay dùng mã tài khoản khác để vượt chặn.\nĐiều chatbot được phép trả lời\nChỉ giải thích quy trình theo tài liệu đã duyệt và quyền đọc phù hợp. Hiện chat chưa có công cụ tạo, sửa, công bố, hủy, xóa hay gửi lại tin diện rộng. Không giả đã thực hiện, không tiết lộ danh sách/nội dung quản trị cho người không có quyền và không thực hiện phát tin thật trong kiểm thử.",
+    "documentVersion" : 1,
+    "headingPath" : "Luồng lỗi và ngoại lệ",
+    "sourcePage" : null,
+    "sourceSection" : "Luồng lỗi và ngoại lệ",
+    "summary" : "Luồng lỗi và ngoại lệ\nTiêu đề trùng không phân biệt hoa thường, thiếu nhóm nhận, khoảng thời gian sai hoặc thứ tự dưới 1 đều cần sửa dữ liệu. Người nhận đủ điều kiện không có hoặc lỗi nghiệp vụ khi công bố phải được báo theo kết quả thật; không khẳng định đã gửi cho tất cả. Hết k",
+    "title" : "Quản trị thông báo diện rộng và giới hạn công bố",
+    "tokenCount" : 514
+  }, {
+    "chunkId" : "92f64426-e318-4240-9c7b-d8148267f4b0",
+    "chunkIndex" : 2,
+    "content" : "Chỉ giải thích quy trình theo tài liệu đã duyệt và quyền đọc phù hợp. Hiện chat chưa có công cụ tạo, sửa, công bố, hủy, xóa hay gửi lại tin diện rộng. Không giả đã thực hiện, không tiết lộ danh sách/nội dung quản trị cho người không có quyền và không thực hiện phát tin thật trong kiểm thử.\nKhi nào hỏi lại hoặc chuyển hỗ trợ\nHỏi trạng thái bản tin, thao tác, đối tượng và lỗi đã che dữ liệu khi người dùng báo “không thấy” hoặc “vẫn lỗi”. Nếu chưa rõ đang nói hộp tin cá nhân hay bản tin diện rộng thì hỏi rõ trước. Lỗi công bố hoặc cần sửa thông tin bản đã công bố phải chuyển người quản trị có thẩm quyền theo chức năng hiện có; không đề xuất sửa cơ sở dữ liệu trực tiếp.",
+    "documentVersion" : 1,
+    "headingPath" : "Điều chatbot được phép trả lời",
+    "sourcePage" : null,
+    "sourceSection" : "Điều chatbot được phép trả lời",
+    "summary" : "Chỉ giải thích quy trình theo tài liệu đã duyệt và quyền đọc phù hợp. Hiện chat chưa có công cụ tạo, sửa, công bố, hủy, xóa hay gửi lại tin diện rộng. Không giả đã thực hiện, không tiết lộ danh sách/nội dung quản trị cho người không có quyền và không thực hiện phát tin thật trong",
+    "title" : "Quản trị thông báo diện rộng và giới hạn công bố",
+    "tokenCount" : 169
+  } ],
+  "timestamp" : "2026-12-05T10:50:26.7563275+07:00"
+}

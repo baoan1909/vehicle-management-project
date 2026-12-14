@@ -64,9 +64,9 @@ public class NotificationUseCaseImpl implements NotificationPortIn {
     @Transactional
     public Notification sendWebNotification(SendNotificationCommand command) {
         SendNotificationCommand normalizedCommand = notificationPolicy.normalizeCommand(command);
-        if (!notificationPortOut.existsAccountById(normalizedCommand.accountId())) {
-            throw new NotFoundException("Account not found");
-        }
+        var recipientStatus = notificationPortOut.findAccountStatusById(normalizedCommand.accountId())
+                .orElseThrow(() -> new NotFoundException("Account not found"));
+        notificationPolicy.validateRecipient(recipientStatus, normalizedCommand.notificationType());
 
         Instant now = Instant.now();
         Notification notification = notificationCommandMapper.toDomain(normalizedCommand);

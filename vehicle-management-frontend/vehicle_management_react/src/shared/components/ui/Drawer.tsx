@@ -26,6 +26,8 @@ export function Drawer({ actions, children, description, onClose, open, title, w
     if (!open) return undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      const layers = document.querySelectorAll(".vm-shared-drawer-layer");
+      if (layers.length && layers[layers.length - 1] !== panelRef.current?.closest(".vm-shared-drawer-layer")) return;
       if (event.key === "Escape") {
         const nestedPopupOpen =
           panelRef.current?.querySelector('[aria-expanded="true"]') ||

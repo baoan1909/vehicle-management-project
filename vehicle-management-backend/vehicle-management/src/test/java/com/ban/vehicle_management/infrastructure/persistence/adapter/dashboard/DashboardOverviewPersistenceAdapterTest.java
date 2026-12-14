@@ -42,6 +42,27 @@ class DashboardOverviewPersistenceAdapterTest {
         assertEquals("Xe máy (SCOOTER)", ratio.items().get(1).vehicleTypeName());
     }
 
+    @Test
+    void distinguishesDifferentIdsWithTheSameNameAndCode() {
+        var ratio = DashboardOverviewPersistenceAdapter.toVehicleTypeRatio(List.of(
+                row(MOTORBIKE_ID, "MOTORBIKE", "Xe máy", 1),
+                row(SCOOTER_ID, "MOTORBIKE", "Xe máy", 1)));
+        assertEquals("Xe máy (MOTORBIKE · 40000000)", ratio.items().get(0).vehicleTypeName());
+        assertEquals("Xe máy (MOTORBIKE · 50000000)", ratio.items().get(1).vehicleTypeName());
+    }
+
+    @Test
+    void handlesEmptyAndUnnamedVehicleTypes() {
+        var empty = DashboardOverviewPersistenceAdapter.toVehicleTypeRatio(List.of());
+        assertEquals(0, empty.total());
+        assertEquals(List.of(), empty.items());
+        var unnamed = DashboardOverviewPersistenceAdapter.toVehicleTypeRatio(List.of(
+                row(MOTORBIKE_ID, null, "  ", 0)));
+        assertEquals(MOTORBIKE_ID, unnamed.items().getFirst().vehicleTypeId());
+        assertEquals("Không xác định", unnamed.items().getFirst().vehicleTypeName());
+        assertEquals(BigDecimal.ZERO, unnamed.items().getFirst().percentage());
+    }
+
     private VehicleTypeCountProjection row(UUID id, String code, String name, long total) {
         return new VehicleTypeCountProjection() {
             @Override

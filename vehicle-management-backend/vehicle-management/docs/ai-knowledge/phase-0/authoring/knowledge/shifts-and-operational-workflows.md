@@ -1,7 +1,7 @@
 ---
 title: Ca làm, phân công và quyền vận hành bãi
 slug: shifts-and-operational-workflows
-documentVersion: 1.0.0
+documentVersion: 1.0.2
 status: DRAFT
 language: vi
 accessScope: EMPLOYEE
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code backend, policy, repository, migration, test và giao diện đã đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 ---
 
 ## Mục đích
@@ -35,7 +35,7 @@ Tài khoản/nhân viên ngừng hoạt động, bãi hoặc cổng không phù 
 
 ## Câu hỏi khách hàng thường gặp
 
-- Mẫu ca, lịch ca và phân công nhân sự khác nhau như thế nào? Mẫu ca quy định khung giờ lặp lại; quy tắc phân công khai báo nhân sự cố định/dự phòng, cổng và thời gian áp dụng; lịch tuần là các ca theo ngày; phân công gắn người với ca và cổng cụ thể. Tại Ca trực & Phân công, chuẩn bị mẫu và quy tắc rồi Sinh lịch tuần, kiểm tra trước khi Duyệt lịch. Có mẫu chưa đồng nghĩa đã có lịch hoặc đủ quyền vận hành.
+- Mẫu ca, lịch ca và phân công nhân sự khác nhau như thế nào? Mẫu ca là khung giờ lặp; quy tắc phân công xác định nhân sự cố định/dự phòng, cổng và thời gian áp dụng. Lịch tuần là các ca theo ngày; phân công gắn người, ca và cổng. Tại Ca trực & Phân công, cần chuẩn bị mẫu và quy tắc, Sinh lịch tuần, kiểm tra rồi Duyệt lịch; có mẫu chưa có nghĩa đã có lịch hay đủ quyền vận hành.
 
   **Cách hỏi tương đương:** Muốn chuẩn bị lịch làm việc cho bãi thì cần làm gì trước?
 
@@ -159,12 +159,14 @@ Hỏi rõ loại QR, màn hình, bãi, ca/ngày và bước lỗi khi thiếu ng
 - [ShiftTimeProperties.java](../../../../../src/main/java/com/ban/vehicle_management/application/operations/shift/config/ShiftTimeProperties.java) — requiredDuration;minimumRest
 - [ShiftSchedulePage.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/employees/pages/ShiftSchedulePage.tsx)
 - [ShiftConfigurationPanel.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/employees/components/ShiftConfigurationPanel.tsx)
-- [V20260926130000__grant_partner_admin_scoped_shift_operations.sql](../../../../../src/main/resources/db/migration/V20260926130000__grant_partner_admin_scoped_shift_operations.sql)
-- [V20260926260000__scope_employee_payments_to_open_shifts.sql](../../../../../src/main/resources/db/migration/V20260926260000__scope_employee_payments_to_open_shifts.sql)
+- [ShiftController.java](../../../../../src/main/java/com/ban/vehicle_management/entrypoint/controller/operations/ShiftController.java) — quyền sinh/duyệt lịch, đọc, mở, đóng và hủy ca hiện hành.
+- [PaymentAccessGuard.java](../../../../../src/main/java/com/ban/vehicle_management/application/billing/payment/authorization/PaymentAccessGuard.java) — PARKING_SCOPE_SHIFT giới hạn vào bãi có ca đang mở của tài khoản.
 
 ## Nội dung cần review
 Chưa có review con người độc lập. Nguồn kỹ thuật mô tả mã vé/đặt chỗ như thông tin đối chiếu với DB, không cam kết QR có chữ ký số, tự hết hạn sau phút cố định hoặc dùng một lần nếu code không có. Số tám giờ là cấu hình hiện hành mặc định; cần đối chiếu cấu hình triển khai.
 
 ## Lịch sử phiên bản
+- 1.0.2, 2026-12-04: Rút gọn FAQ so sánh nhưng giữ cùng đoạn các bước sinh/duyệt lịch và giới hạn của mẫu ca. Giữ DRAFT.
+- 1.0.1, 2026-12-04: thay nguồn migration đã hợp nhất bằng schema/bộ quyền hoặc controller/guard hiện hành đã đối chiếu; giữ scope, DRAFT và các giới hạn nghiệp vụ.
 - 1.0.0 — 2026-11-29: biên soạn từ code và UI, giữ DRAFT; không phát hành lên DB dùng chung.
 <!-- authoring-only:end -->

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "verifiedAt": "2026-11-30",
+  "verifiedAt": "2026-12-05",
   "sourceRoot": "docs/ai-knowledge/phase-0/authoring/knowledge",
   "exportRoot": "docs/ai-knowledge/phase-0/knowledge",
   "documents": [
@@ -18,31 +18,31 @@
       "slug": "broadcast-announcement-administration",
       "file": "broadcast-announcement-administration.md",
       "accessScope": "ADMIN",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.3",
       "status": "DRAFT",
       "batch": 7,
-      "sourceSha256": "e8c40d1ab831028405660726e952bcbed6a7b7198d4b362f5ee326aa8ff33c70",
-      "exportSha256": "ebff998beeae0865a551c69ec1367d8273be45532b21b3b57f1e5460dbc29afd"
+      "sourceSha256": "201c47510dee7179b1c570586e88cc726690db80b80aeaac95068db90ca95585",
+      "exportSha256": "8b072e74c3a896b5225dbd36a030af4f9c193851d457a5cfc92100a57fa8ac0c"
     },
     {
       "slug": "cards-and-lost-card",
       "file": "cards-and-lost-card.md",
       "accessScope": "CUSTOMER",
-      "documentVersion": "2.3.0",
+      "documentVersion": "2.3.1",
       "status": "DRAFT",
       "batch": 2,
-      "sourceSha256": "10f0e79673a04b284739902d89d1dc84f7e733d1ec9caec9329985e0ce1222fd",
-      "exportSha256": "8597552db8ce98968dc9f1ea80621475a3f11aa32b339ed4706d520f977581a0"
+      "sourceSha256": "1ce135efb90767382d5a98c7e49fbcc77e0d72b10a4ebe64629f41104de86d50",
+      "exportSha256": "ab2fa2a79de0748245b452578f67a19c0f287d228aa9b683e78a983794080edc"
     },
     {
       "slug": "chat-conversations-and-support-boundaries",
       "file": "chat-conversations-and-support-boundaries.md",
       "accessScope": "PUBLIC",
-      "documentVersion": "2.2.0",
+      "documentVersion": "2.2.1",
       "status": "DRAFT",
       "batch": 1,
-      "sourceSha256": "a7dacc5962c2b07095032bd388a7717a500eba89229d290d32c002af6cc9c37e",
-      "exportSha256": "7c4e28b3f7ca1f889aa4406e3ebc03f4401c7c87d08e2145002f220083820fa0"
+      "sourceSha256": "d9b86ece5eae6bc8776c09e79a44dc621d2a66fba19fa5f3aedfb86a1848c6f5",
+      "exportSha256": "d7ddbf3048c0422c016d92897b2508440e1eed3ead3be6154bbc0e97b6a72c5f"
     },
     {
       "slug": "chatbot-privacy-and-prohibited-data",
@@ -78,31 +78,31 @@
       "slug": "devices-qr-and-license-plate-ocr",
       "file": "devices-qr-and-license-plate-ocr.md",
       "accessScope": "EMPLOYEE",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.1",
       "status": "DRAFT",
       "batch": 6,
-      "sourceSha256": "c31b3c57458da0c54eb1e86107f827d28dda2f802d6647de8e2d8f709e4b4e19",
-      "exportSha256": "f7a99e5b41e99285d09c8429e2a24baede847d9cc1c4ddebaace7ea19e69a100"
+      "sourceSha256": "596fa3f08e42ce0494c02c62ab11d14c14033d3cf3a172e12d9503bc933a9a96",
+      "exportSha256": "07a68e8ed514c917948caf3f5be81641e13eed513ff5e61fc5eb11aa6ada3fd1"
     },
     {
       "slug": "invoice-vnpay-payment-refund",
       "file": "invoice-vnpay-payment-refund.md",
       "accessScope": "CUSTOMER",
-      "documentVersion": "2.1.0",
+      "documentVersion": "2.1.1",
       "status": "DRAFT",
       "batch": 3,
-      "sourceSha256": "f61331549698a10183379223c591815eaa346505877ec8d60f1c61550e09c480",
-      "exportSha256": "c5ad6e1b013af0943b90f44d6e101da356cd6374ca5401c43fb6d71799528b8c"
+      "sourceSha256": "a6fef1475a7271c1f69a7395480d7978f5782296e21eadab1c40fadb62680b42",
+      "exportSha256": "53082f91328c3d8035e76e25dbbfa3fdf239f48532377243c69307c563ec48c3"
     },
     {
       "slug": "knowledge-and-ai-model-administration",
       "file": "knowledge-and-ai-model-administration.md",
       "accessScope": "ADMIN",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.2",
       "status": "DRAFT",
       "batch": 7,
-      "sourceSha256": "a7318c16dc7ff1d5fc13d3492b8dd4ce6fe8a48d6a3561299000be7266d8f8c7",
-      "exportSha256": "993d2d4fa28b7bc9abbdf4ebc38688fd6ca740f1003e359c1fce2cdd1c7a8013"
+      "sourceSha256": "27ea01cc68415aa88382cadfbb6095f1bf7463a68881e060e7913531350ab35d",
+      "exportSha256": "708a7c3cd5a8024c0b97d4bf141955788ea9473d6bdb9bd6eb014c8a1446bfcd"
     },
     {
       "slug": "locations-hours-sla-contact",
@@ -118,11 +118,11 @@
       "slug": "notifications-and-delivery",
       "file": "notifications-and-delivery.md",
       "accessScope": "PUBLIC",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.4",
       "status": "DRAFT",
       "batch": 7,
-      "sourceSha256": "15f7ab01a426aa50025c782b9d0b39a83e46cb63994598314231cc3112cd7dcb",
-      "exportSha256": "c40c0c2d81732a4c143ddaa710d34817c4cddff8ee6d9689f01496d35a11d342"
+      "sourceSha256": "e9ea1b6058a9082af19f226fa5da7a6fd7cc4685f981ecfa961671c862223c82",
+      "exportSha256": "5c6ad4585d1b67220279c955951681f31f34e5f6a11fcc306d60d0f583bf266a"
     },
     {
       "slug": "parking-entry-exit",
@@ -138,11 +138,11 @@
       "slug": "parking-history",
       "file": "parking-history.md",
       "accessScope": "CUSTOMER",
-      "documentVersion": "2.2.0",
+      "documentVersion": "2.2.1",
       "status": "DRAFT",
       "batch": 2,
-      "sourceSha256": "f88405dbedc17c7a61ab3e507816468a51e8e22a3f8321b9a46f37b2e1273783",
-      "exportSha256": "171c6e1c809b373b7e405b696180952b6f6352e97a62e2cbb888498388accc1f"
+      "sourceSha256": "510f9b19b1371a2f39909425305b140ef84a41aed8105332b00529ba2fbb70e4",
+      "exportSha256": "fd85024bd419792e732789bf92eb7f9f469f53b5d1c0b18392d60d75a318f8b0"
     },
     {
       "slug": "parking-search-and-map",
@@ -188,11 +188,11 @@
       "slug": "partner-organization-administration",
       "file": "partner-organization-administration.md",
       "accessScope": "EMPLOYEE",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.1",
       "status": "DRAFT",
       "batch": 5,
-      "sourceSha256": "adccdd6e4764b3e571edf4f3d98aded9433b84504e41d6e8bab3f8679de2dae0",
-      "exportSha256": "02a62271c45c14e9a1a04f84d62593b1c8904448c78fcc48b81926caef3fb35f"
+      "sourceSha256": "a1c63dd32923462a4bb38d7e27d84514e85571de6a5e17aaf646efaa1a739592",
+      "exportSha256": "81ea238ab5dcd4d8e3efd36911d97dbae58730a77e163f797569eac808e10d87"
     },
     {
       "slug": "partner-registration-and-organization",
@@ -208,21 +208,21 @@
       "slug": "partner-wallets-and-settlement",
       "file": "partner-wallets-and-settlement.md",
       "accessScope": "EMPLOYEE",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.1",
       "status": "DRAFT",
       "batch": 6,
-      "sourceSha256": "e762d8ac7813827f2763daa9750e2a92948e4cd5e454f251057c3a3e31fd1c78",
-      "exportSha256": "bb4d48167004844d5bd02de40b3b9bc3c190d84682c0476101beaf32e4ca9f6e"
+      "sourceSha256": "97ef82245e94deb3ebecdc81247d0364e177414edc91883bfd22136250ac7378",
+      "exportSha256": "7f92845c7c3857cab1210ef410896631e4462c9e6c4f5672f1a43553526fc5cf"
     },
     {
       "slug": "platform-fees-and-assessments",
       "file": "platform-fees-and-assessments.md",
       "accessScope": "ADMIN",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.1",
       "status": "DRAFT",
       "batch": 6,
-      "sourceSha256": "acca28039311c0762b6a2f007d2675677cac7a31c17346304a39a0b0c5f9c674",
-      "exportSha256": "62c5c5bb2c89f5b84f3bc063f211ef0e1722cbf52716f6459a9ee819ff98dfb8"
+      "sourceSha256": "8bcccb3732e1b8e50f4eac5cfd4bc230268d8e730ce44c46368519ddb589e148",
+      "exportSha256": "47a903252b8ae9b9163be7e407621adff355585bca8a5673a02dff7fd4185b02"
     },
     {
       "slug": "pricing-and-fee-calculation",
@@ -238,11 +238,11 @@
       "slug": "reports-and-dashboard",
       "file": "reports-and-dashboard.md",
       "accessScope": "EMPLOYEE",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.6",
       "status": "DRAFT",
       "batch": 7,
-      "sourceSha256": "b9bfa5df24071ff12b45556877ac79bdad2e2ba8c3359b632f011a1608461ae3",
-      "exportSha256": "5e10a1b5eacad80e3d0142fca50f76dcbfe983a7f57fe500045806e85fc43ad2"
+      "sourceSha256": "dba15b00fd6e4f7467889a653cbf54927da910a72610649d409fb89794e4e8fa",
+      "exportSha256": "6d0ffd3264fef7ab142bbe97c2686c7937ff3c95cbd434e79205eeaae294d058"
     },
     {
       "slug": "reservations-and-holds",
@@ -258,31 +258,31 @@
       "slug": "review-management-and-follow-up",
       "file": "review-management-and-follow-up.md",
       "accessScope": "EMPLOYEE",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.2",
       "status": "DRAFT",
       "batch": 7,
-      "sourceSha256": "9fec0b1dbefed7033fc5c668f4869d7b1dc46abd492271623c7f8802195d447d",
-      "exportSha256": "24acce8b26fb717b26e4575396775bd878638805e76d1598c52a4851c6d4c11d"
+      "sourceSha256": "9d709fb4ebb3286d44215acad2396cebd226347621a0d9d7af2e48b40cdf4c45",
+      "exportSha256": "df681cf525df34fbe04de54d02edaefc851e31f4744c52eeb583190a114974b1"
     },
     {
       "slug": "reviews-and-feedback",
       "file": "reviews-and-feedback.md",
       "accessScope": "PUBLIC",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.2",
       "status": "DRAFT",
       "batch": 7,
-      "sourceSha256": "dee5fcee1e98282e98e664971142b99b61a770737882eddf03ff236dec8b2234",
-      "exportSha256": "c44d6f114e7e60bc97b7989fab406f9cafdc7a34d77abe97bc51c91f74844330"
+      "sourceSha256": "87c8a2bb97ff7b3fb36a9276f39ea3a84ddcb2476d8411da24619f5243fbd57d",
+      "exportSha256": "8049a682e15f749b4313694b2dce066fedb78dfdb8a9e824f7267fcc50b56dec"
     },
     {
       "slug": "shifts-and-operational-workflows",
       "file": "shifts-and-operational-workflows.md",
       "accessScope": "EMPLOYEE",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.2",
       "status": "DRAFT",
       "batch": 6,
-      "sourceSha256": "dbb64dff66047b0cf9801fbd918bcb60b09e49281ddc3bdcc343bb94fe2266d5",
-      "exportSha256": "a28e8c22423f9e3c465b2fe8b725d1f3d03ea1a22bc1be6f0970f3056cd86821"
+      "sourceSha256": "133d6c87572424c243f6ba949725342d15c25dca6d0b6fabfbf9fe8cf8b067b7",
+      "exportSha256": "da1c388fdc7095042955ac6af1f0ca5ca09026c91fbabac65bd494651a099c98"
     },
     {
       "slug": "subscription-lifecycle",
@@ -298,11 +298,11 @@
       "slug": "support-ticket-and-escalation",
       "file": "support-ticket-and-escalation.md",
       "accessScope": "CUSTOMER",
-      "documentVersion": "2.1.0",
+      "documentVersion": "2.1.1",
       "status": "DRAFT",
       "batch": 1,
-      "sourceSha256": "efe92b0f066d780327f5b379d17356469d8eac4c08bcd178b29f11551a558b6c",
-      "exportSha256": "0c3087a808bc162f308a5640212fe92529063080b26a8ca36147171f5dd4d622"
+      "sourceSha256": "300c5aa5787959a6d34f8e434e3c5682b501c2be11fe009bdf512881c8fceac6",
+      "exportSha256": "cbac6b0e5a126b02e7c7d2a771253b155273a679363d22f5faffdf819aa900d8"
     },
     {
       "slug": "voucher-and-promotions",
@@ -318,11 +318,11 @@
       "slug": "wallets-and-wallet-transactions",
       "file": "wallets-and-wallet-transactions.md",
       "accessScope": "CUSTOMER",
-      "documentVersion": "1.0.0",
+      "documentVersion": "1.0.2",
       "status": "DRAFT",
       "batch": 6,
-      "sourceSha256": "6b70d69bdc58fa8800e0cee7f9c0d6dbebf725488cc0335987c2bcfbf402aae3",
-      "exportSha256": "c369df3271597540689d6bdf9b9799ab92170ac290ee8c9387e9a013438a0d7c"
+      "sourceSha256": "199954a0f5fce56aa6cc1214c880cc9998084d81040fffc72540f2e274dbcc14",
+      "exportSha256": "43db90b77a032311260bba06f80b55f2ee13800300139d8103199391121b3d17"
     }
   ],
   "datasets": [
@@ -372,14 +372,14 @@
       "kind": "batch",
       "batch": 6,
       "expectedCount": 240,
-      "sha256": "b3cca015527968f4efac3f8d12d0ca67f5225efc31a0d9008b4d6d148d47b66a"
+      "sha256": "a9288d51b68bf319750727b6b519dcfaf2407774eb9f162aed526aca191089e1"
     },
     {
       "file": "batch-07-questions.jsonl",
       "kind": "batch",
       "batch": 7,
       "expectedCount": 240,
-      "sha256": "8a15d385a8ad340f0ee9c61d34617fb260e70d9ca1f60451b3e6c669cf87408e"
+      "sha256": "0330510877828ca7cb41c74c260585ca5cd3c0aee3d831c33aa46b678b5c83a0"
     }
   ]
 }

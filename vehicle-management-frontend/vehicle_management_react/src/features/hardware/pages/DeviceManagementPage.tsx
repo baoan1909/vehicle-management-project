@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 
@@ -46,7 +47,7 @@ type DeviceFormState = {
 };
 
 const deviceTypeOptions = [
-  { label: "Loại thiết bị: Tất cả", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Camera", value: "CAMERA" },
   { label: "Máy tính / Kiosk", value: "KIOSK" },
   { label: "Đầu đọc thẻ", value: "CARD_READER" },
@@ -54,7 +55,7 @@ const deviceTypeOptions = [
 ];
 
 const deviceStatusOptions = [
-  { label: "Trạng thái: Tất cả", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Đang hoạt động", value: "ACTIVE" },
   { label: "Ngoại tuyến", value: "OFFLINE" },
   { label: "Bảo trì", value: "MAINTENANCE" },
@@ -830,14 +831,14 @@ export function DeviceManagementPage() {
   };
 
   const parkingLotOptions = [
-    { label: "Bãi xe: Tất cả", value: "all" },
+    { label: "Tất cả", value: "all" },
     ...parkingLots.map((parkingLot) => ({
       label: `${parkingLot.code} - ${parkingLot.name}`,
       value: parkingLot.parkingLotId,
     })),
   ];
   const laneOptions = [
-    { label: laneLoadError ? "Không tải được làn xe" : "Làn xe: Tất cả", value: "all" },
+    { label: laneLoadError ? "Không tải được làn xe" : "Tất cả", value: "all" },
     ...filterLanes.map((lane) => ({
       label: `${lane.code} - ${lane.name}`,
       value: lane.laneId,
@@ -853,6 +854,7 @@ export function DeviceManagementPage() {
             <h1 className="tw-m-0 tw-text-vm-page-title tw-text-vm-slate-900">
               Quản lý thiết bị
             </h1>
+          <ListExportButton source={{ dataset: "devices", pageKeys: paginatedDevices.map(row => row.deviceId), filters: [...exportSearch(["deviceCode", "name", "ipAddress"], keyword), ...exportEq("parkingLotId", parkingLotFilter), ...exportEq("laneId", laneFilter), ...exportEq("deviceType", typeFilter), ...exportEq("status", statusFilter)] }} />
             <p className="tw-mb-0 tw-mt-2 tw-text-[0.86rem] tw-font-semibold tw-text-vm-slate-500">
               Quản lý camera, kiosk, đầu đọc thẻ và thanh chắn theo dữ liệu vận hành thực tế
             </p>
@@ -908,7 +910,7 @@ export function DeviceManagementPage() {
         </div>
 
         <div className="tw-mt-5 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-vm-slate-25 tw-p-3">
-          <div className="tw-flex tw-w-full tw-items-center tw-gap-3 tw-overflow-x-auto tw-pb-1">
+          <div className="tw-flex tw-w-full tw-items-end tw-gap-3 tw-overflow-x-auto tw-pb-1">
             <label className="tw-flex tw-h-[42px] tw-min-w-[260px] tw-flex-1 tw-items-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3">
               <i className="fas fa-search tw-text-vm-slate-500" />
               <input
@@ -921,6 +923,7 @@ export function DeviceManagementPage() {
             <div className="tw-w-[190px] tw-flex-none">
               <SelectMenu
                 ariaLabel="Bãi xe"
+                label="Bãi xe"
                 menuClassName="tw-max-h-60"
                 options={parkingLotOptions}
                 portal
@@ -934,6 +937,7 @@ export function DeviceManagementPage() {
             <div className="tw-w-[180px] tw-flex-none">
               <SelectMenu
                 ariaLabel="Làn xe"
+                label="Làn xe"
                 disabled={filterLanes.length === 0}
                 menuClassName="tw-max-h-60"
                 options={laneOptions}
@@ -945,6 +949,7 @@ export function DeviceManagementPage() {
             <div className="tw-w-[170px] tw-flex-none">
               <SelectMenu
                 ariaLabel="Loại thiết bị"
+                label="Loại thiết bị"
                 options={deviceTypeOptions}
                 portal
                 value={typeFilter}
@@ -954,6 +959,7 @@ export function DeviceManagementPage() {
             <div className="tw-w-[170px] tw-flex-none">
               <SelectMenu
                 ariaLabel="Trạng thái thiết bị"
+                label="Trạng thái"
                 options={deviceStatusOptions}
                 portal
                 value={statusFilter}

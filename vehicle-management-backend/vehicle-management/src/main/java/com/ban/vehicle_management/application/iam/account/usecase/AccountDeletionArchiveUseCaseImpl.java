@@ -44,6 +44,36 @@ public class AccountDeletionArchiveUseCaseImpl implements AccountDeletionArchive
 
     @Override
     @Transactional
+    public List<DeletedAccountArchiveResult> getDeletedAccountsForExport(String reason) {
+        currentAccountPort.requirePermission(DELETED_ACCOUNT_READ);
+        String auditReason = requireReason(reason);
+        var rows = collectArchivePages(archivePort::findDeletedAccountsPage);
+        audit("EXPORT_DELETED_ACCOUNTS", DELETED_ACCOUNT_READ, "iam", "accounts", null, auditReason, rows.size());
+        return rows;
+    }
+
+    @Override
+    @Transactional
+    public List<ClosedOrganizationArchiveResult> getClosedOrganizationsForExport(String reason) {
+        currentAccountPort.requirePermission(CLOSED_ORGANIZATION_READ);
+        String auditReason = requireReason(reason);
+        var rows = collectArchivePages(archivePort::findClosedOrganizationsPage);
+        audit("EXPORT_CLOSED_ORGANIZATIONS", CLOSED_ORGANIZATION_READ, "iam", "organizations", null, auditReason, rows.size());
+        return rows;
+    }
+
+    private <T> List<T> collectArchivePages(java.util.function.BiFunction<Integer, Integer, List<T>> loader) {
+        var rows = new java.util.ArrayList<T>();
+        for (int page = 0; ; page++) {
+            var batch = loader.apply(page, 100);
+            rows.addAll(batch);
+            if (rows.size() > 500_000) throw new IllegalArgumentException("Archive export exceeds 500,000 records; narrow the query");
+            if (batch.size() < 100) return rows;
+        }
+    }
+
+    @Override
+    @Transactional
     public List<DeletedAccountArchiveResult> getDeletedAccounts(int limit, String reason) {
         currentAccountPort.requirePermission(DELETED_ACCOUNT_READ);
         String auditReason = requireReason(reason);

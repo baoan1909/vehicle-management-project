@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.ai.service;
 
 import com.ban.vehicle_management.application.ai.port.in.AiMessageCitationPortIn;
 import com.ban.vehicle_management.application.ai.port.out.AiMessageCitationPortOut;
+import com.ban.vehicle_management.application.ai.port.out.CommonKnowledgePortOut;
 import com.ban.vehicle_management.application.ai.port.out.KnowledgeRetrievalAuditPortOut;
 import com.ban.vehicle_management.application.ai.port.out.KnowledgeRetrievalPortOut;
 import com.ban.vehicle_management.application.ai.query.MessageCitationsResult;
@@ -31,19 +32,21 @@ public class AiMessageCitationUseCaseImpl implements AiMessageCitationPortIn {
     private final KnowledgeRetrievalAuditPortOut auditPortOut;
     private final KnowledgeRetrievalPortOut retrievalPortOut;
     private final KnowledgeAccessContextResolver accessResolver;
+    private final CommonKnowledgePortOut commonKnowledge;
 
     public AiMessageCitationUseCaseImpl(
             CurrentAccountPortIn currentAccountPortIn,
             ChatConversationPortOut chatPortOut,
             AiMessageCitationPortOut citationPortOut,
             KnowledgeRetrievalAuditPortOut auditPortOut, KnowledgeRetrievalPortOut retrievalPortOut,
-            KnowledgeAccessContextResolver accessResolver) {
+            KnowledgeAccessContextResolver accessResolver, CommonKnowledgePortOut commonKnowledge) {
         this.currentAccountPortIn = currentAccountPortIn;
         this.chatPortOut = chatPortOut;
         this.citationPortOut = citationPortOut;
         this.auditPortOut = auditPortOut;
         this.retrievalPortOut = retrievalPortOut;
         this.accessResolver = accessResolver;
+        this.commonKnowledge = commonKnowledge;
     }
 
     @Override
@@ -60,9 +63,10 @@ public class AiMessageCitationUseCaseImpl implements AiMessageCitationPortIn {
         // This endpoint has no current trusted tenant binding, so it only serves global evidence.
         List<String> currentScopes = accessResolver.resolveScopes();
         List<AiMessageCitation> citations = citationPortOut.findByMessageId(messageId).stream()
-                .filter(citation -> citation.chunkId() != null && citation.indexVersionId() != null
-                        && retrievalPortOut.areChunksEligible(null, citation.indexVersionId(), currentScopes,
-                                List.of(citation.chunkId())))
+                .filter(citation -> citation.chunkId() != null && (citation.indexVersionId() != null
+                        ? retrievalPortOut.areChunksEligible(null, citation.indexVersionId(), currentScopes,
+                                List.of(citation.chunkId()))
+                        : isEligibleCommonCitation(citation, message, currentScopes)))
                 .toList();
         RetrievalAudit audit = citations.stream()
                 .map(AiMessageCitation::retrievalAuditId)
@@ -82,5 +86,21 @@ public class AiMessageCitationUseCaseImpl implements AiMessageCitationPortIn {
                 handoffRecommended,
                 diagnosticCode
         );
+    }
+
+    private boolean isEligibleCommonCitation(AiMessageCitation citation, ChatMessage message, List<String> scopes) {
+        if (scopes.isEmpty() || citation.retrievalAuditId() == null) return false;
+        RetrievalAudit audit = auditPortOut.findById(citation.retrievalAuditId()).orElse(null);
+        if (audit == null || !"COMMON_FAQ".equals(audit.retrievalMethod()) || audit.tenantId() != null
+                || audit.activeIndexVersionId() != null || audit.sourceSnapshot() == null
+                || !message.getMessageId().equals(audit.outputMessageId())
+                || !message.getConversationId().equals(audit.conversationId())
+                || audit.results() == null || audit.results().stream().noneMatch(result -> result.selectedForContext()
+                    && citation.chunkId().equals(result.chunkId()) && citation.documentId().equals(result.documentId()))) {
+            return false;
+        }
+        List<UUID> ids = audit.results().stream().map(RetrievalAudit.RetrievalAuditResult::chunkId).distinct().toList();
+        var current = commonKnowledge.findReviewedFaqs(null, scopes, ids);
+        return current.size() == ids.size() && audit.sourceSnapshot().equals(CommonKnowledgeService.fingerprint(current));
     }
 }

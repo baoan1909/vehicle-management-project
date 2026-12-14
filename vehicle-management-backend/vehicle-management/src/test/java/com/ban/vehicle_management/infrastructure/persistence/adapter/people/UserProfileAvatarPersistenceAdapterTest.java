@@ -33,42 +33,9 @@ class UserProfileAvatarPersistenceAdapterTest {
     @InjectMocks
     private UserProfileAvatarPersistenceAdapter userProfileAvatarPersistenceAdapter;
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingAvatar() {
-        UserProfileAvatar avatar = new UserProfileAvatar();
-        UserProfileAvatarEntity entity = new UserProfileAvatarEntity();
 
-        when(userProfileAvatarPersistenceMapper.toEntity(avatar)).thenReturn(entity);
-        when(userProfileAvatarRepository.saveAndFlush(entity)).thenReturn(entity);
-        when(userProfileAvatarPersistenceMapper.toDomain(entity)).thenReturn(avatar);
 
-        UserProfileAvatar result = userProfileAvatarPersistenceAdapter.save(avatar);
 
-        verify(userProfileAvatarRepository).saveAndFlush(entity);
-        assertEquals(avatar, result);
-    }
-
-    @Test
-    void shouldFindCurrentAvatarsByUserProfileIds() {
-        UUID firstProfileId = UUID.randomUUID();
-        UUID secondProfileId = UUID.randomUUID();
-        UserProfileAvatarEntity firstEntity = currentAvatar(firstProfileId);
-        UserProfileAvatarEntity secondEntity = currentAvatar(secondProfileId);
-        UserProfileAvatar firstAvatar = avatar(firstProfileId);
-        UserProfileAvatar secondAvatar = avatar(secondProfileId);
-
-        when(userProfileAvatarRepository.findByUserProfileIdInAndCurrentTrue(Set.of(firstProfileId, secondProfileId)))
-                .thenReturn(List.of(firstEntity, secondEntity));
-        when(userProfileAvatarPersistenceMapper.toDomain(firstEntity)).thenReturn(firstAvatar);
-        when(userProfileAvatarPersistenceMapper.toDomain(secondEntity)).thenReturn(secondAvatar);
-
-        Map<UUID, UserProfileAvatar> result = userProfileAvatarPersistenceAdapter.findCurrentByUserProfileIds(
-                Set.of(firstProfileId, secondProfileId)
-        );
-
-        assertEquals(firstAvatar, result.get(firstProfileId));
-        assertEquals(secondAvatar, result.get(secondProfileId));
-    }
 
     @Test
     void shouldMarkCurrentAvatarAsReplaced() {

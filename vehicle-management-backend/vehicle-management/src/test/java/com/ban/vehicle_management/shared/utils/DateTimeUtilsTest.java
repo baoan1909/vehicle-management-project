@@ -3,6 +3,7 @@ package com.ban.vehicle_management.shared.utils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -12,6 +13,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DateTimeUtilsTest {
+
+    @Test
+    void shouldValidateInclusiveAndOpenEndedDateRanges() {
+        LocalDate day = LocalDate.of(2026, 12, 1);
+        assertDoesNotThrow(() -> DateTimeUtils.validateDateRange(day, day));
+        assertDoesNotThrow(() -> DateTimeUtils.validateDateRange(day, day.plusDays(1)));
+        assertDoesNotThrow(() -> DateTimeUtils.validateDateRange(null, day));
+        assertDoesNotThrow(() -> DateTimeUtils.validateDateRange(day, null));
+        assertDoesNotThrow(() -> DateTimeUtils.validateDateRange(null, null));
+        assertThrows(IllegalArgumentException.class, () -> DateTimeUtils.validateDateRange(day.plusDays(1), day));
+    }
 
     @BeforeEach
     void configureApplicationZone() {

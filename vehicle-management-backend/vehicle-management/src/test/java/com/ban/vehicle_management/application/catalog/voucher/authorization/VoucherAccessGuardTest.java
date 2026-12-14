@@ -131,6 +131,9 @@ class VoucherAccessGuardTest {
             }
 
             @Override public ParkingLot save(ParkingLot parkingLot) { return parkingLot; }
+            @Override public Optional<ParkingLot> findByIdForUpdate(UUID parkingLotId) {
+                throw new UnsupportedOperationException("Not used by voucher scope tests");
+            }
             @Override public Optional<ParkingLot> findById(UUID parkingLotId) {
                 return storedParkingLot != null && storedParkingLot.getParkingLotId().equals(parkingLotId)
                         ? Optional.of(storedParkingLot) : Optional.empty();

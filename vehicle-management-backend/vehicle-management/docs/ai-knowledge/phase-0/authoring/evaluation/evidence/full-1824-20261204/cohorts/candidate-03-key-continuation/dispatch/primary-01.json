@@ -1,0 +1,10 @@
+{
+  "cohortId": "full-1824-20261205-candidate-03-key-continuation",
+  "segment": "primary-01",
+  "phase": "NEVER_ATTEMPTED_FIRST",
+  "selectedCount": 1050,
+  "selectionSha256": "28ead95efa96a3dcb321e702902fe6168ef51b4f109e258161f5fa032588acc5",
+  "parentCheckpointInherited": false,
+  "planSha256": "9488c43b5856aece145610ddb008db71966e5606fb39bd60ba659d7733c58c0e",
+  "createdAtUtc": "2026-12-05T00:53:39.7019026Z"
+}

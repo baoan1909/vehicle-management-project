@@ -68,6 +68,7 @@ class ParkingLotUseCaseImplTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(currentAccountPortIn.hasPermission("PARKING_LOT_UPDATE_ALL")).thenReturn(true);
         lenient().when(organizationAccessGuard.resolveOrganizationIdForParkingLotCreation(any()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         lenient().when(organizationAccessGuard.resolveParkingLotAccessScope())
@@ -76,6 +77,7 @@ class ParkingLotUseCaseImplTest {
 
     @Test
     void employeeCannotRequestActivationWithOnlyReadPermission() {
+        when(currentAccountPortIn.hasPermission("PARKING_LOT_UPDATE_ALL")).thenReturn(false);
         org.mockito.Mockito.doNothing().when(currentAccountPortIn).requirePermission("PARKING_LOT_READ_ALL");
         org.mockito.Mockito.doThrow(new org.springframework.security.access.AccessDeniedException("Missing topology permission"))
                 .when(currentAccountPortIn).requirePermission("PARKING_TOPOLOGY_CONFIGURE_ALL");
@@ -241,8 +243,8 @@ class ParkingLotUseCaseImplTest {
         existingParkingLot.setLongitude(BigDecimal.valueOf(106.77));
         existingParkingLot.setGeocodingStatus(GeocodingStatus.RESOLVED);
 
-        when(parkingLotPortOut.findById(parkingLotId)).thenReturn(Optional.of(existingParkingLot));
-        when(parkingLotPortOut.isReadyForActivation(parkingLotId)).thenReturn(true);
+        when(parkingLotPortOut.findByIdForUpdate(parkingLotId)).thenReturn(Optional.of(existingParkingLot));
+        when(parkingLotPortOut.getActivationReadiness(parkingLotId)).thenReturn(new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(true, true, true, true, true, true));
         when(administrativeBoundaryPortOut.findCurrentWardCodes(
                 existingParkingLot.getLatitude(),
                 existingParkingLot.getLongitude()
@@ -356,11 +358,66 @@ class ParkingLotUseCaseImplTest {
         parkingLot.setLongitude(new BigDecimal("106.771000"));
         parkingLot.setGeocodingStatus(GeocodingStatus.NEEDS_REVIEW);
 
-        when(parkingLotPortOut.findById(parkingLotId)).thenReturn(Optional.of(parkingLot));
-        when(parkingLotPortOut.isReadyForActivation(parkingLotId)).thenReturn(true);
+        when(parkingLotPortOut.findByIdForUpdate(parkingLotId)).thenReturn(Optional.of(parkingLot));
+        when(parkingLotPortOut.getActivationReadiness(parkingLotId)).thenReturn(new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(true, true, true, true, true, true));
 
         assertThrows(ConflictException.class, () -> parkingLotUseCase.activateParkingLot(parkingLotId));
         verify(parkingLotPortOut, never()).save(any(ParkingLot.class));
+    }
+
+    @Test
+    void missingPublishedPricingMustBlockActivationAndAppearInReadiness() {
+        ParkingLot lot = validParkingLot();
+        UUID id = UUID.randomUUID();
+        lot.setParkingLotId(id);
+        lot.setStatus(ParkingLotStatus.SETUP);
+        when(parkingLotPortOut.findById(id)).thenReturn(Optional.of(lot));
+        when(parkingLotPortOut.getActivationReadiness(id)).thenReturn(
+                new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(false, true, true, true, true, true));
+        when(parkingLotPortOut.findByIdForUpdate(id)).thenReturn(Optional.of(lot));
+        var readiness = parkingLotUseCase.getActivationReadiness(id);
+        org.junit.jupiter.api.Assertions.assertFalse(readiness.ready());
+        org.junit.jupiter.api.Assertions.assertTrue(readiness.missingItems().stream().anyMatch(item -> item.contains("giá đang hiệu lực")));
+        ConflictException error = assertThrows(ConflictException.class, () -> parkingLotUseCase.activateParkingLot(id));
+        org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("giá đang hiệu lực"));
+        verify(parkingLotPortOut, never()).save(any());
+    }
+
+    @Test
+    void assignedOperatorActivatesDirectlyAndClearsLegacyRequest() {
+        UUID id = UUID.randomUUID();
+        ParkingLot lot = validParkingLot();
+        lot.setParkingLotId(id);
+        lot.setStatus(ParkingLotStatus.SETUP);
+        lot.setActivationRequestedAt(Instant.now());
+        lot.setActivationRequestedBy(UUID.randomUUID());
+        lot.setCurrentWardCode("00001");
+        lot.setLatitude(BigDecimal.valueOf(10.85));
+        lot.setLongitude(BigDecimal.valueOf(106.77));
+        lot.setGeocodingStatus(GeocodingStatus.RESOLVED);
+        when(currentAccountPortIn.hasPermission("PARKING_LOT_UPDATE_ALL")).thenReturn(false);
+        when(parkingLotPortOut.findByIdForUpdate(id)).thenReturn(Optional.of(lot));
+        when(parkingLotPortOut.getActivationReadiness(id)).thenReturn(new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(true, true, true, true, true, true));
+        when(administrativeBoundaryPortOut.findCurrentWardCodes(lot.getLatitude(), lot.getLongitude())).thenReturn(List.of("00001"));
+        when(parkingLotPortOut.save(any())).thenAnswer(call -> call.getArgument(0));
+        ParkingLot activated = parkingLotUseCase.requestParkingLotActivation(id);
+        assertEquals(ParkingLotStatus.ACTIVE, activated.getStatus());
+        org.junit.jupiter.api.Assertions.assertNull(activated.getActivationRequestedAt());
+        org.junit.jupiter.api.Assertions.assertNull(activated.getActivationRequestedBy());
+        verify(currentAccountPortIn).requirePermission("PARKING_TOPOLOGY_CONFIGURE_ALL");
+        verify(currentAccountPortIn, never()).requirePermission("PARKING_LOT_UPDATE_ALL");
+        verify(organizationAccessGuard).ensureCanActivateParkingLot(lot);
+    }
+
+    @Test
+    void deniedActivationScopeStopsBeforeReadinessOrSaving() {
+        UUID id = UUID.randomUUID();
+        ParkingLot lot = validParkingLot(); lot.setParkingLotId(id);
+        when(parkingLotPortOut.findByIdForUpdate(id)).thenReturn(Optional.of(lot));
+        doThrow(new AccessDeniedException("Outside assigned scope")).when(organizationAccessGuard).ensureCanActivateParkingLot(lot);
+        assertThrows(AccessDeniedException.class, () -> parkingLotUseCase.activateParkingLot(id));
+        verify(parkingLotPortOut, never()).getActivationReadiness(any());
+        verify(parkingLotPortOut, never()).save(any());
     }
 
     private ParkingLot validParkingLot() {

@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Input, Modal, SelectMenu, useToast } from "@/components/ui";
@@ -182,7 +183,8 @@ export function KnowledgeSourcesTab() {
 
       <div className="tw-overflow-hidden tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white">
         <div className="tw-overflow-x-auto">
-          <table className="tw-min-w-[900px] tw-w-full tw-border-collapse tw-text-sm">
+          <ListExportButton source={{ dataset: "knowledge-sources", pageKeys: sources.map(row => row.sourceId), query: { page, size: 20 } }} />
+<table className="tw-min-w-[900px] tw-w-full tw-border-collapse tw-text-sm">
             <thead className="tw-bg-slate-50 tw-text-left tw-text-xs tw-font-black tw-uppercase tw-text-slate-500">
               <tr>{["Tên nguồn", "Mô tả", "Phạm vi", "Trạng thái", "Ngày tạo", "Hành động"].map((header) => <th className="tw-px-3 tw-py-3" key={header}>{header}</th>)}</tr>
             </thead>

@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class GuestSupportRequestPersistenceAdapter implements GuestSupportRequestPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.operations.OperationsTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.operations.OperationsTransferMapper.class);
+
     private final GuestSupportRequestRepository repository;
 
     public GuestSupportRequestPersistenceAdapter(GuestSupportRequestRepository repository) {
@@ -58,45 +60,13 @@ public class GuestSupportRequestPersistenceAdapter implements GuestSupportReques
 
     private GuestSupportRequestEntity toEntity(GuestSupportRequest model) {
         GuestSupportRequestEntity entity = new GuestSupportRequestEntity();
-        entity.setRequestId(model.getRequestId());
-        entity.setPublicReferenceCode(model.getPublicReferenceCode());
-        entity.setCategoryId(model.getCategoryId());
-        entity.setTitle(model.getTitle());
-        entity.setContent(model.getContent());
-        entity.setEmail(model.getEmail());
-        entity.setPhone(model.getPhone());
-        entity.setContactHash(model.getContactHash());
-        entity.setIpHash(model.getIpHash());
-        entity.setSessionHash(model.getSessionHash());
-        entity.setIdempotencyHash(model.getIdempotencyHash());
-        entity.setCapabilityTokenHash(model.getCapabilityTokenHash());
-        entity.setCapabilityExpiresAt(model.getCapabilityExpiresAt());
-        entity.setRetentionExpiresAt(model.getRetentionExpiresAt());
-        entity.setStatus(model.getStatus());
-        entity.setCreatedAt(model.getCreatedAt());
-        entity.setUpdatedAt(model.getUpdatedAt());
+        GENERATED_TRANSFERS.applyGuestSupportRequestEntityTransfer3(java.util.Objects.requireNonNull(model), entity);
         return entity;
     }
 
     private GuestSupportRequest toDomain(GuestSupportRequestEntity entity) {
         GuestSupportRequest model = new GuestSupportRequest();
-        model.setRequestId(entity.getRequestId());
-        model.setPublicReferenceCode(entity.getPublicReferenceCode());
-        model.setCategoryId(entity.getCategoryId());
-        model.setTitle(entity.getTitle());
-        model.setContent(entity.getContent());
-        model.setEmail(entity.getEmail());
-        model.setPhone(entity.getPhone());
-        model.setContactHash(entity.getContactHash());
-        model.setIpHash(entity.getIpHash());
-        model.setSessionHash(entity.getSessionHash());
-        model.setIdempotencyHash(entity.getIdempotencyHash());
-        model.setCapabilityTokenHash(entity.getCapabilityTokenHash());
-        model.setCapabilityExpiresAt(entity.getCapabilityExpiresAt());
-        model.setRetentionExpiresAt(entity.getRetentionExpiresAt());
-        model.setStatus(entity.getStatus());
-        model.setCreatedAt(entity.getCreatedAt());
-        model.setUpdatedAt(entity.getUpdatedAt());
+        GENERATED_TRANSFERS.applyGuestSupportRequestTransfer4(java.util.Objects.requireNonNull(entity), model);
         return model;
     }
 }

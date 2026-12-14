@@ -67,9 +67,10 @@ export function UserGuideAudienceEditor({ audiences, mode, onChange, readOnly = 
             </p>
           ) : null}
           {audiences.map((row, index) => (
-            <div key={`audience-${index}`} className="tw-grid tw-grid-cols-[130px_1fr_auto] tw-items-center tw-gap-2">
+            <div key={`audience-${index}`} className="tw-grid tw-grid-cols-[130px_1fr_auto] tw-items-end tw-gap-2">
               <SelectMenu
                 ariaLabel={`Loại đối tượng ${index + 1}`}
+                label="Loại đối tượng"
                 disabled={readOnly}
                 onChange={(value) => updateRow(index, {
                   permissionId: null,

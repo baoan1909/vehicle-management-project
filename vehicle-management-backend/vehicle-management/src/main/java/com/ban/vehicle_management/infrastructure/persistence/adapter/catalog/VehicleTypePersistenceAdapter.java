@@ -199,6 +199,16 @@ public class VehicleTypePersistenceAdapter implements VehicleTypePortOut {
         zoneRepository.saveAll(affectedZones);
         return affectedZones.size();
     }
+
+    @Override
+    public Optional<VehicleType> findByIdForUpdate(UUID id) {
+        return vehicleTypeRepository.findByIdForUpdate(id).map(vehicleTypePersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Optional<UUID> findOrganizationIdById(UUID id) {
+        return vehicleTypeRepository.findOrganizationIdById(id);
+    }
 }
 
 

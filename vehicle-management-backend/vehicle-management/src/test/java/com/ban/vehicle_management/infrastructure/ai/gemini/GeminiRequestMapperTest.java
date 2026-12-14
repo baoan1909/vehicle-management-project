@@ -70,14 +70,15 @@ class GeminiRequestMapperTest {
                 )),
                 List.of(new AiFunctionResponse(
                         "search_support_knowledge",
-                        "{\"results\":[{\"title\":\"Dang ky ve thang\"}]}"
+                        "{\"results\":[{\"title\":\"Dang ky ve thang\"}]}",
+                        "provider-call-1"
                 )),
                 List.of(new AiFunctionCall(
                         "search_support_knowledge",
                         "{\"query\":\"ve thang\"}",
                         false,
                         null,
-                        null,
+                        "provider-call-1",
                         "thought-signature-1"
                 ))
         );
@@ -98,10 +99,13 @@ class GeminiRequestMapperTest {
         JsonNode replayedCall = body.get("contents").get(1).get("parts").get(0).get("functionCall");
         assertEquals("search_support_knowledge", replayedCall.get("name").asText());
         assertEquals("ve thang", replayedCall.get("args").get("query").asText());
+        assertFalse(replayedCall.has("thoughtSignature"));
+        assertEquals("provider-call-1", replayedCall.get("id").asText());
         assertEquals("thought-signature-1", body.get("contents").get(1).get("parts").get(0).get("thoughtSignature").asText());
         JsonNode functionResponse = body.get("contents").get(2).get("parts").get(0).get("functionResponse");
         assertEquals("user", body.get("contents").get(2).get("role").asText());
         assertEquals("search_support_knowledge", functionResponse.get("name").asText());
+        assertEquals("provider-call-1", functionResponse.get("id").asText());
         assertTrue(functionResponse.get("response").get("results").isArray());
         assertFalse(body.get("generationConfig").has("responseMimeType"));
     }

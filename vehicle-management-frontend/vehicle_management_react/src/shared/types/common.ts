@@ -34,6 +34,7 @@ export interface CurrentUser {
   addressDisplay?: string;
   customerApprovalStatus?: string;
   customerStatus?: string;
+  customerContext?: boolean;
   dateOfBirth?: string;
   email?: string;
   employeeStatus?: string;

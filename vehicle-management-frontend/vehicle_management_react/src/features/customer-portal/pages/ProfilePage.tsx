@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
+import { mergeProfileDraft } from "@/shared/utils/mergeProfileDraft";
 
 import {
   getCustomerPortalLookups,
@@ -158,7 +159,7 @@ function buildProfilePayload(form: ProfileForm): UpdateAccountProfileRequest {
 }
 
 export function ProfilePage() {
-  const { invalidateAndRefreshAccess, setUser } = useAuth();
+  const { invalidateAndRefreshAccess, setUser, user } = useAuth();
   const { profileInvalidationVersion } = useAccountStateSync();
   const [profile, setProfile] = useState<CustomerPortalProfile | null>(null);
   const [vehicles, setVehicles] = useState<CustomerPortalVehicle[]>([]);
@@ -168,6 +169,10 @@ export function ProfilePage() {
   const [latestApproval, setLatestApproval] = useState<OnboardingApprovalResponse | null>(null);
   const [avatarModeration, setAvatarModeration] = useState<AvatarModerationStatus | null>(null);
   const [form, setForm] = useState<ProfileForm>(emptyForm);
+  const profileBaseline = useRef({ accountId: user?.id, form: emptyForm });
+  const currentDraft = useRef(form);
+  currentDraft.current = form;
+  const pendingDraftVersion = useRef<CustomerPortalProfile["pendingReview"]>(undefined);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deletionOpen, setDeletionOpen] = useState(false);
   const [deletionRequest, setDeletionRequest] = useState<AccountDeletionRequest | null>(null);
@@ -198,9 +203,7 @@ export function ProfilePage() {
       try {
         const nextProfile = await getCustomerPortalProfile();
         if (ignore) return;
-        setProfile(nextProfile);
-        setForm(profileToForm(nextProfile));
-        setUser((currentUser) => (currentUser ? mergeProfileDetails(currentUser, nextProfile) : currentUser));
+        applyProfile(nextProfile);
         if (nextProfile.customer?.customerId) {
           const [nextVehicles, nextSubscriptions, lookups] = await Promise.all([
             getMyCustomerVehicles(),
@@ -280,18 +283,18 @@ export function ProfilePage() {
   }, [form, profile]);
   const approvalRequestStatus = latestApproval?.request?.approvalRequestStatus;
   const effectiveApprovalStatus = customerApprovalStatus ?? approvalRequestStatus;
-  const isPending = effectiveApprovalStatus === "PENDING";
+  const isPending = effectiveApprovalStatus === "PENDING" && Boolean(profile?.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId);
   const isRejected = effectiveApprovalStatus === "REJECTED";
   const showPendingOrRequiredOnboardingBanner = isOnboardingRequired || (isPending && !isRejected);
   const rejectionNote = latestApproval?.request?.note?.trim();
-  const saveButtonDisabled = saving || resubmitting || avatarUploading || !profile || (!isOnboardingRequired && !formChanged);
+  const saveButtonDisabled = saving || resubmitting || avatarUploading || !profile || (isPending && !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId)) || ((!isOnboardingRequired || isPending) && !formChanged);
   const currentApprovalStatus = effectiveApprovalStatus ?? "--";
-  const showSaveProfileButton = currentApprovalStatus === "APPROVED";
+  const showSaveProfileButton = currentApprovalStatus === "APPROVED" || isPending;
   const canRequestDeletion = profile?.account?.permissionCodes?.includes("ACCOUNT_DELETION_REQUEST_SELF") ?? false;
   const canCancelDeletion = profile?.account?.permissionCodes?.includes("ACCOUNT_DELETION_CANCEL_SELF") ?? false;
   const deletionCountdown = formatCountdown(deletionRequest?.scheduledDeletionAt, countdownNow);
   const showUndoButton = showSaveProfileButton || formChanged;
-  const saveButtonLabel = saving ? "Đang lưu..." : "Lưu thay đổi";
+  const saveButtonLabel = saving ? "Đang lưu..." : isPending ? "Cập nhật hồ sơ chờ duyệt" : "Lưu thay đổi";
   const activeSubscription = subscriptions.find((subscription) => subscription.status === "ACTIVE");
   const ticketEndDate = parsePortalDate(activeSubscription?.effectiveTo);
   const ticketDaysRemaining = ticketEndDate ? Math.max(0, Math.ceil((ticketEndDate.getTime() - Date.now()) / 86_400_000)) : null;
@@ -320,10 +323,17 @@ export function ProfilePage() {
     }
   }, [isRejected, profile]);
 
-  const applyProfile = (nextProfile: CustomerPortalProfile) => {
+  const applyProfile = (nextProfile: CustomerPortalProfile, submitted?: ProfileForm) => {
+    const previous = profileBaseline.current;
+    const next = { accountId: nextProfile.account?.accountId, form: profileToForm(nextProfile) };
+    const hasDraft = JSON.stringify(currentDraft.current) !== JSON.stringify(previous.form);
+    if (previous.accountId !== next.accountId || submitted || !hasDraft || !pendingDraftVersion.current) {
+      pendingDraftVersion.current = nextProfile.pendingReview;
+    }
+    setForm((current) => previous.accountId === next.accountId ? mergeProfileDraft(current, submitted ?? previous.form, next.form) : next.form);
+    profileBaseline.current = next;
     setProfile(nextProfile);
-    setForm(profileToForm(nextProfile));
-    setUser((currentUser) => (currentUser ? mergeProfileDetails(currentUser, nextProfile) : currentUser));
+    setUser((currentUser) => (currentUser && currentUser.id === nextProfile.account?.accountId ? mergeProfileDetails(currentUser, nextProfile) : currentUser));
   };
 
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -347,8 +357,7 @@ export function ProfilePage() {
     try {
       const response = await uploadMyAccountAvatar(file);
       // Updating the avatar must preserve any unsaved personal information.
-      setProfile(response.data);
-      setUser((currentUser) => (currentUser ? mergeProfileDetails(currentUser, response.data) : currentUser));
+      applyProfile(response.data);
       const moderation = await getMyAvatarModerationStatus();
       setAvatarModeration(moderation.data);
       setNotice(moderation.data?.approvalStatus === "APPROVED" ? "Ảnh đại diện đã được tự động duyệt." : "Ảnh đại diện đã được gửi duyệt.");
@@ -362,12 +371,16 @@ export function ProfilePage() {
   };
 
   const saveProfileChanges = async () => {
-    const payload = buildProfilePayload(form);
-    const shouldCompleteOnboarding = Boolean(profile?.onboardingRequired || !profile?.profile?.userProfileId);
+    const submitted = form;
+    const payload = { ...buildProfilePayload(form), ...(isPending ? {
+      approvalRequestId: pendingDraftVersion.current?.approvalRequestId ?? latestApproval?.request?.approvalRequestId,
+      expectedReviewRevision: pendingDraftVersion.current?.reviewRevision ?? latestApproval?.request?.reviewRevision ?? 0,
+    } : {}) };
+    const shouldCompleteOnboarding = !isPending && !isRejected && Boolean(profile?.onboardingRequired || !profile?.profile?.userProfileId);
     const updatedProfile = shouldCompleteOnboarding
       ? (await completeMyAccountProfile(payload)).data
       : await updateCustomerPortalProfile(payload);
-    applyProfile(updatedProfile);
+    applyProfile(updatedProfile, submitted);
     await invalidateAndRefreshAccess(shouldCompleteOnboarding ? "profile-completed" : "profile-updated");
     return {
       profile: updatedProfile,
@@ -376,12 +389,13 @@ export function ProfilePage() {
   };
 
   const handleSave = async () => {
+    if (saveButtonDisabled) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
       const result = await saveProfileChanges();
-      if (result.shouldCompleteOnboarding) {
+      if (result.shouldCompleteOnboarding || isPending) {
         try {
           const approval = await fetchMyOnboardingApproval("customer");
           setLatestApproval(approval);
@@ -389,7 +403,7 @@ export function ProfilePage() {
           setLatestApproval(null);
         }
       }
-      setNotice(result.shouldCompleteOnboarding ? "Đã gửi hồ sơ để chờ duyệt." : "Đã cập nhật hồ sơ.");
+      setNotice(result.shouldCompleteOnboarding ? "Đã gửi hồ sơ để chờ duyệt." : isPending ? "Đã cập nhật hồ sơ chờ duyệt." : "Đã cập nhật hồ sơ.");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Không thể cập nhật hồ sơ.");
     } finally {
@@ -513,7 +527,7 @@ export function ProfilePage() {
               </span>
             </div>
           </div>
-          {isOnboardingRequired ? (
+          {isOnboardingRequired && !isPending ? (
             <button
               className="tw-inline-flex tw-min-h-10 tw-flex-shrink-0 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-vm-primary tw-px-4 tw-text-[0.88rem] tw-font-semibold tw-text-white tw-shadow-[0_10px_18px_rgba(37,99,235,0.18)] disabled:tw-cursor-not-allowed disabled:tw-opacity-60"
               type="button"

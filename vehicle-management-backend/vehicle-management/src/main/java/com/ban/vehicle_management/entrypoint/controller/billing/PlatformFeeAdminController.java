@@ -72,12 +72,13 @@ public class PlatformFeeAdminController {
     public ResponseEntity<ApiResponse<PlatformFeePageResponse>> searchFeeTypes(
             @ModelAttribute PlatformFeeFilterRequest request) {
         var pagination = paginationRequestConverter.resolve(request.page(), request.size());
-        PlatformFeePageResult result = managementPortIn.searchFeeTypes(
-                request.keyword(), request.status(), request.scopeType(), request.transactionType(), request.feeBasis(),
-                pagination.page(), pagination.size());
-        return ResponseEntity.ok(ApiResponse.ok(
-                "Fetched platform fee types successfully",
-                apiMapper.toPageResponse(result)));
+        var result = com.ban.vehicle_management.entrypoint.export.DataExportPagination.customPage(
+                pagination.page(), pagination.size(),
+                (next, batch) -> apiMapper.toPageResponse(managementPortIn.searchFeeTypes(
+                        request.keyword(), request.status(), request.scopeType(), request.transactionType(), request.feeBasis(), next, batch)),
+                PlatformFeePageResponse::items,
+                apiMapper::toExportPageResponse);
+        return ResponseEntity.ok(ApiResponse.ok("Fetched platform fee types successfully", result));
     }
 
     @GetMapping("/configuration")

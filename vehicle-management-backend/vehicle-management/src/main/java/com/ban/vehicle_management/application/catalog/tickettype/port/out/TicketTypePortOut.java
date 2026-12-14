@@ -30,4 +30,7 @@ public interface TicketTypePortOut {
     boolean hasActivePriceRules(UUID ticketTypeId);
 
     boolean hasBlockingSubcriptions(UUID ticketTypeId);
+
+    Optional<TicketType> findByIdForUpdate(UUID id);
+    Optional<UUID> findOrganizationIdById(UUID id);
 }

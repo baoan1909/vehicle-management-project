@@ -16,10 +16,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Transactional
 class PublicSupportSecurityIT extends PostgresIntegrationTestSupport {
     private static final String SYSTEM_ADMIN_SUBJECT = "54fd8e18-9f9d-4d93-8f63-f4f0374da001";
     @Autowired MockMvc mockMvc;

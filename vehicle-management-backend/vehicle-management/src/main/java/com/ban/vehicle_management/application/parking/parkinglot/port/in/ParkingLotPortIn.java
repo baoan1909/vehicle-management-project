@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ParkingLotPortIn {
+    com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationCheckResult getActivationReadiness(UUID parkingLotId);
     ParkingLotResponsibility getResponsibility(UUID parkingLotId);
 
     ParkingLot createParkingLot(ParkingLot parkingLot);

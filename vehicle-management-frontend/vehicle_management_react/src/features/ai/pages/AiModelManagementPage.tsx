@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, ConfirmDialog } from "@/components/ui";
@@ -113,6 +114,7 @@ export function AiModelManagementPage() {
       <section className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
         <div>
           <h1 className="tw-m-0 tw-text-xl tw-font-black tw-text-slate-900">Quản lý mô hình AI</h1>
+          <ListExportButton source={{ dataset: "ai-models", pageKeys: configs.map(row => row.configurationId) }} />
           <p className="tw-m-0 tw-mt-1 tw-text-sm tw-font-semibold tw-text-slate-500">Chatbot sử dụng Google API. Quản lý mô hình chính, mô hình dự phòng, danh mục và cảnh báo vận hành.</p>
         </div>
         <Button disabled={!canSyncCatalog} loading={savingId === "catalog"} onClick={() => void syncCatalog()} variant="primary">Đồng bộ danh mục</Button>

@@ -9,6 +9,7 @@ export const adminRoutePermissions = {
   "/admin/swipe/swipein": ["PARKING_SESSION_CHECK_IN_ALL"],
   "/admin/swipe/swipeout": ["PARKING_SESSION_CHECK_OUT_ALL"],
   "/admin/swipe/sessions": ["CARD_READ_ALL", "PARKING_SESSION_CHECK_IN_ALL", "PARKING_SESSION_CHECK_OUT_ALL"],
+  "/admin/card-types": ["CARD_TYPE_READ_ALL"],
   "/admin/card": ["CARD_READ_ALL"],
   "/admin/card/form": ["CARD_CREATE_ALL", "CARD_UPDATE_ALL"],
   "/admin/lost": ["LOST_CARD_REPORT_READ_ALL"],
@@ -29,6 +30,7 @@ export const adminRoutePermissions = {
   "/admin/parking-layouts": ["PARKING_SPACE_READ_ALL", "PARKING_SPACE_CONFIGURE_ALL", "PARKING_LAYOUT_PUBLISH_ALL"],
   "/admin/parking-live": ["PARKING_SPACE_READ_ALL", "PARKING_SESSION_CHECK_IN_ALL", "PARKING_SESSION_CHECK_OUT_ALL"],
   "/admin/devices": ["DEVICE_READ_ALL"],
+  "/admin/catalog-revisions": ["PRICE_PLAN_READ_ALL", "PRICE_RULE_READ_ALL", "TICKET_TYPE_READ_ALL", "VEHICLE_TYPE_READ_ALL", "VOUCHER_READ_ALL", "CARD_TYPE_READ_ALL"],
   "/admin/price-plans": ["PRICE_PLAN_READ_ALL"],
   "/admin/price-rules": ["PRICE_RULE_READ_ALL"],
   "/admin/vouchers": ["VOUCHER_READ_ALL"],
@@ -231,13 +233,23 @@ export function getFirstPermissionedCustomerPath(user: CurrentUser | null | unde
 }
 
 function hasCustomerProfileContext(user: CurrentUser | null | undefined) {
+  // Platform operators keep the admin portal even when their grants or profile
+  // also cover customer capabilities. This is a scope decision, not a role check.
+  if (hasAnyPermission(user, ["PARKING_SCOPE_PLATFORM"])) return false;
   return Boolean(
     user
     && (
       user.customerApprovalStatus
       || user.customerStatus
+      || user.customerContext
     )
   );
+}
+
+export function isCustomerPreOnboarding(user: CurrentUser | null | undefined) {
+  return hasCustomerProfileContext(user) && Boolean(user?.accessState && [
+    "ONBOARDING_REQUIRED", "PENDING_APPROVAL", "CUSTOMER_APPROVAL_REQUIRED", "ACCOUNT_PENDING",
+  ].includes(user.accessState));
 }
 
 /**

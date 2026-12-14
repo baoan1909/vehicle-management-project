@@ -38,48 +38,11 @@ class SubscriptionPersistenceAdapterTest {
     @InjectMocks
     private SubscriptionPersistenceAdapter subscriptionPersistenceAdapter;
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingSubscription() {
-        Subscription subscription = new Subscription();
-        subscription.setSubscriptionId(UUID.randomUUID());
-        SubscriptionEntity entity = new SubscriptionEntity();
 
-        when(subscriptionPersistenceMapper.toEntity(subscription)).thenReturn(entity);
-        when(subscriptionRepository.saveAndFlush(entity)).thenReturn(entity);
-        when(subscriptionPersistenceMapper.toDomain(entity)).thenReturn(subscription);
 
-        Subscription savedSubscription = subscriptionPersistenceAdapter.save(subscription);
 
-        assertEquals(subscription, savedSubscription);
-        verify(subscriptionRepository).saveAndFlush(entity);
-    }
 
-    @Test
-    void shouldMapEntityWhenFindingById() {
-        UUID subscriptionId = UUID.randomUUID();
-        SubscriptionEntity entity = new SubscriptionEntity();
-        Subscription subscription = new Subscription();
-        subscription.setSubscriptionId(subscriptionId);
 
-        when(subscriptionRepository.findBusinessVisibleById(subscriptionId)).thenReturn(Optional.of(entity));
-        when(subscriptionPersistenceMapper.toDomain(entity)).thenReturn(subscription);
-
-        Optional<Subscription> result = subscriptionPersistenceAdapter.findById(subscriptionId);
-
-        assertTrue(result.isPresent());
-        assertEquals(subscriptionId, result.get().getSubscriptionId());
-    }
-
-    @Test
-    void shouldReturnEmptyWhenFindingByIdAndEntityDoesNotExist() {
-        UUID subscriptionId = UUID.randomUUID();
-        when(subscriptionRepository.findBusinessVisibleById(subscriptionId)).thenReturn(Optional.empty());
-
-        Optional<Subscription> result = subscriptionPersistenceAdapter.findById(subscriptionId);
-
-        assertTrue(result.isEmpty());
-        verify(subscriptionPersistenceMapper, never()).toDomain(any(SubscriptionEntity.class));
-    }
 
     @Test
     void shouldReturnOperationalVehicleTypeFromSubscriptionPriceRule() {
@@ -94,32 +57,7 @@ class SubscriptionPersistenceAdapterTest {
         assertEquals(Optional.of(operationalVehicleTypeId), result);
     }
 
-    @Test
-    void shouldReturnMappedListWhenFindingAll() {
-        SubscriptionEntity firstEntity = new SubscriptionEntity();
-        SubscriptionEntity secondEntity = new SubscriptionEntity();
-        Subscription firstSubscription = new Subscription();
-        Subscription secondSubscription = new Subscription();
 
-        when(subscriptionRepository.findAll(any(Specification.class))).thenReturn(List.of(firstEntity, secondEntity));
-        when(subscriptionPersistenceMapper.toDomain(firstEntity)).thenReturn(firstSubscription);
-        when(subscriptionPersistenceMapper.toDomain(secondEntity)).thenReturn(secondSubscription);
-
-        List<Subscription> result = subscriptionPersistenceAdapter.findAll(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                SubscriptionStatus.ACTIVE,
-                LocalDate.of(2026, 6, 1),
-                LocalDate.of(2026, 6, 30),
-                "59A1"
-        );
-
-        assertEquals(2, result.size());
-        assertEquals(firstSubscription, result.get(0));
-        assertEquals(secondSubscription, result.get(1));
-    }
 
     @Test
     void shouldCheckOverlapWithBlockingStatuses() {

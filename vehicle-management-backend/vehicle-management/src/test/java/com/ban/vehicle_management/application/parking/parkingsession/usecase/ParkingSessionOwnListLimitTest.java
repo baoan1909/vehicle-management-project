@@ -1,10 +1,12 @@
 package com.ban.vehicle_management.application.parking.parkingsession.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.ban.vehicle_management.application.accesscontrol.subscription.authorization.SubscriptionAccessGuard;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
@@ -18,6 +20,7 @@ import com.ban.vehicle_management.application.people.customervehicle.port.out.Cu
 import com.ban.vehicle_management.application.storage.port.out.FileAccessPort;
 import com.ban.vehicle_management.domain.people.customervehicle.model.CustomerVehicle;
 import java.util.List;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -66,6 +69,21 @@ class ParkingSessionOwnListLimitTest {
 
     @InjectMocks
     private ParkingSessionUseCaseImpl useCase;
+
+    @Test
+    void shouldRejectReversedDatesBeforeResolvingVehiclesOrReturningEmpty() {
+        assertThrows(IllegalArgumentException.class, () -> useCase.getOwnSessions(
+                null, null, null, LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1),
+                null, null, null));
+        verifyNoInteractions(subscriptionAccessGuard, customerVehiclePortOut, parkingSessionPortOut);
+    }
+
+    @Test
+    void shouldRejectReversedDatesForManagementQueries() {
+        assertThrows(IllegalArgumentException.class, () -> useCase.getSessions(
+                null, null, null, LocalDate.of(2026, 12, 31), LocalDate.of(2026, 1, 1), null, null));
+        verifyNoInteractions(parkingSessionPortOut, organizationAccessGuard);
+    }
 
     @Test
     void shouldBoundOwnSessionQueryWithDefaultLimit() {

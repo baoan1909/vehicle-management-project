@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AiModelCatalogPersistenceAdapter implements AiModelCatalogPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.ai.AiCatalogTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.ai.AiCatalogTransferMapper.class);
+
 
     private final AiModelCatalogRepository repository;
     private final ObjectMapper objectMapper;
@@ -27,21 +29,15 @@ public class AiModelCatalogPersistenceAdapter implements AiModelCatalogPortOut {
         Instant now = Instant.now();
         for (AiProviderModel model : models) {
             AiModelCatalogEntity.Key key = new AiModelCatalogEntity.Key();
-            key.setProvider(model.provider());
-            key.setModelId(model.modelId());
+            GENERATED_TRANSFERS.applyKeyTransfer2(java.util.Objects.requireNonNull(model), key);
             AiModelCatalogEntity entity = repository.findById(key).orElseGet(() -> {
                 AiModelCatalogEntity created = new AiModelCatalogEntity();
-                created.setProvider(model.provider());
-                created.setModelId(model.modelId());
+                GENERATED_TRANSFERS.applyAiModelCatalogEntityTransfer3(java.util.Objects.requireNonNull(model), created);
                 created.setDiscoveredAt(now);
                 created.setStatus(AiModelStatus.CANDIDATE);
                 return created;
             });
-            entity.setDisplayName(model.displayName());
-            entity.setModelVersion(model.modelVersion());
-            entity.setInputTokenLimit(model.inputTokenLimit());
-            entity.setOutputTokenLimit(model.outputTokenLimit());
-            entity.setSupportedActions(toJson(model.supportedActions()));
+            GENERATED_TRANSFERS.applyAiModelCatalogEntityTransfer4(java.util.Objects.requireNonNull(model), toJson(model.supportedActions()), entity);
             entity.setLastSeenAt(now);
             repository.save(entity);
         }
@@ -50,15 +46,7 @@ public class AiModelCatalogPersistenceAdapter implements AiModelCatalogPortOut {
     @Override
     public List<AiProviderModel> findAll() {
         return repository.findAll().stream()
-                .map(entity -> new AiProviderModel(
-                        entity.getProvider(),
-                        entity.getModelId(),
-                        entity.getDisplayName(),
-                        entity.getModelVersion(),
-                        entity.getInputTokenLimit(),
-                        entity.getOutputTokenLimit(),
-                        fromJson(entity.getSupportedActions())
-                ))
+                .map(entity -> GENERATED_TRANSFERS.mapAiProviderModelTransfer1(java.util.Objects.requireNonNull(entity), fromJson(entity.getSupportedActions())))
                 .toList();
     }
 

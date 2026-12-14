@@ -12,7 +12,8 @@ assert.match(api, /export type PriceRuleApiResponse = \{[\s\S]*parkingLotId: str
 assert.match(api, /initializePriceRuleDrafts\(parkingLotId: string\)/);
 assert.match(api, /parking-lots\/\$\{parkingLotId\}\/initialize-drafts/);
 assert.match(page, /getParkingLots\(\)/);
-assert.match(page, /getPriceRules\(\{ parkingLotId: selectedParkingLotId \|\| undefined \}\)/);
+assert.match(page, /getPriceRules\(\{ parkingLotId: selectedParkingLotId \}\)/);
+assert.match(page, /getPriceRuleApprovals\(selectedParkingLotId\)/);
 assert.match(page, /hasAnyPermission\(user, \["PARKING_SCOPE_ASSIGNED"\]\)/);
 assert.match(page, /parkingLots\.length === 1/);
 assert.match(page, /Vui lòng chọn một bãi xe trước khi tạo quy tắc giá/);

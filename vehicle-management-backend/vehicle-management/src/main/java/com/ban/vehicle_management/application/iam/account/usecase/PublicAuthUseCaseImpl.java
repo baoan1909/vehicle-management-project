@@ -32,6 +32,8 @@ import java.util.UUID;
 
 @Service
 public class PublicAuthUseCaseImpl implements PublicAuthPortIn {
+    private static final com.ban.vehicle_management.application.iam.account.mapper.AccountTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.account.mapper.AccountTransferMapper.class);
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PublicAuthUseCaseImpl.class);
 
@@ -77,12 +79,7 @@ public class PublicAuthUseCaseImpl implements PublicAuthPortIn {
             );
             identityProviderAdminPortOut.updateAccountIdAttribute(keycloakUserId, registeredAccount.getAccountId());
             sendVerificationEmailSafely(keycloakUserId, registeredAccount.getAccountId());
-            RegisterAccountResult result = new RegisterAccountResult(
-                    registeredAccount.getAccountId(),
-                    registeredAccount.getStatus().name(),
-                    "VERIFY_EMAIL",
-                    true
-            );
+            RegisterAccountResult result = GENERATED_TRANSFERS.mapRegisterAccountResultTransfer1(java.util.Objects.requireNonNull(registeredAccount), java.util.Objects.requireNonNull(registeredAccount.getStatus()), "VERIFY_EMAIL", true);
             notifyAccountRegistered(registeredAccount);
             return result;
         } catch (RuntimeException exception) {
@@ -178,14 +175,6 @@ public class PublicAuthUseCaseImpl implements PublicAuthPortIn {
         if (notificationPortIn == null) {
             return;
         }
-        notificationPortIn.sendWebNotification(new SendNotificationCommand(
-                account.getAccountId(),
-                NotificationType.ACCOUNT_REGISTERED,
-                "Đăng ký tài khoản thành công",
-                "Tài khoản của bạn đã được tạo. Vui lòng xác thực email và hoàn tất hồ sơ để gửi duyệt.",
-                "iam",
-                "accounts",
-                account.getAccountId()
-        ));
+        notificationPortIn.sendWebNotification(GENERATED_TRANSFERS.mapSendNotificationCommandTransfer2(java.util.Objects.requireNonNull(account), NotificationType.ACCOUNT_REGISTERED, "\u0110\u0103ng k\u00fd t\u00e0i kho\u1ea3n th\u00e0nh c\u00f4ng", "T\u00e0i kho\u1ea3n c\u1ee7a b\u1ea1n \u0111\u00e3 \u0111\u01b0\u1ee3c t\u1ea1o. Vui l\u00f2ng x\u00e1c th\u1ef1c email v\u00e0 ho\u00e0n t\u1ea5t h\u1ed3 s\u01a1 \u0111\u1ec3 g\u1eedi duy\u1ec7t.", "iam", "accounts"));
     }
 }

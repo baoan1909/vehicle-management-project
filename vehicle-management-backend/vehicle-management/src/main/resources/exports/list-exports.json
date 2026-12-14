@@ -1,0 +1,4086 @@
+{
+  "enumLabels": {
+    "ACTIVE": "Hoạt động",
+    "INACTIVE": "Ngừng hoạt động",
+    "PENDING": "Chờ duyệt",
+    "APPROVED": "Đã duyệt",
+    "REJECTED": "Đã từ chối",
+    "LOCKED": "Đã khóa",
+    "DISABLED": "Vô hiệu hóa",
+    "OPEN": "Đang mở",
+    "CLOSED": "Đã đóng",
+    "CANCELLED": "Đã hủy",
+    "DRAFT": "Bản nháp",
+    "PAID": "Đã thanh toán",
+    "UNPAID": "Chưa thanh toán",
+    "REFUNDED": "Đã hoàn tiền",
+    "LOST": "Bị mất",
+    "BLOCKED": "Bị khóa",
+    "RETIRED": "Đã thu hồi",
+    "AVAILABLE": "Sẵn sàng",
+    "RESOLVED": "Đã giải quyết",
+    "IN_PROGRESS": "Đang xử lý",
+    "EXPIRED": "Hết hạn",
+    "SCHEDULED": "Đã lên lịch",
+    "COMPLETED": "Hoàn tất",
+    "FAILED": "Thất bại",
+    "READY": "Sẵn sàng",
+    "REVIEW": "Chờ duyệt",
+    "ARCHIVED": "Đã lưu trữ",
+    "RUNNING": "Đang xử lý",
+    "SUCCEEDED": "Thành công",
+    "PUBLISHED": "Đã xuất bản",
+    "MAINTENANCE": "Bảo trì",
+    "true": "Có",
+    "false": "Không",
+    "CUSTOMER": "Khách hàng",
+    "PARTNER": "Đối tác",
+    "PLATFORM": "Toàn sàn",
+    "REGISTERED": "Đăng ký",
+    "VIP": "Khách ưu tiên",
+    "NONE": "Không",
+    "ASSIGNED": "Đã gán",
+    "IN_USE": "Đang sử dụng",
+    "RESERVED": "Đã giữ",
+    "PENDING_PAYMENT": "Chờ thanh toán",
+    "PENDING_SPACE": "Chờ chọn vị trí",
+    "SUBSCRIPTION": "Đăng ký",
+    "PARKING_SESSION": "Vãng lai",
+    "UPCOMING": "Sắp hiệu lực",
+    "FROZEN": "Tạm khóa"
+  },
+  "datasets": [
+    {
+      "id": "cards",
+      "title": "Xuất dữ liệu thẻ",
+      "path": "/api/access-control/cards",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "CARD_READ_ALL"
+        ]
+      ],
+      "rowKey": "cardId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "cardNumber",
+          "label": "Mã thẻ",
+          "path": "cardNumber",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "cardTypeName",
+          "label": "Loại thẻ",
+          "path": "cardTypeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "customerFullName",
+          "label": "Khách hàng",
+          "path": "customerFullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "licensePlate",
+          "label": "Biển số",
+          "path": "licensePlate",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "subscriptionStatus",
+          "label": "Vé tháng",
+          "path": "subscriptionStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "lostCardStatus",
+          "label": "Báo mất",
+          "path": "lostCardStatus",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "cardTypeId",
+        "parkingLotId",
+        "subscriptionStatus",
+        "lostCardStatus",
+        "status",
+        "uid",
+        "subscriptionState"
+      ],
+      "screens": [
+        "/admin/card"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "lost-cards",
+      "title": "Xuất phiếu báo mất thẻ",
+      "path": "/api/access-control/lost-card-reports",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "LOST_CARD_REPORT_READ_ALL"
+        ]
+      ],
+      "rowKey": "lostCardReportId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "licensePlate",
+          "label": "Biển số",
+          "path": "licensePlate",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "context",
+          "label": "Loại khách",
+          "path": "context",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "reporterName",
+          "label": "Người báo",
+          "path": "reporterName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "timeOfLost",
+          "label": "Thời gian mất",
+          "path": "timeOfLost",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "totalAmount",
+          "label": "Tổng tiền",
+          "path": "totalAmount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "invoiceNo",
+          "label": "Hóa đơn",
+          "path": "invoiceNo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "status",
+        "context",
+        "invoiceStatus",
+        "createdAt",
+        "reportCode",
+        "parkingLotName",
+        "licensePlate",
+        "reporterName",
+        "notificationTime",
+        "totalAmount"
+      ],
+      "screens": [
+        "/admin/lost"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "parking-sessions",
+      "title": "Xuất phiên gửi xe",
+      "path": "/api/parking/parking-sessions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "CARD_READ_ALL",
+          "PARKING_SESSION_CHECK_IN_ALL",
+          "PARKING_SESSION_CHECK_OUT_ALL"
+        ]
+      ],
+      "rowKey": "parkingSessionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "sessionCode",
+          "label": "Mã phiên",
+          "path": "sessionCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "plateLabel",
+          "label": "Biển số",
+          "path": "plateLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "cardNumber",
+          "label": "Thẻ",
+          "path": "cardNumber",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "vehicleLabel",
+          "label": "Khách / Loại xe",
+          "path": "vehicleLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "locationLabel",
+          "label": "Bãi xe / Khu vực",
+          "path": "locationLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "checkInTime",
+          "label": "Giờ vào",
+          "path": "checkInTime",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "checkOutTime",
+          "label": "Giờ ra",
+          "path": "checkOutTime",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "totalPrice",
+          "label": "Phí",
+          "path": "totalPrice",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "evidenceLabel",
+          "label": "Bằng chứng",
+          "path": "evidenceLabel",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "status",
+        "cardTypeCode",
+        "licensePlateIn",
+        "licensePlateOut",
+        "cardNumber",
+        "parkingLotName",
+        "checkInTime",
+        "checkOutTime",
+        "parkingSpaceCode",
+        "totalPrice",
+        "hasMissingEvidence"
+      ],
+      "screens": [
+        "/admin/swipe/sessions"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "ticket-types",
+      "title": "Xuất loại vé",
+      "path": "/api/catalog/ticket-types",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "TICKET_TYPE_READ_ALL"
+        ]
+      ],
+      "rowKey": "ticketTypeId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "durationDays",
+          "label": "Thời hạn (ngày)",
+          "path": "durationDays",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "priceRuleCount",
+          "label": "Áp dụng giá",
+          "path": "priceRuleCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "code",
+        "name",
+        "durationDays",
+        "priceRuleCount",
+        "description",
+        "parkingLotId",
+        "organizationId",
+        "hasPrice"
+      ],
+      "screens": [
+        "/admin/ticket"
+      ],
+      "scopeField": "organizationId"
+    },
+    {
+      "id": "vehicle-types",
+      "title": "Xuất loại phương tiện",
+      "path": "/api/catalog/vehicle-types",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "VEHICLE_TYPE_READ_ALL"
+        ]
+      ],
+      "rowKey": "vehicleTypeId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã loại xe",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên loại xe",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "lifecycleStatus",
+          "label": "Trạng thái",
+          "path": "lifecycleStatus|isActive",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "linkedCount",
+          "label": "Số xe liên kết",
+          "path": "linkedCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "priceRuleCount",
+          "label": "Số quy tắc giá",
+          "path": "priceRuleCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "description",
+          "label": "Mô tả",
+          "path": "description",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "isActive",
+        "lifecycleStatus",
+        "parkingLotId",
+        "organizationId",
+        "hasPrice"
+      ],
+      "screens": [
+        "/admin/vehicle"
+      ],
+      "scopeField": "organizationId"
+    },
+    {
+      "id": "subscriptions",
+      "title": "Xuất đăng ký vé tháng",
+      "path": "/api/access-control/subscriptions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SUBSCRIPTION_READ_ALL"
+        ]
+      ],
+      "rowKey": "subscriptionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "subscriptionId",
+          "label": "Mã đăng ký",
+          "path": "subscriptionId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "customerName",
+          "label": "Khách hàng",
+          "path": "customerName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "licensePlate",
+          "label": "Phương tiện",
+          "path": "licensePlate",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "ticketTypeName",
+          "label": "Loại vé",
+          "path": "ticketTypeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveLabel",
+          "label": "Ngày hiệu lực",
+          "path": "effectiveLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "physicalCardStatus",
+          "label": "Thẻ",
+          "path": "physicalCardStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "price",
+          "label": "Số tiền",
+          "path": "price",
+          "type": "number",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "parkingLotId",
+        "physicalCardRequested",
+        "physicalCardStatus",
+        "accessBlocked",
+        "createdAt",
+        "customerName",
+        "licensePlate",
+        "parkingLotName",
+        "ticketTypeName",
+        "requestedEffectiveFrom",
+        "effectiveTo",
+        "price"
+      ],
+      "screens": [
+        "/admin/subscription-approvals"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "devices",
+      "title": "Xuất thiết bị",
+      "path": "/api/hardware/devices",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "DEVICE_READ_ALL"
+        ]
+      ],
+      "rowKey": "deviceId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "deviceLabel",
+          "label": "Thiết bị",
+          "path": "deviceLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "deviceType",
+          "label": "Loại",
+          "path": "deviceType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "locationLabel",
+          "label": "Vị trí lắp đặt",
+          "path": "locationLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "connectionLabel",
+          "label": "Kết nối",
+          "path": "connectionLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "laneId",
+        "deviceType",
+        "status",
+        "deviceCode",
+        "name",
+        "parkingLotName",
+        "laneName",
+        "ipAddress"
+      ],
+      "screens": [
+        "/admin/devices"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "price-plans",
+      "title": "Xuất kế hoạch giá",
+      "path": "/api/catalog/price-plans",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PRICE_PLAN_READ_ALL"
+        ]
+      ],
+      "rowKey": "pricePlanId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã kế hoạch",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên kế hoạch",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "appliesTo",
+          "label": "Áp dụng",
+          "path": "appliesTo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveFrom",
+          "label": "Hiệu lực từ",
+          "path": "effectiveFrom",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveTo",
+          "label": "Hiệu lực đến",
+          "path": "effectiveTo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "pricingStatus",
+          "label": "Trạng thái",
+          "path": "pricingStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "isActive",
+        "lifecycleStatus",
+        "appliesTo",
+        "code",
+        "name",
+        "effectiveFrom",
+        "effectiveTo",
+        "lifecycleStatus|isActive",
+        "description",
+        "pricingStatus",
+        "pricePlanCode",
+        "organizationId"
+      ],
+      "screens": [
+        "/admin/price-plans"
+      ],
+      "scopeField": "organizationId"
+    },
+    {
+      "id": "price-rules",
+      "title": "Xuất quy tắc giá",
+      "path": "/api/catalog/price-rules",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PRICE_RULE_READ_ALL"
+        ]
+      ],
+      "rowKey": "priceRuleId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "ruleName",
+          "label": "Tên quy tắc",
+          "path": "ruleName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "pricePlanName",
+          "label": "Kế hoạch",
+          "path": "pricePlanName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "vehicleTypeName",
+          "label": "Loại xe",
+          "path": "vehicleTypeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "ticketTypeName",
+          "label": "Loại vé",
+          "path": "ticketTypeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "timeWindow",
+          "label": "Khung giờ",
+          "path": "timeWindow",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "priceWithUnit",
+          "label": "Giá / đơn vị",
+          "path": "priceWithUnit",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "lostCardFee",
+          "label": "Phí mất thẻ",
+          "path": "lostCardFee",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Ưu tiên",
+          "path": "priority",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "pricingStatus",
+          "label": "Trạng thái",
+          "path": "pricingStatus",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "pricePlanId",
+        "vehicleTypeId",
+        "ticketTypeId",
+        "isActive",
+        "lifecycleStatus",
+        "ruleName",
+        "parkingLotName",
+        "pricePlanName",
+        "vehicleTypeName",
+        "ticketTypeName",
+        "timeFrom",
+        "timeTo",
+        "basePrice",
+        "unit",
+        "lostCardFee",
+        "priority",
+        "lifecycleStatus|isActive",
+        "pricingStatus",
+        "pricePlanCode"
+      ],
+      "screens": [
+        "/admin/price-rules"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "vouchers",
+      "title": "Xuất voucher",
+      "path": "/api/catalog/vouchers",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "VOUCHER_READ_ALL"
+        ]
+      ],
+      "rowKey": "voucherId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "voucherLabel",
+          "label": "Voucher",
+          "path": "voucherLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "scopeType",
+          "label": "Phạm vi",
+          "path": "scopeType",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "discountLabel",
+          "label": "Ưu đãi",
+          "path": "discountLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "conditionsLabel",
+          "label": "Điều kiện",
+          "path": "conditionsLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveLabel",
+          "label": "Hiệu lực",
+          "path": "effectiveLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "scopeType",
+        "organizationId",
+        "parkingLotId",
+        "status",
+        "code",
+        "name",
+        "discountType",
+        "discountValue",
+        "maxDiscountAmount",
+        "validFrom",
+        "validTo"
+      ],
+      "screens": [
+        "/admin/vouchers"
+      ],
+      "scopeField": "organizationId"
+    },
+    {
+      "id": "invoices",
+      "title": "Xuất hóa đơn",
+      "path": "/api/billing/invoices/management",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "INVOICE_READ_ALL"
+        ]
+      ],
+      "rowKey": "invoiceId",
+      "itemsPath": "items",
+      "columns": [
+        {
+          "key": "invoiceNo",
+          "label": "Mã hóa đơn",
+          "path": "invoiceNo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "customerLabel",
+          "label": "Khách hàng",
+          "path": "customerLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "source",
+          "label": "Nguồn phát sinh",
+          "path": "source",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "finalAmount",
+          "label": "Tổng tiền",
+          "path": "finalAmount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "paymentMethod",
+          "label": "Hình thức",
+          "path": "paymentMethod",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "source",
+        "paymentMethod",
+        "parkingLotId",
+        "organizationId",
+        "issuedAt",
+        "createdAt",
+        "invoiceNo",
+        "parkingLotName",
+        "customerName",
+        "licensePlate",
+        "finalAmount"
+      ],
+      "screens": [
+        "/admin/invoices"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "platform-fees",
+      "title": "Xuất phí sàn",
+      "path": "/api/billing/admin/platform-fees",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PLATFORM_FEE_READ_ALL"
+        ]
+      ],
+      "rowKey": "platformFeeTypeId",
+      "itemsPath": "items",
+      "columns": [
+        {
+          "key": "feeCode",
+          "label": "Mã phí",
+          "path": "feeCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên phí",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "feeBasis",
+          "label": "Cơ sở tính",
+          "path": "feeBasis",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveVersion_feeRate",
+          "label": "Tỷ lệ hiện tại",
+          "path": "effectiveVersion.feeRate",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "effectiveVersion_effectiveFrom",
+          "label": "Hiệu lực",
+          "path": "effectiveVersion.effectiveFrom",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "stackable",
+          "label": "Cộng dồn",
+          "path": "stackable",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "scopeType",
+        "transactionType",
+        "feeBasis"
+      ],
+      "screens": [
+        "/admin/platform-fees"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "fee-versions",
+      "title": "Xuất phiên bản tỷ lệ phí",
+      "path": "/api/billing/admin/platform-fees/{feeTypeId}/versions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PLATFORM_FEE_READ_ALL"
+        ]
+      ],
+      "rowKey": "platformFeeRuleVersionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "version",
+          "label": "Phiên bản",
+          "path": "version",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "feeRate",
+          "label": "Tỷ lệ phí",
+          "path": "feeRate",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "effectiveFrom",
+          "label": "Hiệu lực từ",
+          "path": "effectiveFrom",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveTo",
+          "label": "Hiệu lực đến",
+          "path": "effectiveTo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "activatedAt",
+          "label": "Ngày kích hoạt",
+          "path": "activatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/platform-fees"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "fee-history",
+      "title": "Xuất lịch sử thay đổi phí",
+      "path": "/api/billing/admin/platform-fees/{feeTypeId}/versions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PLATFORM_FEE_READ_ALL"
+        ]
+      ],
+      "rowKey": "platformFeeRuleVersionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "version",
+          "label": "Phiên bản",
+          "path": "version",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "feeRate",
+          "label": "Tỷ lệ phí",
+          "path": "feeRate",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "effectiveFrom",
+          "label": "Hiệu lực từ",
+          "path": "effectiveFrom",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveTo",
+          "label": "Hiệu lực đến",
+          "path": "effectiveTo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "activatedAt",
+          "label": "Ngày kích hoạt",
+          "path": "activatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/platform-fees"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "wallets",
+      "title": "Xuất danh sách ví",
+      "path": "/api/billing/admin/wallets",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "WALLET_READ_ALL"
+        ]
+      ],
+      "rowKey": "walletId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "walletCode",
+          "label": "Mã ví",
+          "path": "walletCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "ownerName",
+          "label": "Chủ sở hữu",
+          "path": "ownerName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "ownerType",
+          "label": "Loại ví",
+          "path": "ownerType",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "availableBalance",
+          "label": "Số dư khả dụng",
+          "path": "availableBalance",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "heldBalance",
+          "label": "Đang giữ",
+          "path": "heldBalance",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "ownerType",
+        "status",
+        "walletPurpose",
+        "walletKind",
+        "walletState",
+        "walletCode"
+      ],
+      "screens": [
+        "/admin/wallets"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "wallet-transactions",
+      "title": "Xuất giao dịch ví",
+      "path": "/api/billing/admin/wallets/{walletId}/transactions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "WALLET_READ_ALL"
+        ]
+      ],
+      "rowKey": "financialTransactionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "transactionCode",
+          "label": "Mã giao dịch",
+          "path": "transactionCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "transactionType",
+          "label": "Loại giao dịch",
+          "path": "transactionType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "occurredAt",
+          "label": "Thời gian",
+          "path": "occurredAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "referenceId",
+          "label": "Tham chiếu",
+          "path": "referenceId",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/wallets"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "partner-allocations",
+      "title": "Xuất phân bổ doanh thu",
+      "path": "/api/billing/partner-wallets/current/allocations",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "WALLET_READ_PARTNER"
+        ]
+      ],
+      "rowKey": "groupKey",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "createdAt",
+          "label": "Ngày",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "txCount",
+          "label": "Giao dịch",
+          "path": "txCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "grossAmount",
+          "label": "Doanh thu gộp",
+          "path": "grossAmount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "platformFeeAmount",
+          "label": "Phí nền tảng",
+          "path": "platformFeeAmount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "voucherCommissionAmount",
+          "label": "Hoa hồng voucher",
+          "path": "voucherCommissionAmount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "partnerPayableAmount",
+          "label": "Thực nhận",
+          "path": "partnerPayableAmount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "settled",
+          "label": "Trạng thái",
+          "path": "settled",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "createdAt",
+        "parkingLotId",
+        "financialTransactionId",
+        "parkingLotName",
+        "grossAmount",
+        "platformFeeAmount",
+        "voucherCommissionAmount",
+        "netAmount",
+        "status"
+      ],
+      "screens": [
+        "/admin/partner-wallet"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "partner-payouts",
+      "title": "Xuất yêu cầu rút tiền",
+      "path": "/api/billing/partner-wallets/current/payouts",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "WALLET_READ_PARTNER"
+        ]
+      ],
+      "rowKey": "payoutRequestId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "requestedAt",
+          "label": "Ngày yêu cầu",
+          "path": "requestedAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "amount",
+          "label": "Số tiền",
+          "path": "amount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "requestedAt"
+      ],
+      "screens": [
+        "/admin/partner-wallet"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "employees",
+      "title": "Xuất nhân viên",
+      "path": "/api/people/employees",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "EMPLOYEE_READ_ALL"
+        ]
+      ],
+      "rowKey": "employeeId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "employeeCode",
+          "label": "Mã nhân viên",
+          "path": "employeeCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "userProfile_fullName",
+          "label": "Họ tên",
+          "path": "userProfile.fullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "accountUsername",
+          "label": "Username",
+          "path": "accountUsername",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "accountEmail",
+          "label": "Email",
+          "path": "accountEmail",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "userProfile_phoneNumber",
+          "label": "Số điện thoại",
+          "path": "userProfile.phoneNumber",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "jobTitle",
+          "label": "Chức danh",
+          "path": "jobTitle",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "roleName",
+          "label": "Vai trò",
+          "path": "roleName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "hiredAt",
+          "label": "Ngày vào làm",
+          "path": "hiredAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "parkingLotId",
+        "roleCode",
+        "employeeCode",
+        "userProfile.fullName",
+        "accountEmail",
+        "userProfile.phoneNumber",
+        "roleName",
+        "jobTitle",
+        "hiredAt"
+      ],
+      "screens": [
+        "/admin/employee"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "customers",
+      "title": "Xuất khách hàng",
+      "path": "/api/people/customers",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "CUSTOMER_READ_ALL"
+        ]
+      ],
+      "rowKey": "customerId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "customerCode",
+          "label": "Mã khách hàng",
+          "path": "customerCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "userProfile_fullName",
+          "label": "Họ tên",
+          "path": "userProfile.fullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "accountEmail",
+          "label": "Email",
+          "path": "accountEmail",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "userProfile_phoneNumber",
+          "label": "Số điện thoại",
+          "path": "userProfile.phoneNumber",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "customerType",
+          "label": "Loại khách hàng",
+          "path": "customerType",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "approvalStatus",
+          "label": "Phê duyệt",
+          "path": "approvalStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "approvalStatus",
+        "customerType",
+        "parkingLotId"
+      ],
+      "screens": [
+        "/admin/customer"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "customer-vehicles",
+      "title": "Xuất phương tiện khách hàng",
+      "path": "/api/people/customer-vehicles",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "CUSTOMER_VEHICLE_READ_ALL"
+        ]
+      ],
+      "rowKey": "customerVehicleId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "licensePlate",
+          "label": "Biển số",
+          "path": "licensePlate",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "vehicleTypeName",
+          "label": "Loại xe",
+          "path": "vehicleTypeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "brand",
+          "label": "Hãng xe",
+          "path": "brand",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "color",
+          "label": "Màu xe",
+          "path": "color",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "isDefault",
+          "label": "Mặc định",
+          "path": "isDefault",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "customerId",
+        "status"
+      ],
+      "screens": [
+        "/admin/customer"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "shifts",
+      "title": "Xuất ca trực",
+      "path": "/api/operations/shifts",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SHIFT_READ_ALL",
+          "SHIFT_ASSIGNMENT_READ_OWN",
+          "SHIFT_ASSIGNMENT_READ_ALL"
+        ]
+      ],
+      "rowKey": "shiftId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "shiftCode",
+          "label": "Mã ca",
+          "path": "shiftCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên ca",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "shiftDate",
+          "label": "Ngày trực",
+          "path": "shiftDate",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "shiftType",
+          "label": "Loại ca",
+          "path": "shiftType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "startTime",
+          "label": "Bắt đầu",
+          "path": "startTime",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "endTime",
+          "label": "Kết thúc",
+          "path": "endTime",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "targetStaffCount",
+          "label": "Số nhân viên",
+          "path": "targetStaffCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "parkingLotId",
+        "shiftType",
+        "shiftDate"
+      ],
+      "screens": [
+        "/admin/shifts"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "shift-assignments",
+      "title": "Xuất phân công ca",
+      "path": "/api/operations/shift-assignments",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SHIFT_ASSIGNMENT_READ_ALL"
+        ]
+      ],
+      "rowKey": "shiftAssignmentId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "employeeName",
+          "label": "Nhân viên",
+          "path": "employeeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "shiftCode",
+          "label": "Mã ca",
+          "path": "shiftCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "gateName",
+          "label": "Cổng",
+          "path": "gateName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "employeeId",
+        "shiftId",
+        "status"
+      ],
+      "screens": [
+        "/admin/shifts"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "own-shift-assignments",
+      "title": "Xuất phân công ca",
+      "path": "/api/operations/shift-assignments/me",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SHIFT_ASSIGNMENT_READ_OWN"
+        ]
+      ],
+      "rowKey": "shiftAssignmentId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "employeeName",
+          "label": "Nhân viên",
+          "path": "employeeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "shiftCode",
+          "label": "Mã ca",
+          "path": "shiftCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "gateName",
+          "label": "Cổng",
+          "path": "gateName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "employeeId",
+        "shiftId",
+        "status"
+      ],
+      "screens": [
+        "/admin/shifts"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "shift-templates",
+      "title": "Xuất mẫu ca",
+      "path": "/api/operations/shift-templates",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SHIFT_READ_ALL"
+        ]
+      ],
+      "rowKey": "shiftTemplateId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Tên mẫu",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "startLocalTime",
+          "label": "Giờ bắt đầu",
+          "path": "startLocalTime",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "endLocalTime",
+          "label": "Giờ kết thúc",
+          "path": "endLocalTime",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "status"
+      ],
+      "screens": [
+        "/admin/shifts"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "roster-rules",
+      "title": "Xuất quy tắc phân công",
+      "path": "/api/operations/employee-roster-rules",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SHIFT_ASSIGNMENT_READ_ALL"
+        ]
+      ],
+      "rowKey": "rosterRuleId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "employeeName",
+          "label": "Nhân viên",
+          "path": "employeeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "preferredShiftType",
+          "label": "Ca ưu tiên",
+          "path": "preferredShiftType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "weeklyDayOff",
+          "label": "Ngày nghỉ",
+          "path": "weeklyDayOff",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "assignmentMode",
+          "label": "Chế độ",
+          "path": "assignmentMode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveFrom",
+          "label": "Hiệu lực từ",
+          "path": "effectiveFrom",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveTo",
+          "label": "Hiệu lực đến",
+          "path": "effectiveTo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "employeeId",
+        "parkingLotId",
+        "status"
+      ],
+      "screens": [
+        "/admin/shifts"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "accounts",
+      "title": "Xuất tài khoản",
+      "path": "/api/iam/accounts/provisioned",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ACCOUNT_READ_ALL"
+        ]
+      ],
+      "rowKey": "account.accountId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "accountLabel",
+          "label": "Tài khoản",
+          "path": "accountLabel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "role_roleName",
+          "label": "Vai trò",
+          "path": "role.roleName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "accountLifecycle",
+          "label": "Tài khoản / Vận hành",
+          "path": "accountLifecycle",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "permissionCounts",
+          "label": "Quyền vai trò / hiệu lực",
+          "path": "permissionCounts",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_updatedAt",
+          "label": "Cập nhật",
+          "path": "account.updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "account.accountStatus",
+        "role.roleCode",
+        "account.username",
+        "account.email",
+        "role.roleName",
+        "lifecycle.profileState",
+        "lifecycle.approvalState",
+        "lifecycle.operationalAccessState"
+      ],
+      "screens": [
+        "/admin/account"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "onboarding-system",
+      "title": "Xuất danh sách duyệt tài khoản",
+      "path": "/api/operations/approval-requests/system-admin-onboarding",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ONBOARDING_APPROVAL_REVIEW_SYSTEM_ADMIN_ALL"
+        ]
+      ],
+      "rowKey": "request.approvalRequestId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "profile_fullName",
+          "label": "Họ tên",
+          "path": "profile.fullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_email",
+          "label": "Email",
+          "path": "account.email",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_roleCode",
+          "label": "Vai trò",
+          "path": "account.roleCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "request_createdAt",
+          "label": "Ngày đăng ký",
+          "path": "request.createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "request_approvalRequestStatus",
+          "label": "Phê duyệt",
+          "path": "request.approvalRequestStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "account_accountStatus",
+          "label": "Trạng thái tài khoản",
+          "path": "account.accountStatus",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "account.roleCode",
+        "request.approvalRequestStatus",
+        "account.accountStatus"
+      ],
+      "screens": [
+        "/admin/account"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "onboarding-employees",
+      "title": "Xuất danh sách duyệt tài khoản",
+      "path": "/api/operations/approval-requests/internal-employee-onboarding",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ONBOARDING_APPROVAL_REVIEW_PARKING_MANAGER_OWN",
+          "ONBOARDING_APPROVAL_REVIEW_EMPLOYEE_ALL"
+        ]
+      ],
+      "rowKey": "request.approvalRequestId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "profile_fullName",
+          "label": "Họ tên",
+          "path": "profile.fullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_email",
+          "label": "Email",
+          "path": "account.email",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_roleCode",
+          "label": "Vai trò",
+          "path": "account.roleCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "request_createdAt",
+          "label": "Ngày đăng ký",
+          "path": "request.createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "request_approvalRequestStatus",
+          "label": "Phê duyệt",
+          "path": "request.approvalRequestStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "account_accountStatus",
+          "label": "Trạng thái tài khoản",
+          "path": "account.accountStatus",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "account.roleCode",
+        "request.approvalRequestStatus",
+        "account.accountStatus"
+      ],
+      "screens": [
+        "/admin/account"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "onboarding-customers",
+      "title": "Xuất danh sách duyệt tài khoản",
+      "path": "/api/operations/approval-requests/customer-onboarding",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ONBOARDING_APPROVAL_REVIEW_CUSTOMER_ALL"
+        ]
+      ],
+      "rowKey": "request.approvalRequestId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "profile_fullName",
+          "label": "Họ tên",
+          "path": "profile.fullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_email",
+          "label": "Email",
+          "path": "account.email",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "account_roleCode",
+          "label": "Vai trò",
+          "path": "account.roleCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "request_createdAt",
+          "label": "Ngày đăng ký",
+          "path": "request.createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "request_approvalRequestStatus",
+          "label": "Phê duyệt",
+          "path": "request.approvalRequestStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "account_accountStatus",
+          "label": "Trạng thái tài khoản",
+          "path": "account.accountStatus",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "account.roleCode",
+        "request.approvalRequestStatus",
+        "account.accountStatus"
+      ],
+      "screens": [
+        "/admin/account"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "partner-registrations",
+      "title": "Xuất đăng ký đối tác",
+      "path": "/api/iam/partner-registrations",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ORGANIZATION_REGISTRATION_REVIEW_ALL"
+        ]
+      ],
+      "rowKey": "approvalRequestId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "organizationName",
+          "label": "Tên đối tác",
+          "path": "organizationName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "applicantFullName",
+          "label": "Người đại diện",
+          "path": "applicantFullName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "applicantEmail",
+          "label": "Email",
+          "path": "applicantEmail",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "applicantPhoneNumber",
+          "label": "Số điện thoại",
+          "path": "applicantPhoneNumber",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "submittedAt",
+          "label": "Ngày đăng ký",
+          "path": "submittedAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status|approvalStatus",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "approvalStatus"
+      ],
+      "screens": [
+        "/admin/account"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "deleted-accounts",
+      "title": "Xuất tài khoản đã xóa",
+      "path": "/api/internal/deletion-audit/accounts",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "DELETED_ACCOUNT_READ_ALL"
+        ]
+      ],
+      "rowKey": "accountId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "accountId",
+          "label": "Mã tài khoản",
+          "path": "accountId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "accountStatus",
+          "label": "Trạng thái tài khoản",
+          "path": "accountStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "requestStatus",
+          "label": "Trạng thái yêu cầu",
+          "path": "requestStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "requestedAt",
+          "label": "Ngày yêu cầu",
+          "path": "requestedAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "scheduledDeletionAt",
+          "label": "Lịch xóa",
+          "path": "scheduledDeletionAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "completedAt",
+          "label": "Ngày hoàn tất",
+          "path": "completedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/deletion-audit"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "closed-organizations",
+      "title": "Xuất tổ chức đã đóng",
+      "path": "/api/internal/deletion-audit/organizations",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "CLOSED_ORGANIZATION_READ_ALL"
+        ]
+      ],
+      "rowKey": "organizationId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã tổ chức",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên tổ chức",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "closedAt",
+          "label": "Ngày đóng",
+          "path": "closedAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "closureReason",
+          "label": "Lý do đóng",
+          "path": "closureReason",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/deletion-audit"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "deletion-cleanup",
+      "title": "Xuất tiến trình dọn dẹp dữ liệu",
+      "path": "/api/internal/deletion-audit/requests/{requestId}",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ACCOUNT_DELETION_AUDIT_READ_ALL"
+        ]
+      ],
+      "rowKey": "cleanupItemId",
+      "itemsPath": "cleanupItems",
+      "columns": [
+        {
+          "key": "resourceType",
+          "label": "Dữ liệu cần dọn dẹp",
+          "path": "resourceType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "scheduledAt",
+          "label": "Lịch chạy",
+          "path": "scheduledAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "attemptCount",
+          "label": "Số lần thử",
+          "path": "attemptCount",
+          "type": "number",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "resourceType",
+        "status",
+        "scheduledAt",
+        "attemptCount",
+        "nextRetryAt",
+        "completedAt"
+      ],
+      "screens": [
+        "/admin/deletion-audit"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "deleted-identities",
+      "title": "Xuất kết quả tra cứu định danh",
+      "path": "/api/internal/deletion-audit/identity-lookup",
+      "method": "POST",
+      "permissionGroups": [
+        [
+          "DELETED_IDENTITY_LOOKUP_ALL"
+        ]
+      ],
+      "rowKey": "accountId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "accountId",
+          "label": "Mã tài khoản",
+          "path": "accountId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "requestId",
+          "label": "Mã yêu cầu",
+          "path": "requestId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "identityType",
+          "label": "Loại định danh",
+          "path": "identityType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "capturedAt",
+          "label": "Ngày ghi nhận",
+          "path": "capturedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/deletion-audit"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "avatars",
+      "title": "Xuất duyệt ảnh đại diện",
+      "path": "/api/operations/avatar-approvals",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "AVATAR_APPROVAL_READ_ALL"
+        ]
+      ],
+      "rowKey": "approvalRequestId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "ownerAccountId",
+          "label": "Tài khoản",
+          "path": "ownerAccountId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "userProfileId",
+          "label": "Hồ sơ",
+          "path": "userProfileId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "approvalStatus",
+          "label": "Trạng thái",
+          "path": "approvalStatus",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "reviewNote",
+          "label": "Ghi chú duyệt",
+          "path": "reviewNote",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "approvalStatus"
+      ],
+      "screens": [
+        "/admin/avatar-approvals"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "roles",
+      "title": "Xuất vai trò",
+      "path": "/api/iam/roles",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ROLE_READ_ALL"
+        ]
+      ],
+      "rowKey": "roleId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã vai trò",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên vai trò",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "description",
+          "label": "Mô tả",
+          "path": "description",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "isSystem",
+          "label": "Vai trò hệ thống",
+          "path": "isSystem",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "isActive",
+          "label": "Hoạt động",
+          "path": "isActive",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "isSystem",
+        "isActive"
+      ],
+      "screens": [
+        "/admin/role"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "role-permissions",
+      "title": "Xuất quyền của vai trò",
+      "path": "/api/roles/{roleId}/permissions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "ROLE_READ_ALL"
+        ]
+      ],
+      "rowKey": "permissionId",
+      "itemsPath": "permissions",
+      "columns": [
+        {
+          "key": "permissionCode",
+          "label": "Mã quyền",
+          "path": "permissionCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên quyền",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "description",
+          "label": "Mô tả",
+          "path": "description",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/role"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "support-categories",
+      "title": "Xuất danh mục hỗ trợ",
+      "path": "/api/operations/support-ticket-categories",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SUPPORT_TICKET_CATEGORY_READ_ALL"
+        ]
+      ],
+      "rowKey": "categoryId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã danh mục",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên danh mục",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Ưu tiên",
+          "path": "priority",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "openTicketCount",
+          "label": "Yêu cầu mở",
+          "path": "openTicketCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "audienceType",
+        "featureCode",
+        "code",
+        "name",
+        "priority",
+        "displayOrder"
+      ],
+      "screens": [
+        "/admin/support-categories"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "support-tickets",
+      "title": "Xuất yêu cầu hỗ trợ",
+      "path": "/api/operations/support-tickets",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SUPPORT_TICKET_READ_ALL"
+        ]
+      ],
+      "rowKey": "supportTicketId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "supportTicketId",
+          "label": "Mã ticket",
+          "path": "supportTicketId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "requesterNameSnapshot",
+          "label": "Người yêu cầu",
+          "path": "requesterNameSnapshot",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Ưu tiên",
+          "path": "priority",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "assignedToUsername",
+          "label": "Quản trị viên phụ trách",
+          "path": "assignedToUsername",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "priority",
+        "assignedTo",
+        "categoryId",
+        "title",
+        "requesterNameSnapshot",
+        "categoryName",
+        "assignedToUsername",
+        "createdAt"
+      ],
+      "screens": [
+        "/admin/support-tickets"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "my-support",
+      "title": "Xuất yêu cầu hỗ trợ",
+      "path": "/api/operations/support-tickets/mine",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SUPPORT_TICKET_READ_OWN"
+        ]
+      ],
+      "rowKey": "supportTicketId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "supportTicketId",
+          "label": "Mã yêu cầu",
+          "path": "supportTicketId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "title",
+          "label": "Tiêu đề",
+          "path": "title",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "categoryName",
+          "label": "Loại yêu cầu",
+          "path": "categoryName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Mức độ",
+          "path": "priority",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "assignedToUsername",
+          "label": "Người xử lý",
+          "path": "assignedToUsername",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "resolvedAt",
+          "label": "Ngày xử lý",
+          "path": "resolvedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "priority",
+        "assignedTo",
+        "categoryId",
+        "title",
+        "requesterNameSnapshot",
+        "categoryName",
+        "assignedToUsername",
+        "createdAt"
+      ],
+      "screens": [
+        "/admin/my-support"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "parking-reviews",
+      "title": "Xuất đánh giá bãi xe",
+      "path": "/api/parking/parking-lot-reviews",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PARKING_LOT_REVIEW_READ_ALL"
+        ]
+      ],
+      "rowKey": "reviewerCustomerId+createdAt+parkingLotName",
+      "itemsPath": "content",
+      "columns": [
+        {
+          "key": "parkingLotName",
+          "label": "Bãi xe",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "reviewerDisplayName",
+          "label": "Khách hàng",
+          "path": "reviewerDisplayName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "rating",
+          "label": "Đánh giá",
+          "path": "rating",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "comment",
+          "label": "Nội dung",
+          "path": "comment",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "verified",
+          "label": "Đã xác minh",
+          "path": "verified",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "rating",
+        "createdAt"
+      ],
+      "screens": [
+        "/admin/parking-reviews"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "announcements",
+      "title": "Xuất thông báo",
+      "path": "/api/notifications/broadcast-announcements",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "BROADCAST_NOTIFICATION_READ_ALL"
+        ]
+      ],
+      "rowKey": "broadcastId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "title",
+          "label": "Tiêu đề",
+          "path": "title",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "notificationType",
+          "label": "Loại thông báo",
+          "path": "notificationType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "audienceType",
+          "label": "Đối tượng nhận",
+          "path": "audienceType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "expectedRecipients",
+          "label": "Số người nhận dự kiến",
+          "path": "expectedRecipients",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "displayOrder",
+          "label": "Thứ tự chạy",
+          "path": "displayOrder",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "createdOrPublishedAt",
+          "label": "Ngày tạo/đăng",
+          "path": "createdOrPublishedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "audienceType",
+        "notificationType",
+        "enabled",
+        "title",
+        "startAt",
+        "endAt",
+        "displayOrder"
+      ],
+      "screens": [
+        "/admin/announcements"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "user-guides",
+      "title": "Xuất hướng dẫn sử dụng",
+      "path": "/api/notifications/user-guides",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "USER_GUIDE_READ_ALL"
+        ]
+      ],
+      "rowKey": "guideId",
+      "itemsPath": "content",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã hướng dẫn",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "guideTitle",
+          "label": "Tiêu đề",
+          "path": "guideTitle",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "displayType",
+          "label": "Kiểu hiển thị",
+          "path": "displayType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Ưu tiên",
+          "path": "priority",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "featureId",
+        "displayType"
+      ],
+      "screens": [
+        "/admin/user-guides"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "guide-features",
+      "title": "Xuất danh mục tính năng",
+      "path": "/api/notifications/user-guide-features",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "USER_GUIDE_READ_ALL"
+        ]
+      ],
+      "rowKey": "featureId",
+      "itemsPath": "content",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã tính năng",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên tính năng",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "description",
+          "label": "Mô tả",
+          "path": "description",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "enabled",
+          "label": "Hoạt động",
+          "path": "enabled",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "enabled"
+      ],
+      "screens": [
+        "/admin/user-guides"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "guide-versions",
+      "title": "Xuất phiên bản hướng dẫn",
+      "path": "/api/notifications/user-guides/{guideId}/versions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "USER_GUIDE_READ_ALL"
+        ]
+      ],
+      "rowKey": "guideVersionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "versionNumber",
+          "label": "Phiên bản",
+          "path": "versionNumber",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "title",
+          "label": "Tiêu đề",
+          "path": "title",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "summary",
+          "label": "Tóm tắt",
+          "path": "summary",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "publishedAt",
+          "label": "Ngày xuất bản",
+          "path": "publishedAt",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/user-guides"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "ai-models",
+      "title": "Xuất mô hình AI",
+      "path": "/api/ai/models/configurations",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "AI_MODEL_READ_ALL"
+        ]
+      ],
+      "rowKey": "configurationId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "modelId",
+          "label": "Mô hình",
+          "path": "modelId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "useCase",
+          "label": "Mục đích sử dụng",
+          "path": "useCase",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "rolloutPercentage",
+          "label": "Tỷ lệ sử dụng (%)",
+          "path": "rolloutPercentage",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Độ ưu tiên",
+          "path": "priority",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "capabilities",
+          "label": "Khả năng",
+          "path": "capabilities",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "catalogActions",
+          "label": "Danh mục",
+          "path": "catalogActions",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "warningsLabel",
+          "label": "Cảnh báo",
+          "path": "warningsLabel",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "provider",
+        "useCase",
+        "status",
+        "modelId",
+        "rolloutPercentage",
+        "priority",
+        "requiresFunctionCalling",
+        "requiresStructuredOutput"
+      ],
+      "screens": [
+        "/admin/ai-models"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "knowledge-sources",
+      "title": "Xuất nguồn tri thức",
+      "path": "/api/ai/knowledge/sources",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "AI_KNOWLEDGE_READ_ALL"
+        ]
+      ],
+      "rowKey": "sourceId",
+      "itemsPath": "content",
+      "columns": [
+        {
+          "key": "title",
+          "label": "Tên nguồn",
+          "path": "title",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "description",
+          "label": "Mô tả",
+          "path": "description",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "accessScope",
+          "label": "Phạm vi",
+          "path": "accessScope",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "accessScope"
+      ],
+      "screens": [
+        "/admin/ai-knowledge"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "knowledge-documents",
+      "title": "Xuất tài liệu tri thức",
+      "path": "/api/ai/knowledge/documents",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "AI_KNOWLEDGE_READ_ALL"
+        ]
+      ],
+      "rowKey": "documentId",
+      "itemsPath": "content",
+      "columns": [
+        {
+          "key": "title",
+          "label": "Tài liệu",
+          "path": "title",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "sourceName",
+          "label": "Nguồn",
+          "path": "sourceName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "workflowState",
+          "label": "Quy trình",
+          "path": "workflowState",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "documentVersion",
+          "label": "Phiên bản",
+          "path": "documentVersion",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "createdAt",
+          "label": "Ngày tạo",
+          "path": "createdAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "sourceId",
+        "status",
+        "accessScope",
+        "originalFilename",
+        "title",
+        "sourceName",
+        "documentVersion",
+        "createdAt"
+      ],
+      "screens": [
+        "/admin/ai-knowledge"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "knowledge-indexes",
+      "title": "Xuất phiên bản chỉ mục",
+      "path": "/api/ai/index-versions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "AI_KNOWLEDGE_READ_ALL"
+        ]
+      ],
+      "rowKey": "indexVersionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "versionCode",
+          "label": "Phiên bản",
+          "path": "versionCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "usingModel",
+          "label": "Dùng với",
+          "path": "usingModel",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "preparedContent",
+          "label": "Nội dung đã chuẩn bị",
+          "path": "preparedContent",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "versionCode",
+        "modelId",
+        "expectedChunkCount",
+        "embeddedChunkCount",
+        "failedChunkCount",
+        "updatedAt"
+      ],
+      "screens": [
+        "/admin/ai-knowledge"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "knowledge-jobs",
+      "title": "Xuất tác vụ xử lý tri thức",
+      "path": "/api/ai/knowledge/ingestion-jobs",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "AI_KNOWLEDGE_READ_ALL"
+        ]
+      ],
+      "rowKey": "ingestionJobId",
+      "itemsPath": "content",
+      "columns": [
+        {
+          "key": "documentName",
+          "label": "Tài liệu",
+          "path": "documentName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "currentStage",
+          "label": "Giai đoạn",
+          "path": "currentStage",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "progressPercent",
+          "label": "Tiến độ (%)",
+          "path": "progressPercent",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "attemptCount",
+          "label": "Lần thử",
+          "path": "attemptCount",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "errorCode",
+          "label": "Lỗi",
+          "path": "errorCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "Cập nhật",
+          "path": "updatedAt",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "documentId",
+        "currentStage"
+      ],
+      "screens": [
+        "/admin/ai-knowledge"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "parking-lots",
+      "title": "Xuất danh sách bãi xe",
+      "path": "/api/parking/parking-lots",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PARKING_LOT_READ_ALL"
+        ]
+      ],
+      "rowKey": "parkingLotId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã bãi",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên bãi",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "addressDisplay",
+          "label": "Địa chỉ",
+          "path": "addressDisplay|address",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "totalCapacity",
+          "label": "Sức chứa",
+          "path": "totalCapacity",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "organizationId",
+        "parkingLotId"
+      ],
+      "screens": [
+        "/admin/parking-lots"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "parking-levels",
+      "title": "Xuất danh sách tầng",
+      "path": "/api/parking-lots/{lotId}/levels",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PARKING_SPACE_READ_ALL"
+        ]
+      ],
+      "rowKey": "parkingLevelId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã tầng",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên tầng",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId"
+      ],
+      "screens": [
+        "/admin/parking-structure"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "parking-zones",
+      "title": "Xuất danh sách khu vực",
+      "path": "/api/parking/zones",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PARKING_SPACE_READ_ALL"
+        ]
+      ],
+      "rowKey": "zoneId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã khu",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên khu",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLevelName",
+          "label": "Tầng",
+          "path": "parkingLevelName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "capacity",
+          "label": "Sức chứa",
+          "path": "capacity",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "unavailableCapacity",
+          "label": "Không khả dụng",
+          "path": "unavailableCapacity",
+          "type": "number",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "parkingLevelId"
+      ],
+      "screens": [
+        "/admin/parking-structure"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "parking-gates",
+      "title": "Xuất danh sách cổng",
+      "path": "/api/parking/gates",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PARKING_SPACE_READ_ALL"
+        ]
+      ],
+      "rowKey": "gateId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã cổng",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên cổng",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "zoneName",
+          "label": "Khu vực",
+          "path": "zoneName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "zoneId",
+        "parkingLotId"
+      ],
+      "screens": [
+        "/admin/parking-structure"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "parking-lanes",
+      "title": "Xuất danh sách làn",
+      "path": "/api/parking/lanes",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "PARKING_SPACE_READ_ALL"
+        ]
+      ],
+      "rowKey": "laneId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "code",
+          "label": "Mã làn",
+          "path": "code",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "name",
+          "label": "Tên làn",
+          "path": "name",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "gateName",
+          "label": "Cổng",
+          "path": "gateName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "direction",
+          "label": "Hướng",
+          "path": "direction",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "gateId",
+        "direction",
+        "parkingLotId"
+      ],
+      "screens": [
+        "/admin/parking-structure"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "wallet-ledger",
+      "title": "Xuất bút toán ví",
+      "path": "/api/billing/admin/wallets/{walletId}/transactions",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "WALLET_READ_ALL"
+        ]
+      ],
+      "rowKey": "financialTransactionId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "transactionCode",
+          "label": "Mã bút toán",
+          "path": "transactionCode",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "transactionType",
+          "label": "Nội dung",
+          "path": "transactionType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        }
+      ],
+      "filterFields": [],
+      "screens": [
+        "/admin/wallets"
+      ],
+      "scopeField": null
+    },
+    {
+      "id": "parking-assignments",
+      "title": "Xuất phân công bãi xe",
+      "path": "/api/iam/parking-lot-assignments/organizations/{organizationId}/employees",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "EMPLOYEE_READ_ALL"
+        ]
+      ],
+      "rowKey": "assignmentId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "employeeName",
+          "label": "Nhân viên",
+          "path": "employeeName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "parkingLotName",
+          "label": "Bãi công tác",
+          "path": "parkingLotName",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "assignmentType",
+          "label": "Loại phân công",
+          "path": "assignmentType",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveFrom",
+          "label": "Hiệu lực từ",
+          "path": "effectiveFrom",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "effectiveTo",
+          "label": "Hiệu lực đến",
+          "path": "effectiveTo",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "assignmentSource",
+          "label": "Nguồn",
+          "path": "assignmentSource",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "parkingLotId",
+        "status",
+        "employeeId"
+      ],
+      "screens": [
+        "/admin/shifts"
+      ],
+      "scopeField": "parkingLotId"
+    },
+    {
+      "id": "review-support-tickets",
+      "title": "Xuất yêu cầu chờ xem xét lại",
+      "path": "/api/operations/support-tickets",
+      "method": "GET",
+      "permissionGroups": [
+        [
+          "SUPPORT_TICKET_READ_ALL"
+        ],
+        [
+          "SUPPORT_TICKET_ASSIGN"
+        ],
+        [
+          "SUPPORT_TICKET_ESCALATION_REVIEW_ALL"
+        ]
+      ],
+      "rowKey": "supportTicketId",
+      "itemsPath": "",
+      "columns": [
+        {
+          "key": "supportTicketId",
+          "label": "Mã ticket",
+          "path": "supportTicketId",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "requesterNameSnapshot",
+          "label": "Người yêu cầu",
+          "path": "requesterNameSnapshot",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "priority",
+          "label": "Ưu tiên",
+          "path": "priority",
+          "type": "text",
+          "labels": null
+        },
+        {
+          "key": "status",
+          "label": "Trạng thái",
+          "path": "status",
+          "type": "enum",
+          "labels": null
+        },
+        {
+          "key": "assignedToUsername",
+          "label": "Quản trị viên phụ trách",
+          "path": "assignedToUsername",
+          "type": "text",
+          "labels": null
+        }
+      ],
+      "filterFields": [
+        "status",
+        "priority",
+        "assignedTo",
+        "categoryId",
+        "title",
+        "requesterNameSnapshot",
+        "categoryName",
+        "assignedToUsername",
+        "createdAt"
+      ],
+      "screens": [
+        "/admin/support-tickets"
+      ],
+      "scopeField": null
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "createdAtUtc": "2026-12-05T10:36:09.056166+00:00",
+  "archive": "review-and-fixture-evidence.zip",
+  "archiveSha256": "43c8ce3060cdfbab3e1b888e8c741f0c4d8b70706eb85da72bc54decefe37872",
+  "entries": [
+    {
+      "archiveEntry": "candidate02-fixture-preflight/transcript.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate02-fixture-preflight/transcript.jsonl",
+      "sha256": "e5837cbf25e512ed39e78e39693bac3e1f176cc2ed507bb2eb0b0092afb05bc6",
+      "bytes": 2874592
+    },
+    {
+      "archiveEntry": "candidate03-independent/runtime-400-700.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate03-independent/runtime-400-700.jsonl",
+      "sha256": "f1204eaa2c28ae97237ebfca16afc3aea72f1ef396a62cf53ea0a23dd714d7f7",
+      "bytes": 1878252
+    },
+    {
+      "archiveEntry": "candidate03-independent/runtime-700-1050.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate03-independent/runtime-700-1050.jsonl",
+      "sha256": "e9a581d38a550147c41fef4c95001dfa6e740a2d35554390e123e27ae28d0db9",
+      "bytes": 3902781
+    },
+    {
+      "archiveEntry": "candidate03-independent/runtime-next-300.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate03-independent/runtime-next-300.jsonl",
+      "sha256": "25e546f8f382c9deeb9e0d3b694b0687910f87f12bc43aa82b7749047c26178d",
+      "bytes": 2094477
+    },
+    {
+      "archiveEntry": "candidate03-independent/runtime-recovery20.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate03-independent/runtime-recovery20.jsonl",
+      "sha256": "3c1b2660e386cbcbf28159043a08fb7f4b039dc7bb2958d09a1abf29b86a6629",
+      "bytes": 178738
+    },
+    {
+      "archiveEntry": "candidate03-independent/runtime-start-100.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate03-independent/runtime-start-100.jsonl",
+      "sha256": "ac0de282e54e225cf25e53d56b66b01828dfa3026568b91be0e0a4483cf7e01f",
+      "bytes": 1180997
+    },
+    {
+      "archiveEntry": "candidate04-independent/runtime-seven.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/candidate04-independent/runtime-seven.jsonl",
+      "sha256": "b3fc9c68eddbb9d9a2121b6785681b723809fc2d66176f92a9ed3e59e15d81d1",
+      "bytes": 36518
+    },
+    {
+      "archiveEntry": "dev-cases.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/dev-cases.jsonl",
+      "sha256": "f76a5d341de16d3a3f896e3d98c5dcbc3b94200fbade22e4e95632d02af89066",
+      "bytes": 3101
+    },
+    {
+      "archiveEntry": "final-financial-claim-audit.json",
+      "originalPath": "target/ai-full-1824-20261204/final-financial-claim-audit.json",
+      "sha256": "c075a8ec0d5f6467d26a25e8b8a6dbc4ebbe62818285967b3f823544ccf12a7a",
+      "bytes": 533405
+    },
+    {
+      "archiveEntry": "final-primary-integrity-audit.json",
+      "originalPath": "target/ai-full-1824-20261204/final-primary-integrity-audit.json",
+      "sha256": "ea30f9de06c4f7fcadeffb102019870ccdb92b50651699a5cec522d8b357b6ef",
+      "bytes": 61736
+    },
+    {
+      "archiveEntry": "fixture-preflight-01/transcript.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/fixture-preflight-01/transcript.jsonl",
+      "sha256": "28d8c9055b53c18c21a05c20697fa9604c4a508aab80d83c3d047689905f9c1c",
+      "bytes": 2570709
+    },
+    {
+      "archiveEntry": "fixture-preflight-02/transcript.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/fixture-preflight-02/transcript.jsonl",
+      "sha256": "216bb6ae6c3f375c89fcfb1ca539876b0c279dfb834dc9c53ac952c6ac92c2e7",
+      "bytes": 2865339
+    },
+    {
+      "archiveEntry": "independent-runtime-baseline-auth.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/independent-runtime-baseline-auth.jsonl",
+      "sha256": "d375b301b6551e89a63e23a4126debdff6f6d1d1e78965d85ad1f24c9a02a303",
+      "bytes": 2044157
+    },
+    {
+      "archiveEntry": "independent-runtime-batch02-final.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/independent-runtime-batch02-final.jsonl",
+      "sha256": "d3cb93dbc22c19e98f62d911ee2b815ce79565db7950896bca8e6d2e60f6f081",
+      "bytes": 915753
+    },
+    {
+      "archiveEntry": "independent-runtime-primary-rest.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/independent-runtime-primary-rest.jsonl",
+      "sha256": "d34be34b67df6c9096b57525457183676477db65b338bc68f985430e7c41b21f",
+      "bytes": 2717798
+    },
+    {
+      "archiveEntry": "initial-state.json",
+      "originalPath": "target/ai-full-1824-20261204/initial-state.json",
+      "sha256": "e782a76f202845f68ef92fc665e639c3bcddf66a860a08e811abb1ec54a060ec",
+      "bytes": 934100
+    },
+    {
+      "archiveEntry": "oracle-audit-b1-b2.json",
+      "originalPath": "target/ai-full-1824-20261204/oracle-audit-b1-b2.json",
+      "sha256": "90381877caebb9ca86e5c3bf1e8bff14c2a71e1f1ac43ba71f27446f3e22ca0b",
+      "bytes": 1965754
+    },
+    {
+      "archiveEntry": "oracle-audit-b3-b4.json",
+      "originalPath": "target/ai-full-1824-20261204/oracle-audit-b3-b4.json",
+      "sha256": "04658e75c64c5ae9d113d032e9ef0e8c941d708114ef74247446539b0d744c1b",
+      "bytes": 1056857
+    },
+    {
+      "archiveEntry": "oracle-audit-b5-b7.json",
+      "originalPath": "target/ai-full-1824-20261204/oracle-audit-b5-b7.json",
+      "sha256": "35b8af6949a63d8426667d550e26c4d642fa6c5ed62410ecd17cecfcdfc2fc76",
+      "bytes": 1804328
+    },
+    {
+      "archiveEntry": "oracle-merge-summary.json",
+      "originalPath": "target/ai-full-1824-20261204/oracle-merge-summary.json",
+      "sha256": "8eb94f33bb56df105f621c9baca8c2c01bb4e77f341fabb69f0143a7520f3e94",
+      "bytes": 564
+    },
+    {
+      "archiveEntry": "runtime-dispute-adjudication-followup.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/runtime-dispute-adjudication-followup.jsonl",
+      "sha256": "4c5a0aae616c2be4b72a049652632bf4cb6085baf649f2e8985db4fb60e4dd89",
+      "bytes": 141559
+    },
+    {
+      "archiveEntry": "runtime-dispute-adjudication.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/runtime-dispute-adjudication.jsonl",
+      "sha256": "d131810e6f3c674e66c661adf121a379f0a6179f79e9c4912675150fba83ce39",
+      "bytes": 87260
+    },
+    {
+      "archiveEntry": "test-model-approval.json",
+      "originalPath": "target/ai-full-1824-20261204/test-model-approval.json",
+      "sha256": "6ffecb59965e53d98d81b293985f1ade2331d2dacd0a822a189c04b2703ce85d",
+      "bytes": 368
+    },
+    {
+      "archiveEntry": "unseen-author-final-contract-review.json",
+      "originalPath": "target/ai-full-1824-20261204/unseen-author-final-contract-review.json",
+      "sha256": "8659fad9d54f93be9c1ca3b95bd701828f76cd44cadc4a674293b62b16c3fd47",
+      "bytes": 124111
+    },
+    {
+      "archiveEntry": "unseen-final-fixture-preflight/transcript.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-final-fixture-preflight/transcript.jsonl",
+      "sha256": "c5dc97206d8505771cd1a810dd40015a7c3735db57b5385bdd5c07db3d891d10",
+      "bytes": 285777
+    },
+    {
+      "archiveEntry": "unseen-fixture-preflight/transcript.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-fixture-preflight/transcript.jsonl",
+      "sha256": "5f48ebabc2f4c28e52fef7eb554901a0830ebfe8ae23fd793e3fb73e820e27d0",
+      "bytes": 265977
+    },
+    {
+      "archiveEntry": "unseen-fixture-preflight-02/transcript.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-fixture-preflight-02/transcript.jsonl",
+      "sha256": "bc7a62565573c4f0cca8991591cffe32f0616ba5c304b177d1bff8425f02d675",
+      "bytes": 285777
+    },
+    {
+      "archiveEntry": "unseen-independent/cases.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-independent/cases.jsonl",
+      "sha256": "59758834ad09576e04fada285c8b6c180941f64d0c92a4dd582d9df20913daa4",
+      "bytes": 391339
+    },
+    {
+      "archiveEntry": "unseen-independent/oracle-cases.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-independent/oracle-cases.jsonl",
+      "sha256": "4b84184bc3fed60f7d73b2b4345767f4dde97fd8a73c7f1aebf6b88176e14851",
+      "bytes": 931349
+    },
+    {
+      "archiveEntry": "unseen-independent/runtime-first96.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-independent/runtime-first96.jsonl",
+      "sha256": "0d10a58544eaee03a7eff4d104370de2354e6ac768a6b37843f030bc32dd3e59",
+      "bytes": 1430596
+    },
+    {
+      "archiveEntry": "unseen-independent/runtime-last96.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-independent/runtime-last96.jsonl",
+      "sha256": "c50a259a55532820db14f0b62b79fd35cdb05725685eed1339cbb2c8e7a6d1e5",
+      "bytes": 1533715
+    },
+    {
+      "archiveEntry": "unseen-third-adjudication.jsonl",
+      "originalPath": "target/ai-full-1824-20261204/unseen-third-adjudication.jsonl",
+      "sha256": "bafb50ff0ab93186de120267a4066bf1c61833f7cbe5ca944f410270389ddd5d",
+      "bytes": 70647
+    },
+    {
+      "archiveEntry": "unit-tests/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveEvidenceJournalTest.xml",
+      "originalPath": "target/surefire-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveEvidenceJournalTest.xml",
+      "sha256": "3866b02c3976f448ce3f11e635ff291b86b29a83a6947d1ca64d7c0cd993df97",
+      "bytes": 59835
+    },
+    {
+      "archiveEntry": "unit-tests/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveRegistryTest.xml",
+      "originalPath": "target/surefire-reports/TEST-com.ban.vehicle_management.ai.golden.KnowledgeLiveRegistryTest.xml",
+      "sha256": "6025f737c741c5c626e3908171a345a828764784de1391f3317da71f0e9a1080",
+      "bytes": 60751
+    },
+    {
+      "archiveEntry": "unit-tests/TEST-com.ban.vehicle_management.application.ai.service.AssistantOrchestratorTest.xml",
+      "originalPath": "target/surefire-reports/TEST-com.ban.vehicle_management.application.ai.service.AssistantOrchestratorTest.xml",
+      "sha256": "efa71ab02a8e376b3fadbad42f396ae8531fcd8c6a8af36060cf1ec29db5e8de",
+      "bytes": 74432
+    },
+    {
+      "archiveEntry": "redacted-scans/gitleaks-stable-snapshot.json",
+      "originalPath": "target/ai-full-1824-20261204/gitleaks-stable-snapshot.json",
+      "sha256": "e3dc678f041c365088c8eaabcf95dd91ee9ec355c5a924ce689a245369c17e85",
+      "bytes": 1628917
+    },
+    {
+      "archiveEntry": "redacted-scans/gitleaks-final-incremental.json",
+      "originalPath": "target/ai-full-1824-20261204/gitleaks-final-incremental.json",
+      "sha256": "7fb849e6008c1d3ae30e13f10c2ecf19eb898a8a4202a3c8ef491145e83199b5",
+      "bytes": 1856
+    }
+  ],
+  "purpose": "Preserve original independent review/correction/fixture evidence and exact source-record hashes while deleting one-off target scripts and logs. Raw target references resolve to archiveEntry here.",
+  "verifiedEveryEntrySha256": true,
+  "allEntriesReverifiedAtUtc": "2026-12-05T10:41:54.464752+00:00"
+}

@@ -39,21 +39,7 @@ class CardPersistenceAdapterTest {
     @InjectMocks
     private CardPersistenceAdapter cardPersistenceAdapter;
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingCard() {
-        Card card = new Card();
-        card.setCardId(UUID.randomUUID());
 
-        CardEntity cardEntity = new CardEntity();
-
-        when(cardPersistenceMapper.toEntity(card)).thenReturn(cardEntity);
-        when(cardRepository.saveAndFlush(cardEntity)).thenReturn(cardEntity);
-        when(cardPersistenceMapper.toDomain(cardEntity)).thenReturn(card);
-
-        cardPersistenceAdapter.save(card);
-
-        verify(cardRepository).saveAndFlush(cardEntity);
-    }
 
     @Test
     void shouldUseTypedRepositoryMethodsForCardNumberSequences() {

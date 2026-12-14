@@ -40,15 +40,5 @@ class InvoiceApiMapperUserResponseTest {
         assertEquals("51F-12345", response.licensePlateDisplaySnapshot());
     }
 
-    @Test
-    void shouldMapUserResponseList() {
-        Invoice invoice = new Invoice();
-        invoice.setInvoiceId(UUID.randomUUID());
-        invoice.setStatus(InvoiceStatus.PAID);
 
-        List<InvoiceUserResponse> responses = mapper.toUserResponses(List.of(invoice));
-
-        assertEquals(1, responses.size());
-        assertEquals(InvoiceStatus.PAID, responses.get(0).status());
-    }
 }

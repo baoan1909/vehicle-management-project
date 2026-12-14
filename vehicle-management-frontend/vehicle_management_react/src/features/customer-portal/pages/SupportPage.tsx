@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -405,6 +406,7 @@ export function SupportPage({ mode = "customer" }: { mode?: "customer" | "intern
                 <p className="tw-m-0 tw-mt-1 tw-text-[0.76rem] tw-font-medium tw-text-vm-slate-500">Chọn một yêu cầu để xem tiến độ xử lý.</p>
               </div>
               <Badge tone="neutral">{filteredTickets.length} yêu cầu</Badge>
+              {mode === "internal" ? <ListExportButton source={{ dataset: "my-support", pageKeys: pagedTickets.map(row => row.supportTicketId), filters: [...exportSearch(["title", "content"], keyword), ...exportEq("status", statusFilter, "ALL"), ...exportEq("priority", priorityFilter, "ALL")] }} /> : null}
             </CardHeader>
 
             <CardContent className="!tw-p-0">

@@ -5,7 +5,6 @@ import com.ban.vehicle_management.application.dashboard.overview.port.out.Dashbo
 import com.ban.vehicle_management.entrypoint.dto.dashboard.response.CardStatusOverviewResponse;
 import com.ban.vehicle_management.entrypoint.dto.dashboard.response.DeviceStatusItemResponse;
 import com.ban.vehicle_management.entrypoint.dto.dashboard.response.RevenueTrendPointResponse;
-import com.ban.vehicle_management.entrypoint.dto.dashboard.response.VehicleTypeRatioItemResponse;
 import com.ban.vehicle_management.entrypoint.dto.dashboard.response.VehicleTypeRatioResponse;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.accesscontrol.CardRepository;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.accesscontrol.SubscriptionRepository;
@@ -19,6 +18,7 @@ import com.ban.vehicle_management.infrastructure.persistence.database.repository
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.people.CustomerRepository;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.people.CustomerVehicleRepository;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.dashboard.VehicleTypeCountProjection;
+import com.ban.vehicle_management.infrastructure.mapper.dashboard.DashboardReadModelMapper.VehicleTypeGroup;
 import com.ban.vehicle_management.shared.utils.DateTimeUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -36,8 +36,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPortOut {
-    private record VehicleTypeGroup(UUID id, String code, String name, long count) {
-    }
+    private static final com.ban.vehicle_management.infrastructure.mapper.dashboard.DashboardReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.dashboard.DashboardReadModelMapper.class);
 
     private static String vehicleTypeLabel(VehicleTypeGroup group, Map<String, Integer> nameCounts,
             Map<String, Integer> nameAndCodeCounts) {
@@ -159,8 +159,8 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
             String name = row.getVehicleTypeName() == null || row.getVehicleTypeName().isBlank()
                     ? "Không xác định" : row.getVehicleTypeName().trim();
             UUID id = row.getVehicleTypeId();
-            groups.merge(id, new VehicleTypeGroup(id, code, name, row.getTotal()),
-                    (existing, next) -> new VehicleTypeGroup(id, existing.code(), existing.name(),
+            groups.merge(id, GENERATED_VALUES.toVehicleTypeGroup(row, code, name),
+                    (existing, next) -> GENERATED_VALUES.withVehicleTypeCount(existing,
                             existing.count() + next.count()));
         }
 
@@ -175,10 +175,8 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
         var items = groups.values().stream()
                 .sorted(Comparator.comparingLong(VehicleTypeGroup::count).reversed()
                         .thenComparing(group -> group.id().toString()))
-                .map(group -> new VehicleTypeRatioItemResponse(
-                        group.id(),
+                .map(group -> GENERATED_VALUES.toVehicleTypeRatioItemResponse(group,
                         vehicleTypeLabel(group, nameCounts, nameAndCodeCounts),
-                        group.count(),
                         total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(group.count())
                                 .multiply(BigDecimal.valueOf(100))
                                 .divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP)))
@@ -190,7 +188,7 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
     public CardStatusOverviewResponse getCardStatusOverview(Set<UUID> parkingLotIds) {
         if (parkingLotIds.isEmpty()) return new CardStatusOverviewResponse(0, 0, 0);
         var row = cardRepository.getDashboardStatusCountsForParkingLots(parkingLotIds);
-        return new CardStatusOverviewResponse(row.getMemberCards(), row.getVisitorCards(), row.getLostCards());
+        return GENERATED_VALUES.toCardStatusOverviewResponse(java.util.Objects.requireNonNull(row));
     }
 
     @Override
@@ -244,10 +242,7 @@ public class DashboardOverviewPersistenceAdapter implements DashboardOverviewPor
     public List<DashboardParkingLotMetric> getParkingLotMetrics(Set<UUID> parkingLotIds, Instant at) {
         if (parkingLotIds.isEmpty()) return List.of();
         return parkingLotRepository.findDashboardMetrics(parkingLotIds, at).stream()
-                .map(row -> new DashboardParkingLotMetric(
-                        row.getParkingLotId(),
-                        row.getCurrentParkingCount(),
-                        row.getOfflineDeviceCount()))
+                .map(row -> GENERATED_VALUES.toDashboardParkingLotMetric(java.util.Objects.requireNonNull(row)))
                 .toList();
     }
 

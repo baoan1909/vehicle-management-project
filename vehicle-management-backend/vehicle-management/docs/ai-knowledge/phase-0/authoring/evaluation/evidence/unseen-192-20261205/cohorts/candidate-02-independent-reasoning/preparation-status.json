@@ -1,0 +1,7 @@
+{
+  "status": "FROZEN_READY_FOR_FIRST_AI_ANSWER_RUN",
+  "cases": 192,
+  "documents": 32,
+  "actualAiAnswersExecuted": 0,
+  "planSha256": "5e380c596555f0152cc5a8998f3634a9673580de1134135de66ee35a6c7d0de4"
+}

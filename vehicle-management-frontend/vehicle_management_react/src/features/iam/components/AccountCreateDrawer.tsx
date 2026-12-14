@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge, Button, InfoBanner, useToast } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
@@ -16,7 +16,7 @@ type DrawerPhase = "opening" | "open" | "closing";
 type AccountCreateDrawerProps = {
   isOpen: boolean;
   onClose: () => void;
-  onCreated?: (account: ProvisionedAccountResponse) => void;
+  onCreated?: (account: ProvisionedAccountResponse) => void | Promise<void>;
 };
 
 const DRAWER_ANIMATION_MS = 280;
@@ -52,6 +52,7 @@ export function AccountCreateDrawer({ isOpen, onClose, onCreated }: AccountCreat
   const [selectedRole, setSelectedRole] = useState<AdminProvisionableAccountRoleCode>("EMPLOYEE");
   const [form, setForm] = useState(initialForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInFlight = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -100,8 +101,9 @@ export function AccountCreateDrawer({ isOpen, onClose, onCreated }: AccountCreat
   }
 
   async function handleSubmit() {
-    if (!canCreateProvisionedAccount || manageableRoleOptions.length === 0) return;
+    if (!canCreateProvisionedAccount || manageableRoleOptions.length === 0 || submissionInFlight.current) return;
 
+    submissionInFlight.current = true;
     setErrorMessage("");
     setIsSubmitting(true);
 
@@ -112,13 +114,18 @@ export function AccountCreateDrawer({ isOpen, onClose, onCreated }: AccountCreat
         roleCode: selectedRole,
         username: form.username,
       });
-      onCreated?.(response.data);
       toast.success(response.message || "Đã tạo tài khoản.", "Tạo tài khoản thành công");
       setForm(initialForm);
       setSelectedRole(getDefaultRole(manageableRoleOptions));
+      try {
+        await onCreated?.(response.data);
+      } catch {
+        toast.warning("Tài khoản đã được tạo, nhưng chưa tải được thông tin hiển thị. Vui lòng làm mới danh sách.", "Đã tạo tài khoản");
+      }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Không thể tạo tài khoản cấp sẵn.");
     } finally {
+      submissionInFlight.current = false;
       setIsSubmitting(false);
     }
   }

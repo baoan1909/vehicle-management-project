@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq } from "@/shared/export/ListExportButton";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DateRangeInput } from "@/components/ui";
@@ -447,13 +448,7 @@ export function LostCardListPage() {
               </div>
 
               <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3">
-                <button
-                  className="tw-inline-flex tw-min-h-11 tw-items-center tw-gap-[0.7rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-4 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-700 tw-shadow-[0_8px_20px_rgba(15,23,42,0.04)] tw-transition-colors hover:tw-bg-vm-slate-25"
-                  type="button"
-                >
-                  <i className="fas fa-download" />
-                  <span>Xuất dữ liệu</span>
-                </button>
+                <ListExportButton source={{ dataset: "lost-cards", pageKeys: pagedRecords.map(row => row.id), query: { keyword: searchValue, fromDate: toStartOfDayInstant(fromDate), toDate: toEndOfDayInstant(toDate) }, filters: [...exportEq("status", statusValue === "all" ? "all" : statusValue.toUpperCase()), ...exportEq("parkingLotId", parkingLotValue)] }} />
 
                 <Link
                   className="tw-inline-flex tw-min-h-11 tw-items-center tw-gap-[0.7rem] tw-rounded-vm-lg tw-bg-vm-primary tw-px-4 tw-text-[0.92rem] tw-font-extrabold tw-text-white tw-shadow-[0_12px_22px_rgba(37,99,235,0.2)] tw-transition-colors hover:tw-bg-brand-700 hover:tw-text-white"
@@ -472,7 +467,7 @@ export function LostCardListPage() {
             </div>
 
             <section className="tw-min-w-0 tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
-              <div className={cn("tw-grid tw-items-center tw-gap-3 tw-p-[1.1rem] max-[1360px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1", showParkingLotFilter ? "tw-grid-cols-[minmax(220px,1fr)_150px_200px_minmax(150px,200px)_auto]" : "tw-grid-cols-[minmax(260px,1fr)_170px_250px_auto]")}>
+              <div className={cn("tw-grid tw-items-end tw-gap-3 tw-p-[1.1rem] max-[1360px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1", showParkingLotFilter ? "tw-grid-cols-[minmax(220px,1fr)_150px_200px_minmax(150px,200px)_auto]" : "tw-grid-cols-[minmax(260px,1fr)_170px_250px_auto]")}>
                 <label className="tw-m-0 tw-flex tw-min-h-10 tw-min-w-0 tw-items-center tw-gap-[0.7rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-[0.95rem] tw-text-vm-slate-500">
                   <i className="fas fa-search" />
                   <input
@@ -489,6 +484,7 @@ export function LostCardListPage() {
 
                 <SelectMenu
                   ariaLabel="Trạng thái"
+                  label="Trạng thái"
                   className="tw-w-full"
                   value={statusValue}
                   onChange={(value) => {
@@ -515,6 +511,7 @@ export function LostCardListPage() {
                 {showParkingLotFilter ? (
                   <SelectMenu
                     ariaLabel="Lọc phiếu mất thẻ theo bãi xe"
+                    label="Bãi xe"
                     className="tw-min-w-0"
                     value={parkingLotValue}
                     onChange={(value) => {

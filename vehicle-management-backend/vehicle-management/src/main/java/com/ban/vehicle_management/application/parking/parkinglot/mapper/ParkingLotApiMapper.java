@@ -21,6 +21,16 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface ParkingLotApiMapper {
+    @Mapping(target = "vehicleTypesReady", source = "configuration.vehicleTypesReady")
+    @Mapping(target = "ticketTypesReady", source = "configuration.ticketTypesReady")
+    @Mapping(target = "catalogAndPricingReady", source = "configuration.catalogAndPricingReady")
+    @Mapping(target = "activeZoneReady", source = "configuration.activeZoneReady")
+    @Mapping(target = "activeGateReady", source = "configuration.activeGateReady")
+    @Mapping(target = "activeInLaneReady", source = "configuration.activeInLaneReady")
+    @Mapping(target = "activeOutLaneReady", source = "configuration.activeOutLaneReady")
+    @Mapping(target = "publishedSpaceLayoutsReady", source = "configuration.publishedSpaceLayoutsReady")
+    com.ban.vehicle_management.entrypoint.dto.parking.parkinglot.response.ParkingLotActivationReadinessResponse toActivationReadinessResponse(
+            com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationCheckResult result);
     ParkingLotResponsibilityResponse toResponsibilityResponse(ParkingLotResponsibility result);
 
     default String toGeolocationOutcome(GeolocationTelemetryRequest request) {

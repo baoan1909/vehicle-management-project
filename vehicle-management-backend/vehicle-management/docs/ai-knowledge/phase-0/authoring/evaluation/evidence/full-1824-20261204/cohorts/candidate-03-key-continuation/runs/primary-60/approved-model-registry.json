@@ -1,0 +1,23 @@
+[ {
+  "configurationId" : "f1e846c3-85a5-4a42-89f8-9e43bdefe2c7",
+  "modelId" : "gemini-3.5-flash-lite",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "ACTIVE",
+  "priority" : 11,
+  "rolloutPercentage" : 100,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 8192,
+  "temperature" : 0.30
+}, {
+  "configurationId" : "7f4f11d7-2b52-4c20-bf11-0e4200000401",
+  "modelId" : "gemini-3.6-flash",
+  "useCase" : "SUPPORT_CHAT",
+  "status" : "FALLBACK",
+  "priority" : 10,
+  "rolloutPercentage" : 0,
+  "apiVersion" : "v1beta",
+  "freeTierApproved" : true,
+  "maxOutputTokens" : 8192,
+  "temperature" : 0.30
+} ]

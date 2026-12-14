@@ -55,6 +55,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
+    private static final com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutTransferMapper.class);
+
+    private static final com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutResultMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutResultMapper.class);
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ParkingLayoutUseCaseImpl.class);
 
@@ -235,7 +240,7 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
                 space = newSpace(zoneId, item);
             } else {
                 space.setCode(item.getCode());
-                space.setVehicleTypeId(item.getVehicleTypeId());
+                GENERATED_TRANSFERS.applyParkingSpaceTransfer1(java.util.Objects.requireNonNull(item), space);
                 applyGeometry(space, item);
                 spacePolicy.validateState(space);
             }
@@ -390,10 +395,7 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
             ParkingLayoutElement element = new ParkingLayoutElement();
             element.setLayoutElementId(UUID.randomUUID());
             element.setLayoutVersionId(layoutVersionId);
-            element.setElementType(command.elementType());
-            element.setGeometry(command.geometry());
-            element.setStyle(command.style());
-            element.setLabel(command.label());
+            GENERATED_TRANSFERS.applyParkingLayoutElementTransfer2(java.util.Objects.requireNonNull(command), element);
             element.setDisplayOrder(command.displayOrder() == null ? index : command.displayOrder());
             layoutPolicy.validateLayoutElement(element);
             elements.add(element);
@@ -460,12 +462,7 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
     private ParkingSpaceLayoutItem toLayoutItem(SaveLayoutItemCommand command) {
         ParkingSpaceLayoutItem item = new ParkingSpaceLayoutItem();
         item.setCode(normalizeCode(command.code()));
-        item.setVehicleTypeId(command.vehicleTypeId());
-        item.setX(command.x());
-        item.setY(command.y());
-        item.setWidth(command.width());
-        item.setHeight(command.height());
-        item.setRotation(command.rotation());
+        GENERATED_TRANSFERS.applyParkingSpaceLayoutItemTransfer3(java.util.Objects.requireNonNull(command), item);
         return item;
     }
 
@@ -474,18 +471,14 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
         space.setParkingSpaceId(UUID.randomUUID());
         space.setZoneId(zoneId);
         space.setCode(item.getCode());
-        space.setVehicleTypeId(item.getVehicleTypeId());
+        GENERATED_TRANSFERS.applyParkingSpaceTransfer4(java.util.Objects.requireNonNull(item), space);
         applyGeometry(space, item);
         spacePolicy.initialize(space);
         return space;
     }
 
     private void applyGeometry(ParkingSpace space, ParkingSpaceLayoutItem item) {
-        space.setX(item.getX());
-        space.setY(item.getY());
-        space.setWidth(item.getWidth());
-        space.setHeight(item.getHeight());
-        space.setRotation(item.getRotation());
+        GENERATED_TRANSFERS.applyParkingSpaceTransfer5(java.util.Objects.requireNonNull(item), space);
     }
 
     private String normalizeCode(String code) {
@@ -557,15 +550,10 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
     private ZoneLayoutResult toResult(ParkingLayoutVersion version, List<ParkingSpaceLayoutItem> items,
             List<ParkingLayoutElement> elements) {
         List<ZoneLayoutResult.LayoutItemView> itemViews = items.stream()
-                .map(item -> new ZoneLayoutResult.LayoutItemView(
-                        item.getLayoutItemId(), item.getLayoutVersionId(), item.getParkingSpaceId(),
-                        item.getCode(), item.getVehicleTypeId(), item.getX(), item.getY(),
-                        item.getWidth(), item.getHeight(), item.getRotation()))
+                .map(item -> GENERATED_VALUES.toLayoutItemView(java.util.Objects.requireNonNull(item)))
                 .toList();
         List<ZoneLayoutResult.LayoutElementView> elementViews = elements.stream()
-                .map(element -> new ZoneLayoutResult.LayoutElementView(
-                        element.getLayoutElementId(), element.getElementType(), element.getGeometry(),
-                        element.getStyle(), element.getLabel(), element.getDisplayOrder()))
+                .map(element -> GENERATED_VALUES.toLayoutElementView(java.util.Objects.requireNonNull(element)))
                 .toList();
         return new ZoneLayoutResult(version, itemViews, elementViews);
     }

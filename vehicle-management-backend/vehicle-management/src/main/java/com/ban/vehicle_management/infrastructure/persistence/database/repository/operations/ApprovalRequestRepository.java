@@ -17,6 +17,39 @@ import java.util.Collection;
 import com.ban.vehicle_management.infrastructure.persistence.database.projection.iam.AccountDeletionResourceScopeProjection;
 
 public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequestEntity, UUID> {
+    @Query(value = """
+            select distinct on (target_id) * from operations.approval_requests
+            where request_type = 'PRICE_RULE_PUBLICATION'
+              and target_schema = 'catalog' and target_table = 'price_rules'
+              and target_id in (:priceRuleIds)
+            order by target_id, created_at desc, approval_request_id desc
+            """, nativeQuery = true)
+    List<ApprovalRequestEntity> findLatestPriceRuleApprovals(@Param("priceRuleIds") Collection<UUID> priceRuleIds);
+    @Query("""
+            SELECT approval FROM ApprovalRequestEntity approval
+            WHERE approval.requestedBy = :accountId AND approval.status = :status
+              AND approval.requestType IN :requestTypes
+            ORDER BY approval.createdAt DESC
+            """)
+    List<ApprovalRequestEntity> findOwnOnboarding(
+            @Param("accountId") UUID accountId,
+            @Param("status") ApprovalRequestStatus status,
+            @Param("requestTypes") Collection<String> requestTypes,
+            Pageable pageable);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT approval FROM ApprovalRequestEntity approval
+            WHERE approval.requestedBy = :accountId AND approval.status = :status
+              AND approval.requestType IN :requestTypes
+            ORDER BY approval.createdAt DESC
+            """)
+    List<ApprovalRequestEntity> findOwnOnboardingForUpdate(
+            @Param("accountId") UUID accountId,
+            @Param("status") ApprovalRequestStatus status,
+            @Param("requestTypes") Collection<String> requestTypes,
+            Pageable pageable);
+
 
     @Query(value = """
         with pending_approvals as (
@@ -287,7 +320,7 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
               AND approval.targetSchema = :targetSchema
               AND approval.targetTable = :targetTable
             """)
-    Optional<ApprovalRequestEntity> findCustomerOnboardingForUpdate(
+    Optional<ApprovalRequestEntity> findOnboardingForUpdate(
             @Param("approvalRequestId") UUID approvalRequestId,
             @Param("requestType") String requestType,
             @Param("targetSchema") String targetSchema,
@@ -468,6 +501,18 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
             @Param("targetTable") String targetTable,
             Pageable pageable
     );
+
+    @Query("select a.targetId from ApprovalRequestEntity a where a.approvalRequestId=:id and a.requestType='CATALOG_CONFIGURATION_REVISION' and a.targetSchema='catalog' and a.targetTable=:table")
+    Optional<UUID> findCatalogRevisionTargetId(@Param("id") UUID id, @Param("table") String table);
+    @Query("select a from ApprovalRequestEntity a where a.approvalRequestId=:id and a.requestType='CATALOG_CONFIGURATION_REVISION' and a.targetSchema='catalog' and a.targetTable=:table")
+    Optional<ApprovalRequestEntity> findCatalogRevision(@Param("id") UUID id, @Param("table") String table);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from ApprovalRequestEntity a where a.approvalRequestId=:id and a.requestType='CATALOG_CONFIGURATION_REVISION' and a.targetSchema='catalog' and a.targetTable=:table")
+    Optional<ApprovalRequestEntity> findCatalogRevisionForUpdate(@Param("id") UUID id, @Param("table") String table);
+    @Query("select a from ApprovalRequestEntity a where a.requestType='CATALOG_CONFIGURATION_REVISION' and a.targetSchema='catalog' and a.targetTable=:table order by a.createdAt desc")
+    List<ApprovalRequestEntity> findCatalogRevisions(@Param("table") String table);
+    @Query("select a from ApprovalRequestEntity a where a.requestType='CATALOG_CONFIGURATION_REVISION' and a.targetSchema='catalog' and a.targetTable=:table and a.targetId=:sourceId and a.status=com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.PENDING")
+    Optional<ApprovalRequestEntity> findPendingCatalogRevision(@Param("sourceId") UUID sourceId, @Param("table") String table);
 }
 
 

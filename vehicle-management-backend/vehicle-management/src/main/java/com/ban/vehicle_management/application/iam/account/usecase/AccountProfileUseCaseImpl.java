@@ -1,5 +1,7 @@
 package com.ban.vehicle_management.application.iam.account.usecase;
 
+import org.springframework.transaction.annotation.Isolation;
+import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
 import com.ban.vehicle_management.application.iam.account.mapper.AccountProfileResultMapper;
 import com.ban.vehicle_management.application.iam.account.model.command.CompleteAccountProfileCommand;
 import com.ban.vehicle_management.application.iam.account.model.command.UpdateAccountProfileCommand;
@@ -55,6 +57,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
+    private static final com.ban.vehicle_management.application.iam.account.mapper.AccountTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.account.mapper.AccountTransferMapper.class);
+
 
     private final CurrentAccountPortIn currentAccountPortIn;
     private final AccountProfilePortOut accountProfilePortOut;
@@ -106,7 +110,7 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public AccountProfileStatusResult getMyProfile() {
         UUID accountId = currentAccountPortIn.getCurrentAccountIdOrThrow();
         AccountProfileState state = accountProfilePortOut.findProfileStateByAccountId(accountId)
@@ -205,7 +209,19 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
     @Override
     @Transactional
     public AccountProfileStatusResult updateMyProfile(UpdateAccountProfileCommand command) {
+        requireField(command, "command");
         UUID accountId = currentAccountPortIn.getCurrentAccountIdOrThrow();
+        var pendingApproval = accountProfilePortOut.findPendingOnboardingForUpdate(accountId);
+        if (pendingApproval.isPresent()) {
+            ApprovalRequest pending = pendingApproval.get();
+            if (command.approvalRequestId() != null && !command.approvalRequestId().equals(pending.getApprovalRequestId())) {
+                throw new ConflictException("Phiếu chờ duyệt đã thay đổi. Vui lòng tải lại hồ sơ.");
+            }
+            OnboardingProfileReviewPolicy
+                    .requireCurrent(pending, command.expectedReviewRevision());
+        } else if (command.approvalRequestId() != null || command.expectedReviewRevision() != null) {
+            throw new ConflictException("Hồ sơ không còn chờ duyệt. Vui lòng tải lại.");
+        }
         AccountProfileState state = accountProfilePortOut.findProfileStateByAccountId(accountId)
                 .orElseThrow(() -> new NotFoundException("Current account does not exist"));
 
@@ -242,10 +258,22 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
         );
 
         AccountProfileState updatedState = accountProfilePortOut.updateProfile(accountId, updatedProfile);
-        if (updatePartnerOrganizationIfPresent(accountId, updatedState, normalizedCommand)) {
-            AccountProfileState refreshedState = accountProfilePortOut.findProfileStateByAccountId(accountId)
-                    .orElse(updatedState);
-            return toStatusResult(refreshedState, isOnboardingRequired(refreshedState));
+        boolean organizationUpdated = updatePartnerOrganizationIfPresent(accountId, updatedState, normalizedCommand,
+                command.approvalRequestId() != null);
+        if (organizationUpdated) {
+            updatedState = accountProfilePortOut.findProfileStateByAccountId(accountId).orElse(updatedState);
+        }
+        if (pendingApproval.isPresent() && (organizationUpdated || !state.equals(updatedState))) {
+            // Partner organization changes share requestData; reload before merging revision metadata.
+            var refreshedPending = accountProfilePortOut.findPendingOnboardingForUpdate(accountId);
+            if (refreshedPending.isPresent()) {
+                ApprovalRequest pending = refreshedPending.get();
+                OnboardingProfileReviewPolicy
+                        .recordUpdate(pending, java.time.Instant.now());
+                accountProfilePortOut.savePendingOnboarding(pending);
+            } else if (command.approvalRequestId() != null) {
+                throw new ConflictException("Hồ sơ không còn chờ duyệt. Vui lòng tải lại.");
+            }
         }
         return toStatusResult(updatedState, isOnboardingRequired(updatedState));
     }
@@ -253,7 +281,8 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
     private boolean updatePartnerOrganizationIfPresent(
             UUID accountId,
             AccountProfileState state,
-            UpdateAccountProfileCommand normalizedCommand
+            UpdateAccountProfileCommand normalizedCommand,
+            boolean keepPending
     ) {
         if (!AdminProvisionableAccountRoleCode.PARTNER_ADMIN.name().equals(state.roleCode())) {
             return false;
@@ -286,9 +315,12 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
                 }
                 requestData.put("organizationAddressDisplay", orgAddr.getAddressDisplay());
             }
+            if (Objects.equals(approval.getRequestData(), requestData)) return false;
             approval.setRequestData(Map.copyOf(requestData));
             partnerRegistrationPortOut.save(approval);
-            partnerRegistrationPortIn.tryAutoApproveRegistration(approval.getApprovalRequestId());
+            if (!keepPending) {
+                partnerRegistrationPortIn.tryAutoApproveRegistration(approval.getApprovalRequestId());
+            }
             return true;
         }).orElse(false);
     }
@@ -334,12 +366,7 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
     private UserProfile buildOnboardingUserProfile(UUID userProfileId, CompleteAccountProfileCommand command) {
         UserProfile userProfile = new UserProfile();
         userProfile.setUserProfileId(userProfileId);
-        userProfile.setFullName(command.fullName());
-        userProfile.setPhoneNumber(command.phoneNumber());
-        userProfile.setDateOfBirth(command.dateOfBirth());
-        userProfile.setGender(command.gender());
-        userProfile.setStructuredAddress(command.structuredAddress());
-        userProfile.setIdentifyCard(command.identifyCard());
+        GENERATED_TRANSFERS.applyUserProfileTransfer3(java.util.Objects.requireNonNull(command), userProfile);
         userProfile.setAvatarUrl(null);
         userProfile.setStatus(UserProfileStatus.ACTIVE);
         return userProfile;
@@ -487,7 +514,17 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
     }
 
     private AccountProfileStatusResult toStatusResult(AccountProfileState state, boolean onboardingRequired) {
-        return withEmailVerified(resolvePublicAvatarUrl(accountProfileResultMapper.toStatusResult(state, onboardingRequired)), state);
+        AccountProfileStatusResult result = withEmailVerified(
+                resolvePublicAvatarUrl(accountProfileResultMapper.toStatusResult(state, onboardingRequired)), state);
+        if (result == null) return null;
+        var pending = accountProfilePortOut.findPendingOnboarding(state.accountId());
+        if (pending.isEmpty()) return result;
+        return new AccountProfileStatusResult(result.onboardingRequired(), result.account(), result.profile(),
+                result.employee(), result.customer(), result.partnerApplication(), result.organization(),
+                pending.map(request -> new AccountProfileStatusResult.PendingReviewInfoResult(
+                        request.getApprovalRequestId(),
+                        OnboardingProfileReviewPolicy.revision(request.getRequestData())))
+                        .orElse(null));
     }
 
     private AccountProfileStatusResult withEmailVerified(AccountProfileStatusResult result, AccountProfileState state) {

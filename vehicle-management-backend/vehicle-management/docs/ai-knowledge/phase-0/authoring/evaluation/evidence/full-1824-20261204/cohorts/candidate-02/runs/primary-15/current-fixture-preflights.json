@@ -1,0 +1,9 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/access-control/subscriptions/me?limit=20",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "aa8e8666952d1145190bf2d209dc20fbf1e6640a6ad488112f521bf4a3e8c6e2",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

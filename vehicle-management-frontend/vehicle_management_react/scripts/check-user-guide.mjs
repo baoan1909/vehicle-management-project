@@ -1,6 +1,55 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
+
+// Canonical fresh-install seeds use one literal INSERT per row, not the retired
+// JSON/CTE seed format. Fail closed if the generated SQL shape changes.
+function seedRows(sql, table) {
+  const pattern = new RegExp(`^INSERT INTO ${table.replaceAll(".", "\\.")} \\(([^)]+)\\) VALUES \\((.*)\\);$`, "gm");
+  const rows = [...sql.matchAll(pattern)].map((match) => {
+    const columns = match[1].split(", ");
+    const literal = /'(?:''|[^'])*'|NULL|true|false|-?\d+(?:\.\d+)?/g;
+    const values = match[2].match(literal) ?? [];
+    assert.equal(match[2].replace(literal, "").replace(/[,\s]/g, ""), "", `Unsupported seed expression: ${table}`);
+    assert.equal(values.length, columns.length, `Seed column mismatch: ${table}`);
+    return Object.fromEntries(columns.map((column, index) => {
+      const value = values[index];
+      return [column, value === "NULL" ? null : value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'") : value === "true" ? true : value === "false" ? false : Number(value)];
+    }));
+  });
+  assert.ok(rows.length > 0, `Missing canonical seed table: ${table}`);
+  return rows;
+}
+
+export function readUserGuideSeed() {
+  const sql = readFileSync(new URL("../../../vehicle-management-backend/vehicle-management/src/main/resources/db/migration/V20261203162700__seed_user_guides_and_journeys.sql", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const security = readFileSync(new URL("../../../vehicle-management-backend/vehicle-management/src/main/resources/db/migration/V20261203161400__seed_security_reference_data.sql", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const permissions = new Map(seedRows(security, "iam.permissions").map((row) => [row.permission_id, row.permission_code]));
+  const versions = seedRows(sql, "notification.user_guide_versions");
+  const steps = seedRows(sql, "notification.user_guide_steps");
+  const audiences = seedRows(sql, "notification.user_guide_audiences");
+  const guides = seedRows(sql, "notification.user_guides").map((guide) => {
+    const candidates = versions.filter((version) => version.guide_id === guide.guide_id);
+    const current = guide.current_version || Math.max(...candidates.map((version) => version.version_number));
+    const version = candidates.find((item) => item.version_number === current);
+    assert.ok(version, `Missing current/draft guide version: ${guide.code}`);
+    const permissionCodes = audiences.filter((row) => row.guide_version_id === version.guide_version_id && row.target_type === "PERMISSION").map((row) => {
+      assert.ok(permissions.has(row.permission_id), `Unknown seed permission for ${guide.code}`);
+      return permissions.get(row.permission_id);
+    }).sort();
+    return { code: guide.code, context: guide.context_key, status: guide.status, currentVersion: guide.current_version,
+      replayPolicy: guide.replay_policy, title: version.title, route: version.deep_link, mode: version.audience_mode,
+      permissions: permissionCodes, steps: steps.filter((row) => row.guide_version_id === version.guide_version_id)
+        .sort((left, right) => left.display_order - right.display_order)
+        .map((row) => ({ anchor: row.anchor_key, title: row.title, body: row.body })) };
+  });
+  return { sql, guides };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 const apiPath = new URL("../src/features/user-guide/api/userGuideApi.ts", import.meta.url);
 const hostPath = new URL("../src/features/user-guide/components/UserGuideHost.tsx", import.meta.url);
 const cardPath = new URL("../src/features/user-guide/components/UserGuideCard.tsx", import.meta.url);
@@ -39,8 +88,6 @@ const parkingSessionSummaryPath = new URL("../src/features/parking/components/Pa
 const parkingLayoutPath = new URL("../src/features/parking/pages/ParkingLayoutEditorPage.tsx", import.meta.url);
 const parkingOverviewPath = new URL("../src/features/parking/pages/ParkingLotOverviewPage.tsx", import.meta.url);
 const parkingStructurePath = new URL("../src/features/parking/pages/ParkingLotStructurePage.tsx", import.meta.url);
-const businessGuideSeedPath = new URL("../../../vehicle-management-backend/vehicle-management/src/main/resources/db/migration/V20261113120000__seed_business_workflow_user_guide_drafts.sql", import.meta.url);
-const customerGuideSeedPath = new URL("../../../vehicle-management-backend/vehicle-management/src/main/resources/db/migration/V20261114100000__seed_customer_portal_user_guide_drafts.sql", import.meta.url);
 const customerProfilePath = new URL("../src/features/customer-portal/pages/ProfilePage.tsx", import.meta.url);
 const customerVehiclePath = new URL("../src/features/customer-portal/pages/VehiclePage.tsx", import.meta.url);
 const customerSubscriptionPath = new URL("../src/features/customer-portal/pages/SubscriptionPage.tsx", import.meta.url);
@@ -53,7 +100,6 @@ const adminHeaderPath = new URL("../src/shared/components/layout/AdminHeader.tsx
 const adminSidebarPath = new URL("../src/shared/components/layout/AdminSidebar.tsx", import.meta.url);
 const postOnboardingJourneyPath = new URL("../src/features/user-guide/utils/postOnboardingJourney.ts", import.meta.url);
 const postOnboardingReadinessPath = new URL("../src/features/user-guide/components/PostOnboardingReadinessDrawer.tsx", import.meta.url);
-const postOnboardingSeedPath = new URL("../../../vehicle-management-backend/vehicle-management/src/main/resources/db/migration/V20261115110000__seed_post_onboarding_operations_journeys.sql", import.meta.url);
 
 const [
   api, host, card, backendHost, runtime, admin, panel, publicPage, context, endpoints, routes, router,
@@ -61,9 +107,9 @@ const [
   swipe, lostCard, subscription, pricing, catalogPage, catalogComponents, drawer, modal, bodyScrollLock,
   helpButton, parkingWorkspaceHeader, parkingWizard,
   parkingInfoForm, parkingOperationForm, parkingSessionSummary, parkingLayout, parkingOverview, parkingStructure,
-  businessGuideSeed, customerGuideSeed, customerProfile, customerVehicle, customerSubscription,
+  customerProfile, customerVehicle, customerSubscription,
   customerNearby, customerPricing, customerHistory, customerChat,
-  adminHelpMenu, adminHeader, adminSidebar, postOnboardingJourney, postOnboardingReadiness, postOnboardingSeed,
+  adminHelpMenu, adminHeader, adminSidebar, postOnboardingJourney, postOnboardingReadiness,
 ] = await Promise.all(
   [
     apiPath, hostPath, cardPath, backendHostPath, runtimePath, adminPath, panelPath, publicPath, contextPath,
@@ -72,12 +118,22 @@ const [
     pricingPath, catalogPagePath, catalogComponentsPath, drawerPath, modalPath, bodyScrollLockPath,
     helpButtonPath, parkingWorkspaceHeaderPath, parkingWizardPath,
     parkingInfoFormPath, parkingOperationFormPath, parkingSessionSummaryPath, parkingLayoutPath, parkingOverviewPath,
-    parkingStructurePath, businessGuideSeedPath, customerGuideSeedPath, customerProfilePath, customerVehiclePath,
+    parkingStructurePath, customerProfilePath, customerVehiclePath,
     customerSubscriptionPath, customerNearbyPath, customerPricingPath, customerHistoryPath, customerChatPath,
     adminHelpMenuPath, adminHeaderPath, adminSidebarPath, postOnboardingJourneyPath,
-    postOnboardingReadinessPath, postOnboardingSeedPath,
+    postOnboardingReadinessPath,
   ].map((url) => readFile(url, "utf8")),
 );
+
+const currentSeed = readUserGuideSeed().guides;
+function guideGroup(codes) {
+  const group = codes.map((code) => currentSeed.find((guide) => guide.code === code));
+  assert.ok(group.every(Boolean), "Required seed guide is missing");
+  return group;
+}
+const businessGuideSeed = guideGroup(["CATALOG_TICKET_TYPE_SETUP", "CATALOG_VEHICLE_TYPE_SETUP", "LOST_CARD_PAYMENT", "LOST_CARD_REPLACEMENT", "LOST_CARD_REPORT_CREATE", "PARKING_CHECK_IN_FIRST_RUN", "PARKING_CHECK_OUT_FIRST_RUN", "PARKING_LAYOUT_PUBLISH", "PARKING_LOT_ACTIVATION", "PARKING_LOT_CREATE", "PARKING_STRUCTURE_SETUP", "PRICE_PLAN_SETUP", "PRICE_RULE_SETUP", "SUBSCRIPTION_CARD_FULFILLMENT", "SUBSCRIPTION_PAYMENT_COUNTER", "SUBSCRIPTION_REVIEW_PENDING"]);
+const customerGuideSeed = guideGroup(["CUSTOMER_NEARBY_PARKING_DISCOVERY", "CUSTOMER_PARKING_HISTORY_REVIEW", "CUSTOMER_PRICING_DETAIL", "CUSTOMER_PRICING_DISCOVERY", "CUSTOMER_PROFILE_ONBOARDING", "CUSTOMER_SUBSCRIPTION_REGISTER", "CUSTOMER_SUPPORT_CHAT", "CUSTOMER_VEHICLE_CREATE"]);
+const postOnboardingSeed = guideGroup(["POST_ONBOARDING_EMPLOYEE_OPERATIONS", "POST_ONBOARDING_PARKING_MANAGER", "POST_ONBOARDING_PARTNER_SETUP"]);
 
 // Runtime must never trust client-provided identity: no accountId in any payload.
 assert.doesNotMatch(api, /accountId/);
@@ -128,8 +184,7 @@ const businessGuideFrontend = [
   parkingWizard, parkingInfoForm, parkingOperationForm, parkingSessionSummary,
   parkingLayout, parkingOverview, parkingStructure,
 ].join("\n");
-const seededAnchorKeys = [...businessGuideSeed.matchAll(/"anchor":"([^"]+)"/g)]
-  .map((match) => match[1]);
+const seededAnchorKeys = businessGuideSeed.flatMap((guide) => guide.steps.map((step) => step.anchor).filter(Boolean));
 assert.ok(seededAnchorKeys.length > 0, "Business guide seed must define at least one anchor.");
 for (const anchorKey of new Set(seededAnchorKeys)) {
   assert.ok(
@@ -142,8 +197,7 @@ const customerGuideFrontend = [
   customerProfile, customerVehicle, customerSubscription, customerNearby,
   customerPricing, customerHistory, customerChat,
 ].join("\n");
-const customerSeededAnchorKeys = [...customerGuideSeed.matchAll(/"anchor":"([^"]+)"/g)]
-  .map((match) => match[1]);
+const customerSeededAnchorKeys = customerGuideSeed.flatMap((guide) => guide.steps.map((step) => step.anchor).filter(Boolean));
 assert.ok(customerSeededAnchorKeys.length > 0, "Customer guide seed must define at least one anchor.");
 for (const anchorKey of new Set(customerSeededAnchorKeys)) {
   assert.ok(
@@ -151,9 +205,7 @@ for (const anchorKey of new Set(customerSeededAnchorKeys)) {
     `Seeded customer user-guide anchor is missing from the frontend: ${anchorKey}`,
   );
 }
-assert.match(customerGuideSeed, /'DRAFT'/);
-assert.match(customerGuideSeed, /current_version[\s\S]*0/);
-assert.doesNotMatch(customerGuideSeed, /'PUBLISHED'/);
+assert.ok(customerGuideSeed.every((guide) => guide.status === "DRAFT" && guide.currentVersion === 0), "Customer guides must remain unpublished drafts");
 
 // Nested drawer/modal workflows must not leave document scrolling locked.
 assert.match(drawer, /acquireBodyScrollLock/);
@@ -240,15 +292,13 @@ assert.match(postOnboardingReadiness, /Đến màn hình phù hợp/);
 assert.match(postOnboardingReadiness, /linkedGuideCode/);
 assert.match(postOnboardingReadiness, /launchGuide/);
 assert.doesNotMatch(postOnboardingReadiness, /Hướng dẫn bằng coach mark|Xem coach mark tổng quan|Hướng dẫn màn hình này|openCoachMark/);
-assert.match(postOnboardingSeed, /'MANUAL_ONLY'/);
-assert.match(postOnboardingSeed, /'PUBLISHED'/);
-assert.match(postOnboardingSeed, /POST_ONBOARDING_PARTNER_SETUP/);
-assert.match(postOnboardingSeed, /POST_ONBOARDING_PARKING_MANAGER/);
-assert.match(postOnboardingSeed, /POST_ONBOARDING_EMPLOYEE_OPERATIONS/);
+assert.ok(postOnboardingSeed.every((guide) => guide.replayPolicy === "MANUAL_ONLY" && guide.status === "PUBLISHED"), "Post-onboarding guides must be published and manual-only");
+assert.ok(postOnboardingSeed.some((guide) => guide.code === "POST_ONBOARDING_PARTNER_SETUP"));
+assert.ok(postOnboardingSeed.some((guide) => guide.code === "POST_ONBOARDING_PARKING_MANAGER"));
+assert.ok(postOnboardingSeed.some((guide) => guide.code === "POST_ONBOARDING_EMPLOYEE_OPERATIONS"));
 
 const postOnboardingFrontend = [adminHelpMenu, adminSidebar].join("\n");
-const postOnboardingAnchors = [...postOnboardingSeed.matchAll(/"anchor":"([^"]+)"/g)]
-  .map((match) => match[1]);
+const postOnboardingAnchors = postOnboardingSeed.flatMap((guide) => guide.steps.map((step) => step.anchor).filter(Boolean));
 assert.ok(postOnboardingAnchors.length > 0, "Post-onboarding seed must define anchors.");
 for (const anchorKey of new Set(postOnboardingAnchors)) {
   assert.ok(
@@ -363,3 +413,4 @@ assert.match(context, /featureCode: string \| null/);
 assert.match(context, /return \{\s*contextKey:.*featureCode: match \? match\.featureCode : null/s);
 
 console.log("User guide API, runtime, accessibility, permission gating, and routing checks passed.");
+}

@@ -36,6 +36,19 @@ public class AccountDeletionArchivePersistenceAdapter implements AccountDeletion
 
     @Override
     @Transactional(readOnly = true)
+    public List<DeletedAccountArchiveResult> findDeletedAccountsPage(int page, int size) {
+        return mapper.toDeletedAccountResults(requestRepository.findDeletedAccountArchive(PageRequest.of(page, size)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClosedOrganizationArchiveResult> findClosedOrganizationsPage(int page, int size) {
+        return mapper.toClosedOrganizationResults(organizationRepository.findAllByStatusOrderByClosedAtDesc(
+                OrganizationStatus.CLOSED, PageRequest.of(page, size)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DeletedAccountArchiveResult> findDeletedAccounts(int limit) {
         return mapper.toDeletedAccountResults(
                 requestRepository.findDeletedAccountArchive(PageRequest.of(0, limit)));

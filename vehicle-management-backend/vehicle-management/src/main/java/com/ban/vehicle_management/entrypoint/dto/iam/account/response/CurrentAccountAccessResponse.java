@@ -18,6 +18,7 @@ public record CurrentAccountAccessResponse(
         Boolean onboardingRequired,
         String accessState,
         String requiredAction,
-        String accessRevision
+        String accessRevision,
+        boolean customerContext
 ) {
 }

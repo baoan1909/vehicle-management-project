@@ -15,6 +15,7 @@ export const adminNavigation: AdminSidebarEntry[] = [
     icon: "card",
     defaultExpanded: true,
     items: [
+      { label: "Loại thẻ", to: "/admin/card-types", matches: ["/admin/card-types"] },
       { label: "Thẻ", to: "/admin/card", matches: ["/admin/card"] },
       { label: "Thẻ bị mất", to: "/admin/lost", matches: ["/admin/lost"] },
     ],
@@ -116,6 +117,7 @@ export const platformAdminNavigation: AdminSidebarEntry[] = [
   { kind: "link", label: "Thông báo toàn sàn", to: "/admin/announcements", matches: ["/admin/announcements"], icon: "settings" },
   { kind: "link", label: "Duyệt ảnh đại diện", to: "/admin/avatar-approvals", matches: ["/admin/avatar-approvals"], icon: "members" },
   { kind: "link", label: "Khách hàng toàn sàn", to: "/admin/customer", matches: ["/admin/customer"], icon: "members" },
+  { kind: "link", label: "Loại thẻ", to: "/admin/card-types", matches: ["/admin/card-types"], icon: "card" },
   { kind: "link", label: "Voucher toàn sàn", to: "/admin/vouchers", matches: ["/admin/vouchers"], icon: "catalog" },
   { kind: "link", label: "Phí sàn", to: "/admin/platform-fees", matches: ["/admin/platform-fees"], icon: "pricing" },
   { kind: "link", label: "Quản lý ví & giao dịch", to: "/admin/wallets", matches: ["/admin/wallets"], icon: "pricing" },

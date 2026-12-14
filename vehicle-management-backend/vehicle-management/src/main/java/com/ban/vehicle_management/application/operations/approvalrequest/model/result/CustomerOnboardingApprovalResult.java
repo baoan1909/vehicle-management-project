@@ -19,8 +19,23 @@ public record CustomerOnboardingApprovalResult(
             UUID approvedBy,
             Instant approvedAt,
             Instant createdAt,
-            Instant updatedAt
+            Instant updatedAt,
+            Long reviewRevision
     ) {
+        public RequestInfoResult(
+                UUID approvalRequestId,
+                String requestType,
+                String approvalRequestStatus,
+                String note,
+                UUID requestedBy,
+                UUID approvedBy,
+                Instant approvedAt,
+                Instant createdAt,
+                Instant updatedAt
+        ) {
+            this(approvalRequestId, requestType, approvalRequestStatus, note, requestedBy, approvedBy, approvedAt, createdAt, updatedAt, null);
+        }
+
     }
 
     public record AccountInfoResult(

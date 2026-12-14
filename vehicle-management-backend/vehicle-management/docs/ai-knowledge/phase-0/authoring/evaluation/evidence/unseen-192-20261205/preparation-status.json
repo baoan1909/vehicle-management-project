@@ -1,0 +1,12 @@
+{
+  "status": "ACTUAL192_EXECUTED_IN_SEPARATELY_FROZEN_COHORT",
+  "currentCohort": "cohorts/candidate-02-independent-reasoning",
+  "actualAttempts": 192,
+  "completed": 190,
+  "executionErrors": 2,
+  "oracleDisputes": 5,
+  "fullyPassed": 40,
+  "report": "cohorts/candidate-02-independent-reasoning/REPORT.vi.md",
+  "notMergedWithPrimary1824": true,
+  "updatedAtUtc": "2026-12-05T10:34:08.696067+00:00"
+}

@@ -15,6 +15,37 @@ import org.junit.jupiter.api.Test;
 class CurrentAccountAccessTest {
     private static final UUID ACCOUNT_ID = UUID.randomUUID();
     private static final UUID ROLE_ID = UUID.randomUUID();
+    @Test
+    void customerWithoutProfileHasClientContextButNoBusinessPermissions() {
+        CurrentAccountAccess customer = access("CUSTOM_CLIENT_ROLE", Set.of("CUSTOMER_VEHICLE_READ_OWN", "SUBSCRIPTION_CREATE_OWN"),
+                Set.of(), Set.of(), null, null, null, true);
+        assertTrue(customer.hasCustomerContext());
+        assertTrue(customer.getEffectivePermissionCodes().isEmpty());
+    }
+    @Test
+    void customerPresentationRoleDoesNotGrantClientContextToAnInternalAccount() {
+        CurrentAccountAccess internal = access("CUSTOMER", Set.of("ACCOUNT_READ_ALL", "SUPPORT_TICKET_READ_OWN"),
+                Set.of(), Set.of(), EmployeeStatus.ACTIVE, null, null, true);
+        assertFalse(internal.hasCustomerContext());
+        CurrentAccountAccess existingCustomer = access("RENAMED_ROLE", Set.of(),
+                Set.of(), Set.of(), null, CustomerStatus.ACTIVE, CustomerApprovalStatus.PENDING, true);
+        assertTrue(existingCustomer.hasCustomerContext());
+    }
+
+    @Test
+    void platformScopeKeepsAdminContextWithBroadCustomerGrantsForAnyRoleName() {
+        Set<String> permissions = Set.of("PARKING_SCOPE_PLATFORM", "DASHBOARD_READ_ALL",
+                "ACCOUNT_READ_ALL", "CUSTOMER_VEHICLE_READ_OWN", "SUBSCRIPTION_CREATE_OWN");
+        for (String roleCode : java.util.List.of("SYSTEM_ADMIN", "CUSTOM_PLATFORM")) {
+            CurrentAccountAccess platform = access(roleCode, permissions,
+                    Set.of(), Set.of(), null, null, null, false);
+            assertFalse(platform.hasCustomerContext());
+            assertTrue(platform.getEffectivePermissionCodes().contains("DASHBOARD_READ_ALL"));
+            CurrentAccountAccess platformWithCustomerProfile = access(roleCode, permissions,
+                    Set.of(), Set.of(), null, CustomerStatus.ACTIVE, CustomerApprovalStatus.APPROVED, false);
+            assertFalse(platformWithCustomerProfile.hasCustomerContext());
+        }
+    }
 
     @Test
     void standardAndCustomRolesWithSameStateHaveSameEffectivePermissions() {

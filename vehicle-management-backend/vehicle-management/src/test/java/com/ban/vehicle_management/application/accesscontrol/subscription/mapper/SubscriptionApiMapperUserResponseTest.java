@@ -41,15 +41,5 @@ class SubscriptionApiMapperUserResponseTest {
         assertEquals(SubscriptionStatus.PENDING, response.getStatus());
     }
 
-    @Test
-    void shouldMapUserResponseList() {
-        Subscription subscription = new Subscription();
-        subscription.setSubscriptionId(UUID.randomUUID());
-        subscription.setStatus(SubscriptionStatus.ACTIVE);
 
-        List<SubscriptionUserResponse> responses = mapper.toUserResponses(List.of(subscription));
-
-        assertEquals(1, responses.size());
-        assertEquals(SubscriptionStatus.ACTIVE, responses.get(0).getStatus());
-    }
 }

@@ -93,13 +93,7 @@ public class AiToolExecutionService {
     }
 
     private Object searchKnowledge(JsonNode arguments) {
-        String query = requiredText(arguments, "query");
-        KnowledgeRetrievalResult result = knowledgeRetrievalService.search(
-                KnowledgeRetrievalContext.global(),
-                query,
-                accessContextResolver.resolveScopes(),
-                5
-        );
+        KnowledgeRetrievalResult result = retrieveKnowledge(arguments, KnowledgeRetrievalContext.global());
         return Map.of(
                 "responseText",
                 result.hasResults()
@@ -110,6 +104,17 @@ public class AiToolExecutionService {
                 "diagnosticCode",
                 result.diagnosticCode()
         );
+    }
+
+    /** Typed result retains retrieval provenance for grounded citations, with the same tool authorization. */
+    public KnowledgeRetrievalResult searchKnowledgeForAssistant(JsonNode arguments, KnowledgeRetrievalContext context) {
+        validateToolCall("search_support_knowledge", arguments);
+        return retrieveKnowledge(arguments, context);
+    }
+
+    private KnowledgeRetrievalResult retrieveKnowledge(JsonNode arguments, KnowledgeRetrievalContext context) {
+        return knowledgeRetrievalService.search(context, requiredText(arguments, "query"),
+                accessContextResolver.resolveScopes(), 5);
     }
 
     private Object getMySupportTicket(JsonNode arguments) {

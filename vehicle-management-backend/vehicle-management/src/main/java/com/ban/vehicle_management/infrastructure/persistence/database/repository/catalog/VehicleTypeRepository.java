@@ -1,5 +1,7 @@
 package com.ban.vehicle_management.infrastructure.persistence.database.repository.catalog;
 
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.catalog.VehicleTypeEntity;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -108,6 +110,13 @@ public interface VehicleTypeRepository extends JpaRepository<VehicleTypeEntity, 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update VehicleTypeEntity item set item.isActive = false where item.organizationId in :organizationIds and item.isActive = true")
     int deactivateAllByOrganizationIds(@Param("organizationIds") Collection<UUID> organizationIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select item from VehicleTypeEntity item where item.vehicleTypeId = :id")
+    Optional<VehicleTypeEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    @Query("select item.organizationId from VehicleTypeEntity item where item.vehicleTypeId = :id")
+    Optional<UUID> findOrganizationIdById(@Param("id") UUID id);
 }
 
 

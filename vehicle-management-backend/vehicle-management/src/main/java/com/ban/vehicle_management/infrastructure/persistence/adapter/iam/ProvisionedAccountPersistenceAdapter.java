@@ -104,7 +104,9 @@ public class ProvisionedAccountPersistenceAdapter implements ProvisionedAccountP
     @Override
     public void provisionAccount(Account account, UserProfile userProfile) {
         userProfileRepository.save(userProfilePersistenceMapper.toEntity(userProfile));
-        accountRepository.save(accountPersistenceMapper.toEntity(account));
+        AccountEntity entity = accountPersistenceMapper.toEntity(account);
+        entity.setRole(roleRepository.getReferenceById(account.getRoleId()));
+        accountRepository.save(entity);
         flushChanges();
     }
 
@@ -373,6 +375,7 @@ public class ProvisionedAccountPersistenceAdapter implements ProvisionedAccountP
                 .filter(entity -> isBusinessVisible(entity.getStatus()))
                 .orElseThrow(() -> new NotFoundException("Provisioned account not found"));
         accountEntity.setRoleId(roleId);
+        accountEntity.setRole(roleRepository.getReferenceById(roleId));
         accountRepository.save(accountEntity);
         flushChanges();
     }

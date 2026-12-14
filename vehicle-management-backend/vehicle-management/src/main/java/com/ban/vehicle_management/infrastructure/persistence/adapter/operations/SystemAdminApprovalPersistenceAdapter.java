@@ -80,7 +80,7 @@ public class SystemAdminApprovalPersistenceAdapter implements SystemAdminApprova
 
     @Override
     public Optional<ApprovalRequest> findSystemAdminApprovalRequestById(UUID approvalRequestId) {
-        return approvalRequestRepository.findByApprovalRequestIdAndRequestTypeAndTargetSchemaAndTargetTable(
+        return approvalRequestRepository.findOnboardingForUpdate(
                         approvalRequestId,
                         SystemAdminApprovalAccessGuard.REQUEST_TYPE,
                         SystemAdminApprovalAccessGuard.TARGET_SCHEMA,

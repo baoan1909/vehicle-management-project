@@ -250,4 +250,22 @@ class SystemAdminApprovalUseCaseImplTest {
                 Set.of("ACCOUNT_READ_ALL", "ACCOUNT_UPDATE_ALL")
         );
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void rejectStaleReviewContent(boolean reject) {
+
+        UUID requestId = UUID.randomUUID();
+        ApprovalRequest request = pendingApprovalRequest(requestId, UUID.randomUUID(), UUID.randomUUID());
+        request.setRequestData(java.util.Map.of("onboardingProfileRevision", "2"));
+        when(systemAdminApprovalAccessGuard.requireWriteAccess()).thenReturn(org.mockito.Mockito.mock(CurrentAccountAccess.class));
+        when(systemAdminApprovalPortOut.findSystemAdminApprovalRequestById(requestId)).thenReturn(Optional.of(request));
+        var command = new ReviewInternalEmployeeApprovalCommand("QA decision", 1L);
+        assertThrows(ConflictException.class, () -> {
+            if (reject) systemAdminApprovalUseCase.rejectSystemAdminApproval(requestId, command);
+            else systemAdminApprovalUseCase.approveSystemAdminApproval(requestId, command);
+        });
+        verify(systemAdminApprovalPortOut, org.mockito.Mockito.never()).saveSystemAdminApprovalDecision(any(), any(), any());
+        assertEquals(ApprovalRequestStatus.PENDING, request.getStatus());
+    }
+
 }

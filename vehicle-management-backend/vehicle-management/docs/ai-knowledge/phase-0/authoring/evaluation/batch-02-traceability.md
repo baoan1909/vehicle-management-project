@@ -51,13 +51,15 @@ Ngày kiểm tra: 2026-11-19. Nguồn là checkout đang làm việc; tài liệ
 
 ## Schema và migration
 
-- [V20260818110000__baseline_schema.sql](../../../../../src/main/resources/db/migration/V20260818110000__baseline_schema.sql)
-- [V20260927100000__normalize_license_plate_identity.sql](../../../../../src/main/resources/db/migration/V20260927100000__normalize_license_plate_identity.sql)
-- [V20261105110000__add_subscription_space_selection.sql](../../../../../src/main/resources/db/migration/V20261105110000__add_subscription_space_selection.sql)
-- [V20261105120000__decouple_physical_card_fulfillment.sql](../../../../../src/main/resources/db/migration/V20261105120000__decouple_physical_card_fulfillment.sql)
-- [V20261105130000__add_subscription_physical_card_fulfillment.sql](../../../../../src/main/resources/db/migration/V20261105130000__add_subscription_physical_card_fulfillment.sql)
-- [V20261106100000__add_subscription_renewals.sql](../../../../../src/main/resources/db/migration/V20261106100000__add_subscription_renewals.sql)
-- [V20261111171000__terminate_subscription_for_account_deletion.sql](../../../../../src/main/resources/db/migration/V20261111171000__terminate_subscription_for_account_deletion.sql)
+Ghi chú đối chiếu 05/12/2026: tên migration cũ giữ làm mốc lịch sử; liên kết dẫn tới schema tổng hợp hiện hành chứa cấu trúc tương ứng.
+
+- [V20260818110000__baseline_schema.sql](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql)
+- [V20260927100000__normalize_license_plate_identity.sql](../../../../../src/main/resources/db/migration/V20261203160200__iam_and_people_foundation.sql)
+- [V20261105110000__add_subscription_space_selection.sql](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql)
+- [V20261105120000__decouple_physical_card_fulfillment.sql](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql)
+- [V20261105130000__add_subscription_physical_card_fulfillment.sql](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql)
+- [V20261106100000__add_subscription_renewals.sql](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql)
+- [V20261111171000__terminate_subscription_for_account_deletion.sql](../../../../../src/main/resources/db/migration/V20261203160800__cards_subscriptions_and_renewals.sql)
 
 ## Cải tiến dữ liệu và tốc độ
 
@@ -77,7 +79,7 @@ Dataset 40 nhóm × 6 cách hỏi = 240 trường hợp. Hai nhóm 04–05 của
 
 - Câu hỏi liệt kê dữ liệu của mình đi qua `AssistantOwnReadRouter` và các chức năng đọc có quyền; không gọi model, không cache câu trả lời riêng tư. Câu có mã, ngày, bộ lọc hoặc nhiều yêu cầu không được đổi thành tra cứu toàn danh sách.
 - `ChatMessagePolicy` cho phép xuống dòng ở tin nhắn người dùng và trợ lý; giới hạn độ dài, chặn ký tự điều khiển khác và nội dung đánh dấu vẫn còn.
-- `ai_tool_calls.run_id` trước đây bắt buộc gắn với lần gọi model. [Migration mới](../../../../../src/main/resources/db/migration/V20261119110000__allow_tool_audit_without_model_run.sql) và mapping cho phép rỗng để ghi nhận tra cứu trực tiếp mà không tạo bản ghi gọi model giả. Không xóa hoặc sửa nội dung dữ liệu cũ.
+- `ai_tool_calls.run_id` trước đây bắt buộc gắn với lần gọi model. [Migration mới](../../../../../src/main/resources/db/migration/V20261203161200__google_ai_and_knowledge.sql) và mapping cho phép rỗng để ghi nhận tra cứu trực tiếp mà không tạo bản ghi gọi model giả. Không xóa hoặc sửa nội dung dữ liệu cũ.
 
 ## Ranh giới kiểm chứng cuối
 

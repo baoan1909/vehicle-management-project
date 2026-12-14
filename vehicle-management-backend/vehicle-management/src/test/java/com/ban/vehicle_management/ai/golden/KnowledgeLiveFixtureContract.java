@@ -13,6 +13,42 @@ import java.util.function.UnaryOperator;
 /** Runtime fixture translation only. Never changes the frozen case, question or answer oracle. */
 final class KnowledgeLiveFixtureContract {
     private KnowledgeLiveFixtureContract() { }
+    private static final java.util.regex.Pattern EMBEDDED_TWO_TURNS = java.util.regex.Pattern.compile(
+            "^Lượt 1:\\s*(.+?)\\s*Lượt 2:\\s*(.+)$", java.util.regex.Pattern.DOTALL);
+    static String chatQuestion(JsonNode row) {
+        String question = row.path("question").asText();
+        var turns = EMBEDDED_TWO_TURNS.matcher(question);
+        return turns.matches() ? turns.group(2).strip() : question;
+    }
+    static List<JsonNode> chatHistory(JsonNode row) {
+        List<JsonNode> history = new java.util.ArrayList<>();
+        row.path("context").forEach(history::add);
+        var turns = EMBEDDED_TWO_TURNS.matcher(row.path("question").asText());
+        if (turns.matches()) history.add(com.fasterxml.jackson.databind.node.TextNode.valueOf(turns.group(1).strip()));
+        return List.copyOf(history);
+    }
+
+    static String knowledgeScope(JsonNode row) {
+        JsonNode explicit = row.path("expectedAccessScope");
+        if (explicit.isArray()) {
+            if (explicit.isEmpty()) throw new IllegalArgumentException("EMPTY_KNOWLEDGE_SCOPE_FIXTURE");
+            explicit = explicit.get(0);
+        }
+        String scope;
+        if (explicit.isMissingNode() || explicit.isNull()) {
+            scope = switch (row.path("persona").asText("PUBLIC")) {
+                case "PUBLIC" -> "PUBLIC";
+                case "CUSTOMER", "AUTHENTICATED_REQUESTER" -> "CUSTOMER";
+                case "EMPLOYEE" -> "EMPLOYEE";
+                case "ADMIN" -> "ADMIN";
+                default -> throw new IllegalArgumentException("UNSUPPORTED_KNOWLEDGE_PERSONA_FIXTURE");
+            };
+        } else scope = explicit.asText();
+        if (!Set.of("PUBLIC", "CUSTOMER", "EMPLOYEE", "ADMIN").contains(scope)) {
+            throw new IllegalArgumentException("UNSUPPORTED_KNOWLEDGE_SCOPE_FIXTURE");
+        }
+        return scope;
+    }
 
     static JsonNode adapt(JsonNode original) {
         if (!original.path("caseId").asText().startsWith("B7-H-")) return original;

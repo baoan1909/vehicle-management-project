@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.catalog.priceplan.port.in;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus;
 import com.ban.vehicle_management.domain.catalog.priceplan.model.PricePlan;
 import com.ban.vehicle_management.shared.enumeration.catalog.PricePlanAppliesTo;
@@ -16,4 +17,5 @@ public interface PricePlanPortIn {
     PricePlan updatePricePlan(UUID pricePlanId, PricePlan pricePlan);
     void deletePricePlan(UUID pricePlanId);
     PricePlan activatePricePlan(UUID pricePlanId);
+    PricePlan applyRevision(UUID sourceId, PricePlan changes, ApprovalRequest approval);
 }

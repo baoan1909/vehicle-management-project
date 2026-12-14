@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.operations.approvalrequest.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
 import com.ban.vehicle_management.application.operations.approvalrequest.authorization.CustomerOnboardingApprovalAccessGuard;
 import com.ban.vehicle_management.application.operations.approvalrequest.model.command.CustomerOnboardingApprovalFilterCommand;
 import com.ban.vehicle_management.application.operations.approvalrequest.model.command.ReviewInternalEmployeeApprovalCommand;
@@ -109,6 +110,8 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
     ) {
         CurrentAccountAccess currentAccount = customerOnboardingApprovalAccessGuard.requireWriteAccess();
         ApprovalRequest approvalRequest = loadForUpdate(approvalRequestId);
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         ensurePending(approvalRequest);
         CustomerOnboardingApprovalCandidate candidate = loadCandidate(approvalRequest);
         return approve(
@@ -161,6 +164,8 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
         customerOnboardingApprovalAccessGuard.requireWriteAccess();
 
         ApprovalRequest approvalRequest = loadForUpdate(approvalRequestId);
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         ensurePending(approvalRequest);
         CustomerOnboardingApprovalCandidate candidate = loadCandidate(approvalRequest);
 

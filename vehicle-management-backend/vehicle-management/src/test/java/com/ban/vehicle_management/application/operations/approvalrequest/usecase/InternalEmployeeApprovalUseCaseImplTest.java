@@ -456,4 +456,27 @@ class InternalEmployeeApprovalUseCaseImplTest {
                 )
         );
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void rejectStaleReviewContent(boolean reject) {
+
+        UUID requestId = UUID.randomUUID(), employeeId = UUID.randomUUID();
+        ApprovalRequest request = pendingApprovalRequest(requestId, employeeId, UUID.randomUUID());
+        request.setRequestData(java.util.Map.of("onboardingProfileRevision", "2"));
+        CurrentAccountAccess reviewer = org.mockito.Mockito.mock(CurrentAccountAccess.class);
+        InternalEmployeeApprovalCandidate candidate = org.mockito.Mockito.mock(InternalEmployeeApprovalCandidate.class);
+        when(internalEmployeeApprovalAccessGuard.requireWriteAccess()).thenReturn(reviewer);
+        when(internalEmployeeApprovalPortOut.findInternalEmployeeApprovalRequestById(requestId)).thenReturn(Optional.of(request));
+        when(internalEmployeeApprovalPortOut.findCandidateByEmployeeId(employeeId)).thenReturn(Optional.of(candidate));
+        when(candidate.employeeId()).thenReturn(employeeId);
+        when(internalEmployeeApprovalPortOut.findEmployeeById(employeeId)).thenReturn(Optional.of(pendingEmployee(employeeId, UUID.randomUUID())));
+        var command = new ReviewInternalEmployeeApprovalCommand("QA decision", 1L);
+        assertThrows(ConflictException.class, () -> {
+            if (reject) internalEmployeeApprovalUseCase.rejectInternalEmployeeApproval(requestId, command);
+            else internalEmployeeApprovalUseCase.approveInternalEmployeeApproval(requestId, command);
+        });
+        verify(internalEmployeeApprovalPortOut, org.mockito.Mockito.never()).saveInternalEmployeeApprovalDecision(any(), any());
+        assertEquals(ApprovalRequestStatus.PENDING, request.getStatus());
+    }
+
 }

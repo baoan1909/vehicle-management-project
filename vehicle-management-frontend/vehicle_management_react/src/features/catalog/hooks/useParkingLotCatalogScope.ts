@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   getParkingLotCatalogAvailability,
   setParkingLotTicketTypeEnabled,
@@ -9,8 +10,9 @@ import {
 import { getParkingLots, type ParkingLotApiResponse } from "@/features/parking/api/parkingLotsApi";
 
 export function useParkingLotCatalogScope() {
+  const [searchParams] = useSearchParams();
   const [lots, setLots] = useState<ParkingLotApiResponse[]>([]);
-  const [selectedLotId, setSelectedLotId] = useState(() => sessionStorage.getItem("catalog.selectedParkingLotId") ?? "");
+  const [selectedLotId, setSelectedLotId] = useState(() => searchParams.get("parkingLotId") ?? sessionStorage.getItem("catalog.selectedParkingLotId") ?? "");
   const [availabilityByLotId, setAvailabilityByLotId] = useState<Record<string, ParkingLotCatalogAvailability>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,8 +99,14 @@ export function useParkingLotCatalogScope() {
 
   const availability = selectedLotId ? availabilityByLotId[selectedLotId] ?? null : null;
 
+  const refreshAvailability = async (parkingLotId: string) => {
+    const response = await getParkingLotCatalogAvailability(parkingLotId);
+    setAvailabilityByLotId((current) => ({ ...current, [parkingLotId]: response.data }));
+  };
+
   return {
     availability,
+    refreshAvailability,
     availabilities: Object.values(availabilityByLotId),
     error,
     loading,

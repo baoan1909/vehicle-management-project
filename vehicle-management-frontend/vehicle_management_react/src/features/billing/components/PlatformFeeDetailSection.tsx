@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button, Card, ConfirmDialog, SelectMenu, useToast } from "@/components/ui";
@@ -303,6 +304,7 @@ export function PlatformFeeDetailSection({ feeTypeId, initialTab = "info", onBac
       <header className="tw-flex tw-items-center tw-justify-between tw-gap-4 max-[700px]:tw-flex-col max-[700px]:tw-items-stretch">
         <div className="tw-flex tw-items-center tw-gap-3">
           <h1 className="tw-m-0 tw-text-[1.75rem] tw-font-black tw-leading-tight tw-text-vm-slate-900">Chi tiết phí sàn</h1>
+{tab !== "info" ? <ListExportButton source={{ dataset: tab === "versions" ? "fee-versions" : "fee-history", params: { feeTypeId }, pageKeys: versions.map(row => row.platformFeeRuleVersionId) }} /> : null}
           {statusPill ? <PlatformFeeStatusPill label={statusPill.label} tone={statusPill.tone} /> : null}
         </div>
         <div className="tw-flex tw-gap-2">

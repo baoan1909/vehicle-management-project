@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { mergeProfileDraft } from "@/shared/utils/mergeProfileDraft";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/core/auth/useAuth";
 import {
@@ -105,6 +106,8 @@ function partnerRegistrationAsOnboardingApproval(registration: PartnerRegistrati
       approvalRequestStatus: registration.status,
       createdAt: registration.submittedAt,
       note: registration.note,
+      reviewRevision: registration.reviewRevision,
+      updatedAt: registration.updatedAt,
     },
   };
 }
@@ -430,7 +433,7 @@ function ProfileReadinessBanner({
 }) {
   const isRequired = profile.onboardingRequired;
   const approvalStatus = latestApproval?.request?.approvalRequestStatus ?? approvalStatusValue(profile);
-  const isPending = approvalStatus === "PENDING";
+  const isPending = approvalStatus === "PENDING" && Boolean(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId);
   const isRejected = approvalStatus === "REJECTED";
   const rejectionNote = latestApproval?.request?.note?.trim();
 
@@ -458,7 +461,7 @@ function ProfileReadinessBanner({
             {!resubmitting ? <i className="fas fa-paper-plane" /> : null}
             <span>{resubmitting ? "Đang gửi..." : dirty ? "Lưu và gửi duyệt lại" : "Gửi duyệt lại"}</span>
           </Button>
-        ) : isRequired ? (
+        ) : isRequired && !isPending ? (
           <Button className="tw-min-h-10 tw-whitespace-nowrap tw-font-extrabold" type="button" disabled={saving || resubmitting} loading={saving} onClick={onComplete}>
             {!saving ? <i className="fas fa-paper-plane" /> : null}
             <span>{saving ? "Đang gửi..." : "Gửi hồ sơ"}</span>
@@ -542,6 +545,14 @@ export function InternalProfilePage() {
   const [latestApproval, setLatestApproval] = useState<OnboardingApprovalResponse | null>(null);
   const [form, setForm] = useState<ProfileFormState>(() => normalizeProfile(buildFallbackProfile(user)));
   const [orgForm, setOrgForm] = useState<OrganizationFormState>(() => normalizeOrganization(buildFallbackProfile(user)));
+  const profileBaseline = useRef({ accountId: user?.id, form: normalizeProfile(buildFallbackProfile(user)), org: normalizeOrganization(buildFallbackProfile(user)) });
+  const currentDraft = useRef({ form, org: orgForm });
+  currentDraft.current = { form, org: orgForm };
+  const pendingDraftVersion = useRef<AccountProfileStatusResponse["pendingReview"]>(undefined);
+  const hasLoadedProfile = useRef(false);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState("");
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const avatarInFlight = useRef(false);
   const isPartner = isPartnerAdminProfile(profile);
   const waitingForParkingAssignment = user?.accessState === "ORGANIZATION_ACCESS_REQUIRED"
     && (user.role === "PARKING_MANAGER" || user.role === "EMPLOYEE");
@@ -590,12 +601,13 @@ export function InternalProfilePage() {
   }
 
   const displayName = form.fullName || profile.profile?.fullName || user?.fullName || "Nguyễn Văn Admin";
-  const avatarUrl = resolvePublicMediaUrl(profile.profile?.avatarUrl) || resolvePublicMediaUrl(user?.avatarUrl) || DEFAULT_USER_AVATAR_URL;
+  const avatarUrl = avatarPreviewUrl || resolvePublicMediaUrl(profile.profile?.avatarUrl) || resolvePublicMediaUrl(user?.avatarUrl) || DEFAULT_USER_AVATAR_URL;
   const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(normalizeProfile(profile))
     || (isPartner && JSON.stringify(orgForm) !== JSON.stringify(normalizeOrganization(profile))), [form, orgForm, isPartner, profile]);
-  const currentApprovalStatus = latestApproval?.request?.approvalRequestStatus ?? approvalStatusValue(profile);
+  const currentApprovalStatus = profile.pendingReview ? "PENDING" : latestApproval?.request?.approvalRequestStatus ?? approvalStatusValue(profile);
   const profileReady = !profile.onboardingRequired && currentApprovalStatus !== "PENDING" && currentApprovalStatus !== "REJECTED";
-  const showSaveProfileButton = currentApprovalStatus === "APPROVED";
+  const pendingReview = currentApprovalStatus === "PENDING" && Boolean(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId);
+  const showSaveProfileButton = currentApprovalStatus === "APPROVED" || pendingReview;
 
   const refreshLatestApproval = async (nextProfile: AccountProfileStatusResponse) => {
     const kind = resolveMyOnboardingKind(nextProfile);
@@ -618,21 +630,20 @@ export function InternalProfilePage() {
     let mounted = true;
 
     getMyAccountProfile()
-      .then((response) => {
+      .then(async (response) => {
         if (!mounted) return;
-        setProfile(response.data);
-        setForm(normalizeProfile(response.data));
-        setOrgForm(normalizeOrganization(response.data));
+        applyProfileResponse(response.data);
+        hasLoadedProfile.current = true;
         setNotice(null);
-        void refreshLatestApproval(response.data);
+        await refreshLatestApproval(response.data);
       })
       .catch(() => {
         if (!mounted) return;
         const fallback = buildFallbackProfile(user);
-        setProfile(fallback);
-        setForm(normalizeProfile(fallback));
-        setOrgForm(normalizeOrganization(fallback));
-        setLatestApproval(null);
+        if (!hasLoadedProfile.current) {
+          applyProfileResponse(fallback);
+          setLatestApproval(null);
+        }
         setNotice("Chưa tải được hồ sơ mới nhất. Đang hiển thị thông tin tạm thời.");
       })
       .finally(() => {
@@ -661,11 +672,19 @@ export function InternalProfilePage() {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
-  const applyProfileResponse = (nextProfile: AccountProfileStatusResponse) => {
+  const applyProfileResponse = (nextProfile: AccountProfileStatusResponse, submitted?: { form: ProfileFormState; org: OrganizationFormState }) => {
+    const previous = profileBaseline.current;
+    const next = { accountId: nextProfile.account?.accountId, form: normalizeProfile(nextProfile), org: normalizeOrganization(nextProfile) };
+    const sameAccount = previous.accountId === next.accountId;
+    const hasDraft = JSON.stringify(currentDraft.current) !== JSON.stringify({ form: previous.form, org: previous.org });
+    if (!sameAccount || submitted || !hasDraft || !pendingDraftVersion.current) {
+      pendingDraftVersion.current = nextProfile.pendingReview;
+    }
+    setForm((current) => sameAccount ? mergeProfileDraft(current, submitted?.form ?? previous.form, next.form) : next.form);
+    setOrgForm((current) => sameAccount ? mergeProfileDraft(current, submitted?.org ?? previous.org, next.org) : next.org);
+    profileBaseline.current = next;
     setProfile(nextProfile);
-    setForm(normalizeProfile(nextProfile));
-    setOrgForm(normalizeOrganization(nextProfile));
-    setUser((currentUser) => currentUser ? mergeProfileDetails(currentUser, nextProfile) : currentUser);
+    setUser((currentUser) => currentUser && currentUser.id === nextProfile.account?.accountId ? mergeProfileDetails(currentUser, nextProfile) : currentUser);
   };
 
   const buildProfilePayload = (): UpdateAccountProfileRequest => ({
@@ -691,12 +710,17 @@ export function InternalProfilePage() {
   });
 
   const saveProfileChanges = async () => {
-    const payload = buildProfilePayload();
-    const shouldCompleteOnboarding = profile.onboardingRequired || !profile.profile?.userProfileId;
+    const submitted = { form, org: orgForm };
+    const payload = { ...buildProfilePayload(), ...(pendingReview ? {
+      approvalRequestId: pendingDraftVersion.current?.approvalRequestId ?? latestApproval?.request?.approvalRequestId,
+      expectedReviewRevision: pendingDraftVersion.current?.reviewRevision ?? latestApproval?.request?.reviewRevision ?? 0,
+    } : {}) };
+    const hasSubmittedApproval = pendingReview || currentApprovalStatus === "REJECTED";
+    const shouldCompleteOnboarding = !hasSubmittedApproval && (profile.onboardingRequired || !profile.profile?.userProfileId);
     const response = shouldCompleteOnboarding
       ? await completeMyAccountProfile(payload)
       : await updateMyAccountProfile(payload);
-    applyProfileResponse(response.data);
+    applyProfileResponse(response.data, submitted);
     await invalidateAndRefreshAccess(shouldCompleteOnboarding ? "profile-completed" : "profile-updated");
     return {
       profile: response.data,
@@ -705,14 +729,15 @@ export function InternalProfilePage() {
   };
 
   const handleSave = async () => {
+    if (saving || resubmitting || avatarInFlight.current || (pendingReview && !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId))) return;
     setSaving(true);
     setNotice(null);
     setSubmissionError(null);
 
     try {
       const result = await saveProfileChanges();
-      void refreshLatestApproval(result.profile);
-      setNotice(result.shouldCompleteOnboarding ? "Đã gửi hồ sơ để chờ phê duyệt." : "Đã lưu hồ sơ cá nhân thành công.");
+      await refreshLatestApproval(result.profile);
+      setNotice(result.shouldCompleteOnboarding ? "Đã gửi hồ sơ để chờ phê duyệt." : pendingReview ? "Đã cập nhật hồ sơ chờ duyệt." : "Đã lưu hồ sơ cá nhân thành công.");
     } catch (cause) {
       setSubmissionError(
         cause instanceof Error
@@ -762,44 +787,41 @@ export function InternalProfilePage() {
   };
 
   const handleAvatarChange = async (file: File) => {
+    if (avatarInFlight.current) return;
+    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+      setSubmissionError("Vui lòng chọn ảnh hợp lệ, không vượt quá 5 MB.");
+      return;
+    }
+    avatarInFlight.current = true;
+    setAvatarUploading(true);
     const previewUrl = URL.createObjectURL(file);
-    const optimisticProfile = {
-      ...profile,
-      profile: {
-        ...profile.profile,
-        avatarUrl: previewUrl
-      }
-    };
-
-    applyProfileResponse(optimisticProfile);
-
+    setAvatarPreviewUrl(previewUrl);
+    setSubmissionError(null);
     try {
       const response = await uploadMyAccountAvatar(file);
       applyProfileResponse(response.data);
-      const moderation = await getMyAvatarModerationStatus();
-      setAvatarModeration(moderation.data);
-      setNotice(moderation.data?.approvalStatus === "APPROVED" ? "Ảnh đại diện đã được tự động duyệt." : "Ảnh đại diện đã được gửi duyệt.");
+      const moderation = await getMyAvatarModerationStatus().catch(() => null);
+      setAvatarModeration(moderation?.data ?? null);
+      setNotice(moderation?.data?.approvalStatus === "APPROVED" ? "Ảnh đại diện đã được tự động duyệt." : "Ảnh đại diện đã được gửi duyệt.");
+    } catch (cause) {
+      setSubmissionError(cause instanceof Error ? cause.message : "Không thể tải ảnh đại diện. Vui lòng thử lại.");
+    } finally {
       URL.revokeObjectURL(previewUrl);
-    } catch {
-      setNotice("Đã xem trước ảnh đại diện. Vui lòng thử lại nếu ảnh chưa được lưu.");
+      setAvatarPreviewUrl("");
+      setAvatarUploading(false);
+      avatarInFlight.current = false;
     }
   };
 
   const handleAvatarDelete = async () => {
+    if (avatarInFlight.current) return;
     try {
       const response = await deleteMyAccountAvatar();
       applyProfileResponse(response.data);
       setAvatarModeration(null);
       setNotice("Đã xóa ảnh đại diện.");
-    } catch {
-      applyProfileResponse({
-        ...profile,
-        profile: {
-          ...profile.profile,
-          avatarUrl: DEFAULT_USER_AVATAR_URL
-        }
-      });
-      setNotice("Đã đưa ảnh đại diện về mặc định trên giao diện.");
+    } catch (cause) {
+      setSubmissionError(cause instanceof Error ? cause.message : "Không thể xóa ảnh đại diện. Vui lòng thử lại.");
     }
   };
 
@@ -842,9 +864,9 @@ export function InternalProfilePage() {
                   <span>Hoàn tác</span>
                 </Button>
                 {showSaveProfileButton ? (
-                  <Button className="tw-min-h-11 tw-font-extrabold" disabled={loading || resubmitting} loading={saving} type="button" onClick={handleSave}>
+                  <Button className="tw-min-h-11 tw-font-extrabold" disabled={loading || resubmitting || avatarUploading || (pendingReview && (!dirty || !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId)))} loading={saving} type="button" onClick={handleSave}>
                     {!saving ? <i className="far fa-save" /> : null}
-                    <span>{saving ? "Đang lưu..." : "Lưu hồ sơ"}</span>
+                    <span>{saving ? "Đang lưu..." : pendingReview ? "Cập nhật hồ sơ chờ duyệt" : "Lưu hồ sơ"}</span>
                   </Button>
                 ) : null}
               </div>

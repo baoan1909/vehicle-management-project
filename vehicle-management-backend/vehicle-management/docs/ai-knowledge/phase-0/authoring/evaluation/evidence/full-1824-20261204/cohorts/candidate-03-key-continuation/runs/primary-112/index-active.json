@@ -1,0 +1,28 @@
+{
+  "success" : true,
+  "message" : "Kích hoạt phiên bản chỉ mục tri thức thành công",
+  "data" : {
+    "activatedAt" : "2026-12-05T13:39:42.8563858+07:00",
+    "chunkerVersion" : "chunker-v1",
+    "contentChecksum" : "1fa53f8008b436be92e6f6a335cd8a18",
+    "createdAt" : "2026-12-05T13:39:41.824008+07:00",
+    "dimension" : 768,
+    "distanceMetric" : "COSINE",
+    "embeddedChunkCount" : 136,
+    "embeddingPromptVersion" : "rag-qa-v1",
+    "expectedChunkCount" : 136,
+    "failedChunkCount" : 0,
+    "failureCode" : null,
+    "indexVersionId" : "db41a60a-36f7-4d0b-8204-acad4a9751b1",
+    "modelConfigurationId" : "7f4f11d7-2b52-4c20-bf11-0e4200000402",
+    "modelId" : "gemini-embedding-2",
+    "normalization" : "NONE",
+    "provider" : "GEMINI",
+    "readyAt" : "2026-12-05T13:39:42.827967+07:00",
+    "retiredAt" : null,
+    "status" : "ACTIVE",
+    "updatedAt" : "2026-12-05T13:39:42.8563858+07:00",
+    "versionCode" : "auto-gemini-embedding-2-2026-12-05T06-39-41.824007600Z-10e48d6a"
+  },
+  "timestamp" : "2026-12-05T13:39:42.8707239+07:00"
+}

@@ -1,0 +1,49 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/dashboard/overview?parkingLotId=d2595759-27bd-42a3-aefe-fefe334863e6&fromDate=2026-11-28&toDate=2026-11-28",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "ee67ea3764ccf3c622e846562cead4f5c3ab3cedb244afd9980df6080ae9dc49",
+  "rollbackBoundary" : "NOT_REQUIRED",
+  "financialOracle" : {
+    "kind" : "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+    "fromInclusive" : "2026-11-27T17:00:00Z",
+    "toExclusive" : "2026-11-28T17:00:00Z",
+    "totalRevenue" : 140.00,
+    "previousRevenue" : 80.00,
+    "platformFeeRevenue" : 14.00,
+    "currentParkingCount" : 2,
+    "occupancyRate" : 20.00,
+    "snapshotAt" : "2026-12-05T01:47:18.965436200Z",
+    "passed" : true
+  }
+}, {
+  "method" : "GET",
+  "path" : "/api/dashboard/overview?parkingLotId=5116b1b3-10d7-4ea0-990a-3c2c7f1e9517&fromDate=2026-11-28&toDate=2026-11-28",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "c3f81c687760d30d1942333a0f2741d40635badaed395cb987dda28c6f19ddd6",
+  "rollbackBoundary" : "NOT_REQUIRED",
+  "financialOracle" : {
+    "kind" : "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+    "fromInclusive" : "2026-11-27T17:00:00Z",
+    "toExclusive" : "2026-11-28T17:00:00Z",
+    "totalRevenue" : 0,
+    "previousRevenue" : 0,
+    "platformFeeRevenue" : 0,
+    "currentParkingCount" : 0,
+    "occupancyRate" : 0,
+    "snapshotAt" : "2026-12-05T01:47:19.001896300Z",
+    "passed" : true
+  }
+}, {
+  "method" : "GET",
+  "path" : "/api/dashboard/overview?parkingLotId=f2c11ac6-81a0-49c3-91ac-7f9b3b78a2cf&fromDate=2026-11-28&toDate=2026-11-28",
+  "expectedHttpStatus" : 403,
+  "actualHttpStatus" : 403,
+  "passed" : true,
+  "responseSha256" : "c9118c66c4ae3be9dc5d0b6aa8a5776f4f07396f9116036a5f16e1a3bec49dc0",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

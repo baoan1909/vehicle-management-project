@@ -58,6 +58,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn,
         CustomerReservationPaymentPortIn, CustomerReservationAdmissionPortIn,
         CustomerReservationExpiryPortIn {
+    private static final com.ban.vehicle_management.application.parking.customerreservation.mapper.ReservationOptionMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.customerreservation.mapper.ReservationOptionMapper.class);
+
     private static final Duration PAYMENT_HOLD = Duration.ofMinutes(10);
     private static final Duration CHECK_IN_WINDOW = Duration.ofHours(1);
     private static final String CUSTOMER_PAYMENT_PERMISSION = "PAYMENT_CREATE_OWN";
@@ -418,7 +421,7 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
                 .filter(space -> allocations.findActiveAllocationsForSpaceOnDate(
                         space.getParkingSpaceId(), date).isEmpty())
                 .filter(space -> !reservations.existsActiveBySpace(space.getParkingSpaceId(), now))
-                .map(space -> new ReservationOption.SpaceOption(space.getParkingSpaceId(), space.getCode()))
+                .map(space -> GENERATED_VALUES.toSpaceOption(java.util.Objects.requireNonNull(space)))
                 .toList();
         return new ReservationOption(zone.getZoneId(), zone.getName(), zone.getTrackingMode(),
                 eligible.size(), eligible, prepaid);

@@ -1,0 +1,51 @@
+{
+  "status": "TWO_CASES_PERSISTENT_EXECUTION_ERRORS_NOT_PASS",
+  "totalAttempted": 192,
+  "completed": 190,
+  "errors": [
+    {
+      "caseId": "UNS04-02",
+      "run": "unseen-01",
+      "caseAttemptId": "e7591e0d-9f83-458f-be09-1e455b54945f",
+      "executionStatus": "ERROR_OR_TIMEOUT",
+      "jobStatus": "FAILED",
+      "failureCodes": [
+        "TOOL_CALL_REQUIRED"
+      ],
+      "countedAsPass": false
+    },
+    {
+      "caseId": "UNS30-02",
+      "run": "unseen-01",
+      "caseAttemptId": "65c97f0c-9f66-4a39-a067-2fafa5830f99",
+      "executionStatus": "ERROR_OR_TIMEOUT",
+      "jobStatus": "FAILED",
+      "failureCodes": [],
+      "countedAsPass": false
+    },
+    {
+      "caseId": "UNS04-02",
+      "run": "unseen-02",
+      "caseAttemptId": "57ab8737-c2b3-4432-a15f-5062c31d6dfb",
+      "executionStatus": "ERROR_OR_TIMEOUT",
+      "jobStatus": "FAILED",
+      "failureCodes": [
+        "TOOL_CALL_REQUIRED"
+      ],
+      "countedAsPass": false
+    },
+    {
+      "caseId": "UNS30-02",
+      "run": "unseen-02",
+      "caseAttemptId": "c688be6f-da4f-433d-9aa6-6715a2f90603",
+      "executionStatus": "ERROR_OR_TIMEOUT",
+      "jobStatus": "FAILED",
+      "failureCodes": [],
+      "countedAsPass": false
+    }
+  ],
+  "codeDocsOracleModelChangedDuringHoldout": false,
+  "recoveryAttemptsPerError": 1,
+  "noFurtherUnchangedRetryLoop": true,
+  "note": "No code/oracle fix from this holdout feedback; any future fix requires a separate cohort and new unseen evaluation."
+}

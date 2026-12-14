@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Button, Input, Modal, SelectMenu, useToast } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
@@ -204,6 +205,7 @@ export function KnowledgeDocumentsTab({ onNavigate }: { onNavigate?: (tab: Knowl
   }
 
   async function runAction(action: DocAction) {
+    if (action.kind === "reindex" ? !canReindex : !canApprove) return;
     setActingId(action.document.documentId);
     try {
       const response =
@@ -268,7 +270,8 @@ export function KnowledgeDocumentsTab({ onNavigate }: { onNavigate?: (tab: Knowl
 
       <div className="tw-overflow-hidden tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white">
         <div className="tw-overflow-x-auto">
-          <table className="tw-min-w-[1100px] tw-w-full tw-border-collapse tw-text-sm">
+          <ListExportButton source={{ dataset: "knowledge-documents", pageKeys: documents.map(row => row.documentId), query: { page, size: 20 } }} />
+<table className="tw-min-w-[1100px] tw-w-full tw-border-collapse tw-text-sm">
             <thead className="tw-bg-slate-50 tw-text-left tw-text-xs tw-font-black tw-uppercase tw-text-slate-500">
               <tr>{["Tài liệu", "Nguồn", "Trạng thái", "Quy trình", "Phiên bản", "Ngày tạo", "Hành động"].map((header) => <th className="tw-px-3 tw-py-3" key={header}>{header}</th>)}</tr>
             </thead>
@@ -309,7 +312,7 @@ export function KnowledgeDocumentsTab({ onNavigate }: { onNavigate?: (tab: Knowl
                     <td className="tw-text-xs tw-font-semibold tw-text-slate-500">{formatApplicationDateTime(document.createdAt)}</td>
                     <td className="tw-px-3 tw-py-3">
                       <div className="tw-flex tw-flex-wrap tw-gap-2">
-                        <Button onClick={() => void openDetail(document)} size="sm" variant={document.status === "REVIEW" && canApprove ? "primary" : "ghost"}>{document.status === "REVIEW" && canApprove ? "Xem & duyệt" : "Xem nội dung"}</Button>
+                        <Button onClick={() => void openDetail(document)} size="sm" variant={document.status === "REVIEW" && canApprove ? "primary" : "ghost"}>{document.status === "REVIEW" ? canApprove ? "Xem & duyệt" : "Chỉ xem" : "Xem nội dung"}</Button>
                         {document.status === "READY" && canApprove ? (
                           <Button disabled={busy} loading={busy} onClick={() => setPendingAction({ kind: "archive", document })} size="sm" variant="secondary">Lưu trữ</Button>
                         ) : null}

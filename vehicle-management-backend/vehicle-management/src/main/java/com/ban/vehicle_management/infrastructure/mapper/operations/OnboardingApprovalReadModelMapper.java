@@ -50,12 +50,15 @@ public interface OnboardingApprovalReadModelMapper {
     );
 
     @Mapping(target = "approvalRequestStatus", source = "status")
+    @Mapping(target = "reviewRevision", expression = "java(com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy.revision(entity.getRequestData()))")
     CustomerOnboardingApprovalResult.RequestInfoResult toCustomerRequestInfo(ApprovalRequestEntity entity);
 
     @Mapping(target = "approvalRequestStatus", source = "status")
+    @Mapping(target = "reviewRevision", expression = "java(com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy.revision(entity.getRequestData()))")
     InternalEmployeeApprovalResult.RequestInfoResult toInternalEmployeeRequestInfo(ApprovalRequestEntity entity);
 
     @Mapping(target = "approvalRequestStatus", source = "status")
+    @Mapping(target = "reviewRevision", expression = "java(com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy.revision(entity.getRequestData()))")
     SystemAdminApprovalResult.RequestInfoResult toSystemAdminRequestInfo(ApprovalRequestEntity entity);
 
     @Mapping(target = "roleCode", source = "roleEntity.code")

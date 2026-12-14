@@ -70,7 +70,7 @@ export function CardToolbar({
             ariaLabel="Lọc thẻ theo bãi xe"
             value={parkingLotValue}
             onChange={onParkingLotChange}
-            options={[{ label: "Tất cả bãi xe", value: "all" }, ...parkingLotOptions]}
+            options={[{ label: "Tất cả", value: "all" }, ...parkingLotOptions]}
           />
         </label>
       ) : (

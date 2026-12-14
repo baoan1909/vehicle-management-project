@@ -1,8 +1,11 @@
 package com.ban.vehicle_management.infrastructure.persistence.adapter.operations;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
 import com.ban.vehicle_management.infrastructure.mapper.operations.ShiftTemplatePersistenceMapper;
@@ -32,76 +35,48 @@ class ShiftTemplatePersistenceAdapterTest {
     private ShiftTemplatePersistenceAdapter adapter;
 
     @Test
-    void shouldSaveAndFlushShiftTemplate() {
+    void shouldSaveAndFindMappedShiftTemplate() {
+        UUID id = UUID.randomUUID();
         ShiftTemplate domain = new ShiftTemplate();
+        domain.setShiftTemplateId(id);
         ShiftTemplateEntity entity = new ShiftTemplateEntity();
-
         when(mapper.toEntity(domain)).thenReturn(entity);
         when(repository.saveAndFlush(entity)).thenReturn(entity);
         when(mapper.toDomain(entity)).thenReturn(domain);
 
-        ShiftTemplate result = adapter.save(domain);
-
-        assertSame(domain, result);
+        assertSame(domain, adapter.save(domain));
         verify(repository).saveAndFlush(entity);
-    }
-
-    @Test
-    void shouldFindShiftTemplateById() {
-        UUID id = UUID.randomUUID();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
-        ShiftTemplate domain = new ShiftTemplate();
-        domain.setShiftTemplateId(id);
 
         when(repository.findById(id)).thenReturn(Optional.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
+        Optional<ShiftTemplate> found = adapter.findById(id);
+        assertTrue(found.isPresent());
+        assertSame(domain, found.orElseThrow());
+        assertEquals(id, found.orElseThrow().getShiftTemplateId());
+        verify(repository).findById(id);
 
-        Optional<ShiftTemplate> result = adapter.findById(id);
-
-        assertTrue(result.isPresent());
-        assertEquals(id, result.get().getShiftTemplateId());
+        UUID missingId = UUID.randomUUID();
+        when(repository.findById(missingId)).thenReturn(Optional.empty());
+        assertTrue(adapter.findById(missingId).isEmpty());
     }
 
     @Test
-    void shouldReturnMappedFilteredList() {
+    void shouldReturnFilteredAndActiveTemplatesForParkingLot() {
         UUID parkingLotId = UUID.randomUUID();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
-        ShiftTemplate domain = new ShiftTemplate();
+        ShiftTemplateEntity activeEntity = new ShiftTemplateEntity();
+        ShiftTemplateEntity inactiveEntity = new ShiftTemplateEntity();
+        ShiftTemplate active = new ShiftTemplate();
+        ShiftTemplate inactive = new ShiftTemplate();
+        when(repository.findAll(any(Specification.class))).thenReturn(List.of(activeEntity, inactiveEntity));
+        when(mapper.toDomain(activeEntity)).thenReturn(active);
+        when(mapper.toDomain(inactiveEntity)).thenReturn(inactive);
 
-        when(repository.findAll(any(Specification.class)))
-                .thenReturn(List.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
+        List<ShiftTemplate> filtered = adapter.findAll(parkingLotId, null, "Ca sang");
+        assertEquals(List.of(active, inactive), filtered);
+        verify(repository).findAll(any(Specification.class));
 
-        List<ShiftTemplate> result = adapter.findAll(
-                parkingLotId,
-                ShiftTemplateStatus.ACTIVE,
-                "Ca sang"
-        );
-
-        assertEquals(1, result.size());
-        assertSame(domain, result.get(0));
+        when(repository.findAllByParkingLotIdAndStatus(parkingLotId, ShiftTemplateStatus.ACTIVE))
+                .thenReturn(List.of(activeEntity));
+        assertEquals(List.of(active), adapter.findActiveByParkingLotId(parkingLotId));
+        verify(repository).findAllByParkingLotIdAndStatus(parkingLotId, ShiftTemplateStatus.ACTIVE);
     }
-
-    @Test
-    void shouldFindActiveTemplatesByParkingLotId() {
-        UUID parkingLotId = UUID.randomUUID();
-        ShiftTemplateEntity entity = new ShiftTemplateEntity();
-        ShiftTemplate domain = new ShiftTemplate();
-
-        when(repository.findAllByParkingLotIdAndStatus(
-                parkingLotId,
-                ShiftTemplateStatus.ACTIVE
-        )).thenReturn(List.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
-
-        List<ShiftTemplate> result =
-                adapter.findActiveByParkingLotId(parkingLotId);
-
-        assertEquals(1, result.size());
-        verify(repository).findAllByParkingLotIdAndStatus(
-                parkingLotId,
-                ShiftTemplateStatus.ACTIVE
-        );
-    }
-
 }

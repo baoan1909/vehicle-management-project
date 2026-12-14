@@ -28,6 +28,16 @@ class PiiRedactionServiceTest {
 
         assertTrue(result.sensitivePayment());
         assertTrue(result.value().contains("[PAYMENT_DATA_REDACTED]"));
+        String categoryId = "c1910000-0000-4000-8000-000000000002";
+        var identifier = service.redact("Danh mục " + categoryId);
+        assertFalse(identifier.redacted());
+        assertFalse(identifier.sensitivePayment());
+        assertTrue(identifier.value().contains(categoryId));
+        var mixed = service.redact("Danh mục " + categoryId + "; card 4111-1111-1111-1111");
+        assertTrue(mixed.sensitivePayment());
+        assertTrue(mixed.value().contains(categoryId));
+        assertTrue(mixed.value().contains("[PAYMENT_DATA_REDACTED]"));
+        assertFalse(service.redact("token=" + categoryId).value().contains(categoryId));
     }
 
     @Test

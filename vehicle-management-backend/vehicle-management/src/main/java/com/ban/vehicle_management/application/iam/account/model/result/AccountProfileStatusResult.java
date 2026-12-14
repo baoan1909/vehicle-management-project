@@ -11,8 +11,21 @@ public record AccountProfileStatusResult(
         EmployeeInfoResult employee,
         CustomerInfoResult customer,
         PartnerApplicationInfoResult partnerApplication,
-        OrganizationInfoResult organization
+        OrganizationInfoResult organization,
+        PendingReviewInfoResult pendingReview
 ) {
+    public AccountProfileStatusResult(
+            boolean onboardingRequired,
+            AccountInfoResult account,
+            ProfileInfoResult profile,
+            EmployeeInfoResult employee,
+            CustomerInfoResult customer,
+            PartnerApplicationInfoResult partnerApplication,
+            OrganizationInfoResult organization
+    ) {
+        this(onboardingRequired, account, profile, employee, customer, partnerApplication, organization, null);
+    }
+
     public AccountProfileStatusResult(
             boolean onboardingRequired,
             AccountInfoResult account,
@@ -23,6 +36,11 @@ public record AccountProfileStatusResult(
     ) {
         this(onboardingRequired, account, profile, employee, customer, null, organization);
     }
+    public record PendingReviewInfoResult(
+            UUID approvalRequestId,
+            Long reviewRevision
+    ) { }
+
     public record AccountInfoResult(
             UUID accountId,
             String accountStatus,

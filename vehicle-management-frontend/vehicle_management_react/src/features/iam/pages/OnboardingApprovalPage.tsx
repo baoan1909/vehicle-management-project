@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import type { ReactNode } from "react";
@@ -72,7 +73,7 @@ const approvalTabs: ApprovalTab[] = [
 ];
 
 const statusOptions: Array<{ label: string; value: OnboardingApprovalStatus | "all" }> = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Chờ duyệt", value: "PENDING" },
   { label: "Đã duyệt", value: "APPROVED" },
   { label: "Từ chối", value: "REJECTED" },
@@ -218,8 +219,8 @@ function ApprovalRow({
       </Badge>
       <div className="tw-justify-self-end max-[1180px]:tw-justify-self-start">
         <Button className="tw-h-8 tw-w-28 tw-whitespace-nowrap tw-gap-1.5 tw-px-2 tw-text-[0.78rem]" size="sm" variant={canReview ? "primary" : "secondary"} onClick={onOpenDetails}>
-          <i className="fas fa-eye" />
-          Xem chi tiết
+          <i aria-hidden="true" className={canReview ? "fas fa-check" : "fas fa-eye"} />
+          {canReview ? "Xét duyệt" : requestStatus === "PENDING" ? "Chỉ xem" : "Xem chi tiết"}
         </Button>
       </div>
     </article>
@@ -358,7 +359,7 @@ function ReviewModal({
             </div>
           </div>
           <button className="tw-inline-flex tw-h-9 tw-w-9 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-transparent tw-text-vm-slate-600 hover:tw-bg-vm-slate-100" disabled={isSaving} onClick={onClose} type="button" aria-label="Đóng">
-            <i className="fas fa-times" />
+            <i aria-hidden="true" className="fas fa-times" />
           </button>
         </header>
         <div className="tw-grid tw-gap-5 tw-overflow-y-auto tw-px-5 tw-py-4">
@@ -381,11 +382,11 @@ function ReviewModal({
           {modal.canReview ? (
             <>
               <Button variant="danger" disabled={isSaving} onClick={() => onSubmit("reject")}>
-                <i className="fas fa-times" />
+                <i aria-hidden="true" className="fas fa-times" />
                 Từ chối
               </Button>
               <Button variant="primary" loading={isSaving} onClick={() => onSubmit("approve")}>
-                {!isSaving ? <i className="fas fa-check" /> : null}
+                {!isSaving ? <i aria-hidden="true" className="fas fa-check" /> : null}
                 Duyệt
               </Button>
             </>
@@ -410,7 +411,9 @@ export function OnboardingApprovalWorkspace({
   const [searchParams, setSearchParams] = useSearchParams();
   const visibleTabs = useMemo(() => approvalTabs
     .filter((tab) => (!fixedKind || tab.kind === fixedKind) && hasAnyPermission(user, tab.permissions))
-    .map((tab) => user?.role === "PARTNER_ADMIN" && tab.kind === "internal-employee"
+    .map((tab) => tab.kind === "internal-employee"
+      && hasAnyPermission(user, ["ONBOARDING_APPROVAL_REVIEW_PARKING_MANAGER_OWN"])
+      && !hasAnyPermission(user, ["ONBOARDING_APPROVAL_REVIEW_EMPLOYEE_ALL"])
       ? { ...tab, label: "Duyệt Parking Manager" }
       : tab), [fixedKind, user]);
   const requestedKind = fixedKind ?? (isOnboardingApprovalKind(searchParams.get("kind")) ? searchParams.get("kind") as OnboardingApprovalKind : null);
@@ -429,6 +432,9 @@ export function OnboardingApprovalWorkspace({
   const [pendingSummary, setPendingSummary] = useState<OnboardingApprovalSummaryResponse>(emptyPendingSummary);
 
   const activeTab = visibleTabs.find((tab) => tab.kind === activeKind) ?? visibleTabs[0];
+  const canReviewRequest = (item: OnboardingApprovalResponse) => Boolean(activeTab
+    && canReviewItem(item, activeTab, user?.id)
+    && hasAnyPermission(user, reviewPermissionsForItem(item, activeTab)));
 
   useEffect(() => {
     if (requestedKind && visibleTabs.some((tab) => tab.kind === requestedKind) && requestedKind !== activeKind) {
@@ -513,12 +519,13 @@ export function OnboardingApprovalWorkspace({
   }
 
   async function submitReview(decision: "approve" | "reject") {
-    if (!reviewModal || !activeTab || !reviewModal.item.request?.approvalRequestId) return;
+    if (!reviewModal || !activeTab || !reviewModal.item.request?.approvalRequestId
+      || !canReviewRequest(reviewModal.item) || isReviewSaving) return;
 
     setIsReviewSaving(true);
     setReviewError("");
     try {
-      await reviewOnboardingApproval(activeTab.kind, reviewModal.item.request.approvalRequestId, decision, reviewNote);
+      await reviewOnboardingApproval(activeTab.kind, reviewModal.item.request.approvalRequestId, decision, reviewNote, reviewModal.item.request.reviewRevision ?? 0);
       await invalidateAndRefreshAccess("onboarding-approval-transition");
       toast.success(decision === "approve" ? "Đã duyệt hồ sơ." : "Đã từ chối hồ sơ.", "Cập nhật thành công");
       setReviewModal(null);
@@ -556,6 +563,7 @@ export function OnboardingApprovalWorkspace({
             {!hideHeading ? (
               <div>
                 <h1 className={cn("tw-m-0 tw-text-vm-slate-900", embedded ? "tw-text-[1.1rem] tw-font-black" : "tw-text-vm-page-title")}>Duyệt onboarding</h1>
+          <ListExportButton source={{ dataset: activeKind === "system-admin" ? "onboarding-system" : activeKind === "customer" ? "onboarding-customers" : "onboarding-employees", pageKeys: items.map(row => row.request?.approvalRequestId ?? ""), query: { status: selectedStatus === "all" ? undefined : selectedStatus, keyword }, context: { roleCode: internalRoleCode } }} />
               </div>
             ) : <span />}
             <Button variant="secondary" onClick={() => void loadApprovals()}>
@@ -597,7 +605,7 @@ export function OnboardingApprovalWorkspace({
               })}
             </div> : categoryTabs}
 
-            <div className={cn("tw-grid tw-grid-cols-[minmax(260px,1fr)_220px_auto] tw-gap-3 max-[900px]:tw-grid-cols-1", !hideKindSelector || categoryTabs ? "tw-mt-4" : "")}>
+            <div className={cn("tw-grid tw-items-end tw-grid-cols-[minmax(260px,1fr)_220px_auto] tw-gap-3 max-[900px]:tw-grid-cols-1", !hideKindSelector || categoryTabs ? "tw-mt-4" : "")}>
               <SearchInput
                 aria-label="Tìm hồ sơ onboarding"
                 containerClassName="tw-h-[42px]"
@@ -605,7 +613,7 @@ export function OnboardingApprovalWorkspace({
                 placeholder="Tìm tên, email, username..."
                 value={keyword}
               />
-              <SelectMenu ariaLabel="Trạng thái hồ sơ" value={selectedStatus} options={statusOptions} onChange={(value) => setSelectedStatus(value as OnboardingApprovalStatus | "all")} />
+              <SelectMenu ariaLabel="Trạng thái hồ sơ" label="Trạng thái hồ sơ" value={selectedStatus} options={statusOptions} onChange={(value) => setSelectedStatus(value as OnboardingApprovalStatus | "all")} />
               <Button
                 className="tw-h-[42px]"
                 variant="secondary"
@@ -645,8 +653,7 @@ export function OnboardingApprovalWorkspace({
             ) : null}
             {!isLoading && !errorMessage && activeTab
               ? items.map((item) => {
-                  const canReview = canReviewItem(item, activeTab, user?.id)
-                    && hasAnyPermission(user, reviewPermissionsForItem(item, activeTab));
+                  const canReview = canReviewRequest(item);
                   return (
                     <ApprovalRow
                       key={item.request?.approvalRequestId ?? `${item.account?.accountId}-${item.profile?.userProfileId}`}
@@ -665,7 +672,7 @@ export function OnboardingApprovalWorkspace({
       <ReviewModal
         actionError={reviewError}
         isSaving={isReviewSaving}
-        modal={reviewModal}
+        modal={reviewModal ? { ...reviewModal, canReview: canReviewRequest(reviewModal.item) } : null}
         note={reviewNote}
         onClose={() => {
           if (!isReviewSaving) setReviewModal(null);

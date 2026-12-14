@@ -18,6 +18,7 @@ import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
 import com.ban.vehicle_management.domain.parking.checkinspacehold.model.CheckInSpaceHold;
 import com.ban.vehicle_management.domain.parking.checkinspacehold.policy.CheckInSpaceHoldPolicy;
 import com.ban.vehicle_management.domain.parking.parkingspace.model.ParkingSpace;
+import com.ban.vehicle_management.domain.parking.parkingspace.policy.ParkingSpacePolicy;
 import com.ban.vehicle_management.domain.parking.parkingsession.policy.ParkingLicensePlatePolicy;
 import com.ban.vehicle_management.shared.enumeration.parking.CheckInSpaceHoldStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
@@ -39,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
+    private static final com.ban.vehicle_management.application.parking.checkinspacehold.mapper.CheckInSpaceHoldTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.checkinspacehold.mapper.CheckInSpaceHoldTransferMapper.class);
+
     private static final int MAX_QR_PAYLOAD_LENGTH = 512;
     private static final int EXPIRY_BATCH_SIZE = 100;
 
@@ -49,6 +52,7 @@ public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
     private final CurrentAccountPortIn currentAccountPortIn;
     private final CheckInSpaceHoldProperties properties;
     private final CheckInSpaceHoldPolicy policy = new CheckInSpaceHoldPolicy();
+    private final ParkingSpacePolicy spacePolicy = new ParkingSpacePolicy();
     private final ParkingLicensePlatePolicy licensePlatePolicy = new ParkingLicensePlatePolicy();
     private ParkingRealtimePublisherPortOut realtimePublisher;
 
@@ -110,11 +114,11 @@ public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
         ParkingSpace space = selectSpace(preview, now);
         CheckInSpaceHold hold = new CheckInSpaceHold();
         hold.setHoldId(UUID.randomUUID());
-        hold.setRequestId(command.requestId());
+        GENERATED_TRANSFERS.applyCheckInSpaceHoldTransfer1(java.util.Objects.requireNonNull(command), hold);
         hold.setParkingSpaceId(space.getParkingSpaceId());
         hold.setParkingLotId(preview.parkingLotId());
         hold.setZoneId(preview.zoneId());
-        hold.setLaneId(command.laneId());
+        GENERATED_TRANSFERS.applyCheckInSpaceHoldTransfer2(java.util.Objects.requireNonNull(command), hold);
         hold.setCardId(card == null ? null : card.getCardId());
         hold.setSubscriptionId(preview.subscriptionId());
         hold.setCustomerReservationId(preview.customerReservationId());
@@ -187,7 +191,8 @@ public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
             ParkingSpace space = spacePortOut.findByIdForUpdate(spaceId)
                     .orElseThrow(() -> new NotFoundException("Allocated parking space not found"));
             if (!preview.zoneId().equals(space.getZoneId())
-                    || !preview.vehicleTypeId().equals(space.getVehicleTypeId())
+                    || !spacePolicy.supportsVehicleType(space, preview.vehicleTypeId())
+                    || !"ACTIVE".equals(space.getLifecycleStatus())
                     || space.getStatus() != ParkingSpaceStatus.RESERVED) {
                 throw new ConflictException("Allocated parking space is no longer eligible for check-in hold");
             }

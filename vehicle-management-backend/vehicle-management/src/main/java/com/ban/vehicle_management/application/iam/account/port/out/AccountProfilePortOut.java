@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.iam.account.port.out;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.domain.iam.account.model.Account;
 import com.ban.vehicle_management.domain.iam.account.model.AccountProfileState;
 import com.ban.vehicle_management.domain.people.customer.model.Customer;
@@ -9,6 +10,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface AccountProfilePortOut {
+    Optional<ApprovalRequest> findPendingOnboarding(UUID accountId);
+    Optional<ApprovalRequest> findPendingOnboardingForUpdate(UUID accountId);
+    void savePendingOnboarding(ApprovalRequest request);
 
     boolean existsByPhoneNumber(String phoneNumber);
 

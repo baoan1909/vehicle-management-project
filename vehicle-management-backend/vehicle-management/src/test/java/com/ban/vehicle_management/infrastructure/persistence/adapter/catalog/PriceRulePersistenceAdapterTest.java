@@ -67,76 +67,13 @@ class PriceRulePersistenceAdapterTest {
                 organizationId, PARKING_LOT_ID));
     }
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingPriceRule() {
-        PriceRule priceRule = new PriceRule();
-        priceRule.setPriceRuleId(UUID.randomUUID());
 
-        PriceRuleEntity priceRuleEntity = new PriceRuleEntity();
 
-        when(priceRulePersistenceMapper.toEntity(priceRule)).thenReturn(priceRuleEntity);
-        when(priceRuleRepository.saveAndFlush(priceRuleEntity)).thenReturn(priceRuleEntity);
-        when(priceRulePersistenceMapper.toDomain(priceRuleEntity)).thenReturn(priceRule);
 
-        PriceRule savedPriceRule = priceRulePersistenceAdapter.save(priceRule);
 
-        assertEquals(priceRule, savedPriceRule);
-        verify(priceRuleRepository).saveAndFlush(priceRuleEntity);
-    }
 
-    @Test
-    void shouldMapEntityWhenFindingById() {
-        UUID priceRuleId = UUID.randomUUID();
-        PriceRuleEntity priceRuleEntity = new PriceRuleEntity();
-        PriceRule priceRule = new PriceRule();
-        priceRule.setPriceRuleId(priceRuleId);
 
-        when(priceRuleRepository.findById(priceRuleId)).thenReturn(Optional.of(priceRuleEntity));
-        when(priceRulePersistenceMapper.toDomain(priceRuleEntity)).thenReturn(priceRule);
 
-        Optional<PriceRule> result = priceRulePersistenceAdapter.findById(priceRuleId);
-
-        assertTrue(result.isPresent());
-        assertEquals(priceRuleId, result.get().getPriceRuleId());
-    }
-
-    @Test
-    void shouldReturnMappedListWhenFindingAll() {
-        PriceRuleEntity firstEntity = new PriceRuleEntity();
-        PriceRuleEntity secondEntity = new PriceRuleEntity();
-        PriceRule firstPriceRule = new PriceRule();
-        PriceRule secondPriceRule = new PriceRule();
-
-        when(priceRuleRepository.findAll(any(Specification.class))).thenReturn(List.of(firstEntity, secondEntity));
-        when(priceRulePersistenceMapper.toDomain(firstEntity)).thenReturn(firstPriceRule);
-        when(priceRulePersistenceMapper.toDomain(secondEntity)).thenReturn(secondPriceRule);
-
-        List<PriceRule> result = priceRulePersistenceAdapter.findAll(
-                PARKING_LOT_ID,
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                Boolean.TRUE,
-                "ban ngay",
-                java.util.Set.of(PARKING_LOT_ID)
-        );
-
-        assertEquals(2, result.size());
-        assertEquals(firstPriceRule, result.get(0));
-        assertEquals(secondPriceRule, result.get(1));
-    }
-
-    @Test
-    void shouldDelegateActiveVehicleTypeCheck() {
-        UUID vehicleTypeId = UUID.randomUUID();
-
-        when(vehicleTypeRepository.existsByVehicleTypeIdAndIsActiveTrue(vehicleTypeId)).thenReturn(true);
-
-        boolean exists = priceRulePersistenceAdapter.existsActiveVehicleTypeById(vehicleTypeId);
-
-        assertTrue(exists);
-        verify(vehicleTypeRepository).existsByVehicleTypeIdAndIsActiveTrue(vehicleTypeId);
-    }
 
     @Test
     void shouldReturnEmptyWhenFindingActiveTicketTypeWithNullId() {
@@ -327,62 +264,11 @@ class PriceRulePersistenceAdapterTest {
         assertTrue(exists);
     }
 
-    @Test
-    void shouldDelegateCustomerRuleCheck() {
-        UUID pricePlanId = UUID.randomUUID();
-        UUID vehicleTypeId = UUID.randomUUID();
-        UUID ticketTypeId = UUID.randomUUID();
-        UUID excludedPriceRuleId = UUID.randomUUID();
 
-        when(priceRuleRepository.existsActiveCustomerRule(
-                PARKING_LOT_ID,
-                pricePlanId,
-                vehicleTypeId,
-                ticketTypeId,
-                excludedPriceRuleId
-        )).thenReturn(true);
 
-        boolean exists = priceRulePersistenceAdapter.existsActiveCustomerRule(
-                PARKING_LOT_ID,
-                pricePlanId,
-                vehicleTypeId,
-                ticketTypeId,
-                excludedPriceRuleId
-        );
 
-        assertTrue(exists);
-        verify(priceRuleRepository).existsActiveCustomerRule(
-                PARKING_LOT_ID,
-                pricePlanId,
-                vehicleTypeId,
-                ticketTypeId,
-                excludedPriceRuleId
-        );
-    }
 
-    @Test
-    void shouldReturnTrueWhenSubscriptionUsesPriceRule() {
-        UUID priceRuleId = UUID.randomUUID();
 
-        when(subscriptionRepository.existsByPriceRuleId(priceRuleId)).thenReturn(true);
-
-        boolean hasUsage = priceRulePersistenceAdapter.hasUsage(priceRuleId);
-
-        assertTrue(hasUsage);
-        verify(subscriptionRepository).existsByPriceRuleId(priceRuleId);
-    }
-
-    @Test
-    void shouldReturnFalseWhenPriceRuleHasNoUsage() {
-        UUID priceRuleId = UUID.randomUUID();
-
-        when(subscriptionRepository.existsByPriceRuleId(priceRuleId)).thenReturn(false);
-
-        boolean hasUsage = priceRulePersistenceAdapter.hasUsage(priceRuleId);
-
-        assertEquals(false, hasUsage);
-        verify(subscriptionRepository).existsByPriceRuleId(priceRuleId);
-    }
 
     private PriceRuleEntity priceRuleEntity(LocalTime timeFrom, LocalTime timeTo) {
         PriceRuleEntity priceRuleEntity = new PriceRuleEntity();

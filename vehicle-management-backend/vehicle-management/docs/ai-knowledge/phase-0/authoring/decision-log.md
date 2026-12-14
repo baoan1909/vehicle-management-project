@@ -1,6 +1,6 @@
 # Decision Log — Phase 0
 
-> Cập nhật đợt 1 — 19/11/2026: xem [bằng chứng/truy vết](evaluation/batch-01-traceability.md), [manifest](knowledge-manifest.json) và [báo cáo đợt 1](evaluation/batch-01-report.md). Baseline 14/09/2026 được giữ để truy vết; các nhận định runtime có delta dưới đây thay thế nhận định cũ tương ứng. Chưa tự phê duyệt/publish knowledge.
+> Cập nhật đợt 1 — 19/11/2026: xem [bằng chứng/truy vết](evaluation/batch-01-traceability.md), [manifest](knowledge-manifest.json) và [báo cáo đợt 1](evaluation/EVALUATION.vi.md#batch-01-report). Baseline 14/09/2026 được giữ để truy vết; các nhận định runtime có delta dưới đây thay thế nhận định cũ tương ứng. Chưa tự phê duyệt/publish knowledge.
 
 
 | ID | Quyết định/quan sát | Trạng thái | Căn cứ | Hành động sau Phase 0 |
@@ -37,7 +37,7 @@
 
 ## Bổ sung 20/11/2026 — chưa thay quyết định đã duyệt
 
-[ADR-006](adr/ADR-006-gemini-credential-and-evidence-failover.md) ghi thiết kế đã triển khai về key-first, credential/model cooldown, embedding giữ nguyên index và đoạn bằng chứng có version. ADR vẫn DRAFT. Không tự nâng quyền, publish knowledge hoặc đổi chính sách tài chính để đạt kiểm thử. Kết quả thực tế và điều kiện còn mở nằm trong [báo cáo đợt 3](evaluation/batch-03-report.md).
+[ADR-006](adr/ADR-006-gemini-credential-and-evidence-failover.md) ghi thiết kế đã triển khai về key-first, credential/model cooldown, embedding giữ nguyên index và đoạn bằng chứng có version. ADR vẫn DRAFT. Không tự nâng quyền, publish knowledge hoặc đổi chính sách tài chính để đạt kiểm thử. Kết quả thực tế và điều kiện còn mở nằm trong [báo cáo đợt 3](evaluation/EVALUATION.vi.md#batch-03-report).
 
 
 ## Quan sát và thay đổi kỹ thuật đợt 4 — 23/11/2026 (DRAFT)
@@ -50,7 +50,7 @@ Không tạo quyết định nghiệp vụ APPROVED mới. Tái sử dụng DEC-
 - Sửa lỗi nối chủ đề và chọn bằng chứng nhầm bước, đồng thời giữ các giới hạn tài chính/quyền cũ. Ngoại lệ che liên hệ công khai phải có cấu hình và nguồn trích dẫn; không mở rộng sang dữ liệu riêng.
 - Kiểm thử sử dụng PostgreSQL cô lập, truy xuất/embedding/generation thật khi được bật; các business port là fixture. Không nạp corpus DRAFT vào DB dev, không phát sinh tác vụ kinh doanh thật, không publish.
 
-Xem [truy vết](evaluation/batch-04-traceability.md) và [báo cáo](evaluation/batch-04-report.md) để phân biệt kết quả cũ, lượt sửa và bản nghiệm thu hiện tại.
+Xem [truy vết](evaluation/batch-04-traceability.md) và [báo cáo](evaluation/EVALUATION.vi.md#batch-04-report) để phân biệt kết quả cũ, lượt sửa và bản nghiệm thu hiện tại.
 
 ### Ghi nhận kỹ thuật ngày 24/11/2026 — vẫn DRAFT
 Không thêm phê duyệt nghiệp vụ hoặc model. Tái sử dụng chín mục model đã được ứng dụng cho phép trong snapshot registry chỉ đọc. Giữ thứ tự model/key và embedding/index hiện hữu; không nâng các model chưa được duyệt thành miễn phí. Giữ tài liệu DRAFT dù các kiểm tra cấu trúc/test qua. Nghiệm thu nội dung và độ ổn định phụ thuộc kết quả cuối, không phụ thuộc số test.

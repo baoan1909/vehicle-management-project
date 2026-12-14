@@ -1,11 +1,22 @@
+import { useCatalogRevisionList, isRevisionRowId, revisionRowId } from "@/features/catalog-revisions/useCatalogRevisionList";
+import { withRevisionRows, namedRevisionRow } from "@/features/catalog-revisions/revisionListRows";
+import { CatalogRevisionDrawer } from "@/features/catalog-revisions/components/CatalogRevisionDrawer";
+import { RevisionListNotice } from "@/features/catalog-revisions/components/CatalogRevisionRow";
+import { CreateRevisionButton } from "@/features/catalog-revisions/components/CreateRevisionButton";
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useAuth } from "@/core/auth/useAuth";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
+import { useListSelection } from "@/hooks/useListSelection";
+import { useBulkAction } from "@/hooks/useBulkAction";
+import { BulkActionBar, SelectionCheckbox } from "@/shared/components/table/ListSelection";
+import { BulkEditDialog } from "@/shared/components/table/BulkEditDialog";
 import { Button, Modal, useToast } from "@/components/ui";
 import { hasAnyPermission } from "@/shared/auth/permissions";
 import { Drawer } from "@/shared/components/ui/Drawer";
-import { getApplicationTimeZone, todayApplicationIsoDate } from "@/shared/time/applicationTime";
+import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 import { ParkingLotCatalogControls } from "@/features/catalog/components/ParkingLotCatalogControls";
 import { useParkingLotCatalogScope } from "@/features/catalog/hooks/useParkingLotCatalogScope";
 import { userGuideAnchorProps, useUserGuideActivation } from "@/features/user-guide";
@@ -154,29 +165,6 @@ function escapeCsv(value: string) {
   return `"${value.replace(/"/g, '""')}"`;
 }
 
-function exportTicketTypes(rows: TicketCatalogRecord[]) {
-  const columns = [
-    { label: "Mã loại vé", value: (row: TicketCatalogRecord) => row.code },
-    { label: "Tên loại vé", value: (row: TicketCatalogRecord) => row.name },
-    { label: "Thời hạn", value: (row: TicketCatalogRecord) => row.duration },
-    { label: "Trạng thái", value: (row: TicketCatalogRecord) => (row.status === "active" ? "Đang hoạt động" : "Ngừng dùng") },
-    { label: "Số rule giá", value: (row: TicketCatalogRecord) => String(row.priceRuleCount) },
-    { label: "Mô tả", value: (row: TicketCatalogRecord) => row.description || "-" }
-  ];
-  const header = columns.map((column) => escapeCsv(column.label)).join(",");
-  const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-  const blob = new Blob(["\ufeff", [header, body].filter(Boolean).join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `loai-ve-${todayApplicationIsoDate()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
 function getVehicleIcon(code: string): VehicleCatalogRecord["icon"] {
   const normalizedCode = code.toUpperCase();
 
@@ -219,29 +207,6 @@ function buildVehicleMetrics(records: VehicleCatalogRecord[]): CatalogMetric[] {
   ];
 }
 
-function exportVehicleTypes(rows: VehicleCatalogRecord[]) {
-  const columns = [
-    { label: "Mã loại xe", value: (row: VehicleCatalogRecord) => row.code },
-    { label: "Tên loại xe", value: (row: VehicleCatalogRecord) => row.name },
-    { label: "Trạng thái", value: (row: VehicleCatalogRecord) => (row.status === "active" ? "Đang hoạt động" : "Ngừng dùng") },
-    { label: "Số xe liên kết", value: (row: VehicleCatalogRecord) => String(row.linkedCount) },
-    { label: "Số rule giá", value: (row: VehicleCatalogRecord) => String(row.priceRuleCount) },
-    { label: "Mô tả", value: (row: VehicleCatalogRecord) => row.description || "-" }
-  ];
-  const header = columns.map((column) => escapeCsv(column.label)).join(",");
-  const body = rows.map((row) => columns.map((column) => escapeCsv(column.value(row))).join(",")).join("\n");
-  const blob = new Blob(["\ufeff", [header, body].filter(Boolean).join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `loai-phuong-tien-${todayApplicationIsoDate()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
 const statusOptions = [
   { label: "Tất cả", value: "all" },
   { label: "Đang hoạt động", value: "active" },
@@ -260,7 +225,7 @@ function CatalogPageShell({ children }: { children: ReactNode }) {
     <div className="content-header tw-px-0 tw-pb-4 tw-pt-3">
       <section className="content tw-pb-8">
         <div className="container-fluid tw-max-w-[1480px]">
-          <div className="tw-grid tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">{children}</div>
+          <div className="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">{children}</div>
         </div>
       </section>
     </div>
@@ -554,6 +519,10 @@ function VehicleTypeFormDrawer({ isOpen, onClose, onCreate, onUpdate, row }: Veh
 }
 
 export function TicketListPage() {
+  const toast = useToast();
+  const { confirm, confirmationDialog } = useConfirmDialog();
+  const bulk = useBulkAction();
+  const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const { user } = useAuth();
   const canManagePartnerCatalog = hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]);
   const canCreate = canManagePartnerCatalog && hasAnyPermission(user, ["TICKET_TYPE_CREATE_ALL"]);
@@ -561,6 +530,7 @@ export function TicketListPage() {
   const canDelete = canManagePartnerCatalog && hasAnyPermission(user, ["TICKET_TYPE_DELETE_ALL"]);
   const lotScope = useParkingLotCatalogScope();
   const [records, setRecords] = useState<TicketCatalogRecord[]>([]);
+  const revisions = useCatalogRevisionList("TICKET_TYPE");
   const [activeStatus, setActiveStatus] = useState<CatalogStatusTabValue>("active");
   const [statusValue, setStatusValue] = useState("all");
   const [priceRuleValue, setPriceRuleValue] = useState("all");
@@ -577,11 +547,14 @@ export function TicketListPage() {
   const ticketGuideEnabled = !isLoading && !lotScope.loading && Boolean(lotScope.selectedLot) && (canCreate || canUpdate);
   useUserGuideActivation("CATALOG_TICKET_TYPE_SETUP", ticketGuideEnabled);
 
-  const lotRecords = lotScope.selectedLot && lotScope.availability
+  const sourceLotRecords = lotScope.selectedLot && lotScope.availability
     ? records.filter((row) => row.organizationId === lotScope.selectedLot?.organizationId)
       .map((row) => row.status !== "draft" && lotScope.availability?.excludedTicketTypeIds.includes(row.id)
         ? { ...row, status: "inactive" as const } : row)
     : canManagePartnerCatalog ? records.filter((row) => !lotScope.selectedLot || row.organizationId === lotScope.selectedLot.organizationId) : [];
+  const lotRecords = withRevisionRows(sourceLotRecords, revisions.revisions, (source, item) => ({
+    ...namedRevisionRow(source, item), isActive: false,
+  }));
   const filteredRecords = lotRecords.filter((row) => {
     const matchesTab = activeStatus === "all" ? true : row.status === activeStatus;
     const matchesStatus = statusValue === "all" ? true : row.status === (statusValue as CatalogStatus);
@@ -592,8 +565,17 @@ export function TicketListPage() {
   });
 
   const page = getPageItems<TicketCatalogRecord>(filteredRecords, currentPage, pageSize);
+  const canEditTicket = (row: TicketCatalogRecord) => {
+    const master = records.find((item) => item.id === row.id);
+    return canUpdate && master?.status === "draft";
+  };
+  const selection = useListSelection(filteredRecords.filter((row) => !row.revision).map((row) => row.id), page.items.filter((row) => !row.revision).map((row) => row.id), JSON.stringify([lotScope.selectedLotId, activeStatus, statusValue, priceRuleValue, searchValue]));
+  const selectedTickets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+  const canEditSelectedTickets = selectedTickets.length > 0 && selectedTickets.every(canEditTicket);
+  useEffect(() => { if (!canEditSelectedTickets) setBulkEditOpen(false); }, [canEditSelectedTickets]);
   const effectiveSelectedId = filteredRecords.some((row) => row.id === selectedId) ? selectedId : filteredRecords[0]?.id ?? null;
   const selectedRecord = filteredRecords.find((row) => row.id === effectiveSelectedId) ?? null;
+  const selectedMasterRecord = selectedRecord?.revision ? null : selectedRecord;
 
   const loadTicketTypes = async () => {
     setIsLoading(true);
@@ -659,6 +641,7 @@ export function TicketListPage() {
   };
 
   const handleOpenEdit = (row: TicketCatalogRecord) => {
+    if (!canEditTicket(row)) return;
     setEditingRecord(row);
     setIsFormOpen(true);
   };
@@ -678,24 +661,48 @@ export function TicketListPage() {
     setSuccessMessage(response.message || "Cập nhật loại vé thành công.");
   };
 
+  async function publishAndApplyTicket(row: TicketCatalogRecord) {
+    const master = records.find((record) => record.id === row.id);
+    if (master?.status !== "active") {
+      const response = await activateTicketType(row.id);
+      upsertRecord(mapSingleTicketType(response.data));
+    }
+    if (lotScope.selectedLotId) {
+      try { await lotScope.updateAvailability("ticket", row.id, true); }
+      catch (error) {
+        await lotScope.refreshAvailability(lotScope.selectedLotId).catch(() => undefined);
+        throw new Error(`Loại vé đã được công bố nhưng chưa áp dụng tại bãi: ${error instanceof Error ? error.message : "Hãy thử lại"}`);
+      }
+    }
+  }
+
   const handleActivateTicketType = async (row: TicketCatalogRecord) => {
+    if (!await confirm({ title: "Kích hoạt loại vé", message: lotScope.selectedLot ? `Công bố và áp dụng ${row.name} tại ${lotScope.selectedLot.name}?` : `Công bố ${row.name} cho Partner?` })) return;
     try {
       setErrorMessage("");
-      const master = records.find((record) => record.id === row.id);
-      if (master?.status === "active" && lotScope.selectedLotId) {
-        await lotScope.updateAvailability("ticket", row.id, true);
-        setSuccessMessage("Đã áp dụng loại vé tại bãi đang chọn.");
-      } else {
-        if (!window.confirm("Công bố loại vé này cho partner? Sau đó cần chọn bãi áp dụng.")) return;
-        const response = await activateTicketType(row.id);
-        upsertRecord(mapSingleTicketType(response.data));
-        setActiveStatus("all");
-        setSuccessMessage("Đã công bố loại vé. Chọn Cấu hình loại vé áp dụng để bật tại bãi.");
-      }
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Không thể kích hoạt loại vé.");
-    }
+      await publishAndApplyTicket(row);
+      setActiveStatus("all");
+      setSuccessMessage(lotScope.selectedLot ? "Đã kích hoạt loại vé tại bãi đang chọn." : "Đã công bố loại vé cho Partner.");
+    } catch (error) { setErrorMessage(error instanceof Error ? error.message : "Không thể kích hoạt loại vé."); }
   };
+
+  async function activateSelectedTickets() {
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    if (!await confirm({ title: "Kích hoạt các loại vé đã chọn", message: `Công bố và áp dụng ${targets.length} loại vé tại ${lotScope.selectedLot?.name ?? "Partner"}?` })) return;
+    const results = await bulk.run(targets, (row) => row.name, publishAndApplyTicket);
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+  }
+
+  async function editSelectedTickets(_field: string, value: string) {
+    if (!canEditSelectedTickets) { toast.error("Không thể sửa lựa chọn có cấu hình đang áp dụng hoặc không có quyền cập nhật."); setBulkEditOpen(false); return; }
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    const results = await bulk.run(targets, (row) => row.name, async (row) => {
+      const response = await updateTicketType(row.id, { code: row.code, name: row.name, description: value });
+      upsertRecord(mapSingleTicketType(response.data));
+    });
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+    setBulkEditOpen(false);
+  }
 
   const handleDeactivateTicketType = async (row: TicketCatalogRecord) => {
     try {
@@ -710,8 +717,10 @@ export function TicketListPage() {
 
   return (
     <CatalogPageShell>
+      <RevisionListNotice loading={revisions.loading} error={revisions.error} onRetry={() => void revisions.refresh()} />
+      <CatalogRevisionDrawer kind="TICKET_TYPE" revisionId={revisions.openId} onClose={revisions.close} onChanged={(item) => { revisions.update(item); if (item.state === "PUBLISHED") { setActiveStatus("active"); setStatusValue("all"); setSelectedId(item.publishedId ?? item.sourceId); void loadTicketTypes(); } }} />
       <div {...userGuideAnchorProps("CATALOG_TICKET.HEADER")}>
-        <CatalogHeader createLabel="Thêm loại vé" guideCode="CATALOG_TICKET_TYPE_SETUP" guideEnabled={ticketGuideEnabled} title="Loại vé" onCreateClick={canCreate ? handleOpenCreate : undefined} onExportClick={() => exportTicketTypes(filteredRecords)} />
+        <CatalogHeader createLabel="Thêm loại vé" guideCode="CATALOG_TICKET_TYPE_SETUP" guideEnabled={ticketGuideEnabled} title="Loại vé" onCreateClick={canCreate ? handleOpenCreate : undefined} exportAction={<ListExportButton source={{ dataset: "ticket-types", contextFilters: [...exportEq("parkingLotId", lotScope.selectedLotId), ...exportEq("organizationId", lotScope.selectedLot?.organizationId)], pageKeys: page.items.filter(row => !row.revision).map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("status", statusValue === "all" ? "all" : statusValue.toUpperCase()), ...exportEq("status", activeStatus === "all" ? "all" : activeStatus.toUpperCase()), ...exportEq("hasPrice", priceRuleValue === "has-price" ? "true" : priceRuleValue === "all" ? "all" : "false")] }} />} />
       </div>
       <div {...userGuideAnchorProps("CATALOG_TICKET.LOT_SCOPE")}>
         <ParkingLotCatalogControls
@@ -728,14 +737,14 @@ export function TicketListPage() {
       {lotScope.error ? <p className="tw-m-0 tw-rounded-vm-md tw-bg-red-50 tw-p-3 tw-text-red-700" role="alert">{lotScope.error}</p> : null}
       {!lotScope.loading && lotScope.lots.length === 0 ? <p className="tw-m-0 tw-text-vm-slate-600">Chưa có bãi xe nào trong phạm vi được cấp.</p> : null}
       {records.some((row) => !row.organizationId) ? <p className="tw-m-0 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-800" role="alert">Backend chưa trả thông tin Partner của loại vé. Vui lòng khởi động lại backend phiên bản mới.</p> : null}
-      {lotRecords.some((row) => row.status === "draft") ? <div role="status" className="tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {lotRecords.filter((row) => row.status === "draft").length} loại vé nháp chưa áp dụng. <button type="button" onClick={() => { setActiveStatus("draft"); setStatusValue("all"); setCurrentPage(1); }}>Xem nháp</button></div> : null}
+      {lotRecords.some((row) => row.status === "draft") ? <div role="status" className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {lotRecords.filter((row) => row.status === "draft").length} loại vé nháp chưa áp dụng. <Button size="sm" variant="secondary" onClick={() => { setActiveStatus("draft"); setStatusValue("all"); setCurrentPage(1); }}>Xem nháp</Button></div> : null}
       <CatalogMetricGrid items={buildTicketMetrics(lotRecords)} />
       <CatalogStatusTabs activeValue={activeStatus} counts={getStatusCounts(lotRecords)} onChange={(value) => {
         setActiveStatus(value);
         setCurrentPage(1);
       }} />
 
-      <div className="tw-grid tw-grid-cols-[minmax(0,1fr)_minmax(290px,0.34fr)] tw-items-start tw-gap-[0.9rem] max-[1360px]:tw-grid-cols-1">
+      <div className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)_minmax(290px,0.34fr)] tw-items-start tw-gap-[0.9rem] max-[1360px]:tw-grid-cols-1">
         <main data-user-guide-anchor="CATALOG_TICKET.LIST" className="tw-min-w-0 tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
           <CatalogToolbar
             variant="ticket"
@@ -781,11 +790,14 @@ export function TicketListPage() {
             <div className="tw-px-4 tw-py-5 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-500">Đang tải dữ liệu loại vé...</div>
           ) : null}
           <TicketCatalogTable
+            selection={selection}
+            selectionBusy={bulk.busy}
             guideAnchorKey="CATALOG_TICKET.LIST"
             rows={page.items}
             selectedId={effectiveSelectedId}
-            onSelect={setSelectedId}
+            onSelect={(id) => { setSelectedId(id); if (isRevisionRowId(id)) revisions.open(id); }}
           />
+          <BulkActionBar count={selection.selectedIds.size} busy={bulk.busy} onClear={selection.clear} actions={canUpdate ? [{ label: "Kích hoạt đã chọn", onClick: () => void activateSelectedTickets() }, ...(canEditSelectedTickets ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : [])] : []} />
           <CatalogPagination
             currentPage={page.safeCurrentPage}
             endIndex={page.endDisplayIndex}
@@ -802,25 +814,31 @@ export function TicketListPage() {
         </main>
 
         <TicketDetailPanel
+          revisionAction={selectedMasterRecord ? <CreateRevisionButton kind="TICKET_TYPE" sourceId={selectedMasterRecord.id} parkingLotId={lotScope.selectedLotId} active={records.find((record) => record.id === selectedMasterRecord.id)?.status === "active"} onCreated={(item) => { setActiveStatus("draft"); setStatusValue("all"); setCurrentPage(1); setSelectedId(revisionRowId(item)); revisions.created(item); }} /> : null}
           guideAnchorKey="CATALOG_TICKET.DETAIL"
-          row={selectedRecord}
-          onEdit={canUpdate ? handleOpenEdit : undefined}
+          row={selectedMasterRecord}
+          onEdit={selectedMasterRecord && canEditTicket(selectedMasterRecord) ? handleOpenEdit : undefined}
           onActivate={canUpdate ? handleActivateTicketType : undefined}
           onDeactivate={canDelete ? handleDeactivateTicketType : undefined}
         />
       </div>
       <TicketTypeFormDrawer
-        isOpen={isFormOpen}
+        isOpen={isFormOpen && (!editingRecord || canEditTicket(editingRecord))}
         row={editingRecord}
         onClose={() => setIsFormOpen(false)}
         onCreate={handleCreateTicketType}
         onUpdate={handleUpdateTicketType}
       />
+      {confirmationDialog}
+      <BulkEditDialog open={bulkEditOpen} count={selection.selectedIds.size} busy={bulk.busy} onClose={() => setBulkEditOpen(false)} onSave={editSelectedTickets} itemLabel="loại vé" fields={[{ id: "description", label: "Mô tả", type: "text", allowEmpty: true }]} />
     </CatalogPageShell>
   );
 }
 
 export function VehicleListPage() {
+  const { confirm, confirmationDialog } = useConfirmDialog();
+  const bulk = useBulkAction();
+  const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const { user } = useAuth();
   const toast = useToast();
   const canManagePartnerCatalog = hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]);
@@ -830,6 +848,7 @@ export function VehicleListPage() {
   const canDiscardDraft = canManagePartnerCatalog && hasAnyPermission(user, ["VEHICLE_TYPE_DELETE_ALL"]);
   const lotScope = useParkingLotCatalogScope();
   const [records, setRecords] = useState<VehicleCatalogRecord[]>([]);
+  const revisions = useCatalogRevisionList("VEHICLE_TYPE");
   const [statusValue, setStatusValue] = useState("active");
   const [searchValue, setSearchValue] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -848,13 +867,16 @@ export function VehicleListPage() {
   const vehicleGuideEnabled = !isLoading && !lotScope.loading && Boolean(lotScope.selectedLot) && (canCreate || canUpdate);
   useUserGuideActivation("CATALOG_VEHICLE_TYPE_SETUP", vehicleGuideEnabled);
 
-  const lotRecords = lotScope.selectedLot && lotScope.availability
+  const sourceLotRecords = lotScope.selectedLot && lotScope.availability
     ? records
       .filter((row) => row.organizationId === lotScope.selectedLot?.organizationId)
       .map((row) => row.status !== "draft" && lotScope.availability?.excludedVehicleTypeIds.includes(row.id)
         ? { ...row, status: "inactive" as const }
         : row)
     : canManagePartnerCatalog ? records.filter((row) => !lotScope.selectedLot || row.organizationId === lotScope.selectedLot.organizationId) : [];
+  const lotRecords = withRevisionRows(sourceLotRecords, revisions.revisions, (source, item) => ({
+    ...namedRevisionRow(source, item), isActive: false,
+  }));
   const filteredRecords = lotRecords.filter((row) => {
     const matchesStatus = statusValue === "all" ? true : row.status === (statusValue as CatalogStatus);
 
@@ -862,8 +884,17 @@ export function VehicleListPage() {
   });
 
   const page = getPageItems<VehicleCatalogRecord>(filteredRecords, currentPage, pageSize);
+  const canEditVehicle = (row: VehicleCatalogRecord) => {
+    const master = records.find((item) => item.id === row.id);
+    return canUpdate && master !== undefined && master.status !== "active";
+  };
+  const selection = useListSelection(filteredRecords.filter((row) => !row.revision).map((row) => row.id), page.items.filter((row) => !row.revision).map((row) => row.id), JSON.stringify([lotScope.selectedLotId, statusValue, searchValue]));
+  const selectedVehicles = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+  const canEditSelectedVehicles = canManagePartnerCatalog && selectedVehicles.length > 0 && selectedVehicles.every(canEditVehicle);
+  useEffect(() => { if (!canEditSelectedVehicles) setBulkEditOpen(false); }, [canEditSelectedVehicles]);
   const effectiveSelectedId = filteredRecords.some((row) => row.id === selectedId) ? selectedId : filteredRecords[0]?.id ?? null;
   const selectedRecord = filteredRecords.find((row) => row.id === effectiveSelectedId) ?? null;
+  const selectedMasterRecord = selectedRecord?.revision ? null : selectedRecord;
   const canActivateSelectedRecord = Boolean(selectedRecord) && (
     selectedRecord?.isActive
       ? canStopVehicleService
@@ -932,6 +963,7 @@ export function VehicleListPage() {
   };
 
   const handleOpenEdit = (row: VehicleCatalogRecord) => {
+    if (!canEditVehicle(row)) return;
     setEditingRecord(row);
     setIsFormOpen(true);
   };
@@ -950,25 +982,49 @@ export function VehicleListPage() {
     toast.success(response.message || "Cập nhật loại phương tiện thành công.", "Cập nhật thành công");
   };
 
+  async function publishAndApplyVehicle(row: VehicleCatalogRecord) {
+    const master = records.find((record) => record.id === row.id);
+    if (!master?.isActive) {
+      if (!canManagePartnerCatalog) throw new Error("Partner Admin cần công bố loại phương tiện trước khi áp dụng tại bãi");
+      const response = await activateVehicleType(row.id);
+      upsertRecord(mapSingleVehicleType(response.data));
+    }
+    if (lotScope.selectedLotId) {
+      try { await lotScope.updateVehicleAvailabilityAtLot(lotScope.selectedLotId, row.id, true); }
+      catch (error) {
+        await lotScope.refreshAvailability(lotScope.selectedLotId).catch(() => undefined);
+        throw new Error(`Loại phương tiện đã được công bố nhưng chưa áp dụng tại bãi: ${error instanceof Error ? error.message : "Hãy thử lại"}`);
+      }
+    }
+  }
+
   const handleActivateVehicleType = async (row: VehicleCatalogRecord) => {
+    if (!await confirm({ title: "Kích hoạt loại phương tiện", message: lotScope.selectedLot ? `Công bố và áp dụng ${row.name} tại ${lotScope.selectedLot.name}?` : `Công bố ${row.name} cho Partner?` })) return;
     try {
       setErrorMessage("");
-      const masterRecord = records.find((record) => record.id === row.id);
-      if (masterRecord?.isActive) {
-        if (!lotScope.selectedLotId) throw new Error("Vui lòng chọn bãi xe trước.");
-        await lotScope.updateVehicleAvailabilityAtLot(lotScope.selectedLotId, row.id, true);
-        toast.success(`Đã kích hoạt lại ${row.name} tại ${lotScope.selectedLot?.name ?? "bãi đang xem"}.`, "Kích hoạt thành công");
-      } else {
-        if (!window.confirm("Công bố loại phương tiện này cho partner? Sau đó cần chọn bãi áp dụng.")) return;
-        const response = await activateVehicleType(row.id);
-        upsertRecord(mapSingleVehicleType(response.data));
-        setStatusValue("all");
-        toast.success("Đã công bố loại phương tiện. Chọn bãi và kích hoạt lại để áp dụng dịch vụ.", "Kích hoạt thành công");
-      }
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Không thể kích hoạt loại phương tiện.");
-    }
+      await publishAndApplyVehicle(row);
+      setStatusValue("all");
+      toast.success(lotScope.selectedLot ? `Đã kích hoạt ${row.name} tại ${lotScope.selectedLot.name}.` : "Đã công bố loại phương tiện cho Partner.", "Kích hoạt thành công");
+    } catch (error) { setErrorMessage(error instanceof Error ? error.message : "Không thể kích hoạt loại phương tiện."); }
   };
+
+  async function activateSelectedVehicles() {
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    if (!await confirm({ title: "Kích hoạt các loại phương tiện đã chọn", message: `Công bố và áp dụng ${targets.length} loại phương tiện tại ${lotScope.selectedLot?.name ?? "Partner"}?` })) return;
+    const results = await bulk.run(targets, (row) => row.name, publishAndApplyVehicle);
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+  }
+
+  async function editSelectedVehicles(_field: string, value: string) {
+    if (!canEditSelectedVehicles) { toast.error("Không thể sửa lựa chọn có cấu hình đang áp dụng hoặc không có quyền cập nhật."); setBulkEditOpen(false); return; }
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    const results = await bulk.run(targets, (row) => row.name, async (row) => {
+      const response = await updateVehicleType(row.id, { canonicalVehicleTypeId: row.canonicalVehicleTypeId, code: row.code, name: row.name, description: value }, lotScope.selectedLotId);
+      upsertRecord(mapSingleVehicleType(response.data));
+    });
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+    setBulkEditOpen(false);
+  }
 
   const handleDeactivateVehicleType = async (row: VehicleCatalogRecord) => {
     if (row.status === "draft") {
@@ -1040,8 +1096,10 @@ export function VehicleListPage() {
 
   return (
     <CatalogPageShell>
+      <RevisionListNotice loading={revisions.loading} error={revisions.error} onRetry={() => void revisions.refresh()} />
+      <CatalogRevisionDrawer kind="VEHICLE_TYPE" revisionId={revisions.openId} onClose={revisions.close} onChanged={(item) => { revisions.update(item); if (item.state === "PUBLISHED") { setStatusValue("active"); setSelectedId(item.publishedId ?? item.sourceId); void loadVehicleTypes(); } }} />
       <div {...userGuideAnchorProps("CATALOG_VEHICLE.HEADER")}>
-        <CatalogHeader createLabel="Thêm loại xe" guideCode="CATALOG_VEHICLE_TYPE_SETUP" guideEnabled={vehicleGuideEnabled} title="Loại phương tiện" onCreateClick={canCreate ? handleOpenCreate : undefined} onExportClick={() => exportVehicleTypes(filteredRecords)} />
+        <CatalogHeader createLabel="Thêm loại xe" guideCode="CATALOG_VEHICLE_TYPE_SETUP" guideEnabled={vehicleGuideEnabled} title="Loại phương tiện" onCreateClick={canCreate ? handleOpenCreate : undefined} exportAction={<ListExportButton source={{ dataset: "vehicle-types", contextFilters: [...exportEq("parkingLotId", lotScope.selectedLotId), ...exportEq("organizationId", lotScope.selectedLot?.organizationId)], pageKeys: page.items.filter(row => !row.revision).map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("lifecycleStatus", statusValue === "all" ? "all" : statusValue.toUpperCase())] }} />} />
       </div>
       <div {...userGuideAnchorProps("CATALOG_VEHICLE.LOT_SCOPE")}>
         <ParkingLotCatalogControls
@@ -1059,7 +1117,7 @@ export function VehicleListPage() {
       {lotScope.error ? <p className="tw-m-0 tw-rounded-vm-md tw-bg-red-50 tw-p-3 tw-text-red-700" role="alert">{lotScope.error}</p> : null}
       {!lotScope.loading && lotScope.lots.length === 0 ? <p className="tw-m-0 tw-text-vm-slate-600">Chưa có bãi xe nào trong phạm vi được cấp.</p> : null}
       {records.some((row) => !row.organizationId) ? <p className="tw-m-0 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-800" role="alert">Backend chưa trả thông tin Partner của loại xe. Vui lòng khởi động lại backend phiên bản mới.</p> : null}
-      {lotRecords.some((row) => row.status === "draft") ? <div role="status" className="tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {lotRecords.filter((row) => row.status === "draft").length} loại phương tiện nháp chưa áp dụng. <button type="button" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</button></div> : null}
+      {lotRecords.some((row) => row.status === "draft") ? <div role="status" className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {lotRecords.filter((row) => row.status === "draft").length} loại phương tiện nháp chưa áp dụng. <Button size="sm" variant="secondary" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</Button></div> : null}
       <CatalogMetricGrid items={buildVehicleMetrics(lotRecords)} />
 
       <div className="tw-grid tw-grid-cols-[minmax(0,1fr)_minmax(300px,0.32fr)] tw-items-start tw-gap-[0.9rem] max-[1360px]:tw-grid-cols-1">
@@ -1093,7 +1151,9 @@ export function VehicleListPage() {
           {isLoading ? (
             <div className="tw-px-4 tw-py-5 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-500">Đang tải dữ liệu loại phương tiện...</div>
           ) : null}
-          <VehicleCatalogGrid rows={page.items} selectedId={effectiveSelectedId} onSelect={setSelectedId} />
+          <div className="tw-flex tw-items-center tw-gap-2 tw-px-4 tw-pt-3"><SelectionCheckbox label="Chọn tất cả loại phương tiện trong trang" checked={selection.allOnPage} indeterminate={selection.someOnPage} onChange={selection.togglePage} disabled={bulk.busy} /><span className="tw-text-sm tw-font-semibold">Chọn tất cả trong trang</span></div>
+          <BulkActionBar count={selection.selectedIds.size} busy={bulk.busy} onClear={selection.clear} actions={canUpdate ? [{ label: "Kích hoạt đã chọn", onClick: () => void activateSelectedVehicles() }, ...(canEditSelectedVehicles ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : [])] : []} />
+          <VehicleCatalogGrid rows={page.items} selectedId={effectiveSelectedId} onSelect={(id) => { setSelectedId(id); if (isRevisionRowId(id)) revisions.open(id); }} selection={selection} selectionBusy={bulk.busy} />
           <CatalogPagination
             currentPage={page.safeCurrentPage}
             endIndex={page.endDisplayIndex}
@@ -1110,11 +1170,11 @@ export function VehicleListPage() {
         </main>
 
         <div {...userGuideAnchorProps("CATALOG_VEHICLE.DETAIL")}>
-          <VehicleDetailPanel row={selectedRecord} onEdit={canUpdate ? handleOpenEdit : undefined} onActivate={canActivateSelectedRecord ? handleActivateVehicleType : undefined} onDeactivate={(selectedRecord?.status === "draft" ? canDiscardDraft : canStopVehicleService) ? handleDeactivateVehicleType : undefined} />
+          <VehicleDetailPanel revisionAction={selectedMasterRecord ? <CreateRevisionButton kind="VEHICLE_TYPE" sourceId={selectedMasterRecord.id} parkingLotId={lotScope.selectedLotId} active={records.find((record) => record.id === selectedMasterRecord.id)?.status === "active"} onCreated={(item) => { setStatusValue("draft"); setCurrentPage(1); setSelectedId(revisionRowId(item)); revisions.created(item); }} /> : null} row={selectedMasterRecord} onEdit={selectedMasterRecord && canEditVehicle(selectedMasterRecord) ? handleOpenEdit : undefined} onActivate={canActivateSelectedRecord ? handleActivateVehicleType : undefined} onDeactivate={(selectedMasterRecord?.status === "draft" ? canDiscardDraft : canStopVehicleService) ? handleDeactivateVehicleType : undefined} />
         </div>
       </div>
       <VehicleTypeFormDrawer
-        isOpen={isFormOpen}
+        isOpen={isFormOpen && (!editingRecord || canEditVehicle(editingRecord))}
         row={editingRecord}
         onClose={() => setIsFormOpen(false)}
         onCreate={handleCreateVehicleType}
@@ -1187,6 +1247,8 @@ export function VehicleListPage() {
           </div>
         ) : null}
       </Modal>
+      {confirmationDialog}
+      <BulkEditDialog open={bulkEditOpen} count={selection.selectedIds.size} busy={bulk.busy} onClose={() => setBulkEditOpen(false)} onSave={editSelectedVehicles} itemLabel="loại phương tiện" fields={[{ id: "description", label: "Mô tả", type: "text", allowEmpty: true }]} />
     </CatalogPageShell>
   );
 }

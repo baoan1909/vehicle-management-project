@@ -16,7 +16,7 @@ import java.util.Arrays;
  * the system prompt.
  */
 public final class GroundedContextPack {
-    public static final String VERSION = "query-snippet-v9";
+    public static final String VERSION = "query-snippet-v11";
 
     public static final int DEFAULT_MAX_TOKENS = 3000;
     public static final int DEFAULT_MAX_CHUNKS = 5;
@@ -72,7 +72,19 @@ public final class GroundedContextPack {
             index++;
             String label = "C" + index;
             String content = result.content() == null ? "" : result.content();
-            if (content.length() > maxCharsPerChunk || AssistantGuideFocus.from(userQuestion).active()) {
+            AssistantGuideFocus focus = AssistantGuideFocus.from(userQuestion);
+            if (focus.loginError()) {
+                // Login diagnosis must stay on the resolved browser/error step.
+                content = selectPassage(userQuestion, content, maxCharsPerChunk);
+            } else if (content.length() <= maxCharsPerChunk && focus.active()) {
+                // Do not reduce a complete, already bounded source to one FAQ sentence.
+                // Keep prerequisites and exceptions; remove only incompatible FAQ pairs.
+                content = content.lines().filter(line -> {
+                    int separator = line.indexOf('?');
+                    return separator < 0 || !focus.incompatibleQuestion(line.substring(0, separator));
+                }).collect(java.util.stream.Collectors.joining("\n"));
+            }
+            if (content.length() > maxCharsPerChunk) {
                 content = selectPassage(userQuestion, content, maxCharsPerChunk);
                 truncated = true;
             }
@@ -115,7 +127,7 @@ public final class GroundedContextPack {
         String[] queryWords = VietnameseQueryNormalizer.forLexicalSearch(question).split("[^\\p{L}\\p{N}_]+");
         String[] lines = content.split("\\R");
         List<Set<String>> lineTerms = Arrays.stream(lines).map(GroundedContextPack::terms).toList();
-        if (!focus.active() && asksMultipleParts(question)) {
+        if (!focus.loginError() && asksMultipleParts(question)) {
             return selectCoveringLines(question, query, lines, lineTerms, limit);
         }
         Map<String, Double> weights = new java.util.HashMap<>();
@@ -166,7 +178,7 @@ public final class GroundedContextPack {
 
     private static boolean asksMultipleParts(String question) {
         String folded=VietnameseQueryNormalizer.fold(question);
-        return folded.matches(".*\\b(?:quan he|cac buoc|tung buoc|so sanh|khac nhau)\\b.*")
+        return folded.matches(".*\\b(?:quan he|cac buoc|tung buoc|so sanh|khac nhau|nhung|trong khi|dieu kien|va|roi|dong thoi)\\b.*")
                 || question.chars().filter(value->value==','||value==';').count()>=2;
     }
 
@@ -180,6 +192,22 @@ public final class GroundedContextPack {
         Map<String,Double> weights=new java.util.HashMap<>();
         for(String term:query)weights.put(term,Math.log(1.0+(double)lines.length/(1+lineTerms.stream().filter(values->values.contains(term)).count())));
         Set<String> covered=new HashSet<>();Set<Integer> selected=new java.util.TreeSet<>();int length=0;
+        // Keep a directly relevant blocking condition before generic FAQ prose can
+        // consume the snippet. This selects verbatim source text, never an answer.
+        String foldedQuestion=VietnameseQueryNormalizer.fold(question);
+        var operations=java.util.regex.Pattern.compile("\\b(?:huy|duyet|sua|rut|cong bo|thanh toan|tao|cap nhat)\\b")
+                .matcher(foldedQuestion).results().map(java.util.regex.MatchResult::group).distinct().toList();
+        int restriction=-1;double restrictionScore=0;
+        for(int line=0;line<lines.length;line++) {
+            String text=lines[line].strip(),folded=VietnameseQueryNormalizer.fold(text);
+            if(text.isBlank()||text.startsWith("#")||text.length()+8>limit
+                    || !folded.matches(".*\\b(?:khong duoc|khong the|chi duoc|chi khi)\\b.*")
+                    || operations.stream().noneMatch(op->(" "+folded+" ").contains(" "+op+" ")))continue;
+            long matching=query.stream().filter(lineTerms.get(line)::contains).count();
+            double score=query.stream().filter(lineTerms.get(line)::contains).mapToDouble(weights::get).sum();
+            if(matching>=2&&score>restrictionScore){restriction=line;restrictionScore=score;}
+        }
+        if(restriction>=0){selected.add(restriction);covered.addAll(lineTerms.get(restriction));length+=lines[restriction].strip().length()+8;}
         // Reserve complete source lines for distinct question aspects before a rare
         // late aspect can consume the entire snippet. Never exceed the same budget.
         for(String facet:KnowledgeQueryFacets.aspects(question)) {

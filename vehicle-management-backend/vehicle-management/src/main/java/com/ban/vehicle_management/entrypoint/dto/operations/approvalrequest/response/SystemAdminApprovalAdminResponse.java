@@ -17,8 +17,23 @@ public record SystemAdminApprovalAdminResponse(
             UUID approvedBy,
             java.time.Instant approvedAt,
             java.time.Instant createdAt,
-            java.time.Instant updatedAt
+            java.time.Instant updatedAt,
+            Long reviewRevision
     ) {
+        public RequestInfoResponse(
+                UUID approvalRequestId,
+                String requestType,
+                String approvalRequestStatus,
+                String note,
+                UUID requestedBy,
+                UUID approvedBy,
+                java.time.Instant approvedAt,
+                java.time.Instant createdAt,
+                java.time.Instant updatedAt
+        ) {
+            this(approvalRequestId, requestType, approvalRequestStatus, note, requestedBy, approvedBy, approvedAt, createdAt, updatedAt, null);
+        }
+
     }
 
     public record AccountInfoResponse(

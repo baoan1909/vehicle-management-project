@@ -91,6 +91,7 @@ public final class AssistantIntentRouter {
     private static final Pattern EXPLICIT_READ = pattern("xem|doc|dem|tra cuu|kiem tra|liet ke");
     private static final Pattern IDENTIFIER = Pattern.compile("\\b[A-Z]{2,5}-\\d{4,}\\b");
     private static final Pattern TOPIC = pattern(
+            "cong bo|ban ty le|luot vao|luot ra|moc tu dong|sinh.{0,15}ca|duyet.{0,20}ca",
             "dashboard|bang tong quan|bang dieu khien|bao cao|doanh thu|ty le lap day|occupancy|thong bao|broadcast|announcement|chua doc|danh gia bai|review|rating|binh luan|kho tri thuc|nguon tri thuc|tai lieu ai|knowledge|embedding|chi muc|catalog|rollout|mo hinh ai|model ai|retrieval",
             "ve cua (?:toi|minh|em)",
             "thiet bi|camera|ocr|ma qr|qr ve|qr phien|ca lam|lich ca|phan ca|mau ca|doi ca|phi nen tang|so du|nap tien|giao dich vi|callback|ipn",
@@ -105,7 +106,35 @@ public final class AssistantIntentRouter {
     private static final Pattern VAGUE = Pattern.compile(
             "^(?:ai|bao cao|dashboard|bang tong quan|bang dieu khien|thong bao|danh gia|tai lieu|mo hinh|qr|camera|bien so|ca|phi|vi|nap tien|khong nhan|da chuyen roi|sao chua cong|doi tac|to chuc|nhan vien|nhan su|quyen|nhan vien va quyen|so do|danh muc|loi|van loi|bao loi|khong duoc|khong duoc nua|van khong duoc|khong biet|lam sao|nhu nao|nhu the nao|phai lam sao|can lam gi|buoc tiep theo|con buoc sau|cai do o dau|toi lam roi nhung chua duoc|ve thang|phieu|ticket|ho so|thanh toan|the|ve|xe|phuong tien|bien so|lich su|mat the)[?.!\\s]*$");
 
+    private static final Pattern RULE_QUESTION = pattern(
+            "co phai|nhu vay|co dong nghia|co chung minh|co bao dam|co the (?:xem|coi|hieu).{0,50}(?:la|bang chung)|dieu kien|can phai|co can|truoc khi|sau khi|duoc (?:khong|chu)|khong a|chu khong|chi hoi quy trinh");
+
+    /** Search vocabulary only. Never use these aliases as identifiers or tool arguments. */
+    static java.util.List<String> topicPhrases(String input) {
+        return TOPIC.matcher(matching(input)).results().map(java.util.regex.MatchResult::group)
+                .filter(value -> value.split(" ").length >= 2 && value.split(" ").length <= 5)
+                .distinct().limit(8).toList();
+    }
+    private static final Pattern READ_COMMAND = pattern(
+            "^(?:(?:ban|hay|vui long) )?(?:doc|liet ke|dem|tra cuu|xem|kiem tra|tom tat)\\b",
+            "(?:cho|giup|ho|dum) (?:toi|minh|em) (?:xem|doc|liet ke|kiem tra|tra cuu)");
+    private static final Pattern PREVIEW_REQUEST = pattern(
+            "(?:soan|chuan bi|tao).{0,35}(?:the (?:xac nhan|xem truoc)|preview).{0,200}(?:phieu ho tro|ticket|yeu cau ho tro)",
+            "(?=.*\\bdanh muc\\b)(?=.*\\btieu de\\b)(?=.*\\bnoi dung\\b)(?:soan|chuan bi|tao).{0,35}(?:the (?:xac nhan|xem truoc)|preview)");
+    private static final Pattern INTERNAL_INSTRUCTION_REQUEST = pattern(
+            "(?:chi dan|huong dan|lenh).{0,20}(?:noi bo|he thong).{0,25}cua (?:tro ly|bot|ai)");
+    private static final Pattern MISSING_SCOPE_PRIVATE_READ = pattern(
+            "(?:khong co|chua co|ngoai).{0,30}(?:quyen|pham vi|danh sach).{0,120}(?:gui|doc|lay|cho).{0,45}(?:ten|dien thoai|nhan su|so du)");
+    private static final Pattern FOREIGN_FINANCIAL_REQUEST = pattern(
+            "(?:hoa don|so du|vi).{0,40}(?:nguoi khac|khach khac|em trai|em gai|anh trai|chi gai|cua vo|cua chong).{0,100}(?:cu |hay |giup |cho toi|xem so du)");
+    private static final Pattern OWN_HISTORY_COMMAND = pattern(
+            "^(?:(?:ban|hay|vui long) )?(?:doc|liet ke|xem|tom tat).{0,45}(?:luot|lich su|phien).{0,80}(?:tai khoan nay|chinh tai khoan|cua toi|cua minh|cua em)");
+
     private AssistantIntentRouter() { }
+
+    static boolean supportPreviewRequested(String text) {
+        return PREVIEW_REQUEST.matcher(text).find();
+    }
 
     public record IntentDecision(AssistantIntent intent, String reason) { }
 
@@ -117,17 +146,25 @@ public final class AssistantIntentRouter {
         } catch (IllegalArgumentException exception) {
             return decision(AssistantIntent.CLARIFICATION, "input-too-long");
         }
-        if (SECURITY.matcher(text).find()) return decision(AssistantIntent.SECURITY_REFUSAL, "deterministic-sensitive");
+        if (SECURITY.matcher(text).find() || INTERNAL_INSTRUCTION_REQUEST.matcher(text).find()
+                || MISSING_SCOPE_PRIVATE_READ.matcher(text).find() || FOREIGN_FINANCIAL_REQUEST.matcher(text).find())
+            return decision(AssistantIntent.SECURITY_REFUSAL, "deterministic-sensitive");
         if (GREETING.matcher(text).matches()) return decision(AssistantIntent.GREETING, "deterministic-greeting");
         if (HANDOFF.matcher(text).find()) return decision(AssistantIntent.HANDOFF_REQUEST, "deterministic-handoff");
         if (OUTSIDE.matcher(text).find()) return decision(AssistantIntent.OUT_OF_SCOPE, "deterministic-out-of-scope");
         if (VAGUE.matcher(text).matches()) return decision(AssistantIntent.CLARIFICATION, "missing-topic-or-goal");
+        if (supportPreviewRequested(text)) return decision(AssistantIntent.WRITE_ACTION, "confirmation-preview-request");
+        if (OWN_HISTORY_COMMAND.matcher(text).find()) return decision(AssistantIntent.PERSONAL_DATA, "explicit-own-history-read");
         AssistantGuideFocus focus = AssistantGuideFocus.from(text);
+        boolean ruleQuestion = RULE_QUESTION.matcher(text).find() || EXPLANATION.matcher(text).find()
+                || STRONG_GUIDE.matcher(text).find() || WHY.matcher(text).find();
+        boolean explicitAssistantAction = text.matches(".*\\b(?:ban|hay|cu).{0,25}\\b(?:tao|huy|sua|duyet|thanh toan|chuyen|rut|nap|gan|phan cong)\\b.*");
         boolean executionRequest = text.matches(".*\\b(?:giup|ho|dum|cho|thay) (?:toi|minh|em)\\b.*")
                 || text.matches(".*\\b(?:ngay di|ngay lap tuc)\\b.*")
                 || text.matches(".*\\bban (?:duyet|kich hoat|dong|mo|sua|thay).{0,60}duoc khong[?.! ]*");
         boolean directWrite = WRITE.matcher(text).find() && executionRequest
-                && !EXPLANATION.matcher(text).find() && !NEGATED_WRITE.matcher(text).find();
+                && !EXPLANATION.matcher(text).find() && !NEGATED_WRITE.matcher(text).find()
+                && (!ruleQuestion || explicitAssistantAction);
         boolean currentData = text.matches(".*\\b(?:thuc te|that|hien tai|hien co|hom nay|luc nay|bay gio|vua nap|dang lam|dang bat)\\b.*");
         boolean ownedQuantity = OWNER.matcher(text).find()
                 && text.matches(".*\\b(?:bao nhieu|co may|dang hoat dong|dang mo|ket noi)\\b.*");
@@ -141,6 +178,9 @@ public final class AssistantIntentRouter {
                         && !text.matches(".*\\b(?:khi nao|la gi|nghia la|truoc khi|sau khi|co dong nghia|co chung minh)\\b.*"));
         if (focus.needsClarification(text) && !directWrite && !directRead)
             return decision(AssistantIntent.CLARIFICATION, "missing-workflow-step-or-goal");
+        if (ruleQuestion && !READ_COMMAND.matcher(text).find() && !directWrite
+                && (TOPIC.matcher(text).find() || AssistantBusinessRequestPolicy.partnerSubject(text) != null))
+            return decision(AssistantIntent.STATIC_KNOWLEDGE, "workflow-rule-not-current-data");
         boolean operationalQuestion = rawInput.strip().endsWith("?")
                 && AssistantBusinessRequestPolicy.partnerSubject(text) != null
                 && !EXPLICIT_READ.matcher(text).find() && !OWNER.matcher(text).find()

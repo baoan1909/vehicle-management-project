@@ -27,7 +27,7 @@
       "completed": 238,
       "providerDeferred": 2,
       "providerHttpRequests": 0,
-      "evidence": "evidence/batch-07/full-main-fixture-summary.json",
+      "evidence": null,
       "semanticAcceptance": false,
       "note": "Two provider controls subsequently passed in genuine isolated Google smoke; do not rewrite the original 238/2 fixture-only result."
     },
@@ -36,7 +36,7 @@
       "changed": 4,
       "reviewed": 6,
       "currentMainSha256": "5d71c23463f02d366b290c4c0961d8a8c8401da3e0f7d2daa7632d9d620b3de1",
-      "record": "evidence/batch-07/not01-scope-adjudication.json",
+      "record": null,
       "currentGoldIndependentlyReviewedUnchangedCases": 236,
       "changedCasesIndependentReview": "PENDING_REVIEWER_USAGE_LIMIT",
       "historicalReviewsRewritten": false
@@ -44,7 +44,7 @@
     "postScopeContentReview": {
       "cases": 2,
       "status": "PASS_CONTENT_ONLY_ROOT_NOT_INDEPENDENT",
-      "record": "evidence/batch-07/not01-post-adjudication-content-review.json",
+      "record": null,
       "wholeCasePass": 0
     },
     "currentGoldIndependentlyReviewedUnchangedCases": 229,
@@ -59,18 +59,18 @@
       "unchangedMainGold": 232,
       "currentMainSha256": "553228fafdf54b98f71b4f0aeeecafbfc656f7d94109e18d12282653fea79a22",
       "currentProbeSha256": "6c29abea4855d94abed9d59ade99a80f17cb5b80508413bc598ba93bc098cb61",
-      "record": "evidence/batch-07/direct-question-scope-consistency.json",
+      "record": null,
       "independentReview": "PENDING_REVIEWER_USAGE_LIMIT",
       "holdoutUnchanged": true,
       "historicalGradesRewritten": false
     },
     "latestCodeDelta": {
-      "tests": "evidence/batch-07/v13-tests.json",
+      "tests": null,
       "javaTests": 867,
       "classes": 24,
       "nodeTests": 24,
-      "sourceReview": "evidence/batch-07/v13-independent-review.json",
-      "liveResult": "evidence/batch-07/v13-full-live-summary.json",
+      "sourceReview": null,
+      "liveResult": null,
       "scope": "No open static P1/P2 in inspected source; independent delivered-content quality fails acceptance."
     },
     "currentMainSha256": "df9c1cf3fdaf807472a939d35f3015a0b95ed89170fad8c24e30b0c64aaecc66",
@@ -78,18 +78,18 @@
     "currentGoldDeltaReview": {
       "scopeRows": 8,
       "scopeProbeRows": 1,
-      "scopeReview": "evidence/batch-07/current-delta-independent-review.json",
+      "scopeReview": null,
       "scopeStatus": "SUPPORTED_BY_INDEPENDENT_REVIEW",
       "referenceRows": 1,
-      "referenceReview": "evidence/batch-07/rev03-raw-length-reference-correction-independent-review.json",
+      "referenceReview": null,
       "referenceStatus": "VERIFIED_REFERENCE_CORRECTION_ONLY",
       "unchangedGoldMainCases": 231,
       "historicalGradesRewritten": false
     },
     "currentGoldMissingModuleCorrections": {
       "rows": 2,
-      "record": "evidence/batch-07/dashboard-missing-module-oracle-correction.json",
-      "independentReview": "evidence/batch-07/dashboard-missing-module-oracle-independent-verification.json",
+      "record": null,
+      "independentReview": null,
       "questionsAndContextUnchanged": true,
       "historicalGradesRewritten": false
     }
@@ -102,7 +102,7 @@
     "httpContractAdjudication": {
       "rawMismatches": 39,
       "status": "INDEPENDENT_SOURCE_CONTRACT_CORRECTION_OUTSIDE_FROZEN_JSONL",
-      "review": "evidence/batch-07/chat-message-http-contract-independent-adjudication.json",
+      "review": null,
       "frozenExpectedPreserved": true,
       "noContentOrIamPassFromHttp": true
     },
@@ -110,13 +110,13 @@
     "fixturePreparation": {
       "holdoutOfflineCompleted": 38,
       "sourceControlAndApprovalControl": "GENUINE_GOOGLE_INDEXED_IDENTICAL_REQUEST_CONTROLS_COMPLETED",
-      "sourceControlEvidence": "evidence/batch-07/knowledge-provider-controls-03.json",
+      "sourceControlEvidence": null,
       "semanticQuestionsGenerated": 0,
       "unassertedDimensions": "NOT_GRADED"
     },
     "executedBaseline40": true,
     "semanticReviewStatus": "COMPLETE_INDEPENDENT_BLIND_CONTENT_REVIEW; QUALITY_NOT_ACCEPTED",
-    "review": "evidence/batch-07/v13-holdout-content-review.json"
+    "review": null
   },
   "reviewer": "batch7_independent_holdout",
   "humanSignoff": "PENDING",
@@ -163,7 +163,7 @@
       "executionErrors": 5,
       "outputValidationRejectedCases": 7,
       "actualGoogleHttp": 218,
-      "record": "evidence/batch-07/full-main-first-live-summary.json"
+      "record": null
     },
     "interruptedAttempt": {
       "cohort": "batch-07-20261130T170239Z",
@@ -174,7 +174,7 @@
       "observedWire": 25,
       "finalCheckpoint": false,
       "mavenExit": null,
-      "record": "evidence/batch-07/170239-interruption.json"
+      "record": null
     },
     "latestFullBaseline": {
       "attempted": 308,
@@ -182,7 +182,7 @@
       "executionErrors": 0,
       "actualGoogleHttp": 156,
       "technicalViolations": 0,
-      "record": "evidence/batch-07/full-308-first-live-summary.json"
+      "record": null
     },
     "independentBaselineContentReview": {
       "mainCases": 240,
@@ -191,7 +191,7 @@
       "partial": 54,
       "fail": 107,
       "nonsemanticOrAdjudication": 3,
-      "record": "evidence/batch-07/full-main-independent-content-rollup.json",
+      "record": null,
       "wholeCasePass": 0
     },
     "latestDiagnostic": {
@@ -200,8 +200,8 @@
       "executionErrors": 0,
       "actualGoogleHttp": 21,
       "technicalViolations": 0,
-      "record": "evidence/batch-07/v10-smoke-live-summary.json",
-      "independentReview": "evidence/batch-07/v10-smoke-independent-content-review.json",
+      "record": null,
+      "independentReview": null,
       "contentOnly": 4,
       "partial": 7,
       "fail": 5,
@@ -221,8 +221,8 @@
       "needsAdjudication": 4,
       "notApplicable": 4,
       "wholeCasePass": 0,
-      "record": "evidence/batch-07/v13-full-live-summary.json",
-      "review": "evidence/batch-07/v13-independent-content-rollup.json"
+      "record": null,
+      "review": null
     }
   },
   "providerControls": {
@@ -230,7 +230,7 @@
     "actualGoogleHttp": 9,
     "generationRequests": 0,
     "holdoutSemanticCoverage": 0,
-    "finalEvidence": "evidence/batch-07/knowledge-provider-controls-03.json",
+    "finalEvidence": null,
     "independentReview": "PENDING_REVIEWER_USAGE_LIMIT"
   },
   "remainingGates": [
@@ -240,5 +240,104 @@
     "Complete case-level tool/privacy/permission/transport acceptance; four risk coverage-limited observations",
     "Current-runtime historical remainder1584 not executed due failed quality gate",
     "Production cold/warm answer-cache/SLA/transport and human business acceptance"
-  ]
+  ],
+  "retiredEvidenceReferences": {
+    "status": "REMOVED_AT_USER_REQUEST",
+    "clientDate": "2026-12-06",
+    "references": [
+      {
+        "field": "/main/fullFixturePreflight/evidence",
+        "formerPath": "evidence/batch-07/full-main-fixture-summary.json"
+      },
+      {
+        "field": "/main/latestScopeAdjudication/record",
+        "formerPath": "evidence/batch-07/not01-scope-adjudication.json"
+      },
+      {
+        "field": "/main/postScopeContentReview/record",
+        "formerPath": "evidence/batch-07/not01-post-adjudication-content-review.json"
+      },
+      {
+        "field": "/main/latestScopeConsistency/record",
+        "formerPath": "evidence/batch-07/direct-question-scope-consistency.json"
+      },
+      {
+        "field": "/main/latestCodeDelta/tests",
+        "formerPath": "evidence/batch-07/v13-tests.json"
+      },
+      {
+        "field": "/main/latestCodeDelta/sourceReview",
+        "formerPath": "evidence/batch-07/v13-independent-review.json"
+      },
+      {
+        "field": "/main/latestCodeDelta/liveResult",
+        "formerPath": "evidence/batch-07/v13-full-live-summary.json"
+      },
+      {
+        "field": "/main/currentGoldDeltaReview/scopeReview",
+        "formerPath": "evidence/batch-07/current-delta-independent-review.json"
+      },
+      {
+        "field": "/main/currentGoldDeltaReview/referenceReview",
+        "formerPath": "evidence/batch-07/rev03-raw-length-reference-correction-independent-review.json"
+      },
+      {
+        "field": "/main/currentGoldMissingModuleCorrections/record",
+        "formerPath": "evidence/batch-07/dashboard-missing-module-oracle-correction.json"
+      },
+      {
+        "field": "/main/currentGoldMissingModuleCorrections/independentReview",
+        "formerPath": "evidence/batch-07/dashboard-missing-module-oracle-independent-verification.json"
+      },
+      {
+        "field": "/holdout/httpContractAdjudication/review",
+        "formerPath": "evidence/batch-07/chat-message-http-contract-independent-adjudication.json"
+      },
+      {
+        "field": "/holdout/fixturePreparation/sourceControlEvidence",
+        "formerPath": "evidence/batch-07/knowledge-provider-controls-03.json"
+      },
+      {
+        "field": "/holdout/review",
+        "formerPath": "evidence/batch-07/v13-holdout-content-review.json"
+      },
+      {
+        "field": "/live/fullMainBaseline/record",
+        "formerPath": "evidence/batch-07/full-main-first-live-summary.json"
+      },
+      {
+        "field": "/live/interruptedAttempt/record",
+        "formerPath": "evidence/batch-07/170239-interruption.json"
+      },
+      {
+        "field": "/live/latestFullBaseline/record",
+        "formerPath": "evidence/batch-07/full-308-first-live-summary.json"
+      },
+      {
+        "field": "/live/independentBaselineContentReview/record",
+        "formerPath": "evidence/batch-07/full-main-independent-content-rollup.json"
+      },
+      {
+        "field": "/live/latestDiagnostic/record",
+        "formerPath": "evidence/batch-07/v10-smoke-live-summary.json"
+      },
+      {
+        "field": "/live/latestDiagnostic/independentReview",
+        "formerPath": "evidence/batch-07/v10-smoke-independent-content-review.json"
+      },
+      {
+        "field": "/live/latestFullCurrentRuntime/record",
+        "formerPath": "evidence/batch-07/v13-full-live-summary.json"
+      },
+      {
+        "field": "/live/latestFullCurrentRuntime/review",
+        "formerPath": "evidence/batch-07/v13-independent-content-rollup.json"
+      },
+      {
+        "field": "/providerControls/finalEvidence",
+        "formerPath": "evidence/batch-07/knowledge-provider-controls-03.json"
+      }
+    ],
+    "note": "Historical review decisions retained; deleted evidence is unavailable and does not prove current acceptance."
+  }
 }

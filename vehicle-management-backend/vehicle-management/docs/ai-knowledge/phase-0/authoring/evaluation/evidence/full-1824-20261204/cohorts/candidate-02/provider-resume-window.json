@@ -1,0 +1,47 @@
+{
+  "status": "WAITING_VERIFIED_DAILY_QUOTA_ON_BOTH_PRIMARY_MODELS",
+  "cohortId": "full-1824-20261204-candidate-02",
+  "lastRun": "primary-21",
+  "attemptedCases": 774,
+  "completedResponses": 754,
+  "executionErrorsPending": 20,
+  "neverAttemptedCases": 1050,
+  "keyAlias": "GEMINI_API_KEY",
+  "providerEvidence": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "httpStatus": 429,
+      "quotaViolations": [
+        {
+          "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+          "quotaValue": "500"
+        }
+      ],
+      "observedAtUtc": "2026-12-04T19:05:45.813252600Z",
+      "retryAfterSeconds": "46453s",
+      "providerRetryAtUtc": "2026-12-05T07:59:58.813252+00:00",
+      "providerRetryAtVietnam": "2026-12-05T14:59:58.813252+07:00"
+    },
+    {
+      "model": "gemini-3.6-flash",
+      "httpStatus": 429,
+      "quotaViolations": [
+        {
+          "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+          "quotaValue": "20"
+        }
+      ],
+      "observedAtUtc": "2026-12-04T19:05:45.903373500Z",
+      "retryAfterSeconds": "46453s",
+      "providerRetryAtUtc": "2026-12-05T07:59:58.903373+00:00",
+      "providerRetryAtVietnam": "2026-12-05T14:59:58.903373+07:00"
+    }
+  ],
+  "otherKeyGenerationSent": false,
+  "keySwitchCondition": "ActualHTTP503 on all approved models; not met by confirmed dailyHTTP429",
+  "authorizationQuestion": "Pending user choice; do not change frozen key-switch policy before explicit reply. Policy change requires a new cohort.",
+  "retryPlan": "Existing continue-unrun-candidate02.ps1 ignores expired provider RetryInfo holds and probes same primary key in a new sequential segment after the window; no inference that quota will certainly be available.",
+  "checkpointPreserved": true
+}

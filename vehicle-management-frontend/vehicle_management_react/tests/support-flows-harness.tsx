@@ -8,6 +8,7 @@ import { UserGuideProvider } from "@/features/user-guide/context/UserGuideContex
 import { UserGuideBackendControllerProvider } from "@/features/user-guide/context/UserGuideBackendContext";
 import { ToastProvider } from "@/shared/components/ui/ToastProvider";
 import { AccountStateSyncContext } from "@/features/notifications/context/AccountStateSyncProvider";
+import { PlatformMonitoringScopeProvider } from "@/shared/monitoring/PlatformMonitoringScope";
 import type { CurrentUser } from "@/shared/types/common";
 import "@/app/styles/tailwind.css";
 import "@/app/styles/globals.css";
@@ -26,8 +27,8 @@ createRoot(document.getElementById("root")!).render(<AuthContext.Provider value=
   <AccountStateSyncContext.Provider value={{ items: [], loading: false, unreadCount: 0, syncError: null,
     approvalInvalidationVersion: 0, avatarInvalidationVersion: 0, profileInvalidationVersion: 0,
     markRead: async () => {}, markAllRead: async () => {}, reloadNotifications: async () => {} }}>
-  <ToastProvider><MemoryRouter><UserGuideProvider><UserGuideBackendControllerProvider>
+  <ToastProvider><MemoryRouter><PlatformMonitoringScopeProvider><UserGuideProvider><UserGuideBackendControllerProvider>
     {params.get("mode") === "chat" ? <OperationsSupportCenterPage /> : <SupportPage mode={params.get("mode") === "internal" ? "internal" : "customer"} />}
-  </UserGuideBackendControllerProvider></UserGuideProvider></MemoryRouter></ToastProvider>
+  </UserGuideBackendControllerProvider></UserGuideProvider></PlatformMonitoringScopeProvider></MemoryRouter></ToastProvider>
   </AccountStateSyncContext.Provider>
 </AuthContext.Provider>);

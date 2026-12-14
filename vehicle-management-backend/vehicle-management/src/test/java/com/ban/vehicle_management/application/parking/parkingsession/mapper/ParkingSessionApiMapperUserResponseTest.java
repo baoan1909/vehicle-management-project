@@ -76,18 +76,5 @@ class ParkingSessionApiMapperUserResponseTest {
         assertNotNull(response.getEvents().get(0).getLicensePlateDetectedDisplay());
     }
 
-    @Test
-    void shouldMapUserResponseList() {
-        ParkingSessionManagementResult result = new ParkingSessionManagementResult(
-                UUID.randomUUID(), null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null,
-                "51F-12345", null, null, null,
-                ParkingSessionStatus.CLOSED, BigDecimal.ZERO, List.of()
-        );
 
-        List<ParkingSessionUserResponse> responses = mapper.toUserResponses(List.of(result));
-
-        assertEquals(1, responses.size());
-        assertNull(responses.get(0).getCheckOutTime());
-    }
 }

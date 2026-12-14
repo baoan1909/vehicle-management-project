@@ -1,0 +1,9 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/parking/parking-sessions/me?limit=20",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "f1debdbd61ec9c7f2f6d4478f9e0c77cfbb3e0652cee931f6c7398c9e27cc08f",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

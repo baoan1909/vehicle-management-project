@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { Drawer } from "@/shared/components/ui/Drawer";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 import type { ParkingLotCatalogAvailability } from "@/features/catalog/api/parkingLotCatalogAvailabilityApi";
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export function ParkingLotCatalogControls({ availabilities = [], canConfigureAllLots = false, canConfigure, drainingIds = [], excludedIds, items, kind, lots, onLotChange, onSetEnabled, onSetEnabledForAllLots, selectedLot }: Props) {
+  const { confirm, confirmationDialog } = useConfirmDialog();
   const [open, setOpen] = useState(false);
   const [applyScope, setApplyScope] = useState<"selected" | "all">("selected");
   const [busyId, setBusyId] = useState("");
@@ -55,11 +57,10 @@ export function ParkingLotCatalogControls({ availabilities = [], canConfigureAll
   };
 
   const handleToggle = async (item: CatalogItem, currentlyEnabled: boolean) => {
-    if (currentlyEnabled && !window.confirm(
-      appliesToAllLots
+    if (currentlyEnabled && !await confirm({ title: "Ngừng phục vụ tại bãi", tone: "danger", message: appliesToAllLots
         ? `Ngừng phục vụ ${item.name} tại tất cả ${lots.length} bãi? Đăng ký mới và khách vãng lai sẽ bị chặn; vé còn hiệu lực và phiên đang gửi vẫn được phục vụ đến khi kết thúc.`
         : `Ngừng phục vụ ${item.name} tại ${selectedLot?.name ?? "bãi xe này"}? Đăng ký mới và khách vãng lai sẽ bị chặn; vé còn hiệu lực và phiên đang gửi vẫn được phục vụ đến khi kết thúc.`,
-    )) return;
+    })) return;
     setBusyId(item.id);
     setError("");
     try {
@@ -124,6 +125,7 @@ export function ParkingLotCatalogControls({ availabilities = [], canConfigureAll
           })}
         </div>
       </Drawer>
+      {confirmationDialog}
     </>
   );
 }

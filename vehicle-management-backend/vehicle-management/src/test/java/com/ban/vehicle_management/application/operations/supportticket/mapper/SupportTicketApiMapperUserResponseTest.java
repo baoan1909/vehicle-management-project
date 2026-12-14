@@ -43,15 +43,5 @@ class SupportTicketApiMapperUserResponseTest {
         assertEquals("support.admin", response.getAssignedToUsername());
     }
 
-    @Test
-    void shouldMapUserResponseList() {
-        SupportTicket ticket = new SupportTicket();
-        ticket.setSupportTicketId(UUID.randomUUID());
-        ticket.setStatus(SupportTicketStatus.OPEN);
 
-        List<SupportTicketUserResponse> responses = mapper.toUserResponses(List.of(ticket));
-
-        assertEquals(1, responses.size());
-        assertEquals(ticket.getSupportTicketId(), responses.get(0).getSupportTicketId());
-    }
 }

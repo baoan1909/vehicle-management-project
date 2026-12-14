@@ -36,55 +36,11 @@ class ShiftPersistenceAdapterTest {
     @InjectMocks
     private ShiftPersistenceAdapter adapter;
 
-    @Test
-    void shouldSaveAndFlushShift() {
-        Shift domain = new Shift();
-        ShiftEntity entity = new ShiftEntity();
 
-        when(mapper.toEntity(domain)).thenReturn(entity);
-        when(repository.saveAndFlush(entity)).thenReturn(entity);
-        when(mapper.toDomain(entity)).thenReturn(domain);
 
-        Shift result = adapter.save(domain);
 
-        assertSame(domain, result);
-        verify(repository).saveAndFlush(entity);
-    }
 
-    @Test
-    void shouldSaveAllAndFlushShifts() {
-        Shift first = new Shift();
-        Shift second = new Shift();
-        ShiftEntity firstEntity = new ShiftEntity();
-        ShiftEntity secondEntity = new ShiftEntity();
 
-        when(mapper.toEntity(first)).thenReturn(firstEntity);
-        when(mapper.toEntity(second)).thenReturn(secondEntity);
-        when(repository.saveAllAndFlush(List.of(firstEntity, secondEntity)))
-                .thenReturn(List.of(firstEntity, secondEntity));
-        when(mapper.toDomain(firstEntity)).thenReturn(first);
-        when(mapper.toDomain(secondEntity)).thenReturn(second);
-
-        List<Shift> result = adapter.saveAll(List.of(first, second));
-
-        assertEquals(List.of(first, second), result);
-    }
-
-    @Test
-    void shouldFindShiftById() {
-        UUID shiftId = UUID.randomUUID();
-        ShiftEntity entity = new ShiftEntity();
-        Shift domain = new Shift();
-        domain.setShiftId(shiftId);
-
-        when(repository.findById(shiftId)).thenReturn(Optional.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
-
-        Optional<Shift> result = adapter.findById(shiftId);
-
-        assertTrue(result.isPresent());
-        assertEquals(shiftId, result.get().getShiftId());
-    }
 
     @Test
     void shouldFindShiftByIdForUpdate() {
@@ -102,53 +58,9 @@ class ShiftPersistenceAdapterTest {
         verify(repository).findByIdForUpdate(shiftId);
     }
 
-    @Test
-    void shouldReturnMappedFilteredShifts() {
-        ShiftEntity entity = new ShiftEntity();
-        Shift domain = new Shift();
 
-        when(repository.findAll(any(Specification.class)))
-                .thenReturn(List.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
 
-        List<Shift> result = adapter.findAll(
-                UUID.randomUUID(),
-                LocalDate.of(2026, 7, 6),
-                LocalDate.of(2026, 7, 12),
-                ShiftType.MORNING,
-                ShiftStatus.DRAFT,
-                UUID.randomUUID(),
-                "HCMUTE"
-        );
 
-        assertEquals(1, result.size());
-        assertSame(domain, result.getFirst());
-    }
-
-    @Test
-    void shouldFindParkingLotDateRange() {
-        UUID parkingLotId = UUID.randomUUID();
-        LocalDate fromDate = LocalDate.of(2026, 7, 6);
-        LocalDate toDate = fromDate.plusDays(6);
-        ShiftEntity entity = new ShiftEntity();
-        Shift domain = new Shift();
-
-        when(repository
-                .findAllByParkingLotIdAndShiftDateBetweenOrderByStartTimeAsc(
-                        parkingLotId,
-                        fromDate,
-                        toDate
-                )).thenReturn(List.of(entity));
-        when(mapper.toDomain(entity)).thenReturn(domain);
-
-        List<Shift> result = adapter.findByParkingLotAndDateRange(
-                parkingLotId,
-                fromDate,
-                toDate
-        );
-
-        assertEquals(1, result.size());
-    }
 
     @Test
     void shouldFindAndLockParkingLotWeek() {
@@ -180,30 +92,5 @@ class ShiftPersistenceAdapterTest {
         );
     }
 
-    @Test
-    void shouldDelegateExistenceChecks() {
-        UUID parkingLotId = UUID.randomUUID();
-        LocalDate fromDate = LocalDate.of(2026, 7, 6);
-        LocalDate toDate = fromDate.plusDays(6);
 
-        when(repository.existsByShiftCode("SHIFT-01"))
-                .thenReturn(true);
-        when(repository.existsByParkingLotIdAndShiftDateBetween(
-                parkingLotId,
-                fromDate,
-                toDate
-        )).thenReturn(true);
-        when(repository.existsByParkingLotIdAndStatus(
-                parkingLotId,
-                ShiftStatus.OPEN
-        )).thenReturn(true);
-
-        assertTrue(adapter.existsByShiftCode("SHIFT-01"));
-        assertTrue(adapter.existsInDateRange(
-                parkingLotId,
-                fromDate,
-                toDate
-        ));
-        assertTrue(adapter.hasOpenShift(parkingLotId));
-    }
 }

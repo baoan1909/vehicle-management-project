@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.catalog.tickettype.port.in;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.domain.catalog.tickettype.model.TicketType;
 import com.ban.vehicle_management.shared.enumeration.catalog.TicketTypeStatus;
 
@@ -20,4 +21,5 @@ public interface TicketTypePortIn {
     void deleteTicketType(UUID ticketTypeId);
 
     TicketType activateTicketType(UUID ticketTypeId);
+    TicketType applyRevision(UUID sourceId, TicketType changes, ApprovalRequest approval);
 }

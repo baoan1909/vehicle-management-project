@@ -1,0 +1,12 @@
+{
+  "checkedAtUtc": "2026-12-04T10:02:04.723305+00:00",
+  "status": "PASS",
+  "runtimeFiles": 2962,
+  "primaryDatasets": 8,
+  "sourceAndExportFiles": 64,
+  "oracleFiles": 3,
+  "cases": 1824,
+  "drift": [],
+  "planSha256": "04763a1816f24f27f8fdbd75d29fae4f0f336b107bdd407d435020892ae5864e",
+  "scope": "Observation only; frozen inputs unchanged."
+}

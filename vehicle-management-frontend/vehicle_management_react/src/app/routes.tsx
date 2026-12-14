@@ -15,6 +15,8 @@ function lazyPage(
 
 // Route-level code splitting: each feature barrel becomes its own chunk so
 // Customer sessions never download Admin-only code (and vice versa).
+const CatalogRevisionRedirect = lazyPage(() => import("@/features/catalog-revisions/components/CatalogRevisionRedirect"), "CatalogRevisionRedirect");
+const CardTypeListPage = lazyPage(() => import("@/features/catalog/pages/CardTypeListPage"), "CardTypeListPage");
 const LoginPage = lazyPage(() => import("@/features/auth"), "LoginPage");
 const VnpayReturnPage = lazyPage(() => import("@/features/billing/pages/VnpayReturnPage"), "VnpayReturnPage");
 const InvoiceManagementPage = lazyPage(() => import("@/features/billing/pages/InvoiceManagementPage"), "InvoiceManagementPage");
@@ -110,6 +112,8 @@ const routeDefinitions: Omit<RouteDefinition, "permissions">[] = [
   { path: "/admin/parking-layouts", title: "Thiết kế sơ đồ bãi xe", layout: "admin", element: <ParkingLayoutEditorPage /> },
   { path: "/admin/parking-live", title: "Sơ đồ vận hành trực tiếp", layout: "admin", element: <ParkingLiveMapPage /> },
   { path: "/admin/devices", title: "Quản lý thiết bị", layout: "admin", element: <DeviceManagementPage /> },
+  { path: "/admin/card-types", title: "Loại thẻ", layout: "admin", element: <CardTypeListPage /> },
+  { path: "/admin/catalog-revisions", title: "Chuyển tới danh sách cấu hình", layout: "admin", element: <CatalogRevisionRedirect /> },
   { path: "/admin/price-plans", title: "Kế hoạch giá", layout: "admin", element: <PricePlanListPage /> },
   { path: "/admin/price-rules", title: "Quy tắc giá", layout: "admin", element: <PriceRuleListPage /> },
   { path: "/admin/vouchers", title: "Quản lý voucher", layout: "admin", element: <VoucherManagementPage /> },

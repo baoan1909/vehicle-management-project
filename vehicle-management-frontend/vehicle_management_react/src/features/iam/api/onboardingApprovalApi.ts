@@ -12,6 +12,7 @@ export type OnboardingApprovalKind = "system-admin" | "internal-employee" | "cus
 export type OnboardingApprovalStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 
 type ApprovalRequestInfo = {
+  reviewRevision?: number | null;
   approvalRequestId: string;
   approvalRequestStatus?: OnboardingApprovalStatus | string | null;
   approvedAt?: string | null;
@@ -112,11 +113,12 @@ export async function reviewOnboardingApproval(
   approvalRequestId: string,
   decision: "approve" | "reject",
   note?: string,
+  expectedReviewRevision?: number,
 ) {
   const response = await apiClient<ApiResponse<OnboardingApprovalResponse>>(
     `${endpointByKind[kind]}/${approvalRequestId}/${decision}`,
     {
-      body: { note: note?.trim() || null },
+      body: { note: note?.trim() || null, expectedReviewRevision },
       method: "PATCH",
     },
   );

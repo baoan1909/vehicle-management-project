@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -16,9 +17,10 @@ import {
   deleteParkingLot,
   getParkingLots,
   getParkingLotResponsibility,
+  getParkingLotActivationReadiness,
+  type ParkingLotActivationReadiness,
   type ParkingLotResponsibility,
   markParkingLotMaintenance,
-  requestParkingLotActivation,
   type ParkingLotApiResponse,
 } from "@/features/parking/api/parkingLotsApi";
 import {
@@ -43,6 +45,7 @@ import { usePlatformMonitoringScope } from "@/shared/monitoring/PlatformMonitori
 import { userGuideAnchorProps, useUserGuideActivation } from "@/features/user-guide";
 
 type OverviewData = {
+  activationReadiness: ParkingLotActivationReadiness | null;
   assignedManagerCount: number;
   gates: GateApiResponse[];
   lanes: LaneApiResponse[];
@@ -57,6 +60,7 @@ type OverviewData = {
 type LifecycleAction = "close" | "delete" | "maintenance";
 
 const EMPTY_DATA: OverviewData = {
+  activationReadiness: null,
   assignedManagerCount: 0,
   gates: [],
   lanes: [],
@@ -149,7 +153,7 @@ export function ParkingLotOverviewPage() {
   const overviewRequest = useRef(0);
   const canReadTopology = hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"]);
   const [error, setError] = useState("");
-  const [activationAction, setActivationAction] = useState<"activate" | "request" | null>(null);
+  const [activationOpen, setActivationOpen] = useState(false);
   const [activationSaving, setActivationSaving] = useState(false);
   const [lotEditOpen, setLotEditOpen] = useState(false);
   const [managerAssignmentOpen, setManagerAssignmentOpen] = useState(false);
@@ -161,13 +165,13 @@ export function ParkingLotOverviewPage() {
   const canCreateLots = hasAnyPermission(user, ["PARKING_LOT_CREATE_ALL"]);
   const canManageAssignments = hasAnyPermission(user, ["ORGANIZATION_MEMBERSHIP_MANAGE_ALL"]);
   const requestedAction = searchParams.get("action");
-  const canRequestActivation = hasAnyPermission(user, ["PARKING_SCOPE_ASSIGNED"])
+  const canActivateAssignedSetup = hasAnyPermission(user, ["PARKING_SCOPE_ASSIGNED"])
     && hasAnyPermission(user, ["PARKING_TOPOLOGY_CONFIGURE_ALL"]);
-  const canDirectlyActivate = canManageLots;
   const selectedLot = useMemo(
     () => lots.find((lot) => lot.parkingLotId === selectedLotId) ?? lots[0] ?? null,
     [lots, selectedLotId],
   );
+  const canDirectlyActivate = canManageLots || (selectedLot?.status === "SETUP" && canActivateAssignedSetup);
   const activationGuideEnabled = Boolean(selectedLot && !loading);
   useUserGuideActivation("PARKING_LOT_ACTIVATION", activationGuideEnabled);
 
@@ -207,11 +211,12 @@ export function ParkingLotOverviewPage() {
     setError("");
     setData(EMPTY_DATA);
     try {
-      const [levelResult, zoneResult, summaryResult, responsibilityResult] = await Promise.allSettled([
+      const [levelResult, zoneResult, summaryResult, responsibilityResult, readinessResult] = await Promise.allSettled([
         hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"]) ? getLevelsByLot(lot.parkingLotId) : Promise.resolve({ data: [] }),
         hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"]) ? getZones({ parkingLotId: lot.parkingLotId }) : Promise.resolve({ data: [] }),
         hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"]) ? getLotSpaceSummary(lot.parkingLotId) : Promise.resolve({ data: null }),
         getParkingLotResponsibility(lot.parkingLotId),
+        getParkingLotActivationReadiness(lot.parkingLotId),
       ]);
       const zones = zoneResult.status === "fulfilled" ? zoneResult.value.data ?? [] : [];
       const gateResults = await Promise.allSettled(hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"]) ? zones.map((zone) => getGates({ zoneId: zone.zoneId })) : []);
@@ -222,6 +227,7 @@ export function ParkingLotOverviewPage() {
 
       if (request !== overviewRequest.current) return;
       setData({
+        activationReadiness: readinessResult.status === "fulfilled" ? readinessResult.value.data : null,
         assignedManagerCount: responsibility?.managers.length ?? 0,
         gates,
         lanes,
@@ -234,7 +240,8 @@ export function ParkingLotOverviewPage() {
       });
 
       const coreFailures = [levelResult, zoneResult, summaryResult, ...gateResults, ...laneResults].filter((result) => result.status === "rejected");
-      setTopologyReady(canReadTopology && coreFailures.length === 0);
+      setTopologyReady(readinessResult.status === "fulfilled");
+      if (readinessResult.status === "rejected") setError("Không tải được điều kiện kích hoạt từ hệ thống. Hãy làm mới để thử lại.");
       if (responsibilityResult.status === "rejected") setError("Không tải được thông tin người phụ trách và đơn vị quản lý. Hãy làm mới để thử lại.");
       if (coreFailures.length > 0) setError("Một số số liệu cấu hình chưa tải được. Hãy thử làm mới.");
     } catch (requestError) {
@@ -268,9 +275,12 @@ export function ParkingLotOverviewPage() {
   const activeSpaceZones = data.zones.filter((zone) => zone.status === "ACTIVE" && zone.trackingMode === "SPACE");
   const publishedSpaceZoneCount = activeSpaceZones.filter((zone) => zone.layoutStatus === "PUBLISHED").length;
   const informationComplete = Boolean(selectedLot?.name && selectedLot.code && selectedLot.addressDisplay && selectedLot.totalCapacity);
-  const structureComplete = data.levels.length > 0 && data.zones.length > 0;
-  const trafficFlowComplete = data.gates.length > 0 && data.lanes.length > 0;
-  const layoutComplete = activeSpaceZones.length === publishedSpaceZoneCount;
+  const structureComplete = Boolean(data.activationReadiness?.activeZoneReady);
+  const trafficFlowComplete = Boolean(data.activationReadiness?.activeGateReady && data.activationReadiness.activeInLaneReady && data.activationReadiness.activeOutLaneReady);
+  const layoutComplete = Boolean(data.activationReadiness?.publishedSpaceLayoutsReady);
+  const vehicleTypesComplete = Boolean(data.activationReadiness?.vehicleTypesReady);
+  const ticketTypesComplete = Boolean(data.activationReadiness?.ticketTypesReady);
+  const pricingComplete = Boolean(data.activationReadiness?.catalogAndPricingReady);
   const hasAssignedManager = data.managerAssignmentsLoaded && data.assignedManagerCount > 0;
   const partnerAdminDirectlyResponsible = data.managerAssignmentsLoaded && Boolean(data.organization) && !hasAssignedManager && selectedLot?.managementState === "PARTNER_SUPERVISED";
   const responsibilityComplete = hasAssignedManager || partnerAdminDirectlyResponsible;
@@ -280,6 +290,10 @@ export function ParkingLotOverviewPage() {
     trafficFlowComplete,
     ...(activeSpaceZones.length > 0 ? [layoutComplete] : []),
     responsibilityComplete,
+    vehicleTypesComplete,
+    ticketTypesComplete,
+    pricingComplete,
+    Boolean(data.activationReadiness?.locationReady),
   ];
   const completedCount = applicableCompletionItems.filter(Boolean).length;
   const applicableItemCount = applicableCompletionItems.length;
@@ -295,18 +309,14 @@ export function ParkingLotOverviewPage() {
     && selectedLot.longitude !== null
     && (selectedLot.geocodingStatus === "RESOLVED" || selectedLot.geocodingStatus === "MANUAL_CONFIRMED"),
   );
-  const activationMissingItems = [
-    !informationComplete ? "thông tin bãi xe" : null,
-    !data.zones.some((zone) => zone.status === "ACTIVE") ? "ít nhất một khu vực hoạt động" : null,
-    !data.gates.some((gate) => gate.status === "ACTIVE") ? "ít nhất một cổng hoạt động" : null,
-    !data.lanes.some((lane) => lane.status === "ACTIVE" && lane.direction === "IN") ? "ít nhất một làn vào hoạt động" : null,
-    !data.lanes.some((lane) => lane.status === "ACTIVE" && lane.direction === "OUT") ? "ít nhất một làn ra hoạt động" : null,
-    !layoutComplete ? "xuất bản sơ đồ cho các khu vực quản lý theo từng ô" : null,
-    !responsibilityComplete ? "xác định người phụ trách bãi xe" : null,
-    !hasVerifiedLocation ? "xác nhận địa chỉ và tọa độ" : null,
-  ].filter((item): item is string => Boolean(item));
+  const activationMissingItems = [...new Set([
+    ...(data.activationReadiness?.missingItems ?? ["Chưa tải được kết quả kiểm tra điều kiện kích hoạt"]),
+    ...(!vehicleTypesComplete ? ["Công bố và bật ít nhất một loại phương tiện phục vụ tại bãi"] : []),
+    ...(!ticketTypesComplete ? ["Công bố và bật ít nhất một loại vé phục vụ tại bãi"] : []),
+  ])];
 
-  function beginActivation(action: "activate" | "request") {
+  function beginActivation() {
+    if (!canDirectlyActivate) return;
     if (loading || !topologyReady) {
       toast.warning("Cần tải đầy đủ số liệu cấu hình trước khi kích hoạt bãi.");
       return;
@@ -318,23 +328,24 @@ export function ParkingLotOverviewPage() {
       );
       return;
     }
-    setActivationAction(action);
+    setActivationOpen(true);
   }
 
   async function handleActivation() {
-    if (!selectedLot || !activationAction || activationSaving) return;
+    if (!selectedLot || !activationOpen || !canDirectlyActivate || activationSaving) return;
     setActivationSaving(true);
     try {
-      const response = activationAction === "activate"
-        ? await activateParkingLot(selectedLot.parkingLotId)
-        : await requestParkingLotActivation(selectedLot.parkingLotId);
+      const response = await activateParkingLot(selectedLot.parkingLotId);
       setLots((current) => current.map((lot) => lot.parkingLotId === selectedLot.parkingLotId ? response.data : lot));
+      void loadOverview(response.data);
       toast.success(
-        response.message || (activationAction === "activate" ? "Bãi xe đã được kích hoạt." : "Đã gửi yêu cầu kích hoạt bãi xe."),
-        activationAction === "activate" ? "Kích hoạt thành công" : "Đã gửi yêu cầu",
+        response.message || "Bãi xe đã được kích hoạt.",
+        "Kích hoạt thành công",
       );
-      setActivationAction(null);
+      setActivationOpen(false);
     } catch (requestError) {
+      setActivationOpen(false);
+      void loadOverview(selectedLot);
       toast.warning(
         requestError instanceof Error ? requestError.message : "Hãy hoàn tất cấu hình bãi xe trước khi kích hoạt.",
         "Chưa thể kích hoạt bãi xe",
@@ -401,18 +412,8 @@ export function ParkingLotOverviewPage() {
         description: selectedLot.status === "MAINTENANCE" ? "Đưa bãi hoạt động trở lại." : "Đưa bãi vào hoạt động khi đã cấu hình đủ.",
         icon: "fas fa-play",
         id: "activate",
-        label: selectedLot.activationRequestedAt ? "Duyệt & kích hoạt" : selectedLot.status === "MAINTENANCE" ? "Kích hoạt lại" : "Kích hoạt bãi",
-        onSelect: () => beginActivation("activate"),
-      });
-    }
-    if (selectedLot.status === "SETUP" && canRequestActivation) {
-      actions.push({
-        description: selectedLot.activationRequestedAt ? "Yêu cầu đang chờ Partner Admin xử lý." : "Gửi Partner Admin kiểm tra và kích hoạt.",
-        disabled: Boolean(selectedLot.activationRequestedAt),
-        icon: selectedLot.activationRequestedAt ? "fas fa-clock" : "fas fa-paper-plane",
-        id: "request-activation",
-        label: selectedLot.activationRequestedAt ? "Đang chờ kích hoạt" : "Yêu cầu kích hoạt",
-        onSelect: () => beginActivation("request"),
+        label: selectedLot.status === "MAINTENANCE" ? "Kích hoạt lại" : "Kích hoạt bãi",
+        onSelect: () => beginActivation(),
       });
     }
     if (canManageLots && selectedLot.status === "ACTIVE") {
@@ -446,7 +447,7 @@ export function ParkingLotOverviewPage() {
     }
 
     return actions;
-  }, [canDirectlyActivate, canManageAssignments, canManageLots, canRequestActivation, navigate, selectedLot]);
+  }, [canDirectlyActivate, canManageAssignments, canManageLots, navigate, selectedLot]);
 
   if (loading && !selectedLot) {
     return <div className="tw-flex tw-min-h-[420px] tw-items-center tw-justify-center tw-text-sm tw-font-semibold tw-text-vm-slate-500"><i className="fas fa-spinner fa-spin tw-mr-2" />Đang tải bãi xe…</div>;
@@ -464,6 +465,7 @@ export function ParkingLotOverviewPage() {
         <Card className="tw-mx-auto tw-max-w-[780px] tw-p-10 tw-text-center">
           <i className="fas fa-parking tw-text-4xl tw-text-vm-primary" />
           <h1 className="tw-m-0 tw-mt-4 tw-text-xl tw-font-extrabold tw-text-vm-slate-900">Chưa có bãi xe trong phạm vi quản lý</h1>
+
           <p className="tw-m-0 tw-mt-2 tw-text-sm tw-font-medium tw-text-vm-slate-500">Tạo bãi xe hoặc yêu cầu Partner Admin phân công bãi trước khi cấu hình sơ đồ.</p>
         </Card>
       </div>
@@ -484,12 +486,13 @@ export function ParkingLotOverviewPage() {
           parkingLot={selectedLot}
           parkingLots={lots}
           onParkingLotChange={setSelectedLotId}
-          actions={(
+          secondaryActions={(
             <>
+              <ListExportButton source={{ dataset: "parking-lots", pageKeys: selectedLot ? [selectedLot.parkingLotId] : [] }} />
               <ParkingLotActionsMenu items={parkingLotActions} />
               <Button onClick={() => navigate(parkingWorkspaceHref("live", selectedLot.parkingLotId))}><i className="fas fa-desktop" />Xem trực tiếp</Button>
               {canCreateLots ? (
-                <div className="tw-flex tw-basis-full tw-justify-end">
+                <div className="tw-flex tw-justify-end">
                   <Button onClick={() => navigate(`/admin/parking-structure?lot=${encodeURIComponent(selectedLot.parkingLotId)}&action=create`)}>
                     <i className="fas fa-plus" aria-hidden="true" />
                     Thêm bãi
@@ -566,6 +569,11 @@ export function ParkingLotOverviewPage() {
                       ? "Đã phân công"
                       : data.managerAssignmentsLoaded ? "Chưa xác định" : "Chưa tải được"}
                 />
+                <ChecklistRow complete={vehicleTypesComplete} index={6} label="Loại phương tiện" note={vehicleTypesComplete ? "Đã công bố và áp dụng" : "Cần công bố/áp dụng tại bãi"} link={canAccessAdminRoute(user, "/admin/vehicle") ? `/admin/vehicle?parkingLotId=${encodeURIComponent(selectedLot.parkingLotId)}` : undefined} />
+                <ChecklistRow complete={ticketTypesComplete} index={7} label="Loại vé" note={ticketTypesComplete ? "Đã công bố và áp dụng" : "Cần công bố/áp dụng tại bãi"} link={canAccessAdminRoute(user, "/admin/ticket") ? `/admin/ticket?parkingLotId=${encodeURIComponent(selectedLot.parkingLotId)}` : undefined} />
+                <ChecklistRow complete={pricingComplete} index={8} label="Dịch vụ và bảng giá" note={pricingComplete ? "Đủ giá đang hiệu lực" : "Cần xuất bản/áp dụng giá"} link={canAccessAdminRoute(user, "/admin/price-rules") ? `/admin/price-rules?parkingLotId=${encodeURIComponent(selectedLot.parkingLotId)}` : undefined} />
+                <ChecklistRow complete={Boolean(data.activationReadiness?.locationReady)} index={9} label="Địa chỉ và tọa độ" note={data.activationReadiness?.locationReady ? "Đã xác nhận" : "Cần xác nhận vị trí"} />
+                {data.activationReadiness && !data.activationReadiness.ready ? <ul className="tw-my-3 tw-space-y-1 tw-pl-5 tw-text-xs tw-text-amber-800">{activationMissingItems.map((item) => <li key={item}>{item}</li>)}</ul> : null}
                 <div
                   className={cn(
                     "tw-mt-3 tw-flex tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-px-3 tw-py-2.5 max-[620px]:tw-flex-col max-[620px]:tw-items-stretch",
@@ -607,19 +615,15 @@ export function ParkingLotOverviewPage() {
                     {...userGuideAnchorProps("PARKING_SETUP.REQUEST_ACTIVATION")}
                   >
                     {selectedLot.status === "SETUP" && activationMissingItems.length === 0 && canDirectlyActivate ? (
-                      <Button size="sm" className="tw-whitespace-nowrap" loading={activationSaving} onClick={() => beginActivation("activate")}>
+                      <Button size="sm" className="tw-whitespace-nowrap" loading={activationSaving} onClick={() => beginActivation()}>
                         <i className="fas fa-play" aria-hidden="true" /> Kích hoạt bãi
-                      </Button>
-                    ) : selectedLot.status === "SETUP" && activationMissingItems.length === 0 && canRequestActivation ? (
-                      <Button size="sm" loading={activationSaving} onClick={() => beginActivation("request")}>
-                        <i className="fas fa-paper-plane" aria-hidden="true" /> Yêu cầu kích hoạt
                       </Button>
                     ) : (
                       <span className="tw-whitespace-nowrap tw-text-[0.72rem] tw-font-bold tw-text-vm-slate-500">
                         {selectedLot.status !== "SETUP"
                           ? "Đã xử lý"
                           : activationMissingItems.length > 0
-                            ? "Chưa thể gửi"
+                            ? "Chưa thể kích hoạt"
                             : "Không có quyền thực hiện"}
                       </span>
                     )}
@@ -705,6 +709,7 @@ export function ParkingLotOverviewPage() {
           toast.success("Đã cập nhật thông tin bãi xe.");
         }}
       />
+
       <ParkingManagerAssignmentModal
         lot={selectedLot}
         open={managerAssignmentOpen}
@@ -715,17 +720,13 @@ export function ParkingLotOverviewPage() {
         }}
       />
       <ConfirmDialog
-        open={activationAction !== null}
-        title={activationAction === "activate" ? "Kích hoạt bãi xe" : "Gửi yêu cầu kích hoạt"}
-        description={activationAction === "activate"
-          ? "Partner Admin có thể trực tiếp đưa bãi xe vào hoạt động khi toàn bộ điều kiện đã hoàn tất."
-          : "Partner Admin sẽ kiểm tra và kích hoạt bãi xe sau khi nhận yêu cầu."}
-        message={activationAction === "activate"
-          ? `Xác nhận kích hoạt ${selectedLot.name}? Bãi xe sẽ xuất hiện trong các chức năng vận hành và tìm kiếm công khai.`
-          : `Gửi yêu cầu kích hoạt ${selectedLot.name} tới Partner Admin?`}
-        confirmLabel={activationAction === "activate" ? "Kích hoạt" : "Gửi yêu cầu"}
+        open={activationOpen}
+        title="Kích hoạt bãi xe"
+        description="Hệ thống kiểm tra lại toàn bộ điều kiện trước khi đưa bãi xe vào hoạt động."
+        message={`Xác nhận kích hoạt ${selectedLot.name}? Bãi xe sẽ xuất hiện trong các chức năng vận hành và tìm kiếm công khai.`}
+        confirmLabel="Kích hoạt"
         loading={activationSaving}
-        onCancel={() => { if (!activationSaving) setActivationAction(null); }}
+        onCancel={() => { if (!activationSaving) setActivationOpen(false); }}
         onConfirm={() => void handleActivation()}
       />
       <ConfirmDialog

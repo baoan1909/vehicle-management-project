@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
@@ -79,7 +80,7 @@ const emptyOnboardingPendingSummary: OnboardingApprovalSummaryResponse = {
 };
 
 const allRoleOptions: Array<{ label: string; value: ProvisionableRoleCode | "all" }> = [
-  { label: "Tất cả vai trò", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: getRoleLabel("SYSTEM_ADMIN"), value: "SYSTEM_ADMIN" },
   { label: getRoleLabel("PARTNER_ADMIN"), value: "PARTNER_ADMIN" },
   { label: getRoleLabel("PARKING_MANAGER"), value: "PARKING_MANAGER" },
@@ -88,7 +89,7 @@ const allRoleOptions: Array<{ label: string; value: ProvisionableRoleCode | "all
 ];
 
 const statusOptions = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: getEnumLabel("accountStatus", "ACTIVE"), value: "ACTIVE" },
   { label: getEnumLabel("accountStatus", "PENDING"), value: "PENDING" },
   { label: getEnumLabel("accountStatus", "LOCKED"), value: "LOCKED" },
@@ -270,8 +271,8 @@ function mapProvisionedAccount(response: ProvisionedAccountResponse): Provisione
     fullName: response.account.username,
     initials: toInitials(response.account.username),
     keycloakUserId: response.account.keycloakUserId,
-    permissionCodes: response.role.permissionCodes ?? [],
-    permissionCount: response.role.permissionCodes?.length ?? 0,
+    permissionCodes: response.role?.permissionCodes ?? [],
+    permissionCount: response.role?.permissionCodes?.length ?? 0,
     effectivePermissionCount: response.lifecycle?.effectivePermissionCount ?? 0,
     profileState: response.lifecycle?.profileState ?? "PROFILE_REQUIRED",
     approvalState: response.lifecycle?.approvalState ?? "NOT_SUBMITTED",
@@ -279,8 +280,8 @@ function mapProvisionedAccount(response: ProvisionedAccountResponse): Provisione
     scopeState: response.lifecycle?.scopeState ?? "ORGANIZATION_REQUIRED",
     operationalAccessState: response.lifecycle?.operationalAccessState ?? "NO_EFFECTIVE_PERMISSIONS",
     requiredAction: response.lifecycle?.requiredAction ?? null,
-    roleCode: response.role.roleCode,
-    roleName: response.role.roleName,
+    roleCode: response.role?.roleCode ?? "",
+    roleName: response.role?.roleName ?? "Chưa tải được vai trò",
     status: response.account.accountStatus,
     updatedAt: response.account.updatedAt,
     username: response.account.username,
@@ -818,11 +819,7 @@ export function AccountListPage() {
                   <i className="fas fa-plus" />
                   Tạo tài khoản
                 </Button> : null}
-                <Button size="lg" variant="secondary">
-                  <i className="fas fa-download" />
-                  Xuất dữ liệu
-                  <i className="fas fa-chevron-down tw-text-[0.72rem]" />
-                </Button>
+                <ListExportButton source={{ dataset: "accounts", pageKeys: filteredAccounts.map(row => row.accountId), query: { accountStatus: selectedStatus === "all" ? undefined : selectedStatus, roleCode: selectedRole === "all" ? undefined : selectedRole, keyword } }} />
               </div>
             ) : null}
           </div>
@@ -880,7 +877,7 @@ export function AccountListPage() {
                 <h2 className="tw-m-0 tw-text-[0.98rem] tw-font-extrabold tw-text-vm-slate-900">Bộ lọc tài khoản</h2>
                 <p className="tw-m-0 tw-mt-1 tw-text-[0.78rem] tw-font-semibold tw-text-vm-slate-500">Lọc theo username, vai trò và trạng thái tài khoản cấp sẵn.</p>
               </div>
-              <div className="tw-grid tw-flex-1 tw-grid-cols-[minmax(260px,1.5fr)_190px_190px_auto] tw-items-center tw-gap-3 max-[1180px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
+              <div className="tw-grid tw-flex-1 tw-grid-cols-[minmax(260px,1.5fr)_190px_190px_auto] tw-items-end tw-gap-3 max-[1180px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
                 <SearchInput
                   aria-label="Tìm tài khoản"
                   containerClassName="tw-h-[42px]"
@@ -888,8 +885,8 @@ export function AccountListPage() {
                   placeholder="Tìm username, email..."
                   value={keyword}
                 />
-                <SelectMenu ariaLabel="Vai trò tài khoản" value={selectedRole} options={scopedRoleOptions} onChange={setSelectedRole} />
-                <SelectMenu ariaLabel="Trạng thái tài khoản" value={selectedStatus} options={statusOptions} onChange={(value) => setSelectedStatus(value as AccountStatus | "all")} />
+                <SelectMenu ariaLabel="Vai trò tài khoản" label="Vai trò" value={selectedRole} options={scopedRoleOptions} onChange={setSelectedRole} />
+                <SelectMenu ariaLabel="Trạng thái tài khoản" label="Trạng thái" value={selectedStatus} options={statusOptions} onChange={(value) => setSelectedStatus(value as AccountStatus | "all")} />
                 <Button
                   className="tw-h-[42px]"
                   variant="secondary"

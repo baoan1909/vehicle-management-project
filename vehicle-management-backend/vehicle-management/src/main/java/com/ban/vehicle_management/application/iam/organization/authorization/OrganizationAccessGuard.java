@@ -17,6 +17,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OrganizationAccessGuard {
+    private static final com.ban.vehicle_management.application.iam.organization.mapper.OrganizationTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.organization.mapper.OrganizationTransferMapper.class);
+
 
     // Target-account role codes used by organization assignment workflows; never actor authorization.
     public static final String PARTNER_ADMIN = "PARTNER_ADMIN";
@@ -64,18 +66,10 @@ public class OrganizationAccessGuard {
             return ParkingLotAccessScope.unrestrictedScope();
         }
         if (permissions.contains(PARKING_SCOPE_PARTNER)) {
-            return new ParkingLotAccessScope(
-                    false,
-                    currentAccount.activeOrganizationIds(),
-                    Set.of()
-            );
+            return GENERATED_TRANSFERS.mapParkingLotAccessScopeTransfer1(false, java.util.Objects.requireNonNull(currentAccount), Set.of());
         }
         if (permissions.contains(PARKING_SCOPE_ASSIGNED)) {
-            return new ParkingLotAccessScope(
-                    false,
-                    Set.of(),
-                    currentAccount.assignedParkingLotIds()
-            );
+            return GENERATED_TRANSFERS.mapParkingLotAccessScopeTransfer2(false, Set.of(), java.util.Objects.requireNonNull(currentAccount));
         }
         throw new AccessDeniedException("Current account is not assigned to a parking organization");
     }
@@ -97,6 +91,25 @@ public class OrganizationAccessGuard {
         ensureCanAccessParkingLot(parkingLot);
         CurrentAccountAccess currentAccount = currentAccountPortIn.getCurrentAccountOrThrow();
         requirePermission(currentAccount, PARKING_SCOPE_PARTNER);
+    }
+
+    /** Initial activation belongs to an authorized owner or the assigned setup operator. */
+    public void ensureCanActivateParkingLot(ParkingLot parkingLot) {
+        ensureCanOperateParkingLot(parkingLot);
+        CurrentAccountAccess account = currentAccountPortIn.getCurrentAccountOrThrow();
+        Set<String> permissions = account.getEffectivePermissionCodes();
+        if (permissions.contains(PARKING_SCOPE_PARTNER)
+                && permissions.contains("PARKING_LOT_UPDATE_ALL")
+                && account.activeOrganizationIds().contains(parkingLot.getOrganizationId())) {
+            return;
+        }
+        if (permissions.contains(PARKING_SCOPE_ASSIGNED)
+                && permissions.contains(PARKING_TOPOLOGY_CONFIGURE_ALL)
+                && account.assignedParkingLotIds().contains(parkingLot.getParkingLotId())
+                && parkingLot.getStatus() == com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.SETUP) {
+            return;
+        }
+        throw new AccessDeniedException("Bạn không có quyền kích hoạt bãi xe này.");
     }
 
     /** Null means platform-wide access; an empty set means no accessible lots. */

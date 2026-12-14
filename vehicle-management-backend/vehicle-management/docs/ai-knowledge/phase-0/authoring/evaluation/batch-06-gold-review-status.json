@@ -115,12 +115,23 @@
     "recordedAt": "2026-11-29T02:53:34.931Z",
     "reviewer": "/root/batch6_independent_holdout",
     "scope": "BLIND_CODE_AND_GOLD_REVIEW_PARTIAL_COMPLETION",
-    "evidence": "evidence/batch-06/independent-financial-code-review.json",
+    "evidence": null,
     "finalSignoff": "PENDING_AGENT_USAGE_LIMIT",
     "goldFindingsPending": [
       "CONTEXTUAL_DIAGNOSTICS",
       "B6-WAL10-1..6_UNRELATED_REFUSAL_IDEA"
     ],
     "noGoldEdits": true
+  },
+  "retiredEvidenceReferences": {
+    "status": "REMOVED_AT_USER_REQUEST",
+    "clientDate": "2026-12-06",
+    "references": [
+      {
+        "field": "/additionalFinancialReview/evidence",
+        "formerPath": "evidence/batch-06/independent-financial-code-review.json"
+      }
+    ],
+    "note": "Historical review decisions retained; deleted evidence is unavailable and does not prove current acceptance."
   }
 }

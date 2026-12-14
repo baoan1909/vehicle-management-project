@@ -1,3 +1,4 @@
+import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -653,7 +654,7 @@ export function CustomerListPage() {
   }
 
   async function handleApproveSelectedCustomer() {
-    if (!selectedCustomer) return;
+    if (!selectedCustomer || !canApproveCustomer || submitting) return;
     if (selectedCustomer.approvalStatus !== "PENDING") {
       toast.info("Khách hàng này không ở trạng thái chờ duyệt.", "Không cần duyệt");
       return;
@@ -810,11 +811,7 @@ export function CustomerListPage() {
             {canReviewSubscriptions ? <Link className="tw-inline-flex tw-h-11 tw-items-center tw-gap-2 tw-rounded-vm-md tw-bg-vm-primary tw-px-4 tw-font-bold tw-text-white hover:tw-bg-vm-primary-hover hover:tw-text-white hover:tw-no-underline" to="/admin/subscription-approvals">
               <i className="fas fa-ticket-alt" />Duyệt đơn vé
             </Link> : null}
-            <Button size="lg" variant="secondary" onClick={loadCustomers} disabled={loading}>
-              <i className="fas fa-download" />
-              Xuất dữ liệu
-              <i className="fas fa-chevron-down tw-text-[0.72rem]" />
-            </Button>
+            <ListExportButton source={{ dataset: "customers", pageKeys: pagedCustomers.map(row => row.customerId), query: { parkingLotId: parkingLotId === "all" ? undefined : parkingLotId }, filters: [...exportSearch(["customerCode", "userProfile.fullName", "accountEmail", "userProfile.phoneNumber"], keyword), ...exportEq("approvalStatus", activeSegment === "pending" ? "PENDING" : activeSegment === "approved" ? "APPROVED" : "all"), ...exportEq("customerType", activeSegment === "vip" ? "VIP" : "all")] }} />
           </div>
         </div>
 
@@ -846,6 +843,7 @@ export function CustomerListPage() {
               {hasParkingLotScope ? <div className="tw-mt-3">
                 <SelectMenu
                   ariaLabel="Lọc khách hàng theo bãi xe"
+                  label="Bãi xe"
                   options={[{ label: "Tất cả bãi được quản lý", value: "all" }, ...parkingLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId }))]}
                   value={parkingLotId}
                   onChange={(value) => { setParkingLotId(value); setCustomerPage(1); }}
@@ -1209,7 +1207,8 @@ export function CustomerListPage() {
           </Card> : null}
 
           <div className="tw-grid tw-gap-2">
-            {vehicles.length === 0 ? (
+            {selectedCustomer ? <ListExportButton source={{ dataset: "customer-vehicles", context: { customerId: selectedCustomer.customerId }, pageKeys: vehicles.map(row => row.customerVehicleId) }} /> : null}
+              {vehicles.length === 0 ? (
               <EmptyLinkedAssetState icon="fas fa-car" message="Khách hàng chưa có xe liên kết." />
             ) : (
               vehicles.map((vehicle) => (

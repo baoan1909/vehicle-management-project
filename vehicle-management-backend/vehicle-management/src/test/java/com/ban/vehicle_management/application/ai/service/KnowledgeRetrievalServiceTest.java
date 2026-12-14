@@ -166,6 +166,11 @@ class KnowledgeRetrievalServiceTest {
         assertEquals(3, audit.getValue().results().size());
         assertEquals("retrieval-policy-v10", audit.getValue().retrievalPolicyVersion());
         assertTrue(audit.getValue().normalizedQueryHash().length() == 64);
+        when(retrievalPortOut.hybridSearch(any(), any(), any(), anyString(), anyList(), anyInt(), anyInt(),
+                anyDouble(), anyDouble(), anyInt(), anyDouble(), anyDouble(), anyInt(), anyInt()))
+                .thenReturn(List.of(row(1, 1, 0.55, 0.03)));
+        var singleTraceableSource = service.search(KnowledgeRetrievalContext.global(), "điều kiện đăng ký", List.of("PUBLIC"), 5);
+        assertTrue(singleTraceableSource.evidenceSufficient(), "topK is a ceiling, not a requirement to invent five sources");
     }
 
     @Test

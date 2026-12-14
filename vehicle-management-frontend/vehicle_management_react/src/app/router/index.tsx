@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   adminFallbackRoute,
   canAccessRestrictedCustomerSupportRoute,
+  getProfileRoute,
   canAccessAdminRoute,
   canAccessCustomerRoute,
   customerFallbackRoute,
@@ -120,6 +121,7 @@ function CustomerNoAccessGate() {
 }
 
 function getAccessStateRedirect(user: NonNullable<ReturnType<typeof useAuth>["user"]>, currentPath: string) {
+  if (currentPath === customerFallbackRoute && getProfileRoute(user) === customerFallbackRoute) return null;
   const requiresSafeRoute = Boolean(user.requiredAction)
     || Boolean(user.accessState && user.accessState !== "ACTIVE");
   if (!requiresSafeRoute) return null;

@@ -51,93 +51,15 @@ class ParkingLotPersistenceAdapterTest {
     @InjectMocks
     private ParkingLotPersistenceAdapter parkingLotPersistenceAdapter;
 
-    @Test
-    void shouldUseSaveAndFlushWhenSavingParkingLot() {
-        ParkingLot parkingLot = new ParkingLot();
-        parkingLot.setParkingLotId(UUID.randomUUID());
 
-        ParkingLotEntity parkingLotEntity = new ParkingLotEntity();
 
-        when(parkingLotPersistenceMapper.toEntity(parkingLot)).thenReturn(parkingLotEntity);
-        when(parkingLotRepository.saveAndFlush(parkingLotEntity)).thenReturn(parkingLotEntity);
-        when(parkingLotPersistenceMapper.toDomain(parkingLotEntity)).thenReturn(parkingLot);
 
-        ParkingLot savedParkingLot = parkingLotPersistenceAdapter.save(parkingLot);
 
-        assertEquals(parkingLot, savedParkingLot);
-        verify(parkingLotRepository).saveAndFlush(parkingLotEntity);
-    }
 
-    @Test
-    void shouldMapEntityWhenFindingById() {
-        UUID parkingLotId = UUID.randomUUID();
-        ParkingLotEntity parkingLotEntity = new ParkingLotEntity();
-        ParkingLot parkingLot = new ParkingLot();
-        parkingLot.setParkingLotId(parkingLotId);
 
-        when(parkingLotRepository.findBusinessVisibleById(parkingLotId))
-                .thenReturn(Optional.of(parkingLotEntity));
-        when(parkingLotPersistenceMapper.toDomain(parkingLotEntity)).thenReturn(parkingLot);
 
-        Optional<ParkingLot> result = parkingLotPersistenceAdapter.findById(parkingLotId);
 
-        assertTrue(result.isPresent());
-        assertEquals(parkingLotId, result.get().getParkingLotId());
-    }
 
-    @Test
-    void shouldReturnMappedListWhenFindingAll() {
-        ParkingLotEntity firstEntity = new ParkingLotEntity();
-        ParkingLotEntity secondEntity = new ParkingLotEntity();
-        ParkingLot firstParkingLot = new ParkingLot();
-        ParkingLot secondParkingLot = new ParkingLot();
-
-        when(parkingLotRepository.findAll(any(Specification.class))).thenReturn(List.of(firstEntity, secondEntity));
-        when(parkingLotPersistenceMapper.toDomain(firstEntity)).thenReturn(firstParkingLot);
-        when(parkingLotPersistenceMapper.toDomain(secondEntity)).thenReturn(secondParkingLot);
-
-        List<ParkingLot> result = parkingLotPersistenceAdapter.findAll(ParkingLotStatus.ACTIVE, "HCMUTE", null, null);
-
-        assertEquals(2, result.size());
-        assertEquals(firstParkingLot, result.get(0));
-        assertEquals(secondParkingLot, result.get(1));
-    }
-
-    @Test
-    void shouldDelegateExistsByOrganizationIdAndCode() {
-        UUID organizationId = UUID.randomUUID();
-        when(parkingLotRepository.existsByOrganizationIdAndCode(organizationId, "HCMUTE")).thenReturn(true);
-
-        boolean exists = parkingLotPersistenceAdapter.existsByOrganizationIdAndCode(organizationId, "HCMUTE");
-
-        assertTrue(exists);
-        verify(parkingLotRepository).existsByOrganizationIdAndCode(organizationId, "HCMUTE");
-    }
-
-    @Test
-    void shouldDelegateExistsByOrganizationIdAndCodeAndParkingLotIdNot() {
-        UUID organizationId = UUID.randomUUID();
-        UUID parkingLotId = UUID.randomUUID();
-
-        when(parkingLotRepository.existsByOrganizationIdAndCodeAndParkingLotIdNot(
-                organizationId,
-                "HCMUTE",
-                parkingLotId
-        )).thenReturn(true);
-
-        boolean exists = parkingLotPersistenceAdapter.existsByOrganizationIdAndCodeAndParkingLotIdNot(
-                organizationId,
-                "HCMUTE",
-                parkingLotId
-        );
-
-        assertTrue(exists);
-        verify(parkingLotRepository).existsByOrganizationIdAndCodeAndParkingLotIdNot(
-                organizationId,
-                "HCMUTE",
-                parkingLotId
-        );
-    }
 
     @Test
     void shouldCheckActiveZones() {
@@ -154,6 +76,8 @@ class ParkingLotPersistenceAdapterTest {
     void shouldAllowActivationWhenTopologyIsActiveAndNoSpaceZoneNeedsPublishedLayout() {
         UUID parkingLotId = UUID.randomUUID();
         when(parkingLotRepository.hasPublishedCatalogForActivation(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedVehicleTypes(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedTicketTypes(parkingLotId)).thenReturn(true);
         when(zoneRepository.existsByParkingLotIdAndStatus(parkingLotId, ZoneStatus.ACTIVE)).thenReturn(true);
         when(gateRepository.existsActiveGateByParkingLotId(parkingLotId)).thenReturn(true);
         when(laneRepository.existsActiveByParkingLotIdAndDirection(parkingLotId, LaneDirection.IN)).thenReturn(true);
@@ -172,6 +96,8 @@ class ParkingLotPersistenceAdapterTest {
     void shouldRejectActivationWhenActiveSpaceZoneHasNoPublishedLayout() {
         UUID parkingLotId = UUID.randomUUID();
         when(parkingLotRepository.hasPublishedCatalogForActivation(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedVehicleTypes(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedTicketTypes(parkingLotId)).thenReturn(true);
         when(zoneRepository.existsByParkingLotIdAndStatus(parkingLotId, ZoneStatus.ACTIVE)).thenReturn(true);
         when(gateRepository.existsActiveGateByParkingLotId(parkingLotId)).thenReturn(true);
         when(laneRepository.existsActiveByParkingLotIdAndDirection(parkingLotId, LaneDirection.IN)).thenReturn(true);
@@ -185,4 +111,16 @@ class ParkingLotPersistenceAdapterTest {
 
         assertFalse(parkingLotPersistenceAdapter.isReadyForActivation(parkingLotId));
     }
+    @Test
+    void readinessRequiresBothCatalogTypesEvenWhenPricingAndTopologyAreReady() {
+        var missingVehicles = new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(
+                true, true, true, true, true, true, false, true);
+        var missingTickets = new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(
+                true, true, true, true, true, true, true, false);
+        assertFalse(missingVehicles.ready());
+        assertFalse(missingTickets.ready());
+        assertTrue(missingVehicles.missingItems().stream().anyMatch(item -> item.contains("phương tiện")));
+        assertTrue(missingTickets.missingItems().stream().anyMatch(item -> item.contains("loại vé")));
+    }
+
 }

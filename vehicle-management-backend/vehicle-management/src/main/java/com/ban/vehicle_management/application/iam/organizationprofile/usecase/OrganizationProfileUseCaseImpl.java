@@ -32,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Partner Admin proposes profile data; a reviewer alone promotes it to the approved Organization. */
 @Service
 public class OrganizationProfileUseCaseImpl implements OrganizationProfilePortIn {
+    private static final com.ban.vehicle_management.application.iam.organizationprofile.mapper.OrganizationProfileTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.organizationprofile.mapper.OrganizationProfileTransferMapper.class);
+
     public static final String REQUEST_TYPE = "ORGANIZATION_PROFILE_UPDATE";
     public static final String TARGET_SCHEMA = "iam";
     public static final String TARGET_TABLE = "organizations";
@@ -165,16 +167,13 @@ public class OrganizationProfileUseCaseImpl implements OrganizationProfilePortIn
 
     private Organization copyWithProposedData(Organization approved, RequestOrganizationProfileUpdateCommand command) {
         Organization proposal = baseCopy(approved);
-        proposal.setName(command.name());
-        proposal.setStructuredAddress(command.structuredAddress());
+        GENERATED_TRANSFERS.applyOrganizationTransfer3(java.util.Objects.requireNonNull(command), proposal);
         return proposal;
     }
 
     private Organization copyWithRequestData(Organization approved, Map<String, String> data) {
         Organization proposal = baseCopy(approved);
-        proposal.setName(requiredValue(data, "organizationName"));
-        proposal.setStructuredAddress(new VietnamAddress(requiredValue(data, "provinceCode"), nullableValue(data, "districtCode"),
-                requiredValue(data, "wardCode"), requiredValue(data, "addressDetail"), requiredValue(data, "addressDisplay")));
+        GENERATED_TRANSFERS.applyOrganizationTransfer4(requiredValue(data, "organizationName"), new VietnamAddress(requiredValue(data, "provinceCode"), nullableValue(data, "districtCode"), requiredValue(data, "wardCode"), requiredValue(data, "addressDetail"), requiredValue(data, "addressDisplay")), proposal);
         return proposal;
     }
 
@@ -204,10 +203,7 @@ public class OrganizationProfileUseCaseImpl implements OrganizationProfilePortIn
 
     private OrganizationProfileUpdateRequestResult toResult(ApprovalRequest request) {
         Map<String, String> data = request.getRequestData();
-        return new OrganizationProfileUpdateRequestResult(request.getApprovalRequestId(), request.getTargetId(),
-                requiredValue(data, "organizationCode"), requiredValue(data, "organizationName"), requiredValue(data, "addressDetail"),
-                requiredValue(data, "provinceCode"), nullableValue(data, "districtCode"), requiredValue(data, "wardCode"),
-                requiredValue(data, "addressDisplay"), request.getStatus(), request.getCreatedAt(), request.getNote(), null, null);
+        return GENERATED_TRANSFERS.mapOrganizationProfileUpdateRequestResultTransfer1(java.util.Objects.requireNonNull(request), requiredValue(data, "organizationCode"), requiredValue(data, "organizationName"), requiredValue(data, "addressDetail"), requiredValue(data, "provinceCode"), nullableValue(data, "districtCode"), requiredValue(data, "wardCode"), requiredValue(data, "addressDisplay"));
     }
 
     private OrganizationProfileOperationalSummary summarizeOperations(UUID organizationId) {
@@ -224,11 +220,7 @@ public class OrganizationProfileUseCaseImpl implements OrganizationProfilePortIn
             OrganizationProfileUpdateRequestResult request,
             Organization organization
     ) {
-        return new OrganizationProfileUpdateRequestResult(
-                request.approvalRequestId(), request.organizationId(), request.organizationCode(), request.organizationName(),
-                request.addressDetail(), request.provinceCode(), request.districtCode(), request.wardCode(), request.addressDisplay(),
-                request.status(), request.submittedAt(), request.note(), organization.getName(), organization.getAddressDisplay()
-        );
+        return GENERATED_TRANSFERS.mapOrganizationProfileUpdateRequestResultTransfer2(java.util.Objects.requireNonNull(request), java.util.Objects.requireNonNull(organization));
     }
 
     private String normalizeReviewNote(ReviewOrganizationProfileUpdateCommand command) {

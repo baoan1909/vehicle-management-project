@@ -1,0 +1,32 @@
+{
+  "target" : "Testcontainers database only",
+  "before" : [ {
+    "model_id" : "gemini-3.6-flash",
+    "max_output_tokens" : 1024
+  } ],
+  "maxOutputTokens" : 8192,
+  "modelOverrideApproval" : {
+    "scope" : "TESTCONTAINERS_ONLY",
+    "authorization" : "EXPLICIT_USER_APPROVAL",
+    "provider" : "GEMINI",
+    "useCase" : "SUPPORT_CHAT",
+    "modelId" : "gemini-3.5-flash-lite",
+    "approvedDate" : "2026-12-04",
+    "approvalText" : "Cho phép thử 3.5 Flash-Lite trong DB kiểm thử",
+    "freeTierUseApproved" : true,
+    "productionRegistryChangeAuthorized" : false
+  },
+  "geminiMaxAttempts" : 16,
+  "modelOverrideMode" : "PREFER_APPROVED",
+  "strictAllModels503BeforeKeySwitch" : true,
+  "allowVerifiedDailyQuotaKeySwitch" : true,
+  "jobMaxAttempts" : 1,
+  "geminiCallBudget" : "PT5M",
+  "maxGenerationFailures" : 16,
+  "generationTimeout" : "PT1M50S",
+  "effectiveRequestTimeout" : "PT2M",
+  "requestedTestRequestTimeoutSeconds" : "120",
+  "upstreamTimeoutSeconds" : 120,
+  "fastCachedEmbeddings" : true,
+  "uncachedEmbeddingRateGuardMs" : 650
+}

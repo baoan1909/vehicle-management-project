@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.notification.notification.port.out;
 
 import com.ban.vehicle_management.domain.notification.notification.model.Notification;
+import com.ban.vehicle_management.shared.enumeration.iam.AccountStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +29,7 @@ public interface NotificationPortOut {
 
     int markRealtimeDelivered(List<UUID> notificationIds, Instant deliveredAt);
 
-    boolean existsAccountById(UUID accountId);
+    Optional<AccountStatus> findAccountStatusById(UUID accountId);
 
     List<UUID> findActiveAccountIdsForBroadcast(
             boolean allActiveAccounts,

@@ -52,6 +52,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class AccountDeletionPersistenceAdapter implements AccountDeletionPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.iam.IamReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.iam.IamReadModelMapper.class);
+
     private static final List<AccountDeletionRequestStatus> ACTIVE_STATUSES = List.of(
             AccountDeletionRequestStatus.GRACE_PERIOD,
             AccountDeletionRequestStatus.PROCESSING,
@@ -497,10 +500,7 @@ public class AccountDeletionPersistenceAdapter implements AccountDeletionPortOut
     }
 
     private AccountDeletionRequest toDomain(AccountDeletionRequestEntity entity) {
-        return new AccountDeletionRequest(entity.getRequestId(), entity.getAccountId(), entity.getStatus(),
-                entity.getRequestedAt(), entity.getScheduledDeletionAt(), entity.getCancelledAt(),
-                entity.getCompletedAt(), entity.getAttemptCount(), entity.getLastErrorCode(),
-                entity.getPreviousAccountStatus(), entity.isActiveSubscriptionNoRefundConfirmed());
+        return GENERATED_VALUES.toAccountDeletionRequest(java.util.Objects.requireNonNull(entity));
     }
 
     private static void addIfPresent(Optional<UUID> value, Consumer<UUID> consumer) {

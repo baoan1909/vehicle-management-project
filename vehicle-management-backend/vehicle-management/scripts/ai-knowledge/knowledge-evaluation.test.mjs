@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { batchValidationFixture } from './batch-validation-fixture.mjs';
+import { syncKnowledge } from '../sync-ai-knowledge.mjs';
 test('changed probe or fixture bytes cannot inherit evidence from unchanged runtime and main manifest',()=>{
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'ai-eval-input-'));
   const file=path.join(directory,'generation-probes.jsonl');
@@ -26,13 +28,44 @@ test('requires semantic expectations, source provenance and actor scope rather t
 test('unconfirmed mutation cannot masquerade as a read fixture',()=>{
   assert.ok(checkCase({expectedTool:'write',expectedDatabaseEffect:'UPDATE',confirmationRequired:false}).includes('unconfirmed mutation'));
 });
-test('batch6 preserves historical bytes, frozen holdout and sufficient per-topic case coverage',()=>{
-  const result=validate(6);assert.deepEqual(result.errors,[]);assert.equal(result.mainCases,240);assert.equal(result.holdoutCases,40);
-  assert.equal(result.documents,5);assert.ok(result.totalDocuments>=26);assert.ok(result.historicalArtifactsUnchanged>=363);
+test('batch6 preserves historical bytes, frozen holdout and sufficient per-topic case coverage',t=>{
+  const fixture=batchValidationFixture(t,6,{crlf:true});
+  const result=validate(6,{backendRoot:fixture.root});assert.deepEqual(result.errors,[]);assert.equal(result.mainCases,240);assert.equal(result.holdoutCases,40);
+  assert.equal(result.documents,5);assert.equal(result.totalDocuments,26);assert.equal(result.historicalArtifactsVerified,fixture.records.length);
+  assert.equal(result.historicalArtifactsVerified,result.historicalArtifactsUnchanged+result.historicalArchivedDocumentsVerified+result.historicalNormalizedTextVerified);
+  assert.equal(result.historicalArchivedDocumentsVerified,1);assert.equal(result.holdoutHashNormalization,'CRLF_TO_LF');
 });
-test('batch7 registers all six scopes while retaining every historical artifact and the frozen holdout',()=>{
-  const result=validate(7);assert.deepEqual(result.errors,[]);assert.equal(result.documents,6);
-  assert.equal(result.mainCases,240);assert.equal(result.holdoutCases,40);assert.equal(result.historicalArtifactsUnchanged,501);
+test('batch7 registers six documents while retaining every historical artifact and the frozen holdout',t=>{
+  const fixture=batchValidationFixture(t,7,{crlf:true});
+  const result=validate(7,{backendRoot:fixture.root});assert.deepEqual(result.errors,[]);assert.equal(result.documents,6);
+  assert.equal(result.totalDocuments,32);assert.equal(result.mainCases,240);assert.equal(result.holdoutCases,40);assert.equal(result.historicalArtifactsVerified,fixture.records.length);
+  assert.equal(result.historicalArtifactsVerified,result.historicalArtifactsUnchanged+result.historicalArchivedDocumentsVerified+result.historicalNormalizedTextVerified);
+  assert.equal(result.holdoutFrozen,true);assert.equal(result.historicalArchivedDocumentsVerified,1);
+});
+
+test('real historical content drift remains an error even when current exports and manifest are synchronized',t=>{
+  const fixture=batchValidationFixture(t,6);
+  const file=path.join(fixture.knowledge,'fixture-1-0.md');fs.appendFileSync(file,'\nChanged business guidance.\n');
+  assert.deepEqual(syncKnowledge({phase:fixture.phase,exports:fixture.exports,write:true}).errors,[]);
+  const result=validate(6,{backendRoot:fixture.root});
+  assert.ok(result.errors.includes('historical artifact changed: '+path.relative(fixture.root,file).replaceAll(path.sep,'/')));
+  assert.equal(result.semanticAcceptance,false);assert.equal(result.googleAcceptance,false);
+});
+
+test('edited holdout and missing historical inventory cannot become a successful validation',t=>{
+  const fixture=batchValidationFixture(t,7,{crlf:true});
+  const holdout=path.join(fixture.evaluation,'batch-07-holdout.jsonl');fs.writeFileSync(holdout,fs.readFileSync(holdout,'utf8').replace('Question 7/0','Different question 7/0'));
+  fs.unlinkSync(path.join(fixture.evaluation,'evidence/batch-07/baseline-inventory.json'));
+  const result=validate(7,{backendRoot:fixture.root});
+  assert.ok(result.errors.includes('holdout freeze mismatch'));assert.ok(result.errors.some(e=>e.startsWith('historical inventory missing: ')));
+  assert.equal(result.holdoutFrozen,false);
+});
+
+test('missing documentation links remain validation failures in an otherwise synchronized fixture',t=>{
+  const fixture=batchValidationFixture(t,6);
+  fs.writeFileSync(path.join(fixture.evaluation,'broken.md'),'[Missing source](missing-source.sql)\n');
+  const result=validate(6,{backendRoot:fixture.root});
+  assert.ok(result.errors.some(e=>e.startsWith('Broken local link: ')&&e.includes('missing-source.sql')));
 });
 test('open effectivity bounds are valid; missing approval and an expired upper bound remain failures',()=>{
   const source={selected_for_context:true,document_id:'approved',access_scope:'PUBLIC',status:'READY',document_version:1,

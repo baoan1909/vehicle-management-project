@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class SupportRequesterContextResolver {
+    private static final com.ban.vehicle_management.application.operations.supportticket.mapper.SupportTicketTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.operations.supportticket.mapper.SupportTicketTransferMapper.class);
+
 
     private final CurrentAccountPortIn currentAccountPortIn;
 
@@ -19,10 +21,7 @@ public class SupportRequesterContextResolver {
     public SupportRequesterContext resolve(String requiredPermission) {
         currentAccountPortIn.requirePermission(requiredPermission);
         CurrentAccountAccess access = currentAccountPortIn.getCurrentAccountOrThrow();
-        return new SupportRequesterContext(
-                access.accountId(), access.roleCode(), access.username(), access.email(),
-                access.getEffectivePermissionCodes(), access.activeOrganizationIds(), access.assignedParkingLotIds()
-        );
+        return GENERATED_TRANSFERS.mapSupportRequesterContextTransfer1(java.util.Objects.requireNonNull(access));
     }
 
     public void ensureScopeAllowed(SupportRequesterContext requester, UUID organizationId, UUID parkingLotId) {

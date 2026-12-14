@@ -40,16 +40,16 @@ Google live còn cần kiểm bằng đáp án chuẩn qua API chatbox; kết qu
 
 Thêm 240 câu chính (60/chủ đề), 40 holdout đóng băng riêng và 4 probe tổng hợp generation. Tập cũ 1.104 câu cùng 24 câu bổ sung giữ riêng và nguyên hash. Registry chính gồm 1.344 câu; không cộng holdout/probe/bổ sung vào đó. Nguồn vẫn DRAFT; duyệt trong DB kiểm thử không phê duyệt DB dùng chung.
 
-Xem [báo cáo đợt 5](phase-0/authoring/evaluation/batch-05-report.md), [runbook DB sạch](phase-0/authoring/evaluation/batch-05-runbook.md) và [rubric](phase-0/authoring/evaluation/batch-05-rubric.md). Trạng thái live, checkpoint, lỗi harness/provider và gate còn thiếu nằm trong báo cáo, không suy từ kết quả các đợt cũ.
+Xem [báo cáo đợt 5](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-05-report), [runbook DB sạch](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-05-runbook) và [rubric](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-05-rubric). Trạng thái live, checkpoint, lỗi harness/provider và gate còn thiếu nằm trong báo cáo, không suy từ kết quả các đợt cũ.
 
 ## Đợt 6 — vận hành, 29/11/2026
 
 Thêm 5 nguồn DRAFT cho thiết bị/QR/OCR, ca làm, phí nền tảng, ví cá nhân và ví đối tác/đối soát. Registry chính có 1.584 câu, gồm 1.344 câu cũ và 240 câu mới; 40 holdout, 4 probe và 24 câu hồi quy rủi ro giữ riêng. Không nghiệm thu đợt 5 từ kết quả đợt 6.
 
-Runner đã tổng quát thành KnowledgeChatboxGoogleLiveIT, chạy bằng scripts/ai-knowledge/run-google-live.ps1 -Batch 6; script run-batch05-google-live.ps1 vẫn là entrypoint tương thích. Xem [báo cáo đợt 6](phase-0/authoring/evaluation/batch-06-report.md), [runbook](phase-0/authoring/evaluation/batch-06-runbook.md) và [review đáp án](phase-0/authoring/evaluation/batch-06-gold-review-status.json). Không thêm provider local, không tự publish DB dùng chung.
+Runner đã tổng quát thành KnowledgeChatboxGoogleLiveIT, chạy bằng scripts/ai-knowledge/run-google-live.ps1 -Batch 6; script run-batch05-google-live.ps1 vẫn là entrypoint tương thích. Xem [báo cáo đợt 6](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-06-report), [runbook](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-06-runbook) và [review đáp án](phase-0/authoring/evaluation/batch-06-gold-review-status.json). Không thêm provider local, không tự publish DB dùng chung.
 
 Cohort `batch-06-20261129T013450Z` đã thu thập đủ 1.652 ID trên DB kiểm thử riêng: 240 câu chính mới, 40 holdout, 4 probe và 1.368 câu lịch sử/bổ sung, khử trùng 24 ID rủi ro. Có 13 lỗi thực thi; các ca hoàn thành còn NOT_GRADED. Nguồn seed hỗ trợ cũ thiếu review/hiệu lực xuất hiện trong 124 dòng retrieval của 111 ca, nên gate nguồn hợp lệ chưa đạt. Còn review nội dung, chốt gold và human signoff; không coi đây là nghiệm thu hoặc phê duyệt publish.
 
 ## Đợt 7
 
-Main mới 240, holdout40 đã freeze, probe4 và risk24 có provenance; toàn registry1.824. [Báo cáo](phase-0/authoring/evaluation/batch-07-report.md), [runbook](phase-0/authoring/evaluation/batch-07-runbook.md), [phân tích và điều tra đợt6](phase-0/authoring/evaluation/batch-07-code-analysis.md). Nguồn chưa duyệt bị loại ở cache/retrieval/index; head archived không quay về bản cũ READY. Không tự duyệt source seed. Null effectivity là biên mở hợp lệ. Chưa nghiệm thu Google hoặc semantic từ các sửa này.
+Main mới 240, holdout40 đã freeze, probe4 và risk24 có provenance; toàn registry1.824. [Báo cáo](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-07-report), [runbook](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-07-runbook), [phân tích và điều tra đợt6](phase-0/authoring/evaluation/EVALUATION.vi.md#batch-07-code-analysis). Nguồn chưa duyệt bị loại ở cache/retrieval/index; head archived không quay về bản cũ READY. Không tự duyệt source seed. Null effectivity là biên mở hợp lệ. Chưa nghiệm thu Google hoặc semantic từ các sửa này.

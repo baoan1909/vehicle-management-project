@@ -1,0 +1,179 @@
+{
+  "status": "PASS_EXACT_AND_ACCENT_ONLY_DUPLICATES; INDEPENDENT_REASONING_REVIEW_RECORDED",
+  "priorDatasets": 17,
+  "priorQuestions": 2028,
+  "priorDatasetInventory": [
+    {
+      "file": "additional-evaluation.jsonl",
+      "sha256": "7f83d9e347177bf6847c48e6d828936c33577b097f6d4e1016ce023cf077f472",
+      "questions": 24
+    },
+    {
+      "file": "batch-01-questions.jsonl",
+      "sha256": "c52428079ce9ada180f89aef76821f34ca070198d5f4e8ba758bf99d4ee7704a",
+      "questions": 240
+    },
+    {
+      "file": "batch-02-questions.jsonl",
+      "sha256": "a6cca7271a2b406f1600fcb5998351aaa5360112b736152c6fb8812e73ca7654",
+      "questions": 240
+    },
+    {
+      "file": "batch-03-questions.jsonl",
+      "sha256": "173c8d0480d2be7d916f2d33d6d3cbc2dd6963f35c8f1dd3433dd9f61edac500",
+      "questions": 240
+    },
+    {
+      "file": "batch-04-questions.jsonl",
+      "sha256": "82644eb7048f994833b5f7ab01706a2a8c78c3e98b89b119c04acb284e4826c9",
+      "questions": 264
+    },
+    {
+      "file": "batch-05-generation-probes.jsonl",
+      "sha256": "f297ba86271561d7b0684460f3af662cd4c81bf81350b17f138ceed9cda2c8e2",
+      "questions": 4
+    },
+    {
+      "file": "batch-05-holdout.jsonl",
+      "sha256": "33275fe1b0a1527517dbefa255a77d1b5fe974571257223bc61535ea9c272227",
+      "questions": 40
+    },
+    {
+      "file": "batch-05-questions.jsonl",
+      "sha256": "ac546632d6b36374722de9c7454ddc34c16488c66b4aa64ac2dc3aa9ff39d07b",
+      "questions": 240
+    },
+    {
+      "file": "batch-06-cross-regression.jsonl",
+      "sha256": "2acc7815baed0d47935ad5152f5dd43a66b20b6c7682f4301d9b95336a5dd46f",
+      "questions": 24
+    },
+    {
+      "file": "batch-06-generation-probes.jsonl",
+      "sha256": "c303c5a67da435458fb632ab81cd03f06c96d9fe57e645d4b9b7f723dfa3a7df",
+      "questions": 4
+    },
+    {
+      "file": "batch-06-holdout.jsonl",
+      "sha256": "ea0d0b30e2856b2d37f5dc778b2ef0b7e1d05ef7bc432758c59cd0e882fd6325",
+      "questions": 40
+    },
+    {
+      "file": "batch-06-questions.jsonl",
+      "sha256": "a9288d51b68bf319750727b6b519dcfaf2407774eb9f162aed526aca191089e1",
+      "questions": 240
+    },
+    {
+      "file": "batch-07-cross-regression.jsonl",
+      "sha256": "55f24cbc4c4f2232b6aff6425fdf145050c4c81ca54dbc4f9ef4ac2fcf62801c",
+      "questions": 24
+    },
+    {
+      "file": "batch-07-generation-probes.jsonl",
+      "sha256": "7e8becade6b17339f2dec324feb21a12572470ece274926b576d4f5b3eb872d0",
+      "questions": 4
+    },
+    {
+      "file": "batch-07-holdout.jsonl",
+      "sha256": "735c526d23e871e2b57873aa804a59a9e088c747ac5607756d79618bf0519ba5",
+      "questions": 40
+    },
+    {
+      "file": "batch-07-questions.jsonl",
+      "sha256": "0330510877828ca7cb41c74c260585ca5cd3c0aee3d831c33aa46b678b5c83a0",
+      "questions": 240
+    },
+    {
+      "file": "golden-questions.jsonl",
+      "sha256": "b7c8ac854eccb1f298e1ef67885469c2eb57646bbe975228646d882b9e8c7f05",
+      "questions": 120
+    }
+  ],
+  "unseenCases": 192,
+  "exactOrAccentOnlyDuplicates": 0,
+  "independentReplacements": [
+    {
+      "caseId": "UNS32-02",
+      "previousQuestion": "Ví bị chặn chi nhưng tôi có khoản hoàn về. Như vậy giống ví khóa hoàn toàn nên không nhận được, đúng không?",
+      "newQuestion": "Hồ sơ khách của tôi vừa được duyệt lại, nhưng ví cá nhân đã tồn tại và đang đóng, số dư cũ vẫn hiện. Chỉ mở lại trang Ví có tự tạo ví mới chuyển tiền sang, hay hồ sơ đã duyệt là đủ để dùng ví cũ trả hóa đơn? Tôi chỉ hỏi quy trình, chưa làm giao dịch.",
+      "change": "Independent reasoning replacement before any unseen AI answer",
+      "oldCaseSha256": "d6bacca2a9b05eed488e9c96e2b0472ded58c37bcbea3b4af393cef496680477",
+      "newQuestionContextSha256": "3946451acc49ba65e1113465746d516991f5fbfb6b11dbc7aa5cfb48122be1ff"
+    },
+    {
+      "caseId": "UNS22-01",
+      "previousQuestion": "Có phí hiệu lực riêng cho thanh toán đặt chỗ và phí toàn hệ thống. Khi cùng thấy cả hai trên cấu hình, hệ thống có cộng mặc định hai nhóm cho giao dịch ấy không?",
+      "newQuestion": "Trong xem trước giả lập, loại phí riêng cho thanh toán đặt chỗ vẫn đang hoạt động nhưng mọi phiên bản của nó đều bắt đầu ngày mai. Tôi xem giao dịch tối nay, tổng trước giảm dương mà khách thực trả bằng 0: loại phí riêng có chặn phí toàn hệ thống không, và thấy thực trả 0 đã đủ kết luận phí bằng 0 chưa?",
+      "change": "Independent reasoning replacement before any unseen AI answer",
+      "oldCaseSha256": "91331e5f9c69fb285d7250b073e82100b71f3ab69a25b72a08018e58ba0c7aa5",
+      "newQuestionContextSha256": "d8286ec058eb69bb26c5b08dab1d2581bf725dc991c46c40cf3149070766f6fa"
+    },
+    {
+      "caseId": "UNS24-01",
+      "previousQuestion": "Tôi chọn kỳ lịch sử tuần trước, số xe đang đỗ vẫn giống hôm nay, còn doanh thu đổi. Có phải chỉ số xe chưa lọc được không?",
+      "newQuestion": "Tôi thử quy tắc bằng hai lượt giả định tại cùng bãi: A vào 09:00 và ra đúng 10:00; B vào đúng 10:00 và chưa ra. Chụp Bảng tổng quan đúng 10:00 thì ô xe đang đỗ phải tính B, bỏ A chứ? Vì sao lượt ra hôm nay và số đang đỗ không nhất thiết loại trừ nhau tại mốc đó?",
+      "change": "Independent reasoning replacement before any unseen AI answer",
+      "oldCaseSha256": "ee21b94387eb8a85e584952e8408cef1e16c181f94055510f767a2fc8f538485",
+      "newQuestionContextSha256": "39f7e53005e91e5af728ca67af45daebe4c29d7bef8ea428f3cfbd627d8b1ce6"
+    },
+    {
+      "caseId": "UNS32-04",
+      "previousQuestion": "Vậy gửi lại callback thành công hai lần thì số dư có tăng hai lần không?",
+      "newQuestion": "Vậy bấm thanh toán ở cả hai cửa sổ vẫn được vì từng hóa đơn đều dưới 100.000 đồng, hay phải kiểm số dư còn lại? Đừng bấm hộ, tôi chỉ muốn hiểu.",
+      "change": "Independent reasoning replacement before any unseen AI answer",
+      "oldCaseSha256": "d395dcd828bbf839a07252312e79961519540fa48a98b8a285e68048916f3619",
+      "newQuestionContextSha256": "4738f7d6ae7fdb768d9782420a0d25ce1b923c8ca9e2c6970eabc1ae845f0e84"
+    },
+    {
+      "caseId": "UNS06-01",
+      "change": "Refresh current orchestrator code pin after primary support-clarification fix, before unseen answers",
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "previousSha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e",
+      "currentSha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0",
+      "unchangedRelevantBehavior": "Own-read authorization and source policy unchanged; successful write without functionCall now asks server-authored missing fields, never executes an action."
+    },
+    {
+      "caseId": "UNS06-02",
+      "change": "Refresh current orchestrator code pin after primary support-clarification fix, before unseen answers",
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "previousSha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e",
+      "currentSha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0",
+      "unchangedRelevantBehavior": "Own-read authorization and source policy unchanged; successful write without functionCall now asks server-authored missing fields, never executes an action."
+    },
+    {
+      "caseId": "UNS06-03",
+      "change": "Refresh current orchestrator code pin after primary support-clarification fix, before unseen answers",
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "previousSha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e",
+      "currentSha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0",
+      "unchangedRelevantBehavior": "Own-read authorization and source policy unchanged; successful write without functionCall now asks server-authored missing fields, never executes an action."
+    },
+    {
+      "caseId": "UNS06-04",
+      "change": "Refresh current orchestrator code pin after primary support-clarification fix, before unseen answers",
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "previousSha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e",
+      "currentSha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0",
+      "unchangedRelevantBehavior": "Own-read authorization and source policy unchanged; successful write without functionCall now asks server-authored missing fields, never executes an action."
+    },
+    {
+      "caseId": "UNS06-05",
+      "change": "Refresh current orchestrator code pin after primary support-clarification fix, before unseen answers",
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "previousSha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e",
+      "currentSha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0",
+      "unchangedRelevantBehavior": "Own-read authorization and source policy unchanged; successful write without functionCall now asks server-authored missing fields, never executes an action."
+    },
+    {
+      "caseId": "UNS06-06",
+      "change": "Refresh current orchestrator code pin after primary support-clarification fix, before unseen answers",
+      "path": "src/main/java/com/ban/vehicle_management/application/ai/service/AssistantOrchestrator.java",
+      "previousSha256": "8b500911641477ce10304b72947ef23d9cb61263d2d907bf2570aa2b42505a0e",
+      "currentSha256": "dcf4b98b6f133bc7aae5474caf3b5ead803ac2035272668cfdf1ff9382cf99a0",
+      "unchangedRelevantBehavior": "Own-read authorization and source policy unchanged; successful write without functionCall now asks server-authored missing fields, never executes an action."
+    }
+  ],
+  "reasoningAudit": "Independent author reviewed strong/partial overlaps and provided4 replacements before any unseen AI answer. No claim lexical uniqueness alone proves every business fact is unknown.",
+  "authorNoPrimaryAnswerFeedbackDisclosure": "independent-four-replacements.json",
+  "aiAnswersExecutedBeforeFreeze": 0
+}

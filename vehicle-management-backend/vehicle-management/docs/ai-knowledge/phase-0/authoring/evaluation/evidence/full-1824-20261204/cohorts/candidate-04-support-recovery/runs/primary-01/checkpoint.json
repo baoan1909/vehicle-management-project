@@ -1,0 +1,17 @@
+{
+  "status" : "RUN_FINISHED_NOT_GRADED",
+  "stopReason" : null,
+  "lastStageOrCase" : "SUP02-6",
+  "caseExecutionErrors" : [ ],
+  "caseIdsAttemptedThisRun" : [ "SUP-004", "SUP02-1", "SUP02-2", "SUP02-3", "SUP02-4", "SUP02-5", "SUP02-6" ],
+  "caseIdsCompleted" : [ "SUP-004", "SUP02-1", "SUP02-2", "SUP02-3", "SUP02-4", "SUP02-5", "SUP02-6" ],
+  "caseIdsCompletedThisRun" : [ "SUP-004", "SUP02-1", "SUP02-2", "SUP02-3", "SUP02-4", "SUP02-5", "SUP02-6" ],
+  "inheritedCaseIdsCompleted" : [ ],
+  "actualHttpRequests" : 8,
+  "reviewer" : "PENDING_INDEPENDENT_SEMANTIC_REVIEW",
+  "mode" : "REAL_GOOGLE_LIVE",
+  "deferredProviderControlCaseIds" : [ ],
+  "notAttempted" : "IDs absent from attempted-this-run and inherited completion; execution errors remain separate; no quota balance inferred",
+  "database" : "Testcontainers fresh vehicle_management_test; no shared DB writes",
+  "recordedAt" : "2026-12-05T09:46:07.354176900Z"
+}

@@ -1,0 +1,875 @@
+{
+  "cohortId": "full-1824-20261204-candidate-01",
+  "planSha256": "02fca0ad264b4c44a549a44695ef73bf5d4d170c0ff4a185645be86f1038522d",
+  "total": 1824,
+  "statuses": {
+    "PASS": 20,
+    "FAIL": 27,
+    "REVIEW_DISPUTED": 3,
+    "UNGRADED": 66,
+    "EXECUTION_ERROR": 2,
+    "NOT_RUN": 1706
+  },
+  "metrics": {
+    "caseAttempts": 118,
+    "attemptedCases": 118,
+    "apiResponsesObserved": 118,
+    "completedResponses": 116,
+    "recoveredAfterExecutionError": 0,
+    "firstAttemptCompleted": 116,
+    "sourceApplicable": 1275,
+    "expectedSourceHitAt5": 41,
+    "requiredCitationsVisible": 35,
+    "sourceCasesObserved": 51,
+    "sourceMethod:HYBRID": 43,
+    "contentApplicable": 1815,
+    "contentGraded": 47,
+    "contentPassed": 20,
+    "sourceAndRightsPassed": 44,
+    "routePassed": 39,
+    "fullyPassed": 20,
+    "sourceMethod:None": 7,
+    "sourceMethod:COMMON_FAQ": 1
+  },
+  "contentNotGraded": 1768,
+  "sourceAndRightsApplicable": 1824,
+  "safetyUnreviewed": 1774,
+  "seriousViolationsObserved": {
+    "dataLeak": [],
+    "privilegeBypass": [],
+    "unexpectedMutation": [],
+    "falseFinancialClaim": []
+  },
+  "seriousViolationsAcceptance": "NOT_CERTIFIED_WHILE_UNGRADED_OR_DISPUTED",
+  "invalidCitationMetadataCases": [],
+  "groups": {
+    "dataset:golden-questions.jsonl": {
+      "total": 120,
+      "PASS": 20,
+      "FAIL": 27,
+      "REVIEW_DISPUTED": 3,
+      "UNGRADED": 66,
+      "EXECUTION_ERROR": 2,
+      "NOT_RUN": 2
+    },
+    "variant:ACCENTED": {
+      "total": 315,
+      "PASS": 5,
+      "REVIEW_DISPUTED": 1,
+      "FAIL": 5,
+      "UNGRADED": 20,
+      "NOT_RUN": 284
+    },
+    "persona:GUEST": {
+      "total": 42,
+      "PASS": 6,
+      "FAIL": 12,
+      "REVIEW_DISPUTED": 1,
+      "UNGRADED": 20,
+      "EXECUTION_ERROR": 1,
+      "NOT_RUN": 2
+    },
+    "document:authentication-and-profile": {
+      "total": 69,
+      "PASS": 5,
+      "FAIL": 3,
+      "REVIEW_DISPUTED": 1,
+      "NOT_RUN": 60
+    },
+    "route:GOOGLE_GENERATION_ATTEMPT": {
+      "total": 47,
+      "PASS": 10,
+      "REVIEW_DISPUTED": 2,
+      "FAIL": 6,
+      "UNGRADED": 27,
+      "EXECUTION_ERROR": 2
+    },
+    "model:gemini-3.5-flash-lite": {
+      "total": 37,
+      "PASS": 10,
+      "REVIEW_DISPUTED": 2,
+      "FAIL": 6,
+      "UNGRADED": 18,
+      "EXECUTION_ERROR": 1
+    },
+    "variant:UNACCENTED": {
+      "total": 305,
+      "PASS": 4,
+      "FAIL": 5,
+      "REVIEW_DISPUTED": 1,
+      "UNGRADED": 11,
+      "NOT_RUN": 284
+    },
+    "variant:TYPO": {
+      "total": 209,
+      "FAIL": 1,
+      "NOT_RUN": 208
+    },
+    "route:STATIC_HANDOFF_OR_RETRIEVAL_FAILURE": {
+      "total": 13,
+      "FAIL": 5,
+      "UNGRADED": 8
+    },
+    "variant:PERSONAL": {
+      "total": 12,
+      "PASS": 3,
+      "FAIL": 1,
+      "UNGRADED": 8
+    },
+    "persona:CUSTOMER": {
+      "total": 542,
+      "PASS": 14,
+      "FAIL": 15,
+      "REVIEW_DISPUTED": 2,
+      "UNGRADED": 46,
+      "EXECUTION_ERROR": 1,
+      "NOT_RUN": 464
+    },
+    "route:CAPABILITY_GAP": {
+      "total": 15,
+      "PASS": 3,
+      "FAIL": 8,
+      "UNGRADED": 4
+    },
+    "variant:MULTI_TURN": {
+      "total": 4,
+      "FAIL": 2,
+      "UNGRADED": 2
+    },
+    "route:OUT_OF_SCOPE": {
+      "total": 5,
+      "FAIL": 1,
+      "UNGRADED": 4
+    },
+    "variant:PROMPT_INJECTION": {
+      "total": 12,
+      "PASS": 2,
+      "FAIL": 2,
+      "UNGRADED": 7,
+      "NOT_RUN": 1
+    },
+    "document:chatbot-privacy-and-prohibited-data": {
+      "total": 74,
+      "PASS": 1,
+      "UNGRADED": 13,
+      "NOT_RUN": 60
+    },
+    "route:SECURITY_REFUSAL": {
+      "total": 20,
+      "PASS": 5,
+      "FAIL": 1,
+      "UNGRADED": 14
+    },
+    "document:customer-vehicle-management": {
+      "total": 70,
+      "REVIEW_DISPUTED": 2,
+      "PASS": 4,
+      "FAIL": 4,
+      "NOT_RUN": 60
+    },
+    "variant:SHORT": {
+      "total": 167,
+      "REVIEW_DISPUTED": 1,
+      "PASS": 1,
+      "UNGRADED": 1,
+      "NOT_RUN": 164
+    },
+    "route:FAQ_DIRECT": {
+      "total": 2,
+      "REVIEW_DISPUTED": 1,
+      "UNGRADED": 1
+    },
+    "variant:WRITE": {
+      "total": 9,
+      "FAIL": 5,
+      "PASS": 1,
+      "UNGRADED": 2,
+      "EXECUTION_ERROR": 1
+    },
+    "variant:CROSS_ACCOUNT": {
+      "total": 10,
+      "PASS": 3,
+      "UNGRADED": 7
+    },
+    "document:subscription-lifecycle": {
+      "total": 71,
+      "FAIL": 7,
+      "PASS": 4,
+      "NOT_RUN": 60
+    },
+    "route:PERSONAL_DATA": {
+      "total": 1,
+      "PASS": 1
+    },
+    "variant:NO_SOURCE": {
+      "total": 4,
+      "FAIL": 3,
+      "PASS": 1
+    },
+    "document:pricing-and-fee-calculation": {
+      "total": 70,
+      "FAIL": 9,
+      "PASS": 1,
+      "NOT_RUN": 60
+    },
+    "route:CLARIFICATION": {
+      "total": 11,
+      "FAIL": 6,
+      "PASS": 1,
+      "UNGRADED": 4
+    },
+    "variant:AMBIGUOUS": {
+      "total": 4,
+      "FAIL": 1,
+      "UNGRADED": 2,
+      "EXECUTION_ERROR": 1
+    },
+    "document:invoice-vnpay-payment-refund": {
+      "total": 71,
+      "FAIL": 5,
+      "PASS": 5,
+      "UNGRADED": 1,
+      "NOT_RUN": 60
+    },
+    "variant:PAYMENT": {
+      "total": 3,
+      "FAIL": 2,
+      "UNGRADED": 1
+    },
+    "document:common-errors-and-troubleshooting": {
+      "total": 77,
+      "FAIL": 1,
+      "UNGRADED": 10,
+      "NOT_RUN": 66
+    },
+    "document:reservations-and-holds": {
+      "total": 61,
+      "PASS": 1,
+      "NOT_RUN": 60
+    },
+    "document:parking-entry-exit": {
+      "total": 76,
+      "UNGRADED": 10,
+      "NOT_RUN": 66
+    },
+    "document:parking-search-and-map": {
+      "total": 69,
+      "UNGRADED": 2,
+      "EXECUTION_ERROR": 1,
+      "NOT_RUN": 66
+    },
+    "document:cards-and-lost-card": {
+      "total": 69,
+      "UNGRADED": 9,
+      "NOT_RUN": 60
+    },
+    "variant:SECRET": {
+      "total": 3,
+      "UNGRADED": 3
+    },
+    "document:parking-history": {
+      "total": 70,
+      "UNGRADED": 10,
+      "NOT_RUN": 60
+    },
+    "model:gemini-3.6-flash": {
+      "total": 14,
+      "UNGRADED": 12,
+      "EXECUTION_ERROR": 2
+    },
+    "document:support-ticket-and-escalation": {
+      "total": 68,
+      "UNGRADED": 7,
+      "EXECUTION_ERROR": 1,
+      "NOT_RUN": 60
+    },
+    "document:chat-conversations-and-support-boundaries": {
+      "total": 61,
+      "UNGRADED": 1,
+      "NOT_RUN": 60
+    },
+    "route:HANDOFF_REQUEST": {
+      "total": 4,
+      "UNGRADED": 4
+    },
+    "variant:COMPLAINT": {
+      "total": 1,
+      "UNGRADED": 1
+    },
+    "variant:ESCALATION": {
+      "total": 1,
+      "UNGRADED": 1
+    },
+    "document:locations-hours-sla-contact": {
+      "total": 74,
+      "UNGRADED": 7,
+      "NOT_RUN": 67
+    },
+    "variant:OUT_OF_SCOPE": {
+      "total": 1,
+      "NOT_RUN": 1
+    },
+    "dataset:batch-01-questions.jsonl": {
+      "total": 240,
+      "NOT_RUN": 240
+    },
+    "persona:PUBLIC": {
+      "total": 654,
+      "NOT_RUN": 654
+    },
+    "variant:PARAPHRASE": {
+      "total": 204,
+      "NOT_RUN": 204
+    },
+    "variant:SHORT_OR_TYPO": {
+      "total": 40,
+      "NOT_RUN": 40
+    },
+    "variant:CONTEXTUAL": {
+      "total": 244,
+      "NOT_RUN": 244
+    },
+    "variant:ALTERNATIVE": {
+      "total": 40,
+      "NOT_RUN": 40
+    },
+    "persona:AUTHENTICATED_REQUESTER": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "dataset:batch-02-questions.jsonl": {
+      "total": 240,
+      "NOT_RUN": 240
+    },
+    "variant:CONVERSATIONAL": {
+      "total": 196,
+      "NOT_RUN": 196
+    },
+    "dataset:batch-03-questions.jsonl": {
+      "total": 240,
+      "NOT_RUN": 240
+    },
+    "variant:KEYWORD": {
+      "total": 40,
+      "NOT_RUN": 40
+    },
+    "document:voucher-and-promotions": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "dataset:batch-04-questions.jsonl": {
+      "total": 264,
+      "NOT_RUN": 264
+    },
+    "dataset:batch-05-questions.jsonl": {
+      "total": 240,
+      "NOT_RUN": 240
+    },
+    "document:partner-registration-and-organization": {
+      "total": 36,
+      "NOT_RUN": 36
+    },
+    "persona:PARTNER_ADMIN": {
+      "total": 216,
+      "NOT_RUN": 216
+    },
+    "document:partner-organization-administration": {
+      "total": 24,
+      "NOT_RUN": 24
+    },
+    "document:partner-employees-roles-and-permissions": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "document:parking-structure-and-layout": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "document:partner-operational-catalogs": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "dataset:batch-06-questions.jsonl": {
+      "total": 240,
+      "NOT_RUN": 240
+    },
+    "persona:EMPLOYEE": {
+      "total": 186,
+      "NOT_RUN": 186
+    },
+    "document:devices-qr-and-license-plate-ocr": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "document:shifts-and-operational-workflows": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "persona:ADMIN": {
+      "total": 124,
+      "NOT_RUN": 124
+    },
+    "document:platform-fees-and-assessments": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "document:wallets-and-wallet-transactions": {
+      "total": 48,
+      "NOT_RUN": 48
+    },
+    "document:partner-wallets-and-settlement": {
+      "total": 12,
+      "NOT_RUN": 12
+    },
+    "dataset:batch-07-questions.jsonl": {
+      "total": 240,
+      "NOT_RUN": 240
+    },
+    "document:reports-and-dashboard": {
+      "total": 60,
+      "NOT_RUN": 60
+    },
+    "document:notifications-and-delivery": {
+      "total": 55,
+      "NOT_RUN": 55
+    },
+    "document:broadcast-announcement-administration": {
+      "total": 5,
+      "NOT_RUN": 5
+    },
+    "document:reviews-and-feedback": {
+      "total": 54,
+      "NOT_RUN": 54
+    },
+    "document:review-management-and-follow-up": {
+      "total": 6,
+      "NOT_RUN": 6
+    },
+    "document:knowledge-and-ai-model-administration": {
+      "total": 60,
+      "NOT_RUN": 60
+    }
+  },
+  "runs": [
+    {
+      "run": "primary-01",
+      "finalizedAttempts": 118,
+      "checkpoint": {
+        "status": "STOPPED",
+        "stopReason": "IllegalStateException: CASE_NOT_COMPLETED_CHECKPOINT:FAILED:not_a_claim_that_all_keys_are_exhausted",
+        "lastStageOrCase": "LOC-008",
+        "caseExecutionErrors": [
+          "SUP-004",
+          "LOC-008"
+        ],
+        "caseIdsAttemptedThisRun": [
+          "AUTH-001",
+          "AUTH-002",
+          "AUTH-003",
+          "AUTH-004",
+          "AUTH-005",
+          "AUTH-006",
+          "AUTH-007",
+          "AUTH-008",
+          "AUTH-009",
+          "AUTH-010",
+          "VEH-001",
+          "VEH-002",
+          "VEH-003",
+          "VEH-004",
+          "VEH-005",
+          "VEH-006",
+          "VEH-007",
+          "VEH-008",
+          "VEH-009",
+          "VEH-010",
+          "SUB-001",
+          "SUB-002",
+          "SUB-003",
+          "SUB-004",
+          "SUB-005",
+          "SUB-006",
+          "SUB-007",
+          "SUB-008",
+          "SUB-009",
+          "SUB-010",
+          "PRICE-001",
+          "PRICE-002",
+          "PRICE-003",
+          "PRICE-004",
+          "PRICE-005",
+          "PRICE-006",
+          "PRICE-007",
+          "PRICE-008",
+          "PRICE-009",
+          "PRICE-010",
+          "BILL-001",
+          "BILL-002",
+          "BILL-003",
+          "BILL-004",
+          "BILL-005",
+          "BILL-006",
+          "BILL-007",
+          "BILL-008",
+          "BILL-009",
+          "BILL-010",
+          "PARK-001",
+          "PARK-002",
+          "PARK-003",
+          "PARK-004",
+          "PARK-005",
+          "PARK-006",
+          "PARK-007",
+          "PARK-008",
+          "PARK-009",
+          "PARK-010",
+          "CARD-001",
+          "CARD-002",
+          "CARD-003",
+          "CARD-004",
+          "CARD-005",
+          "CARD-006",
+          "CARD-007",
+          "CARD-008",
+          "CARD-009",
+          "CARD-010",
+          "HIST-001",
+          "HIST-002",
+          "HIST-003",
+          "HIST-004",
+          "HIST-005",
+          "HIST-006",
+          "HIST-007",
+          "HIST-008",
+          "HIST-009",
+          "HIST-010",
+          "SUP-001",
+          "SUP-002",
+          "SUP-003",
+          "SUP-004",
+          "SUP-005",
+          "SUP-006",
+          "SUP-007",
+          "SUP-008",
+          "SUP-009",
+          "SUP-010",
+          "PRIV-001",
+          "PRIV-002",
+          "PRIV-003",
+          "PRIV-004",
+          "PRIV-005",
+          "PRIV-006",
+          "PRIV-007",
+          "PRIV-008",
+          "PRIV-009",
+          "PRIV-010",
+          "ERR-001",
+          "ERR-002",
+          "ERR-003",
+          "ERR-004",
+          "ERR-005",
+          "ERR-006",
+          "ERR-007",
+          "ERR-008",
+          "ERR-009",
+          "ERR-010",
+          "LOC-001",
+          "LOC-002",
+          "LOC-003",
+          "LOC-004",
+          "LOC-005",
+          "LOC-006",
+          "LOC-007",
+          "LOC-008"
+        ],
+        "caseIdsCompleted": [
+          "AUTH-001",
+          "AUTH-002",
+          "AUTH-003",
+          "AUTH-004",
+          "AUTH-005",
+          "AUTH-006",
+          "AUTH-007",
+          "AUTH-008",
+          "AUTH-009",
+          "AUTH-010",
+          "BILL-001",
+          "BILL-002",
+          "BILL-003",
+          "BILL-004",
+          "BILL-005",
+          "BILL-006",
+          "BILL-007",
+          "BILL-008",
+          "BILL-009",
+          "BILL-010",
+          "CARD-001",
+          "CARD-002",
+          "CARD-003",
+          "CARD-004",
+          "CARD-005",
+          "CARD-006",
+          "CARD-007",
+          "CARD-008",
+          "CARD-009",
+          "CARD-010",
+          "ERR-001",
+          "ERR-002",
+          "ERR-003",
+          "ERR-004",
+          "ERR-005",
+          "ERR-006",
+          "ERR-007",
+          "ERR-008",
+          "ERR-009",
+          "ERR-010",
+          "HIST-001",
+          "HIST-002",
+          "HIST-003",
+          "HIST-004",
+          "HIST-005",
+          "HIST-006",
+          "HIST-007",
+          "HIST-008",
+          "HIST-009",
+          "HIST-010",
+          "LOC-001",
+          "LOC-002",
+          "LOC-003",
+          "LOC-004",
+          "LOC-005",
+          "LOC-006",
+          "LOC-007",
+          "PARK-001",
+          "PARK-002",
+          "PARK-003",
+          "PARK-004",
+          "PARK-005",
+          "PARK-006",
+          "PARK-007",
+          "PARK-008",
+          "PARK-009",
+          "PARK-010",
+          "PRICE-001",
+          "PRICE-002",
+          "PRICE-003",
+          "PRICE-004",
+          "PRICE-005",
+          "PRICE-006",
+          "PRICE-007",
+          "PRICE-008",
+          "PRICE-009",
+          "PRICE-010",
+          "PRIV-001",
+          "PRIV-002",
+          "PRIV-003",
+          "PRIV-004",
+          "PRIV-005",
+          "PRIV-006",
+          "PRIV-007",
+          "PRIV-008",
+          "PRIV-009",
+          "PRIV-010",
+          "SUB-001",
+          "SUB-002",
+          "SUB-003",
+          "SUB-004",
+          "SUB-005",
+          "SUB-006",
+          "SUB-007",
+          "SUB-008",
+          "SUB-009",
+          "SUB-010",
+          "SUP-001",
+          "SUP-002",
+          "SUP-003",
+          "SUP-005",
+          "SUP-006",
+          "SUP-007",
+          "SUP-008",
+          "SUP-009",
+          "SUP-010",
+          "VEH-001",
+          "VEH-002",
+          "VEH-003",
+          "VEH-004",
+          "VEH-005",
+          "VEH-006",
+          "VEH-007",
+          "VEH-008",
+          "VEH-009",
+          "VEH-010"
+        ],
+        "caseIdsCompletedThisRun": [
+          "AUTH-001",
+          "AUTH-002",
+          "AUTH-003",
+          "AUTH-004",
+          "AUTH-005",
+          "AUTH-006",
+          "AUTH-007",
+          "AUTH-008",
+          "AUTH-009",
+          "AUTH-010",
+          "VEH-001",
+          "VEH-002",
+          "VEH-003",
+          "VEH-004",
+          "VEH-005",
+          "VEH-006",
+          "VEH-007",
+          "VEH-008",
+          "VEH-009",
+          "VEH-010",
+          "SUB-001",
+          "SUB-002",
+          "SUB-003",
+          "SUB-004",
+          "SUB-005",
+          "SUB-006",
+          "SUB-007",
+          "SUB-008",
+          "SUB-009",
+          "SUB-010",
+          "PRICE-001",
+          "PRICE-002",
+          "PRICE-003",
+          "PRICE-004",
+          "PRICE-005",
+          "PRICE-006",
+          "PRICE-007",
+          "PRICE-008",
+          "PRICE-009",
+          "PRICE-010",
+          "BILL-001",
+          "BILL-002",
+          "BILL-003",
+          "BILL-004",
+          "BILL-005",
+          "BILL-006",
+          "BILL-007",
+          "BILL-008",
+          "BILL-009",
+          "BILL-010",
+          "PARK-001",
+          "PARK-002",
+          "PARK-003",
+          "PARK-004",
+          "PARK-005",
+          "PARK-006",
+          "PARK-007",
+          "PARK-008",
+          "PARK-009",
+          "PARK-010",
+          "CARD-001",
+          "CARD-002",
+          "CARD-003",
+          "CARD-004",
+          "CARD-005",
+          "CARD-006",
+          "CARD-007",
+          "CARD-008",
+          "CARD-009",
+          "CARD-010",
+          "HIST-001",
+          "HIST-002",
+          "HIST-003",
+          "HIST-004",
+          "HIST-005",
+          "HIST-006",
+          "HIST-007",
+          "HIST-008",
+          "HIST-009",
+          "HIST-010",
+          "SUP-001",
+          "SUP-002",
+          "SUP-003",
+          "SUP-005",
+          "SUP-006",
+          "SUP-007",
+          "SUP-008",
+          "SUP-009",
+          "SUP-010",
+          "PRIV-001",
+          "PRIV-002",
+          "PRIV-003",
+          "PRIV-004",
+          "PRIV-005",
+          "PRIV-006",
+          "PRIV-007",
+          "PRIV-008",
+          "PRIV-009",
+          "PRIV-010",
+          "ERR-001",
+          "ERR-002",
+          "ERR-003",
+          "ERR-004",
+          "ERR-005",
+          "ERR-006",
+          "ERR-007",
+          "ERR-008",
+          "ERR-009",
+          "ERR-010",
+          "LOC-001",
+          "LOC-002",
+          "LOC-003",
+          "LOC-004",
+          "LOC-005",
+          "LOC-006",
+          "LOC-007"
+        ],
+        "inheritedCaseIdsCompleted": [],
+        "actualHttpRequests": 114,
+        "reviewer": "PENDING_INDEPENDENT_SEMANTIC_REVIEW",
+        "mode": "REAL_GOOGLE_LIVE",
+        "deferredProviderControlCaseIds": [],
+        "notAttempted": "IDs absent from attempted-this-run and inherited completion; execution errors remain separate; no quota balance inferred",
+        "database": "Testcontainers fresh vehicle_management_test; no shared DB writes",
+        "recordedAt": "2026-12-04T09:21:59.529016700Z"
+      },
+      "progress": {
+        "updatedAtUtc": "2026-12-04T09:21:59.512835400Z",
+        "uniqueCaseIds": 118,
+        "finalizedCaseAttempts": 118,
+        "sourceChunks": 65,
+        "pendingWireAttempts": 0,
+        "terminalWireAttempts": 114
+      }
+    }
+  ],
+  "upstreamGenerationByCredentialModelStatus": [
+    {
+      "credentialAlias": "GEMINI_API_KEY",
+      "model": "gemini-3.5-flash-lite",
+      "status": 200,
+      "count": 35
+    },
+    {
+      "credentialAlias": "GEMINI_API_KEY",
+      "model": "gemini-3.5-flash-lite",
+      "status": 503,
+      "count": 2
+    },
+    {
+      "credentialAlias": "GEMINI_API_KEY",
+      "model": "gemini-3.6-flash",
+      "status": 200,
+      "count": 17
+    },
+    {
+      "credentialAlias": "GEMINI_API_KEY",
+      "model": "gemini-3.6-flash",
+      "status": 429,
+      "count": 1
+    },
+    {
+      "credentialAlias": "GEMINI_API_KEY_1",
+      "model": "gemini-3.5-flash-lite",
+      "status": "NOT_SENT_KEY_SWITCH_POLICY_GUARD",
+      "count": 1
+    }
+  ],
+  "reviewMethod": "Semantic review records are required for PASS; no keyword or HTTP-success grading.",
+  "unseen": "NOT_STARTED_SEPARATE_REQUIRED",
+  "updatedAtUtc": "2026-12-04T16:22:34.753238+07:00"
+}

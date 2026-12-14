@@ -21,4 +21,6 @@ public interface VoucherPortOut {
     Optional<VoucherRedemption> findRedemptionByInvoiceId(UUID invoiceId);
     long countRedemptionsByVoucherIdAndStatusIn(UUID voucherId, Collection<VoucherRedemptionStatus> statuses);
     long countRedemptionsByVoucherIdAndCustomerIdAndStatusIn(UUID voucherId, UUID customerId, Collection<VoucherRedemptionStatus> statuses);
+
+    Optional<Voucher> findVoucherByIdForUpdate(UUID id);
 }

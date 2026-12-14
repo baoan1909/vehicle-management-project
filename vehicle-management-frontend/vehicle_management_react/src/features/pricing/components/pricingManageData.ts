@@ -1,3 +1,4 @@
+import type { CatalogRevision } from "@/features/catalog-revisions/api/catalogRevisionApi";
 export type PricePlanAppliesTo = "ALL" | "VISITOR" | "CUSTOMER";
 export type PriceRuleGroup = "all" | "visitor" | "subscription" | "free";
 export type PricingStatus = "draft" | "active" | "expired" | "inactive" | "upcoming";
@@ -12,6 +13,8 @@ export type PricingMetric = {
 };
 
 export type PricePlanRecord = {
+  revision?: CatalogRevision;
+  organizationId?: string | null;
   id: string;
   code: string;
   name: string;
@@ -26,6 +29,7 @@ export type PricePlanRecord = {
 };
 
 export type PriceRuleRecord = {
+  revision?: CatalogRevision;
   id: string;
   parkingLotId: string;
   parkingLotName: string;

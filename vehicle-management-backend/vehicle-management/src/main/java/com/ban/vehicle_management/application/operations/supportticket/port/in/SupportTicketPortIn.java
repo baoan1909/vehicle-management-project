@@ -15,6 +15,7 @@ public interface SupportTicketPortIn {
     SupportTicket createTicketFromConversation(SupportTicket supportTicket, UUID conversationId, String idempotencyKey);
     List<SupportTicket> getMyTickets(SupportTicketStatus status, String keyword);
     List<SupportTicket> getMyTickets(SupportTicketStatus status, String keyword, Integer limit);
+    List<SupportTicket> getMyTicketsForExport(SupportTicketStatus status, String keyword);
     List<SupportTicket> getConversationTicketHistory(UUID conversationId, SupportTicketStatus status, String keyword);
     SupportTicket shareTicketWithAssistant(UUID supportTicketId, String idempotencyKey);
     SupportTicket shareTicketWithConversation(UUID supportTicketId, UUID conversationId, String idempotencyKey);

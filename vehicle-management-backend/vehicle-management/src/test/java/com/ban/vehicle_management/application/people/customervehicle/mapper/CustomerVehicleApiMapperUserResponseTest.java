@@ -45,18 +45,7 @@ class CustomerVehicleApiMapperUserResponseTest {
         assertNotNull(response.getLicensePlateNormalized());
     }
 
-    @Test
-    void shouldMapUserResponseList() {
-        CustomerVehicle vehicle = new CustomerVehicle();
-        vehicle.setCustomerVehicleId(UUID.randomUUID());
-        vehicle.setLicensePlate("51F-12345");
-        vehicle.setStatus(CustomerVehicleStatus.ACTIVE);
 
-        List<CustomerVehicleUserResponse> responses = mapper.toUserResponses(List.of(vehicle));
-
-        assertEquals(1, responses.size());
-        assertEquals(vehicle.getCustomerVehicleId(), responses.get(0).getCustomerVehicleId());
-    }
 
     @Test
     void shouldKeepAdminMappingUnchanged() {

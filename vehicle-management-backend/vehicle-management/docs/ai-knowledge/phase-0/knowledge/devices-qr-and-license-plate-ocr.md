@@ -1,7 +1,7 @@
 <!--
 title: Thiết bị, mã QR và nhận diện biển số trong vận hành
 slug: devices-qr-and-license-plate-ocr
-documentVersion: 1.0.0
+documentVersion: 1.0.1
 status: DRAFT
 language: vi
 accessScope: EMPLOYEE
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code backend, policy, repository, migration, test và giao diện đã đối chiếu ngày 2026-11-29
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-29
+lastVerifiedAt: 2026-12-04
 -->
 
 # Thiết bị, mã QR và nhận diện biển số trong vận hành

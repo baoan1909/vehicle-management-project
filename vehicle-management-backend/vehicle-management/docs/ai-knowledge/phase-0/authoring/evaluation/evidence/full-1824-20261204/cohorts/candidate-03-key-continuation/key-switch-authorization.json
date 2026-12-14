@@ -1,0 +1,12 @@
+{
+  "authorization": "EXPLICIT_USER_APPROVAL",
+  "scope": "TESTCONTAINERS_ONLY",
+  "clientDate": "2026-12-05",
+  "approvalText": "Đã chạy 774/1.824 câu tiếp tục làm tiếp trên key khác",
+  "previousPolicy": "Only after actual HTTP503 on every approved generation model on previous key; 429/timeout/local503 are not sufficient.",
+  "newPolicy": "Existing actual503-all-models switch remains. Additionally allow a switch only when every approved model on the previous credential has latest actual HTTP429 with model-specific QuotaFailure daily quota evidence.",
+  "productionRegistryChangeAuthorized": false,
+  "billingKeysProjectsChanged": false,
+  "modelOrderChanged": false,
+  "perMinuteOrTimeoutCountsAsDailyExhaustion": false
+}

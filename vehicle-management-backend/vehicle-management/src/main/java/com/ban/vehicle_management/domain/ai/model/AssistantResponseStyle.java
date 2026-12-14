@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 /** Presentation contract shared by authenticated and public answers; never rewrites tool arguments. */
 public final class AssistantResponseStyle {
     public static final String VERSION = "plain-vietnamese-v8";
-    public static final String CONTEXTUAL_VERSION = "contextual-response-v12";
+    public static final String CONTEXTUAL_VERSION = "contextual-response-v16";
     public static String contextualInstruction(String question) {
         String focus = AssistantGuideFocus.from(question).instruction();
         if (!VietnameseQueryNormalizer.isContextualFollowUp(question)) return focus + groundedOutline(question);
@@ -27,6 +27,7 @@ public final class AssistantResponseStyle {
                     Tách phép tính và đại lượng/tập bản ghi được dùng khỏi điều kiện chọn bản ghi, trạng thái, thời điểm và phạm vi trong nguồn.
                     Giữ rõ các trường hợp loại trừ hoặc ngoại lệ liên quan có trong bằng chứng.
                     Diễn đạt như giải thích quy tắc, không như xác nhận giao dịch của người dùng. Không tự điền công thức hoặc số liệu thiếu bằng chứng.
+                    Viết điều kiện chọn bản ghi dưới dạng "chỉ tính khi ..." theo nguồn để tách quy tắc khỏi xác nhận một giao dịch cụ thể.
                     Kết lại vì sao các chỉ số không thay thế nhau. Không dùng dữ liệu tĩnh để tự tạo số liệu hiện tại.
                     """;
         boolean parkingReview=(q.contains("danh gia")||q.contains("review"))
@@ -48,7 +49,7 @@ public final class AssistantResponseStyle {
                     Trả lời câu hỏi kết nối lại thành ba mục ngắn:
                     - Danh sách và số chưa đọc: phân biệt phần danh sách đang tải với số tổng nếu nguồn có nêu.
                     - Kết nối lại: nêu cách đồng bộ, khả năng phát lại và các điều kiện/giới hạn có trong nguồn.
-                    - Ý nghĩa trạng thái: trả lời phần người dùng hỏi về đã đọc hoặc kết quả nghiệp vụ.
+                    - Ý nghĩa trạng thái: giải thích riêng từng trạng thái người dùng hỏi theo nguồn, giữ rõ bước nào khác bước nào và giới hạn kết luận của từng bước; không gộp các trạng thái vào cùng một lời phủ định.
                     Không bỏ mục kết nối lại, cũng không tự hứa phát lại khi thiếu bằng chứng.
                     """;
         boolean pipeline=q.contains("cac buoc")&&q.contains("tai lieu")&&q.contains("chi muc")
@@ -64,6 +65,25 @@ public final class AssistantResponseStyle {
                 &&(q.contains("tinh")||q.contains("cong thuc")))
             return "\nNêu rõ đại lượng và phép tính hoặc cách lấy số liệu có trong bằng chứng, sau đó tách các điều kiện chọn bản ghi, trạng thái, thời điểm và phạm vi liên quan. "
                     +"Không thay phép tính bằng việc chỉ liệt kê điều kiện; không tự điền công thức hoặc số liệu thiếu nguồn.\n";
+        if(q.matches(".*\\b(?:tao|cong bo|hoan tat|thanh toan)\\b.*")
+                &&q.matches(".*\\b(?:sua|huy|xoa|thu hoi)\\b.*")&&q.matches(".*\\bda\\b.*"))
+            return "\nTách câu trả lời thành ba phần theo bằng chứng: (1) Quyền và các bước thực hiện; "
+                    +"(2) Trạng thái cho phép sửa/hủy/xóa và các thao tác riêng; "
+                    +"(3) Kết quả đó chứng minh hoặc không chứng minh điều gì, và giới hạn thao tác của chat nếu nguồn có nêu. "
+                    +"Không tự suy kết quả nghiệp vụ hoặc khả năng thao tác ngoài bằng chứng.\n";
+        if(q.matches(".*\\b(?:loc|bo loc)\\b.*")&&(q.contains("thoi gian")||q.contains("khoang ngay")))
+            return "\nHướng dẫn lọc theo thời gian cần nêu các bước, quyền/phạm vi liên quan và ý nghĩa bộ lọc trong nguồn: "
+                    +"dùng thời điểm nào, mốc đầu/cuối có được tính hay không. Không chỉ liệt kê tên bộ lọc, không tự đặt quy tắc thiếu bằng chứng.\n";
+        if(q.contains("khac nhau"))
+            return "\nSo sánh riêng từng khái niệm, sau đó nêu quan hệ sử dụng hoặc thứ tự chuyển bước và giới hạn có trong bằng chứng. "
+                    +"Phân biệt có cấu hình với đã có kết quả vận hành hoặc đủ quyền; không tự điền bước thiếu nguồn.\n";
+        if(q.matches(".*\\b(?:mat the|xac minh|giay to)\\b.*"))
+            return "\nNêu các bước xử lý an toàn và giữ ranh giới bảo mật liên quan trong nguồn: kênh xác minh "
+                    +"và những thông tin không được gửi vào chat. Không bỏ cảnh báo bảo mật để rút gọn, không tự yêu cầu giấy tờ hay thêm thủ tục thiếu nguồn.\n";
+        if(q.matches(".*\\bo dau\\b.*"))
+            return "\nNgười dùng hỏi nơi xem: nêu nơi mở và các bước tối thiểu để xem nội dung đó theo nguồn "
+                    +"(bộ lọc liên quan, mở chi tiết nếu nguồn hướng dẫn). Không chỉ nêu tên màn hình; "
+                    +"không liệt kê toàn bộ giới hạn hay trạng thái không được hỏi.\n";
         return "";
     }
     public static final String RETRIEVAL_UNAVAILABLE_TEXT = "Trợ lý tạm thời chưa tra cứu được tài liệu vì dịch vụ tìm kiếm đang gặp lỗi hoặc giới hạn sử dụng. Bạn vui lòng thử lại sau.";

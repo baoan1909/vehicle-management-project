@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Badge, SelectMenu, ToastProvider } from "@/components/ui";
 import { AuthContext } from "@/core/auth/AuthProvider";
+import { PlatformMonitoringScopeProvider } from "@/shared/monitoring/PlatformMonitoringScope";
+import { UserGuideProvider } from "@/features/user-guide/context/UserGuideContext";
+import { UserGuideBackendControllerProvider } from "@/features/user-guide/context/UserGuideBackendContext";
 import { AccountListPage } from "@/features/iam/pages/AccountListPage";
 import { LostCardListPage } from "@/features/cards/pages/LostCardListPage";
 import { UserGuideManagementPage } from "@/features/user-guide/pages/UserGuideManagementPage";
@@ -11,6 +14,7 @@ import { enumLabels, getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import type { CurrentUser } from "@/shared/types/common";
 import "@/app/styles/globals.css";
+import "@/app/styles/tailwind.css";
 
 const user: CurrentUser = {
   id: "localization-reviewer", username: "reviewer", fullName: "Người kiểm tra", role: "UNKNOWN", avatarUrl: "",
@@ -47,5 +51,7 @@ const page = new URLSearchParams(location.search).get("page");
 const content = page === "accounts" ? <AccountListPage /> : page === "lost-cards" ? <LostCardListPage />
   : page === "guides" ? <UserGuideManagementPage /> : page === "models" ? <AiModelManagementPage /> : <Labels />;
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter><ToastProvider><AuthContext.Provider value={auth}>{content}</AuthContext.Provider></ToastProvider></BrowserRouter>,
+  <BrowserRouter><ToastProvider><AuthContext.Provider value={auth}>
+    <PlatformMonitoringScopeProvider><UserGuideBackendControllerProvider><UserGuideProvider>{content}</UserGuideProvider></UserGuideBackendControllerProvider></PlatformMonitoringScopeProvider>
+  </AuthContext.Provider></ToastProvider></BrowserRouter>,
 );

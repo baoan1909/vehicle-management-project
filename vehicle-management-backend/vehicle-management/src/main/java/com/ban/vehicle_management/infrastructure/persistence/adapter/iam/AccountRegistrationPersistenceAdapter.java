@@ -20,6 +20,8 @@ import java.util.UUID;
 
 @Component
 public class AccountRegistrationPersistenceAdapter implements AccountRegistrationPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.iam.IamTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.iam.IamTransferMapper.class);
+
 
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
@@ -92,8 +94,7 @@ public class AccountRegistrationPersistenceAdapter implements AccountRegistratio
         account.setAccountId(accountId);
         account.setUserProfileId(userProfile.getUserProfileId());
         account.setKeycloakUserId(keycloakUserId);
-        account.setUsername(command.username());
-        account.setEmail(command.email());
+        GENERATED_TRANSFERS.applyAccountTransfer6(java.util.Objects.requireNonNull(command), account);
         account.setRoleId(accountRole.getRoleId());
         account.setStatus(AccountStatus.PENDING);
         account.setFailedLoginCount(0);

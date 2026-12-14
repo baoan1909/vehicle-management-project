@@ -1,7 +1,7 @@
 ---
 title: Quản trị tổ chức và phạm vi bãi xe
 slug: partner-organization-administration
-documentVersion: 1.0.0
+documentVersion: 1.0.1
 status: DRAFT
 language: vi
 accessScope: EMPLOYEE
@@ -9,7 +9,7 @@ ownerPermission: AI_KNOWLEDGE_MANAGE_ALL
 sourceOfTruth: Code backend, policy, migration và giao diện đã đối chiếu ngày 2026-11-27
 effectiveFrom: null
 reviewAt: null
-lastVerifiedAt: 2026-11-27
+lastVerifiedAt: 2026-12-04
 ---
 
 ## Mục đích
@@ -19,7 +19,7 @@ Quản trị tổ chức và phạm vi bãi xe.
 Nhân sự được cấp quyền đọc hướng dẫn nội bộ. Nguồn chứa quy tắc chung, không chứa hồ sơ hay cấu hình riêng của đơn vị.
 
 ## Phạm vi
-Luồng tự đề xuất và duyệt thay đổi hồ sơ tổ chức đã rút quyền mặc định của đối tác và người duyệt hệ thống; không còn là chức năng được hỗ trợ cho đối tác. Không hướng dẫn gọi đường truy cập cũ để vượt giới hạn. Chưa có chức năng ngừng hoạt động tổ chức trong phần quản trị này; không khẳng định chatbot hoặc đối tác có nút này.
+Trong bộ quyền mặc định và giao diện hiện tại, luồng tự đề xuất và duyệt thay đổi hồ sơ tổ chức không được cung cấp cho đối tác. Backend vẫn có API yêu cầu/duyệt và định nghĩa quyền tương ứng, nhưng các quyền này không được gán cho vai trò mặc định; có code API không chứng minh người dùng đã có quyền hoặc có nút thao tác. Cần người phụ trách xác minh quy trình được phép; không hướng dẫn tự cấp quyền hoặc gọi đường truy cập cũ để vượt giới hạn. Chưa có chức năng ngừng hoạt động tổ chức trong phần quản trị này; không khẳng định chatbot hoặc đối tác có nút này.
 
 ## Điều kiện trước
 Chỉ hướng dẫn nội bộ chung, không chứa dữ liệu đơn vị thật. Cần quyền xem/quản lý phù hợp và đơn vị hoạt động trong phạm vi được cấp; tên vai trò không thay thế kiểm tra quyền và phạm vi.
@@ -35,7 +35,7 @@ Khi báo “vẫn lỗi”, “không thấy”, “không được”, hỏi m�
 
 ## Câu hỏi khách hàng thường gặp
 
-- Đổi tên và địa chỉ tổ chức như thế nào? Luồng tự đề xuất sửa hồ sơ tổ chức đã bị rút khỏi quy trình đối tác hiện hành. Hãy liên hệ người phụ trách có thẩm quyền; không dùng API cũ hoặc coi thay đổi đã được duyệt.
+- Đổi tên và địa chỉ tổ chức như thế nào? Giao diện và bộ quyền mặc định hiện tại chưa cung cấp luồng tự đề xuất sửa hồ sơ tổ chức cho đối tác. Có API hồ sơ không chứng minh có quyền sử dụng: các quyền tương ứng không được gán cho vai trò mặc định. Hãy liên hệ người phụ trách có thẩm quyền để xác minh quy trình được phép; không tự gọi API, tự cấp quyền hoặc coi thay đổi đã được duyệt.
 
   **Cách hỏi tương đương:** Đối tác có tự sửa hồ sơ đơn vị trên giao diện hiện tại không?
 
@@ -85,16 +85,18 @@ Hỏi lại khi chưa rõ chủ đề, bãi, đơn vị hoặc bước đang l�
 
 <!-- authoring-only:start -->
 ## Nguồn đối chiếu
+- [OrganizationProfileController.java](../../../../../src/main/java/com/ban/vehicle_management/entrypoint/controller/iam/OrganizationProfileController.java) — API đọc/yêu cầu cập nhật/duyệt vẫn kiểm tra quyền riêng; sự tồn tại của endpoint không thay cho quyền hoặc giao diện được cung cấp.
 - [OrganizationUseCaseImpl.java](../../../../../src/main/java/com/ban/vehicle_management/application/iam/organization/usecase/OrganizationUseCaseImpl.java) — getAccessibleOrganizations; assignParkingManagerToParkingLot
 - [OrganizationAccessGuard.java](../../../../../src/main/java/com/ban/vehicle_management/application/iam/organization/authorization/OrganizationAccessGuard.java) — ensureCanAccessOrganization; ensureCanConfigureParkingLot; ensureCanOperateParkingLot
 - [OrganizationProfileUseCaseImpl.java](../../../../../src/main/java/com/ban/vehicle_management/application/iam/organizationprofile/usecase/OrganizationProfileUseCaseImpl.java) — requestMyProfileUpdate; approveProfileUpdate
 - [AiToolRegistry.java](../../../../../src/main/java/com/ban/vehicle_management/domain/ai/policy/AiToolRegistry.java) — registered tool definitions
 - [PartnerRegistrationManagementPage.tsx](../../../../../../../vehicle-management-frontend/vehicle_management_react/src/features/iam/pages/PartnerRegistrationManagementPage.tsx)
-- [Migration rút quyền hồ sơ tổ chức](../../../../../src/main/resources/db/migration/V20261021190000__retire_partner_organization_profile_access.sql)
+- [Bộ quyền hiện hành](../../../../../src/main/resources/db/migration/V20261203161400__seed_security_reference_data.sql) — catalog quyền và các gán vai trò mặc định; ba quyền hồ sơ tổ chức có định nghĩa nhưng không được gán cho vai trò mặc định.
 
 ## Nội dung cần review
 Chưa có review nghiệp vụ/an ninh độc lập bởi người trong team. Kiểm thử mock/offline không nghiệm thu Google. Luồng nhập/duyệt trong DB kiểm thử không phê duyệt phát hành lên DB dùng chung.
 
 ## Lịch sử phiên bản
+- 1.0.1, 2026-12-04: thay nguồn migration đã hợp nhất, làm rõ API còn trong code nhưng ba quyền hồ sơ không có gán vai trò mặc định và giao diện chưa cung cấp luồng tự sửa; giữ EMPLOYEE và DRAFT.
 - 1.0.0 — 2026-11-27: biên soạn từ code hiện tại, giữ DRAFT.
 <!-- authoring-only:end -->

@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.iam.partnerregistration.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
 import com.ban.vehicle_management.application.iam.account.model.command.RegisterAccountCommand;
 import com.ban.vehicle_management.application.iam.account.model.result.ProvisionedAccountResult;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
@@ -65,6 +66,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn {
+    private static final com.ban.vehicle_management.application.iam.partnerregistration.mapper.PartnerRegistrationTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.iam.partnerregistration.mapper.PartnerRegistrationTransferMapper.class);
+
 
     public static final String REQUEST_TYPE = "PARTNER_REGISTRATION";
     public static final String TARGET_SCHEMA = "iam";
@@ -263,6 +266,8 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
         currentAccountPortIn.requirePermission(ORGANIZATION_REGISTRATION_REVIEW_ALL);
         UUID reviewerId = currentAccountPortIn.getCurrentAccountIdOrThrow();
         ApprovalRequest approvalRequest = getPendingRegistrationForUpdate(approvalRequestId);
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         ProvisionedAccountResult applicant = getApplicantAccount(requireApplicantAccountId(approvalRequest));
         ensurePendingPartnerAdmin(applicant);
         if (!identityProviderAdminPortOut.isEmailVerified(applicant.account().keycloakUserId())) {
@@ -286,6 +291,8 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
             throw new BadRequestException("Review note is required when rejecting a partner registration");
         }
         ApprovalRequest approvalRequest = getPendingRegistrationForUpdate(approvalRequestId);
+        OnboardingProfileReviewPolicy
+                .requireCurrent(approvalRequest, command == null ? null : command.expectedReviewRevision());
         ProvisionedAccountResult applicant = getApplicantAccount(requireApplicantAccountId(approvalRequest));
         ensurePendingPartnerAdmin(applicant);
         approvalRequestPolicy.reject(approvalRequest, reviewNote);
@@ -397,8 +404,7 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
     private UserProfile buildMinimalUserProfile(String fullName, String phoneNumber) {
         UserProfile userProfile = new UserProfile();
         userProfile.setUserProfileId(UUID.randomUUID());
-        userProfile.setFullName(fullName);
-        userProfile.setPhoneNumber(phoneNumber);
+        GENERATED_TRANSFERS.applyUserProfileTransfer1(fullName, phoneNumber, userProfile);
         userProfile.setStatus(UserProfileStatus.ACTIVE);
         userProfilePolicy.initialize(userProfile);
         return userProfile;
@@ -471,12 +477,11 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
 
         // Build organization with structured address
         Organization organization = new Organization();
-        organization.setCode(organizationCode);
-        organization.setName(approvalRequest.getRequestData().get("organizationName"));
+        GENERATED_TRANSFERS.applyOrganizationTransfer2(organizationCode, approvalRequest.getRequestData().get("organizationName"), organization);
         // Set structured address from requestData
         VietnamAddress orgAddress = toOrganizationAddress(approvalRequest.getRequestData());
         if (orgAddress != null) {
-            organization.setStructuredAddress(orgAddress);
+            GENERATED_TRANSFERS.applyOrganizationTransfer3(orgAddress, organization);
         }
         organization.setStatus(OrganizationStatus.ACTIVE);
         organizationPolicy.initialize(organization);
@@ -525,12 +530,10 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
         Organization.OrganizationAddress orgAddress = null;
         if (structuredOrganizationAddress != null) {
             Organization organizationDraft = new Organization();
-            organizationDraft.setCode(organizationCode);
-            organizationDraft.setName(organizationName);
-            organizationDraft.setStructuredAddress(structuredOrganizationAddress);
+            GENERATED_TRANSFERS.applyOrganizationTransfer4(organizationCode, organizationName, structuredOrganizationAddress, organizationDraft);
             organizationPolicy.initialize(organizationDraft);
             orgAddress = new Organization.OrganizationAddress();
-            orgAddress.setStructuredAddress(organizationDraft.getStructuredAddress());
+            GENERATED_TRANSFERS.applyOrganizationAddressTransfer5(java.util.Objects.requireNonNull(organizationDraft), orgAddress);
         }
 
         // Create Account domain model from AccountInfoResult
@@ -620,21 +623,15 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
         }
 
         // Update personal profile fields
-        userProfile.setFullName(normalized.fullName());
-        userProfile.setDateOfBirth(normalized.dateOfBirth());
-        userProfile.setGender(normalized.gender());
-        userProfile.setPhoneNumber(normalized.phoneNumber());
-        userProfile.setIdentifyCard(normalized.identifyCard());
+        GENERATED_TRANSFERS.applyUserProfileTransfer6(java.util.Objects.requireNonNull(normalized), userProfile);
         if (normalized.personalAddress() != null) {
-            userProfile.setStructuredAddress(normalized.personalAddress());
+            GENERATED_TRANSFERS.applyUserProfileTransfer7(java.util.Objects.requireNonNull(normalized), userProfile);
         }
         userProfilePolicy.validateState(userProfile);
         userProfilePortOut.save(userProfile);
 
         Organization organizationDraft = new Organization();
-        organizationDraft.setCode(normalized.organizationCode());
-        organizationDraft.setName(normalized.organizationName());
-        organizationDraft.setStructuredAddress(normalized.organizationAddress());
+        GENERATED_TRANSFERS.applyOrganizationTransfer8(java.util.Objects.requireNonNull(normalized), organizationDraft);
         organizationPolicy.initialize(organizationDraft);
 
         // Update organization data in approval request

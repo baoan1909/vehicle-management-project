@@ -16,6 +16,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEntity, UUID> {
+    com.ban.vehicle_management.infrastructure.mapper.ai.AiReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.ai.AiReadModelMapper.class);
+
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """
@@ -117,6 +120,13 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
         """, nativeQuery = true)
     List<CommonProjection> commonFaqRows(@Param("tenantId") UUID tenantId, @Param("accessScopes") List<String> scopes,
             @Param("query") String query, @Param("limit") int limit);
+
+    @Query(value = COMMON_SELECT + " cast(0 as numeric) as score " + COMMON_FROM + """
+          and chunk.chunk_id in (:chunkIds)
+        order by document.document_id, chunk.chunk_id
+        """, nativeQuery = true)
+    List<CommonProjection> reviewedFaqRows(@Param("tenantId") UUID tenantId, @Param("accessScopes") List<String> scopes,
+            @Param("chunkIds") List<UUID> chunkIds);
 
     @Query(value = COMMON_SELECT + " cast(0 as numeric) as score " + COMMON_FROM + """
           and chunk.chunk_id in (:chunkIds)
@@ -361,8 +371,7 @@ public interface KnowledgeChunkRepository extends JpaRepository<KnowledgeChunkEn
 
     default List<KnowledgeChunk> findEligibleChunks(UUID indexVersionId, int limit) {
         return findEligibleChunkRows(indexVersionId, limit).stream()
-                .map(row -> new KnowledgeChunk(row.getChunkId(), row.getTitle(), row.getContent(),
-                        row.getSummary(), row.getDocumentVersion())).toList();
+                .map(row -> GENERATED_VALUES.toKnowledgeChunk(java.util.Objects.requireNonNull(row))).toList();
     }
 
     @Query(value = """

@@ -363,10 +363,10 @@ function RevenueChart({
 
   return (
     <section className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-border tw-bg-white tw-p-5 tw-shadow-vm-card">
-      <div className="tw-mb-4 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
+      <div className="tw-mb-4 tw-flex tw-flex-wrap tw-items-end tw-justify-between tw-gap-3">
         <h2 className="tw-m-0 tw-text-[1rem] tw-font-extrabold tw-text-slate-900">Biểu đồ doanh thu</h2>
         <div className="tw-w-[180px] max-[560px]:tw-w-full">
-          <SelectMenu ariaLabel="Nhóm doanh thu"
+          <SelectMenu ariaLabel="Nhóm doanh thu" label="Nhóm doanh thu"
                     triggerClassName={"tw-h-8 tw-w-full tw-rounded-vm-sm tw-border tw-border-solid tw-border-vm-border tw-bg-white tw-px-2.5 tw-text-[0.78rem] tw-font-bold tw-text-slate-700"}
                     value={groupBy}
                     onChange={(selectedValue) => onGroupByChange(selectedValue as RevenueGroup)}

@@ -45,6 +45,9 @@ import org.springframework.beans.factory.annotation.Value;
 
 @Service
 public class VnpayPaymentUseCaseImpl implements VnpayPaymentPortIn {
+    private static final com.ban.vehicle_management.application.billing.payment.mapper.PaymentResultMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.billing.payment.mapper.PaymentResultMapper.class);
+
 
     private final PaymentPortOut paymentPortOut;
     private final InvoicePortOut invoicePortOut;
@@ -170,13 +173,7 @@ public class VnpayPaymentUseCaseImpl implements VnpayPaymentPortIn {
         payment.setFundCustody(FundCustody.PLATFORM);
         Payment savedPayment = paymentPortOut.save(payment);
 
-        return new VnpayPaymentResult(
-                savedPayment.getPaymentId(),
-                savedPayment.getInvoiceId(),
-                savedPayment.getTransactionRef(),
-                paymentLink.paymentUrl(),
-                savedPayment.getExpiresAt()
-        );
+        return GENERATED_VALUES.toVnpayPaymentResult(java.util.Objects.requireNonNull(savedPayment), java.util.Objects.requireNonNull(paymentLink));
     }
 
     private VnpayPaymentResult reusePendingPayment(
@@ -210,13 +207,7 @@ public class VnpayPaymentUseCaseImpl implements VnpayPaymentPortIn {
                 payment.getCreatedAt()
         ));
 
-        return new VnpayPaymentResult(
-                payment.getPaymentId(),
-                payment.getInvoiceId(),
-                payment.getTransactionRef(),
-                paymentLink.paymentUrl(),
-                payment.getExpiresAt()
-        );
+        return GENERATED_VALUES.toVnpayPaymentResult(java.util.Objects.requireNonNull(payment), java.util.Objects.requireNonNull(paymentLink));
     }
 
     @Override

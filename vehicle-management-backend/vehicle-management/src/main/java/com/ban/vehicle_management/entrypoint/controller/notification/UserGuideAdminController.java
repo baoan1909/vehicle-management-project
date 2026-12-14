@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.notification;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.notification.userguide.mapper.UserGuideApiMapper;
 import com.ban.vehicle_management.application.notification.userguide.port.in.UserGuideAdminPortIn;
 import com.ban.vehicle_management.domain.notification.userguide.model.UserGuide;
@@ -65,8 +66,8 @@ public class UserGuideAdminController {
             @ModelAttribute UserGuideFilterRequest filter,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        Page<UserGuide> page = adminPortIn.listGuides(
-                filter.featureId(), filter.status(), filter.displayType(), filter.keyword(), pageable);
+        Page<UserGuide> page = DataExportPagination.pages(pageable, next -> adminPortIn.listGuides(
+                filter.featureId(), filter.status(), filter.displayType(), filter.keyword(), next));
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched user guides successfully",
                 apiMapper.toAdminPageResponse(page)));

@@ -1,3 +1,4 @@
+import { ListExportButton } from "@/shared/export/ListExportButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -15,7 +16,7 @@ import {
   type PaymentMethod,
 } from "@/features/billing/api/invoiceManagementApi";
 import { cn } from "@/lib/cn";
-import { endOfApplicationDayIso, startOfApplicationDayIso, todayApplicationIsoDate } from "@/shared/time/applicationTime";
+import { endOfApplicationDayIso, startOfApplicationDayIso } from "@/shared/time/applicationTime";
 import { getParkingLots, type ParkingLotApiResponse } from "@/features/parking/api/parkingLotsApi";
 import { usePlatformMonitoringScope } from "@/shared/monitoring/PlatformMonitoringScope";
 import { useAuth } from "@/core/auth/useAuth";
@@ -31,7 +32,7 @@ const emptySummary: InvoiceManagementSummary = {
 };
 
 const statusOptions = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Chờ thanh toán", value: "UNPAID" },
   { label: "Đã thanh toán", value: "PAID" },
   { label: "Đã hủy", value: "CANCELLED" },
@@ -39,7 +40,7 @@ const statusOptions = [
 ];
 
 const paymentMethodOptions = [
-  { label: "Tất cả hình thức", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Tiền mặt", value: "CASH" },
   { label: "VNPay", value: "VNPAY" },
   { label: "Chuyển khoản", value: "BANK_TRANSFER" },
@@ -400,34 +401,6 @@ export function InvoiceManagementPage() {
     }
   };
 
-  const exportData = async () => {
-    try {
-      const response = await getInvoiceManagementList({ ...filter, page: 0, size: 5000 });
-      const headers = ["Mã hóa đơn", "Bãi xe", "Khách hàng", "Biển số", "Nguồn phát sinh", "Ngày tạo", "Tổng tiền", "Hình thức", "Trạng thái"];
-      const rows = response.data.items.map((item) => [
-        item.invoiceNo,
-        item.parkingLotId ? lotNames.get(item.parkingLotId) ?? "Bãi không còn hoạt động" : "Chưa xác định",
-        item.customerName,
-        item.licensePlate ?? "",
-        sourceLabels[item.source],
-        item.createdAt ?? "",
-        item.finalAmount,
-        item.paymentMethod ? paymentMethodLabels[item.paymentMethod] : "Chưa thanh toán",
-        statusMeta[item.status].label,
-      ]);
-      const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\r\n")}`;
-      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `hoa-don-${todayApplicationIsoDate()}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
-      toast.success(`Đã xuất ${rows.length} hóa đơn.`, "Xuất dữ liệu thành công");
-    } catch (error) {
-      toast.error(getErrorMessage(error), "Không thể xuất dữ liệu");
-    }
-  };
-
   const printInvoice = () => {
     if (!detail) return;
     const popup = window.open("", "_blank", "width=760,height=820");
@@ -445,12 +418,12 @@ export function InvoiceManagementPage() {
   const endIndex = Math.min(page * pageSize, totalRecords);
 
   return (
-    <main className="tw-grid tw-gap-4 tw-p-5 max-[700px]:tw-p-3">
-      <header className="tw-flex tw-items-center tw-justify-between tw-gap-4 max-[700px]:tw-items-start">
+    <main className="tw-grid tw-grid-cols-[minmax(0,1fr)] tw-gap-4 tw-p-5 max-[700px]:tw-p-3">
+      <header className="tw-flex tw-items-center tw-justify-between tw-gap-4 max-[700px]:tw-flex-col max-[700px]:tw-items-stretch">
         <h1 className="tw-m-0 tw-text-[1.45rem] tw-font-black tw-text-vm-slate-900">Quản lý hóa đơn</h1>
-        <div className="tw-flex tw-gap-2">
+        <div className="tw-flex tw-flex-wrap tw-gap-2">
           <Button variant="secondary" onClick={() => setRefreshKey((value) => value + 1)}><i className="fas fa-sync-alt" /> Làm mới</Button>
-          <Button onClick={() => void exportData()}><i className="fas fa-download" /> Xuất dữ liệu</Button>
+          <ListExportButton source={{ dataset: "invoices", pageKeys: items.map(row => row.invoiceId), query: { ...filter, page: page - 1, size: pageSize }, context: selectedScope }} />
         </div>
       </header>
 
@@ -461,10 +434,10 @@ export function InvoiceManagementPage() {
         <SummaryCard accent="tw-bg-red-50 tw-text-red-500" count={summary.cancelled} icon="far fa-times-circle" label="Đã hủy" />
       </section>
 
-      <Card className="tw-grid tw-grid-cols-[minmax(170px,0.8fr)_minmax(260px,1.6fr)_minmax(150px,0.7fr)_minmax(150px,0.7fr)_minmax(220px,0.9fr)_auto] tw-items-end tw-gap-3 tw-p-3 max-[1200px]:tw-grid-cols-3 max-[700px]:tw-grid-cols-1">
+      <Card className="tw-grid tw-grid-cols-[minmax(170px,0.8fr)_minmax(260px,1.6fr)_minmax(150px,0.7fr)_minmax(150px,0.7fr)_minmax(220px,0.9fr)_auto] tw-items-end tw-gap-3 tw-p-3 max-[1450px]:tw-grid-cols-3 max-[700px]:tw-grid-cols-1">
         <label className="tw-m-0 tw-grid tw-gap-1.5 tw-text-[0.74rem] tw-font-bold tw-text-vm-slate-600">Bãi xe
           <SelectMenu ariaLabel="Lọc hóa đơn theo bãi xe" options={[
-            { label: "Tất cả bãi xe", value: "all" },
+            { label: "Tất cả", value: "all" },
             ...visibleLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId })),
           ]} portal value={selectedLotId} onChange={(value) => { setSelectedLotId(value); setPage(1); }} />
         </label>
@@ -481,7 +454,7 @@ export function InvoiceManagementPage() {
         <Button variant="secondary" onClick={clearFilters}><i className="fas fa-undo-alt" /> Xóa lọc</Button>
       </Card>
 
-      <section>
+      <section className="tw-min-w-0">
         <Card className="tw-min-w-0 tw-overflow-hidden">
           <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-px-4 tw-py-3">
             <div className="tw-flex tw-items-center tw-gap-2 tw-rounded-vm-md tw-bg-vm-slate-25 tw-p-1">

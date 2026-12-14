@@ -191,6 +191,7 @@ export function UserGuideVersionPanel({
         {isDraft && canUpdate ? (
           <SelectMenu
             ariaLabel="Chế độ đối tượng"
+            label="Chế độ đối tượng"
             onChange={(value) => setMode(value as UserGuideAudienceMode)}
             options={modeOptions}
             value={mode}

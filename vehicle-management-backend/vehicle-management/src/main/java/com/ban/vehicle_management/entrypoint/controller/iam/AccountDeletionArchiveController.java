@@ -40,7 +40,7 @@ public class AccountDeletionArchiveController {
             @RequestParam(defaultValue = "50") int limit,
             @RequestParam String reason) {
         return ResponseEntity.ok(ApiResponse.ok("Đã tải account lưu trữ",
-                mapper.toDeletedAccountResponses(useCase.getDeletedAccounts(limit, reason))));
+                mapper.toDeletedAccountResponses(com.ban.vehicle_management.entrypoint.export.DataExportPagination.list(() -> useCase.getDeletedAccounts(limit, reason), () -> useCase.getDeletedAccountsForExport(reason)))));
     }
 
     @GetMapping("/accounts/{accountId}")
@@ -58,7 +58,7 @@ public class AccountDeletionArchiveController {
             @RequestParam(defaultValue = "50") int limit,
             @RequestParam String reason) {
         return ResponseEntity.ok(ApiResponse.ok("Đã tải tổ chức lưu trữ",
-                mapper.toClosedOrganizationResponses(useCase.getClosedOrganizations(limit, reason))));
+                mapper.toClosedOrganizationResponses(com.ban.vehicle_management.entrypoint.export.DataExportPagination.list(() -> useCase.getClosedOrganizations(limit, reason), () -> useCase.getClosedOrganizationsForExport(reason)))));
     }
 
     @GetMapping("/organizations/{organizationId}")

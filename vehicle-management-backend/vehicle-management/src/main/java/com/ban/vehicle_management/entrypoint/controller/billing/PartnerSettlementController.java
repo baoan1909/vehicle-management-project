@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.entrypoint.controller.billing;
 
+import com.ban.vehicle_management.entrypoint.export.DataExportPagination;
 import com.ban.vehicle_management.application.billing.wallet.port.in.SettlementPortIn;
 import com.ban.vehicle_management.shared.utils.ApiResponse;
 import java.math.BigDecimal;
@@ -27,7 +28,7 @@ public class PartnerSettlementController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.ok("Fetched allocations successfully",
-                settlementPortIn.listMyAllocations(page, size)));
+                DataExportPagination.lists(page, size, settlementPortIn::listMyAllocations)));
     }
 
     @GetMapping("/payouts")
@@ -35,7 +36,7 @@ public class PartnerSettlementController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(ApiResponse.ok("Fetched payouts successfully",
-                settlementPortIn.listMyPayouts(page, size)));
+                DataExportPagination.lists(page, size, settlementPortIn::listMyPayouts)));
     }
 
     @PostMapping("/payouts")

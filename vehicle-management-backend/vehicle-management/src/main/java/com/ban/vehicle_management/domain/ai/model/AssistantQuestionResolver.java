@@ -127,10 +127,17 @@ public final class AssistantQuestionResolver {
 
     /** Clarifies a public workflow only; does not infer permissions or request secrets. */
     public static String clarificationText(String question) {
+        String folded = AssistantIntentRouter.matching(question);
+        if (AssistantGuideFocus.from(question).module() == AssistantGuideFocus.Module.UNSPECIFIED) {
+            if (folded.matches(".*\\b(?:tien|khoan tien|khoan do|trong vi|hoa don|giao dich)\\b.*"))
+                return "Bạn đang kiểm tra nạp ví, thanh toán hóa đơn, hoàn tiền hay ví đối tác? Cho biết màn hình, đơn vị nếu có, bước và thời điểm; tiền đã bị trừ hay đang chờ/giữ/chưa vào số khả dụng? Tôi chưa tra giao dịch hoặc số dư thực tế. Chưa thanh toán/nạp lại khi kết quả cũ chưa rõ; không gửi OTP, token hay thông tin ngân hàng bí mật.";
+            if (folded.matches(".*\\b(?:quan ly|phieu|ticket|ho tro)\\b.*"))
+                return "Bạn đang nói về phiếu hỗ trợ hay chức năng nào khác, ở bước nào và gặp thông báo gì? Nếu là phiếu, cho biết trạng thái và bạn muốn quản lý xem xét hay mở trao đổi. Yêu cầu xem xét phải đủ quyền/điều kiện, khác với tự đổi người xử lý; tôi chưa chuyển, phân công hoặc tạo phiếu thay bạn.";
+        }
         return switch (AssistantGuideFocus.from(question).module()) {
-            case REPORTS -> "Bạn đang xem dashboard hay báo cáo nào, cần hiểu chỉ số hoặc thực hiện việc gì? Cho biết bãi hoặc đơn vị được cấp quyền, khoảng ngày, bước gặp lỗi và thông báo đã che thông tin nhạy cảm nếu có.";
+            case REPORTS -> "Bạn đang xem dashboard hay báo cáo nào, ở bãi/đơn vị và khoảng ngày nào, lỗi tải cụ thể là gì? Thẻ đang báo lỗi không chứng minh lần tải mới thành công hay số liệu thật bằng 0; cũng không dùng riêng doanh thu 0 để kết luận không có hóa đơn. Hãy đối chiếu kết quả tải và bộ lọc trên chức năng được cấp quyền trước khi báo số liệu.";
             case NOTIFICATIONS -> "Bạn đang xem chuông, hộp tin hay kênh nhận thông báo nào; chưa thấy tin, gặp lỗi kết nối hay cần hỏi trạng thái đã đọc? Cho biết thời điểm, sự kiện mong đợi, bước đã thử và thông báo đã che thông tin nhạy cảm. Chat chưa đọc hộp tin thực tế thay bạn.";
-            case REVIEWS -> "Bạn cần xem, lọc, viết hay sửa đánh giá của chính mình, hay cần hỗ trợ về một nhận xét? Cho biết màn hình, bãi, bước đã làm và thông báo lỗi đã che thông tin nhạy cảm; chưa đủ thông tin để xác định nguyên nhân.";
+            case REVIEWS -> "Bạn đang xem, viết mới hay sửa đánh giá của chính mình, ở bãi/tài khoản và bước nào? Cho biết lỗi đã che thông tin nhạy cảm. Viết mới cần căn cứ đủ điều kiện tại đúng bãi; sửa bản đã có có điều kiện riêng, không tự mặc định phải có giao dịch mới. Không gửi bí mật hoặc giấy tờ đầy đủ; tôi chưa tạo hay sửa đánh giá thay bạn.";
             case AI_ADMIN -> "Bạn cần dùng chatbox, tải hoặc duyệt tài liệu, thử tìm nguồn hay quản lý mô hình? Cho biết màn hình, nguồn hoặc tài liệu, bước đang xử lý và câu hỏi đã thử. Nếu đã duyệt mà chưa thấy, hãy phân biệt danh sách tài liệu, Thử tìm nguồn và câu trả lời trong chatbox; thêm thông báo đã che bí mật, không gửi khóa hoặc tệp cấu hình bí mật.";
             case UNSPECIFIED -> CLARIFICATION_TEXT;
         };

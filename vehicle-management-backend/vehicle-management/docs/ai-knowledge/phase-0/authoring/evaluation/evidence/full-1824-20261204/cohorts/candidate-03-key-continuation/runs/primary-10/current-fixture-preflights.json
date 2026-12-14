@@ -1,0 +1,9 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/ai/knowledge/documents/f45be4c7-4efd-4d9a-959e-dbdb234aee0e",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "70c37654f401847eabf40126f4845a7d91106261c71aafd0f46fdfc79d653bc1",
+  "rollbackBoundary" : "NOT_REQUIRED"
+} ]

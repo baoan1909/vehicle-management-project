@@ -1,5 +1,7 @@
 # Backend Coding Standard
 
+Cập nhật **06/12/2026** theo code hiện tại. Giữ các quy ước chi tiết đang dùng; phần bổ sung cuối tài liệu quy định permission, giao dịch, API thời gian và kiểm chứng khi phát triển tiếp. Đọc cùng [kiến trúc](clean-architecture-guide.md), [package và quyền](package-structure.md), [nghiệp vụ](project-business-and-operations-guide.md).
+
 ## 1. Purpose
 
 This document defines code-level conventions for the backend implementation of `vehicle-management`.
@@ -48,7 +50,7 @@ When a validation rule matches the shared utility behavior, use `shared.utils.Te
 
 ## 3. Module vocabulary must follow the schema
 
-The codebase should use the same business language as `vehicle_management.sql`.
+The codebase should use the same business language as the versioned PostgreSQL migrations in `src/main/resources/db/migration/`.
 
 Preferred schema-aligned feature names:
 
@@ -266,14 +268,15 @@ Do not map audit fields from request DTOs.
 
 ## 9. Manual mapping rule
 
-Manual mapping inside application use cases is allowed only when:
+Copying fields between request/response DTOs, application results, domain models,
+persistence entities and repository projections must use MapStruct-generated mapping.
+Do not replace a mapper with constructor, setter, builder or stream-based field copies.
+`@AfterMapping`, default mapper methods and Java expressions must not become an escape
+route for a handwritten field-copy block.
 
-- business validation requires it
-- mapping depends on repository or external service
-- enrichment is clearer in `@AfterMapping`
-- performance reasons are documented
-
-Otherwise, use MapStruct.
+Business decisions, validation, state transitions, JSON parsing and calculated values
+remain in their owning policy/use case/converter. Pass their results into a generated
+mapper; changing a domain state is distinct from copying fields across layers.
 
 ## 10. Entity rule
 
@@ -304,13 +307,30 @@ Follow these rules:
 - use `Instant` for timestamp fields
 - keep internal date/time data as `Instant`
 - reuse `shared.utils.DateTimeUtils` for shared date/time parsing, formatting, and date-range conversion
-- when API responses need to display date/time values, map them through `DateTimeUtils`
+- keep absolute API timestamps as `Instant`; Jackson formats them at the API boundary using the application zone. Use `DateTimeUtils` for explicit business date/range conversion, not to turn response timestamps into formatted strings
 - for Vietnam date-based filtering and query boundaries, use `DateTimeUtils.startOfDayInVietnamInstant(...)`, `DateTimeUtils.startOfNextDayInVietnamInstant(...)`, and `DateTimeUtils.toVietnamLocalDate(...)`
 - model case-insensitive emails consistently with the database `CITEXT` intent
 - handle `JSONB`-backed fields with clear typed models or controlled mapping
 - respect database defaults such as `gen_random_uuid()` and `now()`
 
 Do not generate new entities with `Long` identifiers when the actual table uses `UUID`.
+
+## 11.1. Database changes require a demonstrated need
+
+Preserve the existing database schema and persisted data by default. Create a migration only when a concrete business requirement, integrity defect, compatibility issue, or measured performance problem genuinely requires a database change and the proposed change is appropriate for the current project.
+
+- Inspect the current schema, migration history, repository queries, constraints, indexes, reference data and affected business flow first. Explain why the existing model cannot meet the requirement through an appropriate application, validation, mapping or query change.
+- UI changes, DTO changes, refactoring, naming cleanup, speculative future features and failing tests are not sufficient reasons to change the database. Do not add tables, columns, indexes or migrations merely to make an implementation easier or bypass a failing check.
+- Preserve database integrity. Reusing the schema must not become a workaround that permits invalid data; a necessary constraint, index or data correction remains a valid migration when supported by evidence. Index changes need query-plan or workload evidence rather than assumptions.
+- Before creating SQL, record the problem, considered alternatives, affected objects/data, intended behavior and verification in the existing task or change description. Do not generate a separate report or planning file for each migration.
+- Make the smallest coherent change that solves the demonstrated need. Reuse existing tables and domain concepts; avoid unrelated schema redesign, duplicate representations and destructive replacement of working structures.
+- A dropped constraint, unique index, foreign key, column or table must have a specific justification. Identify the invariant being changed, any replacement protection and the effect on existing data. A code change alone does not justify removing database protection; check concurrent writes as well as the normal application path.
+- Treat dropping a column/table, truncating rows and rewriting business/reference data as data-impacting changes. Preserve required historical data, define backfill or conversion where needed, and provide a suitable backup/recovery path before applying them. Dropping an index does not delete rows, but its integrity or performance effect still requires review.
+- Once a database change is justified, implement it through Flyway. Do not replace a migration with Hibernate schema generation, ad hoc startup DDL, manual edits to the application database or edits to an already applied migration's checksum/history.
+- Keep applied or frozen migrations immutable. A necessary correction goes into a forward migration; its version must follow its schema/data dependencies and be valid for the target environment's installed history. Verify both a fresh database and the supported upgrade path, including existing data and JPA schema validation.
+- If necessity or compatibility cannot be demonstrated, keep the database unchanged and report the limitation. Do not manufacture a migration merely because the task touches persistence.
+
+See the [PostgreSQL migration and rollout guide](postgresql17-pgvector-postgis-guide.md#11-backup-restore-migration-và-rollback) for operational checks after a change has met this requirement.
 
 ## 12. Status and enum rule
 
@@ -320,22 +340,22 @@ Place schema-related enums under `shared.enumeration.<schema>` instead of a flat
 
 Important current status sets include:
 
-- `people.user_profiles.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`
-- `iam.accounts.status`: `ACTIVE`, `LOCKED`, `DISABLED`, `PENDING`
-- `people.customers.status`: `ACTIVE`, `INACTIVE`
+- `people.user_profiles.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`
+- `iam.accounts.status`: `ACTIVE`, `LOCKED`, `DISABLED`, `PENDING`, `PENDING_DELETION`, `DELETED`
+- `people.customers.status`: `ACTIVE`, `INACTIVE`, `DELETED`
 - `people.customers.approval_status`: `PENDING`, `APPROVED`, `REJECTED`, `SUSPENDED`
-- `people.employees.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`
+- `people.employees.status`: `ACTIVE`, `INACTIVE`, `SUSPENDED`, `DELETED`
 - `access_control.cards.status`: `AVAILABLE`, `RESERVED`, `ASSIGNED`, `IN_USE`, `LOST`, `BLOCKED`, `RETIRED`
-- `access_control.subscriptions.status`: `PENDING`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `REJECTED`
+- `access_control.subscriptions.status`: `PENDING`, `PENDING_PAYMENT`, `PENDING_CARD`, `PENDING_SPACE`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `REJECTED`, `TERMINATED`
 - `parking.parking_sessions.status`: `OPEN`, `CLOSED`, `LOST_CARD`, `CANCELLED`
 - `billing.invoices.status`: `UNPAID`, `PAID`, `CANCELLED`, `REFUNDED`
 - `billing.payments.status`: `PENDING`, `SUCCESS`, `FAILED`, `REFUNDED`
 - `operations.support_tickets.status`: `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`
-- `operations.chat_conversations.conversation_type`: `INTERNAL_DIRECT`, `INTERNAL_GROUP`, `CUSTOMER_DIRECT`, `SUPPORT_TICKET`, `PARKING_SESSION`, `BILLING`, `LOST_CARD`, `SYSTEM_DIRECT`
+- `operations.chat_conversations.conversation_type`: `INTERNAL_DIRECT`, `INTERNAL_GROUP`, `CUSTOMER_DIRECT`, `ASSISTANT_SUPPORT`, `SUPPORT_REQUESTER_DIRECT`, `SUPPORT_TICKET`, `PARKING_SESSION`, `BILLING`, `LOST_CARD`, `SYSTEM_DIRECT`
 - `operations.chat_conversations.status`: `ACTIVE`, `ARCHIVED`, `CLOSED`
 - `operations.chat_conversation_members.member_role`: `OWNER`, `MEMBER`, `ASSIGNEE`, `OBSERVER`, `CUSTOMER`
 - `operations.chat_conversation_members.status`: `ACTIVE`, `LEFT`, `REMOVED`, `BLOCKED`
-- `operations.chat_messages.message_type`: `TEXT`, `IMAGE`, `FILE`, `SYSTEM`, `CONTEXT_CARD`, `ACTION_CARD`, `SUPPORT_REQUEST`
+- `operations.chat_messages.message_type`: `TEXT`, `IMAGE`, `FILE`, `SYSTEM`, `CONTEXT_CARD`, `ACTION_CARD`, `SUPPORT_REQUEST`, `ASSISTANT_TEXT`, `TOOL_RESULT`
 - `operations.chat_message_attachments.bucket`: `PUBLIC`, `PRIVATE`
 - `operations.chat_message_attachments.attachment_type`: `IMAGE`, `DOCUMENT`, `AUDIO`, `PARKING_EVIDENCE`, `PAYMENT_PROOF`
 
@@ -471,3 +491,47 @@ If there is conflict:
 
 - architecture decisions follow `docs/clean-architecture-guide.md`
 - coding conventions follow `docs/backend-coding-standard.md`
+
+## 20. Phiên bản và nguồn chuẩn hiện tại
+
+[pom.xml](../pom.xml): Java 21, Spring Boot 4.0.8, MapStruct 1.6.3, Lombok 1.18.38, MinIO SDK 8.6.0; overrides Tomcat 11.0.25/Jackson BOM 3.1.7. Đây là phiên bản repository, không phải yêu cầu tự nâng mọi dependency. Upgrade cần task và kiểm chứng riêng.
+
+Schema chuẩn tại [các Flyway migrations hiện hành](../src/main/resources/db/migration). Bổ sung organization/membership, billing wallets/ledger, reference và AI theo [package guide](package-structure.md). Không sinh code từ dump SQL hoặc tên migration cũ đã gộp. Mọi đề xuất thay đổi DB phải đáp ứng [quy tắc cần thiết và hợp lý](#111-database-changes-require-a-demonstrated-need), không tự tạo migration cho mỗi lần chỉnh chức năng.
+
+## 21. Quy tắc permission bắt buộc
+
+Hành động phải có action permission + scope/ownership/lifecycle. Dùng `CurrentAccountPortIn` và guard; endpoint có thể dùng `@permissionAuthorizer.hasPermission(...)`. Không thêm role-name gating cho thao tác mới. Role cấp grants/ngữ cảnh, không thay quyền. `READ_ALL` vẫn lọc scope; action và `PARKING_SCOPE_*` không thay nhau.
+
+Public endpoint vẫn có contract capability/provider signature/quota tùy use case. Không tự tạo account-level overrides ngoài schema. Frontend dùng effective current-access; backend recheck khi thực thi. Kiểm tra custom role cùng permission, actor khác tenant, membership/phân công hết hạn, ca không mở, customer pending/rejected. Ngoại lệ role hiện hữu ghi tại [authorization](package-structure.md#authorization); không nhân rộng hoặc tự gỡ trong refactor khác phạm vi.
+
+## 22. Transaction, locking và idempotency
+
+Use case sở hữu transaction/thứ tự kiểm tra. Validate actor/input trước external call có phí; khóa/recheck tài nguyên trước quyết định cuối. Check trước ở controller/preview không chống được race. `exists` rồi insert không thay unique constraint.
+
+Idempotency key có phạm vi actor/use case và nội dung phù hợp, lưu kết quả theo hợp đồng. Callback/HTTP/worker retry không được tạo ledger/payment/ticket trùng. Lock/query nằm ở repository; adapter không tự sở hữu SQL. Chỉ giữ lock/transaction lâu bằng nhu cầu thực tế.
+
+DB transaction không rollback MinIO/Keycloak/provider HTTP. Mỗi integration phải có failure/retry/compensation cụ thể; publish after-commit không tự là durable outbox/exactly-once. Không retry create/charge mù. Payment phải đối chiếu nghĩa vụ, amount/currency/reference/method/state/provider transaction; redirect/UI không là settlement truth. [VNPay return gap](payment-methods-guide.md) là giới hạn hiện hữu, không ghi như đã sửa.
+
+## 23. API và lỗi đặc thù
+
+DTO có kiểu, request records, Bean Validation + domain validation; không nhận audit/owner/tenant trái hợp đồng. Không lộ JPA/lazy properties, secret/provider payload nhạy cảm/private URL ngoài scope. Timestamp tuyệt đối `Instant`, tiền `BigDecimal`, identity UUID theo schema.
+
+Ngoài mục 16: support có 422 khi thiếu customer identity, rate limit 429/Retry-After, security dependency unavailable 503. Callback ACK theo contract provider/implementation; không đổi mọi POST thành 201 nếu contract khác. Không catch rộng rồi trả 200 với dữ liệu giả.
+
+Raw bytes SePay callback là ngoại lệ transport có chủ đích để HMAC; parse thành dữ liệu có kiểu sau xác minh. Không serialize lại body trước signature check và không dùng ngoại lệ này để mở raw Map cho payload nghiệp vụ mới.
+
+## 24. Tích hợp, file và dữ liệu nhạy cảm
+
+Secret ở môi trường/secret store; không đưa vào source/example/log/screenshot/evidence. Log correlation ID, mã lỗi và metadata đã che; không in `.env`/realm export để chẩn đoán. External calls có timeout, bounded retry và error mapping.
+
+Upload qua port/processor, bucket theo loại dữ liệu, presign sau authorization; không nhận arbitrary object key để cấp URL. Xác định cleanup khi DB lỗi và retention khi xóa nghiệp vụ. Knowledge documents không đi qua image processor. Không cache write action/PII/tool result ngoài policy. Fail-open AI cache không áp cho guest rate limit/CAPTCHA.
+
+## 25. Frontend và tiêu chí hoàn thành
+
+Tái dùng API/type/permission/component/workflow hiện hữu. Không rải role checks cho UI. Thiếu permission thì ẩn action và ngừng request phụ; thiếu điều kiện thì giải thích blocker. Backend vẫn kiểm tra trực tiếp.
+
+Acceptance gồm thành công, thiếu quyền/scope, dữ liệu khác chủ, sai state, request lặp/đồng thời, dependency lỗi và refresh/reconnect khi liên quan. Chọn test có ý nghĩa theo phạm vi; không tạo test chép implementation. Markdown/path chỉ cần link/coverage/provenance/checksum; không gọi live payment/AI hoặc chạy full suite không liên quan.
+
+PR nêu trigger→hành vi sau sửa, contract/schema/permission thay đổi, kiểm chứng và giới hạn. Cập nhật guide sở hữu thay vì sinh thêm kế hoạch Markdown dùng một lần. Dọn file tạm task sau kiểm chứng; giữ artifact lịch sử/bằng chứng có mục đích lâu dài.
+
+Thay đổi chức năng mà chatbox hướng dẫn phải cập nhật chính tài liệu nghiệp vụ đang sở hữu luồng đó, nguồn code/permission và bản xuất/manifest khi được phép đổi corpus. Tuân theo [quy trình authoring AI](ai-knowledge/phase-0/authoring/AUTHORING_GUIDE.vi.md#quy-trình-duy-trì-hiện-tại--cập-nhật-06122026): đóng băng cấu hình thực tế trước live, chấm theo nghĩa và gom bằng chứng chiến dịch mới vào `REPORT.vi.md`, `results.jsonl`, `evidence.zip`; không sinh thêm cây tài liệu review theo mỗi lần thay đổi.

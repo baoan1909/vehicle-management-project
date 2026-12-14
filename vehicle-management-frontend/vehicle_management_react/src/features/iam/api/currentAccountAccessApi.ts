@@ -14,6 +14,7 @@ export type CurrentAccountAccessResponse = {
   accountStatus: string;
   customerApprovalStatus?: string | null;
   customerStatus?: string | null;
+  customerContext?: boolean;
   email?: string | null;
   employeeStatus?: string | null;
   onboardingApprovalStatus?: string | null;

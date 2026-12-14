@@ -42,6 +42,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
+    private static final com.ban.vehicle_management.application.dashboard.overview.mapper.DashboardOverviewTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.dashboard.overview.mapper.DashboardOverviewTransferMapper.class);
+
+    private static final com.ban.vehicle_management.application.dashboard.overview.mapper.DashboardOptionMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.dashboard.overview.mapper.DashboardOptionMapper.class);
+
 
     private static final String DASHBOARD_READ_ALL = "DASHBOARD_READ_ALL";
     private static final long MAX_RANGE_DAYS = 366;
@@ -256,12 +261,10 @@ public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
         return new DashboardScopeResponse(
                 selection.level(), selection.title(), selection.organizationId(), selection.parkingLotId(),
                 selection.accessibleOrganizations().stream()
-                        .map(organization -> new DashboardOrganizationOptionResponse(
-                                organization.getOrganizationId(), organization.getName()))
+                        .map(organization -> GENERATED_VALUES.toDashboardOrganizationOptionResponse(java.util.Objects.requireNonNull(organization)))
                         .toList(),
                 selection.accessibleParkingLots().stream()
-                        .map(parkingLot -> new DashboardParkingLotOptionResponse(
-                                parkingLot.getParkingLotId(), parkingLot.getOrganizationId(), parkingLot.getName()))
+                        .map(parkingLot -> GENERATED_VALUES.toDashboardParkingLotOptionResponse(java.util.Objects.requireNonNull(parkingLot)))
                         .toList()
         );
     }
@@ -310,7 +313,7 @@ public class DashboardOverviewUseCaseImpl implements DashboardOverviewPortIn {
         return parkingLots.stream().map(parkingLot -> {
             DashboardParkingLotMetric metric = metrics.getOrDefault(
                     parkingLot.getParkingLotId(),
-                    new DashboardParkingLotMetric(parkingLot.getParkingLotId(), 0, 0));
+                    GENERATED_TRANSFERS.mapDashboardParkingLotMetricTransfer1(java.util.Objects.requireNonNull(parkingLot), 0, 0));
             long capacity = parkingLot.getTotalCapacity() == null ? 0 : parkingLot.getTotalCapacity();
             return new DashboardParkingLotSummaryResponse(
                     parkingLot.getParkingLotId(), parkingLot.getOrganizationId(), parkingLot.getName(),

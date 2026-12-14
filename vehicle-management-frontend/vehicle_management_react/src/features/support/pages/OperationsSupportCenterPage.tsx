@@ -811,9 +811,9 @@ function ConversationList({
           </div>
         ) : null}
         <div className="vm-chat-filter-grid tw-mt-3 tw-grid tw-grid-cols-3 tw-gap-2">
-          <SelectMenu ariaLabel="Kênh hội thoại" className="!tw-w-full" onChange={onChannelFilterChange} options={channelOptions} portal portalFitContent searchable={false} triggerClassName="!tw-h-9 !tw-px-2 !tw-text-[0.72rem]" triggerLabel={channelFilter === "all" ? "Kênh" : undefined} value={channelFilter} />
-          <SelectMenu ariaLabel="Trạng thái hội thoại" className="!tw-w-full" onChange={(value) => onStatusFilterChange(value as "all" | ConversationStatus)} options={[{ label: "Tất cả trạng thái", value: "all" }, { label: "Đang xử lý", value: "processing" }, { label: "Chờ phản hồi", value: "waiting" }, { label: "Đã đóng", value: "closed" }]} portal portalFitContent searchable={false} triggerClassName="!tw-h-9 !tw-px-2 !tw-text-[0.72rem]" triggerLabel={statusFilter === "all" ? "Trạng thái" : undefined} value={statusFilter} />
-          <SelectMenu ariaLabel="Ưu tiên hội thoại" className="!tw-w-full" onChange={(value) => onPriorityFilterChange(value as "all" | Priority)} options={[{ label: "Tất cả ưu tiên", value: "all" }, { label: "Cao", value: "high" }, { label: "Trung bình", value: "medium" }, { label: "Thấp", value: "low" }]} portal portalFitContent searchable={false} triggerClassName="!tw-h-9 !tw-px-2 !tw-text-[0.72rem]" triggerLabel={priorityFilter === "all" ? "Ưu tiên" : undefined} value={priorityFilter} />
+          <SelectMenu ariaLabel="Kênh hội thoại" label="Kênh" className="!tw-w-full" onChange={onChannelFilterChange} options={channelOptions} portal portalFitContent searchable={false} triggerClassName="!tw-h-9 !tw-px-2 !tw-text-[0.72rem]"  value={channelFilter} />
+          <SelectMenu ariaLabel="Trạng thái hội thoại" label="Trạng thái" className="!tw-w-full" onChange={(value) => onStatusFilterChange(value as "all" | ConversationStatus)} options={[{ label: "Tất cả", value: "all" }, { label: "Đang xử lý", value: "processing" }, { label: "Chờ phản hồi", value: "waiting" }, { label: "Đã đóng", value: "closed" }]} portal portalFitContent searchable={false} triggerClassName="!tw-h-9 !tw-px-2 !tw-text-[0.72rem]"  value={statusFilter} />
+          <SelectMenu ariaLabel="Ưu tiên hội thoại" label="Ưu tiên" className="!tw-w-full" onChange={(value) => onPriorityFilterChange(value as "all" | Priority)} options={[{ label: "Tất cả", value: "all" }, { label: "Cao", value: "high" }, { label: "Trung bình", value: "medium" }, { label: "Thấp", value: "low" }]} portal portalFitContent searchable={false} triggerClassName="!tw-h-9 !tw-px-2 !tw-text-[0.72rem]"  value={priorityFilter} />
         </div>
         <div className="vm-chat-inbox-tabs tw-mt-4 tw-flex tw-gap-5 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100">
           {[
@@ -2051,7 +2051,7 @@ function RightPanel({
       {hasTicketAction ? <div className="tw-grid tw-gap-3 tw-p-2">
         {canAssignCurrentTicket ? (
           <div className="tw-grid tw-gap-2">
-            <SelectMenu ariaLabel="Nhân viên phụ trách"
+            <SelectMenu ariaLabel="Nhân viên phụ trách" label="Nhân viên phụ trách"
                   triggerClassName={"tw-h-10 tw-w-full tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-bg-white tw-px-3 tw-text-sm"}
                   value={assigneeId}
                   onChange={(selectedValue) => setAssigneeId(selectedValue)}
@@ -2375,7 +2375,7 @@ export function OperationsSupportCenterPage() {
   )), [apiConversations]);
   const usingMockData = false;
   const channelOptions = useMemo(() => [
-    { label: "Tất cả kênh", value: "all" },
+    { label: "Tất cả", value: "all" },
     ...Array.from(new Set(sourceConversations.map((conversation) => conversation.channel)))
       .sort((first, second) => first.localeCompare(second, "vi"))
       .map((channel) => ({ label: channel, value: channel })),

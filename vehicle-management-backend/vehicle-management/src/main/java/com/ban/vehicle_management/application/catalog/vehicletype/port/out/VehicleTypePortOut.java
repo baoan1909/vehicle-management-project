@@ -46,5 +46,8 @@ public interface VehicleTypePortOut {
     long countOpenParkingSessions(UUID parkingLotId, UUID vehicleTypeId);
 
     int detachVehicleTypeFromZones(UUID parkingLotId, UUID vehicleTypeId);
+
+    Optional<VehicleType> findByIdForUpdate(UUID id);
+    Optional<UUID> findOrganizationIdById(UUID id);
 }
 

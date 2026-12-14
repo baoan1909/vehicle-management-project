@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PostGisNearbyParkingLotAdapter implements NearbyParkingLotPortOut {
+    private static final com.ban.vehicle_management.infrastructure.mapper.parking.ParkingReadModelMapper GENERATED_VALUES =
+            org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.infrastructure.mapper.parking.ParkingReadModelMapper.class);
+
 
     private final ParkingLotRepository repository;
 
@@ -24,9 +27,7 @@ public class PostGisNearbyParkingLotAdapter implements NearbyParkingLotPortOut {
             int limit
     ) {
         return repository.findNearby(latitude, longitude, radiusMeters, limit).stream()
-                .map(row -> new NearbyParkingLotResult(
-                        row.getParkingLotId(), row.getName(), row.getAddressDisplay(), row.getLatitude(), row.getLongitude(),
-                        row.getStatus(), row.getDistanceMeters()))
+                .map(row -> GENERATED_VALUES.toNearbyParkingLotResult(java.util.Objects.requireNonNull(row)))
                 .toList();
     }
 }

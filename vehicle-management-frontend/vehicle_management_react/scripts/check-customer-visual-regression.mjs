@@ -3,10 +3,15 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { loadEnv } from "vite";
 
 const PORT = 4173;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SCREENSHOT_DIR = mkdtempSync(join(tmpdir(), "coparking-customer-visual-"));
+const fixtureEnv = loadEnv("production", process.cwd(), "VITE_");
+const legacyLoginUrl = new URL(fixtureEnv.VITE_KEYCLOAK_LOGIN_URL ?? "http://localhost:8081/realms/vehicle-management/protocol/openid-connect/auth?client_id=vehicle-management-frontend");
+const fixtureAuthority = fixtureEnv.VITE_OIDC_AUTHORITY ?? legacyLoginUrl.toString().replace(/\/protocol\/openid-connect\/auth.*$/, "").replace(/\/$/, "");
+const fixtureClientId = fixtureEnv.VITE_OIDC_CLIENT_ID ?? legacyLoginUrl.searchParams.get("client_id") ?? "vehicle-management-frontend";
 
 const allViewports = [
   { height: 568, name: "320x568", width: 320 },
@@ -195,7 +200,7 @@ function apiData(pathname) {
   if (pathname.endsWith(`/operations/chat/conversations/${sampleChatConversation.conversationId}/messages`)) return [sampleChatMessage];
   if (pathname.endsWith(`/operations/chat/conversations/${sampleChatConversation.conversationId}/read`)) return null;
   if (pathname.endsWith("/iam/accounts/current-access")) {
-    return { ...profile.account, customerApprovalStatus: "APPROVED", customerStatus: "ACTIVE" };
+    return { ...profile.account, accessState: "ACTIVE", accessRevision: "visual-qa", onboardingRequired: false, customerApprovalStatus: "APPROVED", customerStatus: "ACTIVE" };
   }
   if (pathname.endsWith("/iam/accounts/onboarding")) return profile;
   if (pathname.endsWith("/people/customer-vehicles/me")) return [sampleVehicle];
@@ -228,16 +233,24 @@ function apiData(pathname) {
 }
 
 async function installCustomerSession(context) {
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
   const payload = {
     account_id: profile.account.accountId,
     email: profile.account.email,
-    exp: Math.floor(Date.now() / 1000) + 3600,
+    exp: expiresAt,
+    sub: profile.account.accountId,
     name: profile.profile.fullName,
     preferred_username: profile.account.username,
     role: "CUSTOMER",
   };
-  const token = `qa.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.signature`;
-  await context.addInitScript((accessToken) => localStorage.setItem("vm_access_token", accessToken), token);
+  const token = `${Buffer.from(JSON.stringify({ alg: "none" })).toString("base64url")}.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.signature`;
+  // Synthetic OIDC user, valid only with the mocked API below; never contacts Keycloak.
+  await context.addInitScript(({ accessToken, authority, clientId, expiresAt, claims }) => {
+    sessionStorage.setItem(`oidc.user:${authority}:${clientId}`, JSON.stringify({
+      access_token: accessToken, expires_at: expiresAt, scope: "openid profile email roles", token_type: "Bearer",
+      profile: { ...claims, iss: authority, aud: clientId, iat: expiresAt - 3600, sub: claims.account_id },
+    }));
+  }, { accessToken: token, authority: fixtureAuthority, clientId: fixtureClientId, expiresAt, claims: payload });
   await context.route("**/api/**", async (route) => {
     const requestUrl = new URL(route.request().url());
     await route.fulfill({

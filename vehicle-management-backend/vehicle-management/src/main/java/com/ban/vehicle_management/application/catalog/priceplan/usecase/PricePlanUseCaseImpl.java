@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.application.catalog.priceplan.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
+import com.ban.vehicle_management.shared.enumeration.catalog.CatalogRevisionKind;
+import com.ban.vehicle_management.domain.catalog.revision.policy.CatalogRevisionPolicy;
 import com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus;
 import com.ban.vehicle_management.application.catalog.priceplan.port.in.PricePlanPortIn;
 import com.ban.vehicle_management.application.catalog.authorization.CatalogAccessGuard;
@@ -97,9 +100,27 @@ public class PricePlanUseCaseImpl implements PricePlanPortIn {
     @Override
     @Transactional
     public PricePlan updatePricePlan(UUID pricePlanId, PricePlan pricePlan) {
+        return updateRevision(pricePlanId, pricePlan, false);
+    }
+
+    @Override
+    @Transactional
+    public PricePlan applyRevision(UUID pricePlanId, PricePlan pricePlan, ApprovalRequest approval) {
+        CatalogRevisionPolicy.requireTarget(approval, CatalogRevisionKind.PRICE_PLAN, pricePlanId);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
+        return updateRevision(pricePlanId, pricePlan, true);
+    }
+
+    private PricePlan updateRevision(UUID pricePlanId, PricePlan pricePlan, boolean approvedRevision) {
         currentAccountPortIn.requirePermission(UPDATE);
-        PricePlan existingPricePlan = getPricePlanById(pricePlanId);
-        catalogAccessGuard.ensureWritable(existingPricePlan.getOrganizationId());
+        PricePlan existingPricePlan = lockWritablePricePlan(pricePlanId);
+
+        if (approvedRevision && !(existingPricePlan.getLifecycleStatus() == CatalogLifecycleStatus.ACTIVE)) {
+            throw new ConflictException("Bản đang áp dụng đã thay đổi. Hãy tải lại danh sách.");
+        }
+        if (!approvedRevision && existingPricePlan.getLifecycleStatus() == CatalogLifecycleStatus.ACTIVE) {
+            throw new ConflictException("Kế hoạch giá đang áp dụng không thể chỉnh sửa. Hãy tạo bản nháp mới.");
+        }
 
         existingPricePlan.setCode(pricePlan.getCode());
         existingPricePlan.setName(pricePlan.getName());
@@ -125,8 +146,7 @@ public class PricePlanUseCaseImpl implements PricePlanPortIn {
     @Transactional
     public void deletePricePlan(UUID pricePlanId) {
         currentAccountPortIn.requirePermission(DELETE);
-        PricePlan existingPricePlan = getPricePlanById(pricePlanId);
-        catalogAccessGuard.ensureWritable(existingPricePlan.getOrganizationId());
+        PricePlan existingPricePlan = lockWritablePricePlan(pricePlanId);
 
         if (existingPricePlan.getLifecycleStatus() == CatalogLifecycleStatus.INACTIVE) {
             return;
@@ -141,8 +161,7 @@ public class PricePlanUseCaseImpl implements PricePlanPortIn {
     @Transactional
     public PricePlan activatePricePlan(UUID pricePlanId) {
         currentAccountPortIn.requirePermission(UPDATE);
-        PricePlan existingPricePlan = getPricePlanById(pricePlanId);
-        catalogAccessGuard.ensureWritable(existingPricePlan.getOrganizationId());
+        PricePlan existingPricePlan = lockWritablePricePlan(pricePlanId);
 
         pricePlanPolicy.activate(existingPricePlan);
         validateActiveOverlap(existingPricePlan, pricePlanId);
@@ -192,5 +211,18 @@ public class PricePlanUseCaseImpl implements PricePlanPortIn {
                 "price_plans",
                 pricePlan.getPricePlanId()
         ));
+    }
+
+    private PricePlan lockWritablePricePlan(UUID id) {
+        currentAccountPortIn.requirePermission(READ);
+        UUID organizationId = pricePlanPortOut.findOrganizationIdById(id)
+                .orElseThrow(() -> new NotFoundException("PricePlan not found"));
+        catalogAccessGuard.ensureWritable(organizationId);
+        PricePlan item = pricePlanPortOut.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("PricePlan not found"));
+        if (!organizationId.equals(item.getOrganizationId())) {
+            throw new ConflictException("Cấu hình đã thay đổi phạm vi. Hãy tải lại trước khi tiếp tục.");
+        }
+        return item;
     }
 }

@@ -28,6 +28,7 @@ import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
+import com.ban.vehicle_management.shared.transaction.TransactionalEvents;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -172,6 +173,16 @@ public class ProvisionedAccountUseCaseImpl implements ProvisionedAccountPortIn {
                 normalizedCommand.reason()
         );
         updateParkingManagerMembershipLifecycle(existingRole, accountId, targetStatus);
+
+        ProvisionedAccountResult result = provisionedAccountPortOut.findProvisionedAccountById(accountId)
+                .orElseThrow(() -> new NotFoundException("Provisioned account not found"));
+        notifyProvisionedAccount(result, NotificationType.ACCOUNT_STATUS_CHANGED, "Trang thai tai khoan thay doi", "Trang thai tai khoan cua ban da duoc cap nhat thanh " + targetStatus.name() + ".");
+
+        // Database rollback cannot undo the external identity-provider update.
+        // Restore its previous enabled state if this transaction does not commit.
+        TransactionalEvents.runAfterRollback(() -> identityProviderAdminPortOut.updateUserEnabled(
+                existingAccount.account().keycloakUserId(),
+                AccountStatus.ACTIVE.equals(existingAccount.account().accountStatus())));
         identityProviderAdminPortOut.updateUserEnabled(
                 existingAccount.account().keycloakUserId(),
                 AccountStatus.ACTIVE.equals(targetStatus)
@@ -180,9 +191,6 @@ public class ProvisionedAccountUseCaseImpl implements ProvisionedAccountPortIn {
             identityProviderAdminPortOut.logoutUserSessions(existingAccount.account().keycloakUserId());
         }
 
-        ProvisionedAccountResult result = provisionedAccountPortOut.findProvisionedAccountById(accountId)
-                .orElseThrow(() -> new NotFoundException("Provisioned account not found"));
-        notifyProvisionedAccount(result, NotificationType.ACCOUNT_STATUS_CHANGED, "Trang thai tai khoan thay doi", "Trang thai tai khoan cua ban da duoc cap nhat thanh " + targetStatus.name() + ".");
         return result;
     }
 

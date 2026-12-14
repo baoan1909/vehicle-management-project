@@ -25,7 +25,8 @@ class AccountProfileStatusResponseTest {
                 "employee",
                 "customer",
                 "partnerApplication",
-                "organization"
+                "organization",
+                "pendingReview"
         ), componentNames);
     }
 

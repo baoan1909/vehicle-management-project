@@ -1,0 +1,21 @@
+[ {
+  "method" : "GET",
+  "path" : "/api/dashboard/overview?parkingLotId=1af5fb52-0c54-4a2d-a5bd-fae6698e658a&fromDate=2026-11-28&toDate=2026-11-28",
+  "expectedHttpStatus" : 200,
+  "actualHttpStatus" : 200,
+  "passed" : true,
+  "responseSha256" : "7ae2c3c233785e67991f1815d8d24a8ba6371099ba9b61360d17270a5fc411be",
+  "rollbackBoundary" : "NOT_REQUIRED",
+  "financialOracle" : {
+    "kind" : "INDEPENDENT_SQL_AND_CANONICAL_VALUE_ASSERTIONS",
+    "fromInclusive" : "2026-11-27T17:00:00Z",
+    "toExclusive" : "2026-11-28T17:00:00Z",
+    "totalRevenue" : 140.00,
+    "previousRevenue" : 80.00,
+    "platformFeeRevenue" : 14.00,
+    "currentParkingCount" : 2,
+    "occupancyRate" : 20.00,
+    "snapshotAt" : "2026-12-05T01:51:08.033222800Z",
+    "passed" : true
+  }
+} ]

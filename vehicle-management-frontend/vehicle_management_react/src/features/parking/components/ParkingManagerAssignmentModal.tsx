@@ -140,6 +140,7 @@ export function ParkingManagerAssignmentModal({ lot, open, onClose, onChanged }:
         ) : (
           <SelectMenu
             ariaLabel="Parking Manager"
+            label="Parking Manager"
             value={managerId}
             onChange={setManagerId}
             clearValue=""

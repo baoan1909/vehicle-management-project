@@ -13,6 +13,7 @@ type ApiResponse<T> = {
 };
 
 export type AccountProfileStatusResponse = {
+  pendingReview?: { approvalRequestId: string; reviewRevision: number } | null;
   account?: {
     accountId?: string;
     accountStatus?: string;
@@ -79,6 +80,8 @@ export type OrganizationProfileValue = {
 };
 
 export type UpdateAccountProfileRequest = {
+  approvalRequestId?: string;
+  expectedReviewRevision?: number;
   structuredAddress?: VietnamAddressValue;
   avatarUrl?: string;
   dateOfBirth?: string;

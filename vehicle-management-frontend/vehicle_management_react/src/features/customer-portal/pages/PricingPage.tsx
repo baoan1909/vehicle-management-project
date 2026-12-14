@@ -575,7 +575,8 @@ export function PricingPage() {
     return () => { ignore = true; };
   }, [detailMode, selectedParkingLotId]);
 
-  const canPersistFavorites = user?.role === "CUSTOMER";
+  const canPersistFavorites = user?.customerStatus === "ACTIVE"
+    && user?.customerApprovalStatus === "APPROVED";
 
   useEffect(() => {
     let ignore = false;
