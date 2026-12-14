@@ -52,7 +52,7 @@ class ConsolidatedMigrationIT {
     @Test
     void installsAndUpgradesBaselineConfirmationAndShiftMigrations() {
         flyway.validate();
-        assertEquals(40, flyway.info().applied().length);
+        assertEquals(41, flyway.info().applied().length);
         assertEquals("20261213090000", flyway.info().current().getVersion().toString());
         assertEquals(0, flyway.info().pending().length);
         assertEquals(0, flyway.migrate().migrationsExecuted);
@@ -89,9 +89,9 @@ class ConsolidatedMigrationIT {
                             info -> info.getVersion().toString(), info -> info.getChecksum()));
             Flyway upgrade = Flyway.configure().dataSource(url, username, password)
                     .locations("classpath:db/migration").load();
-            assertEquals(11, upgrade.migrate().migrationsExecuted);
+            assertEquals(12, upgrade.migrate().migrationsExecuted);
             upgrade.validate();
-            assertEquals(40, upgrade.info().applied().length);
+            assertEquals(41, upgrade.info().applied().length);
             assertEquals(0, upgrade.info().pending().length);
             assertEquals(0, upgrade.migrate().migrationsExecuted);
             java.util.Arrays.stream(upgrade.info().applied())

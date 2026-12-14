@@ -119,7 +119,7 @@ export function NearbyParkingMap({
   return (
     <MapContainer
       center={userLocation ? [userLocation.latitude, userLocation.longitude] : VIETNAM_CENTER}
-      zoom={userLocation ? 15 : 6}
+      zoom={userLocation ? 15 : 12}
       scrollWheelZoom
       className={`tw-h-full tw-min-h-[360px] tw-w-full ${pickingEnabled ? "tw-cursor-crosshair" : ""}`}
     >

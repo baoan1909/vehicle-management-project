@@ -2,6 +2,13 @@ import { apiClient } from "@/core/api/apiClient";
 import { createVnpayInvoicePayment, VNPAY_MINIMUM_AMOUNT, type SepayPaymentResponse, type VnpayPaymentResponse } from "@/features/billing/api/invoicePaymentsApi";
 import { storeVnpayReturnTarget } from "@/features/billing/utils/vnpayReturnTarget";
 import type { LayoutElementApi, LayoutSpaceItemApi } from "@/features/parking/api/parkingLayoutApi";
+import {
+  clearCurrentGuestReservation,
+  clearLegacyGuestReservations,
+  readSavedGuestReservations,
+  rememberSavedGuestReservation,
+  savedGuestReservationAccessToken,
+} from "./guestReservationStorage";
 
 type ApiResponse<T> = { data: T; message: string; success: boolean };
 
@@ -81,34 +88,16 @@ export type ParkingPlateLookup = {
   }[];
 };
 
-const SAVED_RESERVATIONS_KEY = "parking.guest-reservations";
-
-type SavedReservation = { id: string; token: string };
-
-function savedReservations(): SavedReservation[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(SAVED_RESERVATIONS_KEY) ?? "[]");
-    return Array.isArray(value) ? value.filter((item): item is SavedReservation =>
-      typeof item?.id === "string" && typeof item?.token === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function rememberReservation(reservation: CustomerReservation) {
-  const values = savedReservations().filter((item) => item.id !== reservation.reservationId);
-  localStorage.setItem(SAVED_RESERVATIONS_KEY, JSON.stringify([
-    { id: reservation.reservationId, token: reservation.accessToken }, ...values,
-  ].slice(0, 20)));
-}
-
-function accessToken(id: string) {
-  const token = savedReservations().find((item) => item.id === id)?.token;
-  if (!token) throw new Error("Trình duyệt này không còn mã truy cập đặt chỗ. Khi đến bãi, hãy cung cấp biển số để nhân viên tra cứu.");
-  return token;
-}
-
 const publicReservationPath = "/public/parking/reservations";
+const reservationStorage = (accountId: string | null) => accountId ? localStorage : sessionStorage;
+
+export function discardGuestReservationAccess() {
+  clearCurrentGuestReservation(sessionStorage);
+}
+
+export function discardLegacyGuestReservationHistory() {
+  clearLegacyGuestReservations(localStorage);
+}
 
 export function lookupParkingByPlate(licensePlate: string) {
   const query = new URLSearchParams({ licensePlate });
@@ -136,7 +125,7 @@ export function createCustomerReservation(input: {
   vehicleTypeId: string;
   licensePlate: string;
   policyAccepted: boolean;
-}) {
+}, accountId: string | null) {
   return apiClient<ApiResponse<{
     reservation: CustomerReservation;
     paymentUrl: string;
@@ -151,7 +140,7 @@ export function createCustomerReservation(input: {
     body: input,
     skipAuth: true,
   }).then((response) => {
-    rememberReservation(response.data.reservation);
+    rememberSavedGuestReservation(reservationStorage(accountId), response.data.reservation, accountId);
     return response;
   });
 }
@@ -163,9 +152,9 @@ export function prepareReservationReturn(paymentMethod: ReservationPaymentMethod
   if (paymentMethod === "VNPAY") storeVnpayReturnTarget(target);
 }
 
-export function getCustomerReservation(id: string) {
+export function getCustomerReservation(id: string, accountId: string | null) {
   return apiClient<ApiResponse<CustomerReservation>>(`${publicReservationPath}/${id}`, {
-    headers: { "X-Reservation-Access": accessToken(id) },
+    headers: { "X-Reservation-Access": savedGuestReservationAccessToken(reservationStorage(accountId), id, accountId) },
     skipAuth: true,
   });
 }
@@ -178,15 +167,17 @@ export function getMyReservations() {
   return apiClient<ApiResponse<CustomerReservation[]>>("/parking/reservations/mine");
 }
 
-export async function getSavedReservations() {
-  const values = await Promise.allSettled(savedReservations().map((item) => getCustomerReservation(item.id)));
+export async function getSavedReservations(accountId: string | null) {
+  if (!accountId) return [];
+  const values = await Promise.allSettled(readSavedGuestReservations(localStorage, accountId)
+    .map((item) => getCustomerReservation(item.id, accountId)));
   return values.flatMap((value) => value.status === "fulfilled" ? [value.value.data] : []);
 }
 
-export function cancelCustomerReservation(id: string) {
+export function cancelCustomerReservation(id: string, accountId: string | null) {
   return apiClient<ApiResponse<CustomerReservation>>(`${publicReservationPath}/${id}/cancel`, {
     method: "POST",
-    headers: { "X-Reservation-Access": accessToken(id) },
+    headers: { "X-Reservation-Access": savedGuestReservationAccessToken(reservationStorage(accountId), id, accountId) },
     skipAuth: true,
   });
 }
@@ -195,7 +186,8 @@ export function cancelOwnedReservation(id: string) {
   return apiClient<ApiResponse<CustomerReservation>>(`/parking/reservations/${id}/cancel`, { method: "POST" });
 }
 
-export async function startReservationPayment(reservation: CustomerReservation, owned = false, returnToNearby = false) {
+export async function startReservationPayment(reservation: CustomerReservation, accountId: string | null,
+    owned = false, returnToNearby = false) {
   if (owned) {
     if (reservation.prepaidAmount < VNPAY_MINIMUM_AMOUNT) {
       throw new Error("Vui lòng mở đặt chỗ này bằng mã truy cập khách để tiếp tục thanh toán SePay.");
@@ -212,7 +204,7 @@ export async function startReservationPayment(reservation: CustomerReservation, 
       expiresAt: payment.expiresAt,
     } satisfies ReservationPaymentStart;
   }
-  rememberReservation(reservation);
+  rememberSavedGuestReservation(reservationStorage(accountId), reservation, accountId);
   const target = returnToNearby
     ? `/parking-lots/nearby?reservationId=${encodeURIComponent(reservation.reservationId)}`
     : `/reservations/${reservation.reservationId}`;
