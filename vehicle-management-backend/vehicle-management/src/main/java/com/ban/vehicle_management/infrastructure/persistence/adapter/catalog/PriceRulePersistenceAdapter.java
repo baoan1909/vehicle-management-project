@@ -2,6 +2,7 @@ package com.ban.vehicle_management.infrastructure.persistence.adapter.catalog;
 
 import com.ban.vehicle_management.application.catalog.pricerule.port.out.PriceRulePortOut;
 import com.ban.vehicle_management.domain.catalog.pricerule.model.PriceRule;
+import com.ban.vehicle_management.domain.catalog.pricerule.model.PriceRuleScope;
 import com.ban.vehicle_management.domain.catalog.tickettype.model.TicketType;
 import com.ban.vehicle_management.infrastructure.mapper.catalog.PriceRulePersistenceMapper;
 import com.ban.vehicle_management.infrastructure.mapper.catalog.TicketTypePersistenceMapper;
@@ -65,6 +66,14 @@ public class PriceRulePersistenceAdapter implements PriceRulePortOut {
     public Optional<PriceRule> findById(UUID priceRuleId) {
         return priceRuleRepository.findById(priceRuleId)
                 .map(priceRulePersistenceMapper::toDomain);
+    }
+    @Override
+    public Optional<PriceRuleScope> findScopeById(UUID priceRuleId) {
+        return priceRuleRepository.findScopeById(priceRuleId).map(priceRulePersistenceMapper::toScope);
+    }
+    @Override
+    public Optional<PriceRule> findByIdForUpdate(UUID priceRuleId) {
+        return priceRuleRepository.findByIdForUpdate(priceRuleId).map(priceRulePersistenceMapper::toDomain);
     }
 
     @Override

@@ -93,6 +93,25 @@ public class OrganizationAccessGuard {
         requirePermission(currentAccount, PARKING_SCOPE_PARTNER);
     }
 
+    /** Initial activation belongs to an authorized owner or the assigned setup operator. */
+    public void ensureCanActivateParkingLot(ParkingLot parkingLot) {
+        ensureCanOperateParkingLot(parkingLot);
+        CurrentAccountAccess account = currentAccountPortIn.getCurrentAccountOrThrow();
+        Set<String> permissions = account.getEffectivePermissionCodes();
+        if (permissions.contains(PARKING_SCOPE_PARTNER)
+                && permissions.contains("PARKING_LOT_UPDATE_ALL")
+                && account.activeOrganizationIds().contains(parkingLot.getOrganizationId())) {
+            return;
+        }
+        if (permissions.contains(PARKING_SCOPE_ASSIGNED)
+                && permissions.contains(PARKING_TOPOLOGY_CONFIGURE_ALL)
+                && account.assignedParkingLotIds().contains(parkingLot.getParkingLotId())
+                && parkingLot.getStatus() == com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.SETUP) {
+            return;
+        }
+        throw new AccessDeniedException("Bạn không có quyền kích hoạt bãi xe này.");
+    }
+
     /** Null means platform-wide access; an empty set means no accessible lots. */
     public Set<UUID> resolveAccessibleParkingLotIds(ParkingLotPortOut parkingLotPortOut) {
         ParkingLotAccessScope scope = resolveParkingLotAccessScope();

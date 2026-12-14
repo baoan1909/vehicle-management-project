@@ -31,24 +31,20 @@ public interface AccountProfileApiMapper {
     ) {
         CurrentAccessStatePolicy.Decision decision = new CurrentAccessStatePolicy()
                 .resolve(access);
-        return new CurrentAccountAccessResponse(
-                access.accountId(),
-                access.username(),
-                access.email(),
-                access.roleId(),
-                access.roleCode(),
-                access.status() == null ? null : access.status().name(),
-                access.employeeStatus() == null ? null : access.employeeStatus().name(),
-                access.customerStatus() == null ? null : access.customerStatus().name(),
-                access.customerApprovalStatus() == null ? null : access.customerApprovalStatus().name(),
-                access.getEffectivePermissionCodes(),
-                access.onboardingApprovalStatus() == null ? null : access.onboardingApprovalStatus().name(),
-                access.onboardingRequired(),
-                decision.state().name(),
+        return mapCurrentAccessResponse(access, access.getEffectivePermissionCodes(), decision.state().name(),
                 decision.requiredAction() == null ? null : decision.requiredAction().name(),
-                access.accessRevision()
-        );
+                access.accessRevision(), access.hasCustomerContext());
     }
+
+    @Mapping(target = "accountStatus", source = "access.status")
+    @Mapping(target = "employeeStatus", source = "access.employeeStatus")
+    @Mapping(target = "customerStatus", source = "access.customerStatus")
+    @Mapping(target = "customerApprovalStatus", source = "access.customerApprovalStatus")
+    @Mapping(target = "permissionCodes", source = "effectivePermissionCodes")
+    @Mapping(target = "onboardingRequired", source = "access.onboardingRequired")
+    CurrentAccountAccessResponse mapCurrentAccessResponse(CurrentAccountAccess access,
+            java.util.Set<String> effectivePermissionCodes, String accessState, String requiredAction,
+            String accessRevision, boolean customerContext);
 
     default VietnamAddress toDomain(VietnamAddressRequest request) {
         return request == null ? null : new VietnamAddress(

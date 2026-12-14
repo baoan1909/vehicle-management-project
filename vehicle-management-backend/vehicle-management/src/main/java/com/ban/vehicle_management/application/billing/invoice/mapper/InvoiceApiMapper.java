@@ -153,4 +153,6 @@ public interface InvoiceApiMapper {
     @org.mapstruct.Mapping(target = "lineItems", source = "value1")
     @org.mapstruct.Mapping(target = "payments", source = "value2")
     com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceManagementDetailResponse mapInvoiceManagementDetailResponseTransfer6(com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceManagementItemResponse value0, java.util.List<com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceLineItemResponse> value1, java.util.List<com.ban.vehicle_management.entrypoint.dto.billing.payment.response.PaymentResponse> value2);
+
+    InvoiceManagementPageResponse toExportPageResponse(com.ban.vehicle_management.entrypoint.export.DataExportPage<InvoiceManagementItemResponse> page);
 }

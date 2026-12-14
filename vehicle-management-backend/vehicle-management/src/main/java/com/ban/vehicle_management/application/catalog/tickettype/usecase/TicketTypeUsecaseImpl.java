@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.application.catalog.tickettype.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
+import com.ban.vehicle_management.shared.enumeration.catalog.CatalogRevisionKind;
+import com.ban.vehicle_management.domain.catalog.revision.policy.CatalogRevisionPolicy;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.catalog.authorization.CatalogAccessGuard;
 import com.ban.vehicle_management.application.catalog.tickettype.port.in.TicketTypePortIn;
@@ -82,10 +85,28 @@ public class TicketTypeUsecaseImpl implements TicketTypePortIn {
 
     @Override
     @Transactional
-    public TicketType updateTicketType(UUID ticketTypeId, TicketType ticketType){
+    public TicketType updateTicketType(UUID ticketTypeId, TicketType ticketType) {
+        return updateRevision(ticketTypeId, ticketType, false);
+    }
+
+    @Override
+    @Transactional
+    public TicketType applyRevision(UUID ticketTypeId, TicketType ticketType, ApprovalRequest approval) {
+        CatalogRevisionPolicy.requireTarget(approval, CatalogRevisionKind.TICKET_TYPE, ticketTypeId);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
+        return updateRevision(ticketTypeId, ticketType, true);
+    }
+
+    private TicketType updateRevision(UUID ticketTypeId, TicketType ticketType, boolean approvedRevision) {
         currentAccountPortIn.requirePermission(TICKET_TYPE_UPDATE_ALL);
-        TicketType existingTicketType = findExistingTicketType(ticketTypeId);
-        catalogAccessGuard.ensureWritable(existingTicketType.getOrganizationId());
+        TicketType existingTicketType = lockWritableTicketType(ticketTypeId);
+
+        if (approvedRevision && !(existingTicketType.getStatus() == TicketTypeStatus.ACTIVE)) {
+            throw new ConflictException("Bản đang áp dụng đã thay đổi. Hãy tải lại danh sách.");
+        }
+        if (!approvedRevision && existingTicketType.getStatus() == TicketTypeStatus.ACTIVE) {
+            throw new ConflictException("Loại vé đang áp dụng không thể chỉnh sửa. Hãy tạo bản nháp mới.");
+        }
 
         if (existingTicketType.getStatus() == TicketTypeStatus.INACTIVE){
             throw new BadRequestException("Only active or draft ticket type can be updated");
@@ -116,8 +137,7 @@ public class TicketTypeUsecaseImpl implements TicketTypePortIn {
     @Transactional
     public void deleteTicketType(UUID ticketTypeId){
         currentAccountPortIn.requirePermission(TICKET_TYPE_DELETE_ALL);
-        TicketType existingTicketType = findExistingTicketType(ticketTypeId);
-        catalogAccessGuard.ensureWritable(existingTicketType.getOrganizationId());
+        TicketType existingTicketType = lockWritableTicketType(ticketTypeId);
         if (existingTicketType.getStatus() == TicketTypeStatus.INACTIVE){
             return;
         }
@@ -139,8 +159,7 @@ public class TicketTypeUsecaseImpl implements TicketTypePortIn {
     @Transactional
     public TicketType activateTicketType(UUID ticketTypeId){
         currentAccountPortIn.requirePermission(TICKET_TYPE_UPDATE_ALL);
-        TicketType existingTicketType = findExistingTicketType(ticketTypeId);
-        catalogAccessGuard.ensureWritable(existingTicketType.getOrganizationId());
+        TicketType existingTicketType = lockWritableTicketType(ticketTypeId);
 
         if (existingTicketType.getStatus() == TicketTypeStatus.ACTIVE){
             return existingTicketType;
@@ -188,4 +207,16 @@ public class TicketTypeUsecaseImpl implements TicketTypePortIn {
         ));
     }
 
+
+    private TicketType lockWritableTicketType(UUID id) {
+        UUID organizationId = ticketTypePortOut.findOrganizationIdById(id)
+                .orElseThrow(() -> new NotFoundException("TicketType not found"));
+        catalogAccessGuard.ensureWritable(organizationId);
+        TicketType item = ticketTypePortOut.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("TicketType not found"));
+        if (!organizationId.equals(item.getOrganizationId())) {
+            throw new ConflictException("Cấu hình đã thay đổi phạm vi. Hãy tải lại trước khi tiếp tục.");
+        }
+        return item;
+    }
 }

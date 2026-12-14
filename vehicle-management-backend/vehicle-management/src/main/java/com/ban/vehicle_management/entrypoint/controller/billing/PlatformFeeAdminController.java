@@ -77,7 +77,7 @@ public class PlatformFeeAdminController {
                 (next, batch) -> apiMapper.toPageResponse(managementPortIn.searchFeeTypes(
                         request.keyword(), request.status(), request.scopeType(), request.transactionType(), request.feeBasis(), next, batch)),
                 PlatformFeePageResponse::items,
-                rows -> new PlatformFeePageResponse(rows, 0, rows.size(), rows.size(), rows.isEmpty() ? 0 : 1));
+                apiMapper::toExportPageResponse);
         return ResponseEntity.ok(ApiResponse.ok("Fetched platform fee types successfully", result));
     }
 

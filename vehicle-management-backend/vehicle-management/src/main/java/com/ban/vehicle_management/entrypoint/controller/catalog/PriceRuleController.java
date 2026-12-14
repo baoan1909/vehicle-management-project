@@ -8,6 +8,9 @@ import com.ban.vehicle_management.entrypoint.dto.catalog.pricerule.request.Price
 import com.ban.vehicle_management.entrypoint.dto.catalog.pricerule.request.UpdatePriceRuleRequest;
 import com.ban.vehicle_management.entrypoint.dto.catalog.pricerule.response.PriceRuleAdminResponse;
 import com.ban.vehicle_management.entrypoint.dto.catalog.pricerule.response.InitializePriceRuleDraftsResponse;
+import com.ban.vehicle_management.entrypoint.dto.catalog.pricerule.response.PriceRuleApprovalAdminResponse;
+import com.ban.vehicle_management.entrypoint.dto.catalog.pricerule.request.ReviewPriceRuleRequest;
+import jakarta.validation.Valid;
 import com.ban.vehicle_management.shared.utils.ApiResponse;
 import java.util.List;
 import java.util.UUID;
@@ -48,6 +51,27 @@ public class PriceRuleController {
                 "Price rule drafts initialized successfully",
                 priceRuleApiMapper.toInitializeDraftsResponse(createdCount)
         ));
+    }
+    @GetMapping("/approvals")
+    public ResponseEntity<ApiResponse<List<PriceRuleApprovalAdminResponse>>> approvals(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) UUID parkingLotId) {
+        return ResponseEntity.ok(ApiResponse.ok("Đã tải yêu cầu duyệt quy tắc giá",
+                priceRuleApiMapper.toApprovalAdminResponses(priceRulePortIn.getPriceRuleApprovals(parkingLotId))));
+    }
+    @PostMapping("/{priceRuleId}/submit")
+    public ResponseEntity<ApiResponse<PriceRuleApprovalAdminResponse>> submit(@PathVariable UUID priceRuleId) {
+        return ResponseEntity.ok(ApiResponse.ok("Đã gửi Partner Admin phê duyệt",
+                priceRuleApiMapper.toApprovalAdminResponse(priceRulePortIn.submitPriceRule(priceRuleId))));
+    }
+    @PostMapping("/{priceRuleId}/approve")
+    public ResponseEntity<ApiResponse<PriceRuleApprovalAdminResponse>> approve(@PathVariable UUID priceRuleId, @Valid @RequestBody ReviewPriceRuleRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Đã duyệt và xuất bản quy tắc giá",
+                priceRuleApiMapper.toApprovalAdminResponse(priceRulePortIn.reviewPriceRule(priceRuleId, request.approvalRequestId(), true, request.note()))));
+    }
+    @PostMapping("/{priceRuleId}/reject")
+    public ResponseEntity<ApiResponse<PriceRuleApprovalAdminResponse>> reject(@PathVariable UUID priceRuleId, @Valid @RequestBody ReviewPriceRuleRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Đã từ chối yêu cầu; manager có thể chỉnh sửa và gửi lại",
+                priceRuleApiMapper.toApprovalAdminResponse(priceRulePortIn.reviewPriceRule(priceRuleId, request.approvalRequestId(), false, request.note()))));
     }
 
     @PostMapping

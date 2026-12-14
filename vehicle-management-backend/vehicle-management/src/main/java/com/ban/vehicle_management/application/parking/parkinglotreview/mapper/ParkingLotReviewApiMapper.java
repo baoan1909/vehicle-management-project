@@ -79,4 +79,8 @@ public interface ParkingLotReviewApiMapper {
     @org.mapstruct.Mapping(target = "updatedAt", source = "source0.updatedAt")
     @org.mapstruct.Mapping(target = "edited", source = "value1")
     com.ban.vehicle_management.entrypoint.dto.parking.parkinglotreview.response.MyParkingLotReviewResponse.CurrentReview mapCurrentReviewTransfer4(com.ban.vehicle_management.domain.parking.parkinglotreview.model.ParkingLotReview source0, boolean value1);
+
+    @org.mapstruct.Mapping(target = "summary", ignore = true)
+    @org.mapstruct.Mapping(target = "content", source = "items")
+    ParkingLotReviewPageResponse toExportPageResponse(com.ban.vehicle_management.entrypoint.export.DataExportPage<ParkingLotReviewResponse> page);
 }

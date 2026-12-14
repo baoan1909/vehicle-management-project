@@ -31,7 +31,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,6 +76,25 @@ public class ParkingLotUseCaseImpl implements ParkingLotPortIn {
     public ParkingLotResponsibility getResponsibility(UUID parkingLotId) {
         getParkingLotById(parkingLotId);
         return parkingLotPortOut.findResponsibility(parkingLotId);
+    }
+    @Override
+    @Transactional(readOnly = true)
+    public com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationCheckResult getActivationReadiness(UUID parkingLotId) {
+        return checkActivationReadiness(getParkingLotById(parkingLotId));
+    }
+
+    private com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationCheckResult checkActivationReadiness(ParkingLot lot) {
+        var configuration = parkingLotPortOut.getActivationReadiness(lot.getParkingLotId());
+        var missing = new java.util.ArrayList<>(configuration.missingItems());
+        boolean locationReady = true;
+        try {
+            ensureLocationReadyForActivation(lot);
+        } catch (ConflictException exception) {
+            locationReady = false;
+            missing.add("Xác nhận địa chỉ và tọa độ thuộc đúng một phường/xã hiện hành");
+        }
+        return new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationCheckResult(
+                configuration, locationReady, configuration.ready() && locationReady, List.copyOf(missing));
     }
 
     @Override
@@ -268,44 +286,31 @@ public class ParkingLotUseCaseImpl implements ParkingLotPortIn {
     @Override
     @Transactional
     public ParkingLot activateParkingLot(UUID parkingLotId) {
-        currentAccountPortIn.requirePermission(PARKING_LOT_UPDATE_ALL);
-        ParkingLot existingParkingLot = getParkingLotById(parkingLotId);
-        organizationAccessGuard.ensureCanManageParkingLot(existingParkingLot);
-
-        if (!parkingLotPortOut.isReadyForActivation(parkingLotId)) {
-            throw new ConflictException(
-                    "Parking lot needs at least one active zone, gate, IN lane, OUT lane, a published layout for every active SPACE zone, and complete published pricing for the services explicitly enabled at a new lot before activation"
-            );
+        currentAccountPortIn.requirePermission(PARKING_LOT_READ_ALL);
+        if (currentAccountPortIn.hasPermission(PARKING_LOT_UPDATE_ALL)) {
+            currentAccountPortIn.requirePermission(PARKING_LOT_UPDATE_ALL);
+        } else {
+            currentAccountPortIn.requirePermission("PARKING_TOPOLOGY_CONFIGURE_ALL");
         }
+        ParkingLot existingParkingLot = parkingLotPortOut.findByIdForUpdate(parkingLotId)
+                .orElseThrow(() -> new NotFoundException("Parking lot not found"));
+        organizationAccessGuard.ensureCanActivateParkingLot(existingParkingLot);
 
-        ensureLocationReadyForActivation(existingParkingLot);
+        var readiness = checkActivationReadiness(existingParkingLot);
+        if (!readiness.ready()) {
+            throw new ConflictException("Bãi xe chưa đủ điều kiện kích hoạt: " + String.join("; ", readiness.missingItems()));
+        }
         parkingLotPolicy.activate(existingParkingLot);
+        existingParkingLot.setActivationRequestedAt(null);
+        existingParkingLot.setActivationRequestedBy(null);
         return parkingLotPortOut.save(existingParkingLot);
     }
 
     @Override
     @Transactional
     public ParkingLot requestParkingLotActivation(UUID parkingLotId) {
-        currentAccountPortIn.requirePermission(PARKING_LOT_READ_ALL);
-        currentAccountPortIn.requirePermission("PARKING_TOPOLOGY_CONFIGURE_ALL");
-        ParkingLot existingParkingLot = getParkingLotById(parkingLotId);
-
-        if (!organizationAccessGuard.isCurrentParkingManager()) {
-            throw new AccessDeniedException("Only the assigned Parking Manager can request parking lot activation");
-        }
-        if (existingParkingLot.getStatus() != ParkingLotStatus.SETUP) {
-            throw new ConflictException("Only a parking lot in setup status can request activation");
-        }
-        if (!parkingLotPortOut.isReadyForActivation(parkingLotId)) {
-            throw new ConflictException(
-                    "Parking lot needs at least one active zone, gate, IN lane, OUT lane, a published layout for every active SPACE zone, and complete published pricing for the services explicitly enabled at a new lot before requesting activation"
-            );
-        }
-
-        ensureLocationReadyForActivation(existingParkingLot);
-        existingParkingLot.setActivationRequestedAt(Instant.now());
-        existingParkingLot.setActivationRequestedBy(currentAccountPortIn.getCurrentAccountOrThrow().accountId());
-        return parkingLotPortOut.save(existingParkingLot);
+        // Compatibility for older clients: a ready assigned lot now activates immediately.
+        return activateParkingLot(parkingLotId);
     }
 
     @Override

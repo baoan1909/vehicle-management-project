@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.application.catalog.voucher.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
+import com.ban.vehicle_management.shared.enumeration.catalog.CatalogRevisionKind;
+import com.ban.vehicle_management.domain.catalog.revision.policy.CatalogRevisionPolicy;
 import com.ban.vehicle_management.application.catalog.voucher.model.result.VoucherQuote;
 import com.ban.vehicle_management.application.catalog.voucher.authorization.VoucherAccessGuard;
 import com.ban.vehicle_management.application.catalog.voucher.port.in.VoucherPortIn;
@@ -67,9 +70,27 @@ public class VoucherUseCaseImpl implements VoucherPortIn {
 
     @Override @Transactional
     public Voucher updateVoucher(UUID voucherId, Voucher changes) {
-        Voucher voucher = requireVoucher(voucherId);
+        return updateRevision(voucherId, changes, false);
+    }
+
+    @Override
+    @Transactional
+    public Voucher applyRevision(UUID voucherId, Voucher changes, ApprovalRequest approval) {
+        CatalogRevisionPolicy.requireTarget(approval, CatalogRevisionKind.VOUCHER, voucherId);
+        return updateRevision(voucherId, changes, true);
+    }
+
+    private Voucher updateRevision(UUID voucherId, Voucher changes, boolean approvedRevision) {
+        Voucher voucher = requireVoucherForUpdate(voucherId);
         voucherAccessGuard.ensureCanUpdate(voucher);
+        if (approvedRevision) voucherAccessGuard.ensureCanPublishRevision(voucher);
         ensureScopeUnchanged(voucher, changes);
+        if (approvedRevision && !(voucher.getStatus() == VoucherStatus.ACTIVE)) {
+            throw new ConflictException("Bản đang áp dụng đã thay đổi. Hãy tải lại danh sách.");
+        }
+        if (!approvedRevision && voucher.getStatus() == VoucherStatus.ACTIVE) {
+            throw new ConflictException("Voucher đang áp dụng không thể chỉnh sửa. Hãy tạo bản nháp mới.");
+        }
         voucher.setCode(changes.getCode());
         voucher.setName(changes.getName());
         voucher.setDescription(changes.getDescription());
@@ -114,7 +135,7 @@ public class VoucherUseCaseImpl implements VoucherPortIn {
 
     @Override @Transactional
     public Voucher activateVoucher(UUID voucherId) {
-        Voucher voucher = requireVoucher(voucherId);
+        Voucher voucher = requireVoucherForUpdate(voucherId);
         voucherAccessGuard.ensureCanChangeStatus(voucher);
         voucher.setStatus(VoucherStatus.ACTIVE);
         voucherPolicy.initialize(voucher);
@@ -123,7 +144,7 @@ public class VoucherUseCaseImpl implements VoucherPortIn {
 
     @Override @Transactional
     public Voucher pauseVoucher(UUID voucherId) {
-        Voucher voucher = requireVoucher(voucherId);
+        Voucher voucher = requireVoucherForUpdate(voucherId);
         voucherAccessGuard.ensureCanChangeStatus(voucher);
         voucher.setStatus(VoucherStatus.PAUSED);
         return voucherPortOut.saveVoucher(voucher);
@@ -269,5 +290,10 @@ public class VoucherUseCaseImpl implements VoucherPortIn {
         term.setValidTo(null);
         term.setStatus("ACTIVE");
         return term;
+    }
+
+    private Voucher requireVoucherForUpdate(UUID id) {
+        return voucherPortOut.findVoucherByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Voucher not found"));
     }
 }

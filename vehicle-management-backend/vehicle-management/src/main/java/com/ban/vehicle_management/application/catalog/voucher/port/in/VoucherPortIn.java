@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.catalog.voucher.port.in;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.application.catalog.voucher.model.result.VoucherQuote;
 import com.ban.vehicle_management.domain.catalog.voucher.model.Voucher;
 import java.math.BigDecimal;
@@ -23,4 +24,5 @@ public interface VoucherPortIn {
     void redeemSubscriptionVoucherByInvoice(UUID invoiceId, UUID parkingLotId, Instant redeemedAt);
     void releaseSubscriptionVoucher(UUID subscriptionId, String reason, Instant releasedAt);
     void releaseSubscriptionVoucherByInvoice(UUID invoiceId, String reason, Instant releasedAt);
+    Voucher applyRevision(UUID sourceId, Voucher changes, ApprovalRequest approval);
 }

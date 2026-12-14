@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.catalog.pricerule.port.out;
 
 import com.ban.vehicle_management.domain.catalog.pricerule.model.PriceRule;
+import com.ban.vehicle_management.domain.catalog.pricerule.model.PriceRuleScope;
 import com.ban.vehicle_management.domain.catalog.tickettype.model.TicketType;
 
 import java.time.LocalDate;
@@ -16,6 +17,8 @@ public interface PriceRulePortOut {
     PriceRule save(PriceRule priceRule);
 
     Optional<PriceRule> findById(UUID priceRuleId);
+    Optional<PriceRuleScope> findScopeById(UUID priceRuleId);
+    Optional<PriceRule> findByIdForUpdate(UUID priceRuleId);
 
     List<PriceRule> findAll(UUID parkingLotId, UUID pricePlanId, UUID vehicleTypeId,
                             UUID ticketTypeId, Boolean isActive, String keyword,

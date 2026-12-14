@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.catalog.vehicletype.port.in;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus;
 import com.ban.vehicle_management.application.catalog.vehicletype.model.VehicleTypeDeactivationImpact;
 import com.ban.vehicle_management.domain.catalog.vehicletype.model.VehicleType;
@@ -29,5 +30,6 @@ public interface VehicleTypePortIn {
     VehicleTypeDeactivationImpact getDeactivationImpact(UUID vehicleTypeId);
 
     VehicleType activateVehicleType(UUID vehicleTypeId);
+    VehicleType applyRevision(UUID sourceId, VehicleType changes, ApprovalRequest approval);
 }
 

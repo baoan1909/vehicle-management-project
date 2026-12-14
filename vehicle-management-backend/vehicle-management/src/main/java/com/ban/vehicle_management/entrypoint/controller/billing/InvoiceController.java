@@ -125,7 +125,7 @@ public class InvoiceController {
                         request.source(), request.status(), request.paymentMethod(), request.fromDate(), request.toDate(),
                         request.keyword(), next, batch, request.organizationId(), request.parkingLotId())),
                 InvoiceManagementPageResponse::items,
-                rows -> new InvoiceManagementPageResponse(rows, 0, rows.size(), rows.size(), rows.isEmpty() ? 0 : 1));
+                invoiceApiMapper::toExportPageResponse);
         return ResponseEntity.ok(ApiResponse.ok("Fetched invoice management list successfully", result));
     }
 

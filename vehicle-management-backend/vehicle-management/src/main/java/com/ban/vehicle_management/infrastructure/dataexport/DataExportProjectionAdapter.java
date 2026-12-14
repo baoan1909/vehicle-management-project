@@ -20,14 +20,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import com.ban.vehicle_management.infrastructure.persistence.database.repository.reference.DataExportReferenceRepository;
+import java.util.function.Function;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Enrich only foreign keys from an already authorized list; no client field/table identifiers are accepted. */
 @Component
 public class DataExportProjectionAdapter implements DataExportProjectionPortOut {
-    private final NamedParameterJdbcTemplate jdbc;
+    private final DataExportReferenceRepository references;
+    private final DataExportReferenceMapper referenceMapper;
     private final CurrentAccountPortIn currentAccount;
     private final PriceRulePortIn priceRules;
     private final CustomerVehiclePortIn customerVehicles;
@@ -36,11 +38,11 @@ public class DataExportProjectionAdapter implements DataExportProjectionPortOut 
     private final SupportTicketPortIn supportTickets;
     private final SupportTicketEscalationPortIn escalations;
     private final AiModelAdminPortIn aiModels;
-    public DataExportProjectionAdapter(NamedParameterJdbcTemplate jdbc, CurrentAccountPortIn currentAccount,
+    public DataExportProjectionAdapter(DataExportReferenceRepository references, DataExportReferenceMapper referenceMapper, CurrentAccountPortIn currentAccount,
                                        PriceRulePortIn priceRules, CustomerVehiclePortIn customerVehicles, PermissionMatrixExportAdapter matrix,
                                        ParkingLotCatalogAvailabilityPortIn availability, SupportTicketPortIn supportTickets,
                                        SupportTicketEscalationPortIn escalations, AiModelAdminPortIn aiModels) {
-        this.jdbc = jdbc; this.currentAccount = currentAccount; this.priceRules = priceRules; this.customerVehicles = customerVehicles;
+        this.references = references; this.referenceMapper = referenceMapper; this.currentAccount = currentAccount; this.priceRules = priceRules; this.customerVehicles = customerVehicles;
         this.matrix = matrix;
         this.availability = availability;
         this.supportTickets = supportTickets; this.escalations = escalations;
@@ -58,9 +60,9 @@ public class DataExportProjectionAdapter implements DataExportProjectionPortOut 
                     .map(item -> item.supportTicketId()).collect(java.util.stream.Collectors.toSet());
             rows = rows.stream().filter(row -> pending.contains(uuid(row.get("supportTicketId")))).toList();
         }
-        lookup(rows, "parkingLotId", "parkingLotName", "select parking_lot_id id, name from parking.parking_lots where parking_lot_id in (:ids)");
+        lookup(rows, "parkingLotId", "parkingLotName", references::findParkingLotNameByParkingLotIds);
         if (Set.of("cards").contains(datasetId)) {
-            lookup(rows, "cardTypeId", "cardTypeName", "select card_type_id id, concat(code, ' • ', name) name from catalog.card_types where card_type_id in (:ids)");
+            lookup(rows, "cardTypeId", "cardTypeName", references::findCardTypeNameByCardTypeIds);
             rows.forEach(row -> {
                 row.put("lostCardStatus", "LOST".equals(row.get("status")) ? "OPEN" : "NONE");
                 String subscription = string(row.get("subscriptionStatus"));
@@ -70,45 +72,45 @@ public class DataExportProjectionAdapter implements DataExportProjectionPortOut 
             });
         }
         if (Set.of("price-rules", "subscriptions", "customer-vehicles").contains(datasetId)) {
-            lookup(rows, "vehicleTypeId", "vehicleTypeName", "select vehicle_type_id id, name from catalog.vehicle_types where vehicle_type_id in (:ids)");
-            lookup(rows, "ticketTypeId", "ticketTypeName", "select ticket_type_id id, name from catalog.ticket_types where ticket_type_id in (:ids)");
-            lookup(rows, "pricePlanId", "pricePlanName", "select price_plan_id id, name from catalog.price_plans where price_plan_id in (:ids)");
+            lookup(rows, "vehicleTypeId", "vehicleTypeName", references::findVehicleTypeNameByVehicleTypeIds);
+            lookup(rows, "ticketTypeId", "ticketTypeName", references::findTicketTypeNameByTicketTypeIds);
+            lookup(rows, "pricePlanId", "pricePlanName", references::findPricePlanNameByPricePlanIds);
             if ("price-rules".equals(datasetId)) {
-                lookup(rows, "pricePlanId", "pricePlanCode", "select price_plan_id id, code name from catalog.price_plans where price_plan_id in (:ids)");
-                lookup(rows, "pricePlanId", "planIsActive", "select price_plan_id id, is_active::text name from catalog.price_plans where price_plan_id in (:ids)");
-                lookup(rows, "pricePlanId", "planEffectiveFrom", "select price_plan_id id, effective_from::text name from catalog.price_plans where price_plan_id in (:ids)");
-                lookup(rows, "pricePlanId", "planEffectiveTo", "select price_plan_id id, effective_to::text name from catalog.price_plans where price_plan_id in (:ids)");
+                lookup(rows, "pricePlanId", "pricePlanCode", references::findPricePlanCodeByPricePlanIds);
+                lookup(rows, "pricePlanId", "planIsActive", references::findPlanIsActiveByPricePlanIds);
+                lookup(rows, "pricePlanId", "planEffectiveFrom", references::findPlanEffectiveFromByPricePlanIds);
+                lookup(rows, "pricePlanId", "planEffectiveTo", references::findPlanEffectiveToByPricePlanIds);
             }
         }
         if ("subscriptions".equals(datasetId)) {
-            lookup(rows, "customerId", "customerName", "select c.customer_id id, p.full_name name from people.customers c join people.user_profiles p on p.user_profile_id=c.user_profile_id where c.customer_id in (:ids)");
-            lookup(rows, "customerVehicleId", "licensePlate", "select customer_vehicle_id id, license_plate name from people.customer_vehicles where customer_vehicle_id in (:ids)");
+            lookup(rows, "customerId", "customerName", references::findCustomerNameByCustomerIds);
+            lookup(rows, "customerVehicleId", "licensePlate", references::findLicensePlateByCustomerVehicleIds);
         }
-        if ("devices".equals(datasetId)) lookup(rows, "laneId", "laneName", "select lane_id id, name from parking.lanes where lane_id in (:ids)");
+        if ("devices".equals(datasetId)) lookup(rows, "laneId", "laneName", references::findLaneNameByLaneIds);
         if (Set.of("shift-assignments", "own-shift-assignments", "roster-rules", "parking-assignments").contains(datasetId)) {
-            lookup(rows, "employeeId", "employeeName", "select e.employee_id id, p.full_name name from people.employees e join people.user_profiles p on p.user_profile_id=e.user_profile_id where e.employee_id in (:ids)");
-            lookup(rows, "shiftId", "shiftCode", "select shift_id id, shift_code name from operations.shifts where shift_id in (:ids)");
-            lookup(rows, "gateId", "gateName", "select gate_id id, name from parking.gates where gate_id in (:ids)");
+            lookup(rows, "employeeId", "employeeName", references::findEmployeeNameByEmployeeIds);
+            lookup(rows, "shiftId", "shiftCode", references::findShiftCodeByShiftIds);
+            lookup(rows, "gateId", "gateName", references::findGateNameByGateIds);
         }
         if ("wallets".equals(datasetId)) {
-            lookup(rows, "customerId", "ownerName", "select c.customer_id id, p.full_name name from people.customers c join people.user_profiles p on p.user_profile_id=c.user_profile_id where c.customer_id in (:ids)");
-            lookup(rows, "organizationId", "ownerName", "select organization_id id, name from iam.organizations where organization_id in (:ids)");
+            lookup(rows, "customerId", "ownerName", references::findCustomerNameByCustomerIds);
+            lookup(rows, "organizationId", "ownerName", references::findOwnerNameByOrganizationIds);
         }
-        if ("parking-zones".equals(datasetId)) lookup(rows, "parkingLevelId", "parkingLevelName", "select parking_level_id id, name from parking.parking_levels where parking_level_id in (:ids)");
+        if ("parking-zones".equals(datasetId)) lookup(rows, "parkingLevelId", "parkingLevelName", references::findParkingLevelNameByParkingLevelIds);
         if ("parking-gates".equals(datasetId)) {
-            lookup(rows, "zoneId", "zoneName", "select zone_id id, name from parking.zones where zone_id in (:ids)");
-            lookup(rows, "zoneId", "parkingLotId", "select zone_id id, parking_lot_id::text name from parking.zones where zone_id in (:ids)");
+            lookup(rows, "zoneId", "zoneName", references::findZoneNameByZoneIds);
+            lookup(rows, "zoneId", "parkingLotId", references::findParkingLotIdByZoneIds);
         }
         if ("parking-lanes".equals(datasetId)) {
-            lookup(rows, "gateId", "gateName", "select gate_id id, name from parking.gates where gate_id in (:ids)");
-            lookup(rows, "gateId", "parkingLotId", "select g.gate_id id, z.parking_lot_id::text name from parking.gates g join parking.zones z on z.zone_id=g.zone_id where g.gate_id in (:ids)");
+            lookup(rows, "gateId", "gateName", references::findGateNameByGateIds);
+            lookup(rows, "gateId", "parkingLotId", references::findParkingLotIdByGateIds);
         }
         if ("knowledge-documents".equals(datasetId)) {
-            lookup(rows, "sourceId", "sourceName", "select source_id id, title name from ai.knowledge_sources where source_id in (:ids)");
-            lookup(rows, "documentId", "workflowState", "select distinct on (document_id) document_id id, concat(current_stage, ' • ', status, ' • ', progress_percent, '%') name from ai.knowledge_ingestion_jobs where document_id in (:ids) order by document_id, created_at desc, ingestion_job_id desc");
+            lookup(rows, "sourceId", "sourceName", references::findSourceNameBySourceIds);
+            lookup(rows, "documentId", "workflowState", references::findWorkflowStateByDocumentIds);
         }
-        if ("knowledge-jobs".equals(datasetId)) lookup(rows, "documentId", "documentName", "select document_id id, title name from ai.knowledge_documents where document_id in (:ids)");
-        if ("user-guides".equals(datasetId)) lookup(rows, "guideId", "guideTitle", "select g.guide_id id, v.title name from notification.user_guides g left join notification.user_guide_versions v on v.guide_id=g.guide_id and v.version_number=g.current_version where g.guide_id in (:ids)");
+        if ("knowledge-jobs".equals(datasetId)) lookup(rows, "documentId", "documentName", references::findDocumentNameByDocumentIds);
+        if ("user-guides".equals(datasetId)) lookup(rows, "guideId", "guideTitle", references::findGuideTitleByGuideIds);
         if ("support-categories".equals(datasetId)) supportCategoryCounts(rows);
         if ("ai-models".equals(datasetId)) aiModelMetadata(rows);
         if ("platform-fees".equals(datasetId)) effectiveFeeVersions(rows);
@@ -288,14 +290,14 @@ public class DataExportProjectionAdapter implements DataExportProjectionPortOut 
                 .distinct().collect(java.util.stream.Collectors.joining(" • "));
     }
 
-    private void lookup(List<Map<String, Object>> rows, String foreignKey, String displayKey, String sql) {
+    private void lookup(List<Map<String, Object>> rows, String foreignKey, String displayKey, Function<Collection<UUID>, List<DataExportReferenceRepository.ReferenceValue>> loader) {
         List<UUID> ids = rows.stream().map(row -> uuid(row.get(foreignKey))).filter(java.util.Objects::nonNull).distinct().toList();
         if (ids.isEmpty()) return;
         Map<UUID, Object> names = new HashMap<>();
         for (int offset = 0; offset < ids.size(); offset += 500) {
-            jdbc.query(sql, Map.of("ids", ids.subList(offset, Math.min(offset + 500, ids.size()))), result -> {
-                names.put(result.getObject("id", UUID.class), result.getString("name"));
-            });
+            for (var reference : referenceMapper.references(loader.apply(ids.subList(offset, Math.min(offset + 500, ids.size()))))) {
+                names.put(reference.id(), reference.name());
+            }
         }
         rows.forEach(row -> {
             if (row.get(displayKey) == null || row.get(displayKey).toString().isBlank()) {
@@ -310,16 +312,12 @@ public class DataExportProjectionAdapter implements DataExportProjectionPortOut 
         if (ids.isEmpty()) return;
         Map<UUID, Map<String, Object>> versions = new HashMap<>();
         for (int offset = 0; offset < ids.size(); offset += 500) {
-            jdbc.query("select distinct on (platform_fee_type_id) platform_fee_type_id, fee_rate, effective_from "
-                            + "from billing.platform_fee_rule_versions where platform_fee_type_id in (:ids) and status='ACTIVE' "
-                            + "and effective_from <= current_timestamp and (effective_to is null or effective_to > current_timestamp) "
-                            + "order by platform_fee_type_id, effective_from desc, version desc",
-                    Map.of("ids", ids.subList(offset, Math.min(offset + 500, ids.size()))), result -> {
-                        Map<String, Object> version = new LinkedHashMap<>();
-                        version.put("feeRate", result.getBigDecimal("fee_rate"));
-                        version.put("effectiveFrom", DateTimeUtils.formatInstant(result.getTimestamp("effective_from").toInstant()));
-                        versions.put(result.getObject("platform_fee_type_id", UUID.class), version);
-                    });
+            for (var value : referenceMapper.effectiveFees(references.findEffectiveFeeVersions(ids.subList(offset, Math.min(offset + 500, ids.size()))))) {
+                Map<String, Object> version = new LinkedHashMap<>();
+                version.put("feeRate", value.feeRate());
+                version.put("effectiveFrom", value.effectiveFrom());
+                versions.put(value.id(), version);
+            }
         }
         rows.forEach(row -> row.put("effectiveVersion", versions.get(uuid(row.get("platformFeeTypeId")))));
     }

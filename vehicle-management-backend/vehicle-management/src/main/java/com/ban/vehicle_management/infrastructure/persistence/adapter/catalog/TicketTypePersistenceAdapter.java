@@ -98,4 +98,14 @@ public class TicketTypePersistenceAdapter implements TicketTypePortOut {
         );
     }
 
+
+    @Override
+    public Optional<TicketType> findByIdForUpdate(UUID id) {
+        return ticketTypeRepository.findByIdForUpdate(id).map(ticketTypePersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Optional<UUID> findOrganizationIdById(UUID id) {
+        return ticketTypeRepository.findOrganizationIdById(id);
+    }
 }

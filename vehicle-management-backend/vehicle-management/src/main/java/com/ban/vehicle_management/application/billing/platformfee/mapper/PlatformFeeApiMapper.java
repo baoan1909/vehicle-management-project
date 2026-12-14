@@ -117,4 +117,6 @@ public interface PlatformFeeApiMapper {
     @Mapping(target = "partnerRemainingAmount", source = "result.partnerRemainingAmount")
     @Mapping(target = "feeLines", source = "feeLines")
     PlatformFeePreviewResponse mapPreviewResponse(PlatformFeePreviewResult result, java.util.List<PlatformFeePreviewResponse.PlatformFeePreviewLineResponse> feeLines);
+
+    PlatformFeePageResponse toExportPageResponse(com.ban.vehicle_management.entrypoint.export.DataExportPage<PlatformFeeTypeAdminResponse> page);
 }

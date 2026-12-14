@@ -75,6 +75,11 @@ public class CardTypePersistenceAdapter implements CardTypePortOut {
                 )
         );
     }
+
+    @Override
+    public Optional<CardType> findByIdForUpdate(UUID id) {
+        return cardTypeRepository.findByIdForUpdate(id).map(cardTypePersistenceMapper::toDomain);
+    }
 }
 
 

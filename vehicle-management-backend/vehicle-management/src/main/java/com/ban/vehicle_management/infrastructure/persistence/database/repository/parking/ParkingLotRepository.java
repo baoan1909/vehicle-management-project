@@ -111,6 +111,35 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, UU
         """, nativeQuery = true)
     boolean hasPublishedCatalogForActivation(@Param("parkingLotId") UUID parkingLotId);
 
+    @Query(value = """
+        select exists (
+            select 1 from parking.parking_lots lot
+            join catalog.vehicle_types item on item.organization_id = lot.organization_id
+            where lot.parking_lot_id = :parkingLotId and item.is_active
+              and not exists (select 1 from catalog.parking_lot_vehicle_type_exclusions excluded
+                  where excluded.parking_lot_id = lot.parking_lot_id and excluded.vehicle_type_id = item.vehicle_type_id)
+              and (not lot.catalog_explicit_services or exists (
+                  select 1 from catalog.parking_lot_vehicle_type_enrollments enabled
+                  where enabled.parking_lot_id = lot.parking_lot_id and enabled.vehicle_type_id = item.vehicle_type_id))
+        )
+        """, nativeQuery = true)
+    boolean hasEnabledPublishedVehicleTypes(@Param("parkingLotId") UUID parkingLotId);
+
+    @Query(value = """
+        select exists (
+            select 1 from parking.parking_lots lot
+            join catalog.ticket_types item on item.organization_id = lot.organization_id
+            where lot.parking_lot_id = :parkingLotId and item.status = 'ACTIVE'
+              and not exists (select 1 from catalog.parking_lot_ticket_type_exclusions excluded
+                  where excluded.parking_lot_id = lot.parking_lot_id and excluded.ticket_type_id = item.ticket_type_id)
+              and (not lot.catalog_explicit_services or exists (
+                  select 1 from catalog.parking_lot_ticket_type_enrollments enabled
+                  where enabled.parking_lot_id = lot.parking_lot_id and enabled.ticket_type_id = item.ticket_type_id))
+        )
+        """, nativeQuery = true)
+    boolean hasEnabledPublishedTicketTypes(@Param("parkingLotId") UUID parkingLotId);
+
+
     @Query(value = "select extversion from pg_extension where extname='postgis'", nativeQuery = true)
     String findPostGisExtensionVersion();
 
@@ -211,6 +240,19 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, UU
               com.ban.vehicle_management.shared.enumeration.iam.OrganizationStatus.CLOSED)
         """)
     Optional<ParkingLotEntity> findBusinessVisibleById(@Param("parkingLotId") UUID parkingLotId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        select lot from ParkingLotEntity lot
+        where lot.parkingLotId = :parkingLotId
+          and lot.status <> com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.CLOSED
+          and exists (select organization.organizationId from OrganizationEntity organization
+              where organization.organizationId = lot.organizationId
+                and organization.status not in (
+                    com.ban.vehicle_management.shared.enumeration.iam.OrganizationStatus.CLOSING,
+                    com.ban.vehicle_management.shared.enumeration.iam.OrganizationStatus.CLOSED))
+        """)
+    Optional<ParkingLotEntity> findBusinessVisibleByIdForUpdate(@Param("parkingLotId") UUID parkingLotId);
 
     boolean existsByParkingLotIdAndStatus(UUID parkingLotId, ParkingLotStatus status);
 

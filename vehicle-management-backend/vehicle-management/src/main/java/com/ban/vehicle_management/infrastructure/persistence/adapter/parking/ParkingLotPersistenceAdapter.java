@@ -70,6 +70,12 @@ public class ParkingLotPersistenceAdapter implements ParkingLotPortOut {
     }
 
     @Override
+    public Optional<ParkingLot> findByIdForUpdate(UUID parkingLotId) {
+        return parkingLotRepository.findBusinessVisibleByIdForUpdate(parkingLotId)
+                .map(parkingLotPersistenceMapper::toDomain);
+    }
+
+    @Override
     public List<ParkingLot> findAll(
             ParkingLotStatus status,
             String keyword,
@@ -120,7 +126,9 @@ public class ParkingLotPersistenceAdapter implements ParkingLotPortOut {
                         ZoneStatus.ACTIVE,
                         TrackingMode.SPACE,
                         LayoutStatus.PUBLISHED
-                )
+                ),
+                parkingLotRepository.hasEnabledPublishedVehicleTypes(parkingLotId),
+                parkingLotRepository.hasEnabledPublishedTicketTypes(parkingLotId)
         );
     }
 

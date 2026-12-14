@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.entrypoint.controller.parking;
 
 import com.ban.vehicle_management.entrypoint.dto.parking.parkinglot.response.ParkingLotResponsibilityResponse;
+import com.ban.vehicle_management.entrypoint.dto.parking.parkinglot.response.ParkingLotActivationReadinessResponse;
 
 import com.ban.vehicle_management.application.parking.parkinglot.mapper.ParkingLotApiMapper;
 import com.ban.vehicle_management.application.parking.parkinglot.port.in.ParkingLotPortIn;
@@ -47,6 +48,13 @@ public class ParkingLotController {
     public ResponseEntity<ApiResponse<ParkingLotResponsibilityResponse>> responsibility(@PathVariable UUID parkingLotId) {
         return ResponseEntity.ok(ApiResponse.ok("Fetched parking lot responsibility",
                 parkingLotApiMapper.toResponsibilityResponse(parkingLotPortIn.getResponsibility(parkingLotId))));
+    }
+    @GetMapping("/{parkingLotId}/activation-readiness")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('PARKING_LOT_READ_ALL')")
+    public ResponseEntity<ApiResponse<ParkingLotActivationReadinessResponse>> activationReadiness(
+            @PathVariable UUID parkingLotId) {
+        return ResponseEntity.ok(ApiResponse.ok("Đã kiểm tra điều kiện kích hoạt bãi xe",
+                parkingLotApiMapper.toActivationReadinessResponse(parkingLotPortIn.getActivationReadiness(parkingLotId))));
     }
 
     @PostMapping("/{parkingLotId}/geocode")
@@ -150,7 +158,7 @@ public class ParkingLotController {
     }
 
     @PatchMapping("/{parkingLotId}/activate")
-    @PreAuthorize("@permissionAuthorizer.hasPermission('PARKING_LOT_UPDATE_ALL')")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('PARKING_LOT_UPDATE_ALL') or @permissionAuthorizer.hasPermission('PARKING_TOPOLOGY_CONFIGURE_ALL')")
     public ResponseEntity<ApiResponse<ParkingLotAdminResponse>> activateParkingLot(
             @PathVariable UUID parkingLotId
     ) {
@@ -169,7 +177,7 @@ public class ParkingLotController {
     ) {
         ParkingLot parkingLot = parkingLotPortIn.requestParkingLotActivation(parkingLotId);
         return ResponseEntity.ok(ApiResponse.ok(
-                "Parking lot activation requested successfully",
+                "Parking lot activated successfully",
                 parkingLotApiMapper.toAdminResponse(parkingLot)
         ));
     }

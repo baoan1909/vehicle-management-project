@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.application.catalog.cardtype.usecase;
 
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
+import com.ban.vehicle_management.shared.enumeration.catalog.CatalogRevisionKind;
+import com.ban.vehicle_management.domain.catalog.revision.policy.CatalogRevisionPolicy;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.catalog.cardtype.port.in.CardTypePortIn;
 import com.ban.vehicle_management.application.catalog.cardtype.port.out.CardTypePortOut;
@@ -48,8 +51,26 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
     @Override
     @Transactional
     public CardType updateCardType(UUID cardTypeId, CardType cardType) {
+        return updateRevision(cardTypeId, cardType, false);
+    }
+
+    @Override
+    @Transactional
+    public CardType applyRevision(UUID cardTypeId, CardType cardType, ApprovalRequest approval) {
+        CatalogRevisionPolicy.requireTarget(approval, CatalogRevisionKind.CARD_TYPE, cardTypeId);
+        return updateRevision(cardTypeId, cardType, true);
+    }
+
+    private CardType updateRevision(UUID cardTypeId, CardType cardType, boolean approvedRevision) {
         currentAccountPortIn.requirePermission(CARD_TYPE_UPDATE_ALL);
-        CardType existingCardType = findExistingCardType(cardTypeId);
+        CardType existingCardType = lockExistingCardType(cardTypeId);
+
+        if (approvedRevision && !(Boolean.TRUE.equals(existingCardType.getIsActive()))) {
+            throw new ConflictException("Bản đang áp dụng đã thay đổi. Hãy tải lại danh sách.");
+        }
+        if (!approvedRevision && Boolean.TRUE.equals(existingCardType.getIsActive())) {
+            throw new ConflictException("Loại thẻ đang áp dụng không thể chỉnh sửa. Hãy tạo cấu hình mới.");
+        }
 
         existingCardType.setCode(cardType.getCode());
         existingCardType.setName(cardType.getName());
@@ -57,7 +78,7 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
         if (cardType.getIsReturnRequired() != null) {
             existingCardType.setIsReturnRequired(cardType.getIsReturnRequired());
         }
-        if (cardType.getIsActive() != null) {
+        if (!approvedRevision && cardType.getIsActive() != null) {
             existingCardType.setIsActive(cardType.getIsActive());
         }
 
@@ -88,7 +109,7 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
     @Transactional
     public void deleteCardType(UUID cardTypeId) {
         currentAccountPortIn.requirePermission(CARD_TYPE_DELETE_ALL);
-        CardType existingCardType = findExistingCardType(cardTypeId);
+        CardType existingCardType = lockExistingCardType(cardTypeId);
         if (Boolean.FALSE.equals(existingCardType.getIsActive())) {
             return;
         }
@@ -104,7 +125,7 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
     @Transactional
     public CardType activateCardType(UUID cardTypeId) {
         currentAccountPortIn.requirePermission(CARD_TYPE_UPDATE_ALL);
-        CardType existingCardType = findExistingCardType(cardTypeId);
+        CardType existingCardType = lockExistingCardType(cardTypeId);
         if (Boolean.TRUE.equals(existingCardType.getIsActive())) {
             return existingCardType;
         }
@@ -130,6 +151,11 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
         }
 
         currentAccountPortIn.requirePermission(CARD_TYPE_READ_ALL);
+    }
+
+    private CardType lockExistingCardType(UUID id) {
+        return cardTypePort.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Card type not found"));
     }
 }
 

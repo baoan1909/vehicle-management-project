@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.infrastructure.persistence.database.repository.catalog;
 
+import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.catalog.PricePlanEntity;
 import com.ban.vehicle_management.shared.enumeration.catalog.PricePlanAppliesTo;
 import java.time.LocalDate;
@@ -65,4 +68,11 @@ public interface PricePlanRepository extends JpaRepository<PricePlanEntity, UUID
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update PricePlanEntity item set item.isActive = false where item.organizationId in :organizationIds and item.isActive = true")
     int deactivateAllByOrganizationIds(@Param("organizationIds") Collection<UUID> organizationIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select item from PricePlanEntity item where item.pricePlanId = :id")
+    Optional<PricePlanEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    @Query("select item.organizationId from PricePlanEntity item where item.pricePlanId = :id")
+    Optional<UUID> findOrganizationIdById(@Param("id") UUID id);
 }

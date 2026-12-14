@@ -36,7 +36,7 @@ public class ParkingLotReviewManagementController {
         var result = com.ban.vehicle_management.entrypoint.export.DataExportPagination.customPage(
                 page, size, (next, batch) -> mapper.toManagementPageResponse(portIn.getReviews(parkingLotId, rating, from, to, next, batch)),
                 ParkingLotReviewPageResponse::content,
-                rows -> new ParkingLotReviewPageResponse(null, rows, 0, rows.size(), rows.size(), rows.isEmpty() ? 0 : 1, true, true));
+                mapper::toExportPageResponse);
         return ResponseEntity.ok(ApiResponse.ok("Fetched scoped parking lot reviews successfully", result));
     }
 }

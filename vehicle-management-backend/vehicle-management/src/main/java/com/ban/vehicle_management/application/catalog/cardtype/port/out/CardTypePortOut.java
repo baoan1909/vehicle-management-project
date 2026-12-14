@@ -18,5 +18,7 @@ public interface CardTypePortOut {
     boolean existsByCodeAndCardTypeIdNot(String code, UUID cardTypeId);
 
     boolean hasActiveCards(UUID cardTypeId);
+
+    Optional<CardType> findByIdForUpdate(UUID id);
 }
 

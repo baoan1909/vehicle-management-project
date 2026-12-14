@@ -1,5 +1,8 @@
 package com.ban.vehicle_management.infrastructure.persistence.database.repository.catalog;
 
+import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.catalog.TicketTypeEntity;
 import com.ban.vehicle_management.shared.enumeration.catalog.TicketTypeStatus;
 import java.util.UUID;
@@ -106,4 +109,11 @@ public interface TicketTypeRepository
           and item.status <> com.ban.vehicle_management.shared.enumeration.catalog.TicketTypeStatus.INACTIVE
         """)
     int deactivateAllByOrganizationIds(@Param("organizationIds") Collection<UUID> organizationIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select item from TicketTypeEntity item where item.ticketTypeId = :id")
+    Optional<TicketTypeEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    @Query("select item.organizationId from TicketTypeEntity item where item.ticketTypeId = :id")
+    Optional<UUID> findOrganizationIdById(@Param("id") UUID id);
 }

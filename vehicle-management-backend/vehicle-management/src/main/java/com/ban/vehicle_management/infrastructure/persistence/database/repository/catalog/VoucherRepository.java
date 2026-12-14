@@ -27,4 +27,8 @@ public interface VoucherRepository extends JpaRepository<VoucherEntity, UUID> {
           and voucher.status <> com.ban.vehicle_management.shared.enumeration.catalog.VoucherStatus.EXPIRED
         """)
     int expireAllByOrganizationIds(@Param("organizationIds") Collection<UUID> organizationIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select item from VoucherEntity item where item.voucherId = :id")
+    Optional<VoucherEntity> findByIdForUpdate(@Param("id") UUID id);
 }

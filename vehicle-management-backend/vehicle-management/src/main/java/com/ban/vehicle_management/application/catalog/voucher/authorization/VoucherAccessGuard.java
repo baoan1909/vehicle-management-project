@@ -60,6 +60,11 @@ public class VoucherAccessGuard {
         ensureCanRead(voucher);
     }
 
+    public void ensureCanPublishRevision(Voucher voucher) {
+        currentAccountPortIn.requirePermission("VOUCHER_UPDATE_ALL");
+        ensureCanChangeStatus(voucher);
+    }
+
     public void ensureCanChangeStatus(Voucher voucher) {
         CurrentAccountAccess account = currentAccountPortIn.getCurrentAccountOrThrow();
         if (account.getEffectivePermissionCodes().contains(ASSIGNED_SCOPE)

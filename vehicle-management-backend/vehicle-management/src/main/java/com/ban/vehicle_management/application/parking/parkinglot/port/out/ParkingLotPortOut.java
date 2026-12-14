@@ -17,6 +17,8 @@ public interface ParkingLotPortOut {
 
     Optional<ParkingLot> findById(UUID parkingLotId);
 
+    Optional<ParkingLot> findByIdForUpdate(UUID parkingLotId);
+
     List<ParkingLot> findAll(
             ParkingLotStatus status,
             String keyword,

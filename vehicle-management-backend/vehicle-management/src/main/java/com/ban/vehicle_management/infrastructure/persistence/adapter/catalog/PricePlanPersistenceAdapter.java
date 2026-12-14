@@ -116,4 +116,14 @@ public class PricePlanPersistenceAdapter implements PricePlanPortOut {
     public boolean hasRules(UUID pricePlanId) {
         return priceRuleRepository.existsByPricePlanId(pricePlanId);
     }
+
+    @Override
+    public Optional<PricePlan> findByIdForUpdate(UUID id) {
+        return pricePlanRepository.findByIdForUpdate(id).map(pricePlanPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Optional<UUID> findOrganizationIdById(UUID id) {
+        return pricePlanRepository.findOrganizationIdById(id);
+    }
 }

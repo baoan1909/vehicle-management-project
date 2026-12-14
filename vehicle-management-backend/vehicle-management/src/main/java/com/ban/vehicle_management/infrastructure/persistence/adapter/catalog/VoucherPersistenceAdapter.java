@@ -38,4 +38,9 @@ public class VoucherPersistenceAdapter implements VoucherPortOut {
     @Override public Optional<VoucherRedemption> findRedemptionByInvoiceId(UUID invoiceId) { return voucherRedemptionRepository.findByInvoiceId(invoiceId).map(voucherRedemptionPersistenceMapper::toDomain); }
     @Override public long countRedemptionsByVoucherIdAndStatusIn(UUID voucherId, Collection<VoucherRedemptionStatus> statuses) { return voucherRedemptionRepository.countByVoucherIdAndStatusIn(voucherId, statuses); }
     @Override public long countRedemptionsByVoucherIdAndCustomerIdAndStatusIn(UUID voucherId, UUID customerId, Collection<VoucherRedemptionStatus> statuses) { return voucherRedemptionRepository.countByVoucherIdAndCustomerIdAndStatusIn(voucherId, customerId, statuses); }
+
+    @Override
+    public Optional<Voucher> findVoucherByIdForUpdate(UUID id) {
+        return voucherRepository.findByIdForUpdate(id).map(voucherPersistenceMapper::toDomain);
+    }
 }
