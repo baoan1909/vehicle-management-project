@@ -1,7 +1,9 @@
+import type { CatalogRevision } from "@/features/catalog-revisions/api/catalogRevisionApi";
 export type CatalogStatus = "draft" | "active" | "inactive";
 export type CatalogStatusTabValue = "all" | CatalogStatus;
 
 export type TicketCatalogRecord = {
+  revision?: CatalogRevision;
   id: string;
   organizationId?: string;
   code: string;
@@ -19,6 +21,7 @@ export type TicketCatalogRecord = {
 };
 
 export type VehicleCatalogRecord = {
+  revision?: CatalogRevision;
   canonicalVehicleTypeId?: string | null;
   id: string;
   organizationId?: string;

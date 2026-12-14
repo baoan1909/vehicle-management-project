@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getApplicationTimeZone, todayApplicationIsoDate } from "@/shared/time/applicationTime";
 
@@ -226,6 +227,7 @@ function SubscriptionProgress({ percent }: { percent: number }) {
 }
 
 export function SubscriptionPage() {
+  const { confirm, confirmationDialog } = useConfirmDialog();
   const toast = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -348,7 +350,7 @@ export function SubscriptionPage() {
 
   const refreshQrCredential = async () => {
     if (!qrCredential) return;
-    if (!window.confirm("Làm mới QR sẽ khiến mã QR cũ mất hiệu lực. Bạn có muốn tiếp tục?")) return;
+    if (!await confirm({ title: "Làm mới mã QR", message: "Làm mới QR sẽ khiến mã QR cũ mất hiệu lực. Bạn có muốn tiếp tục?" })) return;
     setQrActionLoading(true);
     setQrError("");
     try {
@@ -366,7 +368,7 @@ export function SubscriptionPage() {
     const confirmation = nextBlocked
       ? "Khóa vé sẽ tạm ngừng cả QR và thẻ vật lý. Bạn có muốn tiếp tục?"
       : "Kích hoạt lại vé để QR và thẻ vật lý có thể tiếp tục sử dụng?";
-    if (!window.confirm(confirmation)) return;
+    if (!await confirm({ title: "Xác nhận thao tác với vé", message: confirmation })) return;
     setQrActionLoading(true);
     setQrError("");
     try {
@@ -1459,6 +1461,7 @@ export function SubscriptionPage() {
         onClose={() => setSpaceSelectionSubscriptionId("")}
         onConfirmed={loadData}
       />
+      {confirmationDialog}
     </CustomerPortalLayout>
   );
 }

@@ -77,10 +77,11 @@ export function FilterControls({
             <div className="col-md-2 mt-3" key={select.name}>
               <div className="form-group">
                 <SelectMenu ariaLabel={select.placeholder ?? select.name}
+                  label={select.placeholder ?? select.name}
                   name={select.name}
                   value={selectValues[select.name] ?? ""}
                   onChange={(selectedValue) => setSelectValues((current) => ({ ...current, [select.name]: selectedValue }))}
-                  options={[{ label: select.placeholder ?? "Tất cả", value: "" }, ...select.options.map((option) => ({ label: option.label, value: option.value }))]} portal clearValue="" />
+                  options={[{ label: "Tất cả", value: "" }, ...select.options.map((option) => ({ label: option.label, value: option.value }))]} portal clearValue="" />
               </div>
             </div>
           ))}

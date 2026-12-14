@@ -122,7 +122,7 @@ export function ParkingLotReviewManagementPage() {
     ...lots.map((lot) => ({ label: `${lot.name} · ${lot.code}`, value: lot.parkingLotId })),
   ], [lots]);
   const ratingOptions = [
-    { label: "Tất cả số sao", value: "" },
+    { label: "Tất cả", value: "" },
     ...[5, 4, 3, 2, 1].map((value) => ({ label: `${value} sao`, value: String(value) })),
   ];
   const selectedLot = lots.find((lot) => lot.parkingLotId === parkingLotId);

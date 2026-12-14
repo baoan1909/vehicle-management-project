@@ -1,4 +1,5 @@
 import { ListExportButton, exportSearch } from "@/shared/export/ListExportButton";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/core/auth/useAuth";
@@ -91,7 +92,7 @@ const statusMeta: Record<SubscriptionStatus, { accent: string; icon: string; rin
 };
 
 const statusOptions = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Chờ duyệt", value: "PENDING" },
   { label: "Chờ thanh toán", value: "PENDING_PAYMENT" },
   { label: "Chờ chọn vị trí", value: "PENDING_SPACE" },
@@ -205,7 +206,7 @@ function SummaryCard({ count, icon, label, accent }: { accent: string; count: nu
   );
 }
 
-function RequestCard({ active, item, onSelect }: { active: boolean; item: SubscriptionView; onSelect: (item: SubscriptionView) => void }) {
+function RequestCard({ active, item, onSelect, canReview }: { active: boolean; item: SubscriptionView; onSelect: (item: SubscriptionView) => void; canReview: boolean }) {
   return (
     <button
       type="button"
@@ -229,11 +230,12 @@ function RequestCard({ active, item, onSelect }: { active: boolean; item: Subscr
         <span className={cn("tw-rounded-vm-sm tw-px-2 tw-py-1 tw-text-[0.66rem] tw-font-black", statusTagClass(item.status, item.accessBlocked))}>{item.statusLabel}</span>
       </span>
       <span className="tw-text-[0.74rem] tw-font-semibold tw-text-vm-slate-500"><i className="far fa-id-card tw-mr-2" />{item.cardLabel}</span>
+      {item.status === "PENDING" ? <span className={cn("tw-text-[0.76rem] tw-font-bold", canReview ? "tw-text-vm-primary" : "tw-text-vm-slate-500")}>{canReview ? "Xét duyệt" : "Chỉ xem"}</span> : null}
     </button>
   );
 }
 
-function PipelineColumn({ activeId, items, status, onSelect }: { activeId?: string; items: SubscriptionView[]; status: SubscriptionStatus; onSelect: (item: SubscriptionView) => void }) {
+function PipelineColumn({ activeId, items, status, onSelect, canReview }: { activeId?: string; items: SubscriptionView[]; status: SubscriptionStatus; onSelect: (item: SubscriptionView) => void; canReview: boolean }) {
   const meta = statusMeta[status];
 
   return (
@@ -243,7 +245,7 @@ function PipelineColumn({ activeId, items, status, onSelect }: { activeId?: stri
         <span className="tw-text-[0.82rem] tw-font-black tw-text-vm-slate-700">{items.length}</span>
       </header>
       <div className="tw-grid tw-gap-2.5">
-        {items.length ? items.map((item) => <RequestCard key={item.subscriptionId} active={activeId === item.subscriptionId} item={item} onSelect={onSelect} />) : (
+        {items.length ? items.map((item) => <RequestCard key={item.subscriptionId} active={activeId === item.subscriptionId} item={item} onSelect={onSelect} canReview={canReview} />) : (
           <div className="tw-rounded-vm-md tw-border tw-border-dashed tw-border-vm-slate-200 tw-bg-white tw-p-4 tw-text-center tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500">
             Không có hồ sơ
           </div>
@@ -253,7 +255,7 @@ function PipelineColumn({ activeId, items, status, onSelect }: { activeId?: stri
   );
 }
 
-function SubscriptionTableView({ activeId, items, onSelect }: { activeId?: string; items: SubscriptionView[]; onSelect: (item: SubscriptionView) => void }) {
+function SubscriptionTableView({ activeId, items, onSelect, canReview }: { activeId?: string; items: SubscriptionView[]; onSelect: (item: SubscriptionView) => void; canReview: boolean }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
@@ -336,7 +338,7 @@ function SubscriptionTableView({ activeId, items, onSelect }: { activeId?: strin
                     }}
                     type="button"
                   >
-                    Xem
+                    {item.status === "PENDING" ? canReview ? "Xét duyệt" : "Chỉ xem" : "Xem"}
                   </button>
                 </td>
               </tr>
@@ -527,6 +529,7 @@ function ReviewDrawer({
 }
 
 export function SubscriptionApprovalPage() {
+  const { confirm, confirmationDialog } = useConfirmDialog();
   const [searchParams, setSearchParams] = useSearchParams();
   const customerIdFilter = searchParams.get("customerId") || undefined;
   const requestedSubscriptionId = searchParams.get("subscriptionId")?.trim() || null;
@@ -635,7 +638,7 @@ export function SubscriptionApprovalPage() {
   useUserGuideActivation(selectedGuideCode, selectedGuideEnabled);
 
   const ticketTypeOptions = useMemo(() => [
-    { label: "Tất cả loại vé", value: "all" },
+    { label: "Tất cả", value: "all" },
     ...(lookupData?.ticketTypes ?? []).map((ticketType) => ({
       label: ticketType.name,
       value: ticketType.ticketTypeId,
@@ -656,6 +659,7 @@ export function SubscriptionApprovalPage() {
   }, [loadData, toast]);
 
   const handleApprove = useCallback(async (request: SubscriptionView) => {
+    if (!canApproveAction || request.status !== "PENDING" || actionLoading) return;
     setActionLoading(true);
     setActionError("");
     try {
@@ -666,9 +670,10 @@ export function SubscriptionApprovalPage() {
     } finally {
       setActionLoading(false);
     }
-  }, [refreshAfterAction]);
+  }, [canApproveAction, actionLoading, refreshAfterAction]);
 
   const handleReject = useCallback(async (request: SubscriptionView, reason: string) => {
+    if (!canRejectAction || request.status !== "PENDING" || actionLoading) return;
     const normalizedReason = reason.trim();
     if (!normalizedReason) {
       setActionError("Vui lòng nhập lý do từ chối.");
@@ -686,7 +691,7 @@ export function SubscriptionApprovalPage() {
     } finally {
       setActionLoading(false);
     }
-  }, [refreshAfterAction]);
+  }, [canRejectAction, actionLoading, refreshAfterAction]);
 
   const handleAssignCard = useCallback(async (request: SubscriptionView) => {
     setActionLoading(true);
@@ -706,7 +711,7 @@ export function SubscriptionApprovalPage() {
     const confirmation = nextBlocked
       ? "Khóa vé sẽ tạm ngừng cả QR và thẻ vật lý của khách hàng. Bạn có muốn tiếp tục?"
       : "Kích hoạt lại vé để khách hàng tiếp tục sử dụng QR và thẻ vật lý?";
-    if (!window.confirm(confirmation)) return;
+    if (!await confirm({ title: "Xác nhận thao tác với vé", message: confirmation })) return;
 
     setActionLoading(true);
     setActionError("");
@@ -801,13 +806,13 @@ export function SubscriptionApprovalPage() {
               <SummaryCard {...statusMeta.REJECTED} count={counts.get("REJECTED") ?? 0} label="Bị từ chối" />
             </div>
 
-            <div className="tw-grid tw-grid-cols-[minmax(230px,1fr)_170px_190px_236px_104px_84px] tw-gap-2 max-[1080px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
+            <div className="tw-grid tw-items-end tw-grid-cols-[minmax(230px,1fr)_170px_190px_236px_104px_84px] tw-gap-2 max-[1080px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
               <label className="tw-flex tw-h-10 tw-items-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3">
                 <input className="tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-text-[0.82rem] tw-font-semibold tw-outline-none placeholder:tw-text-vm-slate-500" placeholder="Tìm tên, SĐT, biển số, mã đăng ký..." value={searchValue} onChange={(event) => setSearchValue(event.target.value)} />
                 <i className="fas fa-search tw-text-vm-slate-500" />
               </label>
-              <SelectMenu ariaLabel="Trạng thái" options={statusOptions} value={statusFilter} onChange={setStatusFilter} />
-              <SelectMenu ariaLabel="Loại vé" options={ticketTypeOptions} value={ticketTypeFilter} onChange={setTicketTypeFilter} />
+              <SelectMenu ariaLabel="Trạng thái" label="Trạng thái" options={statusOptions} value={statusFilter} onChange={setStatusFilter} />
+              <SelectMenu ariaLabel="Loại vé" label="Loại vé" options={ticketTypeOptions} value={ticketTypeFilter} onChange={setTicketTypeFilter} />
               <DateRangeInput value={dateRange} onChange={setDateRange} />
               <Button variant="secondary" className="tw-h-10 tw-whitespace-nowrap tw-px-3" onClick={() => {
                 setDateRange("");
@@ -858,6 +863,7 @@ export function SubscriptionApprovalPage() {
                 <div className="tw-grid tw-min-w-[1040px] tw-grid-cols-4 tw-gap-4">
                   {statusOrder.map((status) => (
                     <PipelineColumn
+                      canReview={canApproveAction || canRejectAction}
                       key={status}
                       status={status}
                       activeId={selectedId ?? undefined}
@@ -873,6 +879,7 @@ export function SubscriptionApprovalPage() {
               </div>
             ) : (
               <SubscriptionTableView
+                canReview={canApproveAction || canRejectAction}
                 activeId={selectedId ?? undefined}
                 items={filteredRequests}
                 onSelect={(request) => {
@@ -949,6 +956,7 @@ export function SubscriptionApprovalPage() {
           </label>
         </div>
       </Modal>
+      {confirmationDialog}
     </div>
   );
 }

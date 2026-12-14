@@ -19,7 +19,7 @@ type BadgeTone = "primary" | "success" | "warning" | "danger" | "neutral";
 type ReviewDecision = "approve" | "reject";
 
 const statusOptions: Array<{ label: string; value: PartnerRegistrationStatus | "all" }> = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Chờ duyệt", value: "PENDING" },
   { label: "Đã duyệt", value: "APPROVED" },
   { label: "Từ chối", value: "REJECTED" },
@@ -97,11 +97,11 @@ function RegistrationModal({
           {canReview ? (
             <>
               <Button disabled={isSaving} variant="danger" onClick={() => onReview("reject")}>
-                <i className="fas fa-times" />
+                <i aria-hidden="true" className="fas fa-times" />
                 Từ chối
               </Button>
               <Button loading={isSaving} onClick={() => onReview("approve")}>
-                {!isSaving ? <i className="fas fa-check" /> : null}
+                {!isSaving ? <i aria-hidden="true" className="fas fa-check" /> : null}
                 Duyệt & kích hoạt
               </Button>
             </>
@@ -260,7 +260,7 @@ export function PartnerRegistrationManagementPage({
   }
 
   async function handleReview(decision: ReviewDecision) {
-    if (!selectedRegistration) return;
+    if (!selectedRegistration || selectedRegistration.status !== "PENDING" || isReviewSaving) return;
     if (!canDecide) {
       setReviewError("Bạn không có quyền duyệt hoặc từ chối hồ sơ đối tác.");
       return;
@@ -343,7 +343,7 @@ export function PartnerRegistrationManagementPage({
               </span>
             </div>
           ) : categoryTabs}
-          <div className={cn("tw-grid tw-grid-cols-[minmax(260px,1fr)_220px_auto] tw-gap-3 max-[780px]:tw-grid-cols-1", !hideCategoryFilter || categoryTabs ? "tw-mt-4" : "")}>
+          <div className={cn("tw-grid tw-items-end tw-grid-cols-[minmax(260px,1fr)_220px_auto] tw-gap-3 max-[780px]:tw-grid-cols-1", !hideCategoryFilter || categoryTabs ? "tw-mt-4" : "")}>
             <SearchInput
               aria-label="Tìm hồ sơ đối tác"
               containerClassName="tw-h-[42px]"
@@ -351,7 +351,7 @@ export function PartnerRegistrationManagementPage({
               placeholder="Tìm mã, tên đơn vị, tên/email/SĐT người đăng ký..."
               value={keyword}
             />
-            <SelectMenu ariaLabel="Trạng thái hồ sơ" value={status} options={statusOptions} onChange={(value) => setStatus(value as PartnerRegistrationStatus | "all")} />
+            <SelectMenu ariaLabel="Trạng thái hồ sơ" label="Trạng thái hồ sơ" value={status} options={statusOptions} onChange={(value) => setStatus(value as PartnerRegistrationStatus | "all")} />
             <Button className="tw-h-[42px]" variant="secondary" onClick={() => { setKeyword(""); setStatus("PENDING"); }}>
               <i className="fas fa-undo" />
               Đặt lại
@@ -377,7 +377,7 @@ export function PartnerRegistrationManagementPage({
               </div>
               <div className="tw-min-w-0"><strong className="tw-block tw-truncate tw-text-[0.88rem] tw-font-bold tw-text-vm-slate-900">{item.applicantFullName}</strong><p className="tw-m-0 tw-mt-1 tw-truncate tw-text-[0.77rem] tw-font-semibold tw-text-vm-slate-500">{item.applicantEmail} · {item.applicantPhoneNumber}</p></div>
               <Badge tone={statusTone(item.status)} className="tw-w-fit tw-rounded-full tw-px-3">{statusLabel(item.status)}</Badge>
-              <div className="tw-justify-self-end max-[1080px]:tw-justify-self-start"><Button className="tw-w-[104px] tw-gap-1.5 tw-px-2 tw-text-[0.78rem]" size="sm" variant={item.status === "PENDING" ? "primary" : "secondary"} onClick={() => openRegistration(item)}><i className="fas fa-eye" />{item.status === "PENDING" ? "Xét duyệt" : "Chi tiết"}</Button></div>
+              <div className="tw-justify-self-end max-[1080px]:tw-justify-self-start"><Button className="tw-w-[104px] tw-gap-1.5 tw-px-2 tw-text-[0.78rem]" size="sm" variant={canDecide && item.status === "PENDING" ? "primary" : "secondary"} onClick={() => openRegistration(item)}><i aria-hidden="true" className="fas fa-eye" />{item.status === "PENDING" ? canDecide ? "Xét duyệt" : "Chỉ xem" : "Chi tiết"}</Button></div>
             </article>
           )) : null}
         </Card>

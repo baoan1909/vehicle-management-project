@@ -75,7 +75,7 @@ type Employee = {
 };
 
 const roleOptions = [
-  { label: "Tất cả vai trò", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Quản trị hệ thống", value: "SYSTEM_ADMIN" },
   { label: "Quản lý", value: "PARKING_MANAGER" },
   { label: "Nhân viên", value: "EMPLOYEE" },
@@ -1150,13 +1150,14 @@ export function EmployeeListPage() {
                 />
               </div>
               <div className="tw-mt-3">
-                <SelectMenu ariaLabel="Vai trò" value={selectedRole} options={roleFilterOptions} onChange={setSelectedRole} />
+                <SelectMenu ariaLabel="Vai trò" label="Vai trò" value={selectedRole} options={roleFilterOptions} onChange={setSelectedRole} />
               </div>
               {canFilterByParkingLot ? <div className="tw-mt-3">
                 <SelectMenu
                   ariaLabel="Lọc nhân viên theo bãi xe"
+                  label="Bãi xe"
                   value={selectedParkingLotId}
-                  options={[{ label: "Tất cả bãi xe", value: "all" }, ...parkingLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId }))]}
+                  options={[{ label: "Tất cả", value: "all" }, ...parkingLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId }))]}
                   onChange={setSelectedParkingLotId}
                 />
                 <p className="tw-mb-0 tw-mt-1.5 tw-text-[0.71rem] tw-text-vm-slate-500">

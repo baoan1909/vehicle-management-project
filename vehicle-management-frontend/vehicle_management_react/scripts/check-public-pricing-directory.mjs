@@ -74,7 +74,7 @@ assert.match(endpoints, /customerFavoriteParkingLots: "\/people\/customers\/me\/
 assert.match(favoriteApi, /getMyFavoriteParkingLotIds/);
 assert.match(favoriteApi, /setMyFavoriteParkingLot/);
 assert.match(favoriteApi, /body: \{ favorite \}/);
-assert.match(page, /canPersistFavorites = user\?\.role === "CUSTOMER"/);
+assert.match(page, /canPersistFavorites = user\?\.customerStatus === "ACTIVE"\s*&& user\?\.customerApprovalStatus === "APPROVED"/);
 assert.match(page, /setMyFavoriteParkingLot\(parkingLotIdToToggle, nextFavorite\)/);
 assert.match(page, /clearFavoriteParkingLotIds\("anonymous"\)/);
 assert.match(page, /favoritePending=/);

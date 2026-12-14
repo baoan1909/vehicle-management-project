@@ -256,34 +256,35 @@ function FilterSelect({
   const selectedLabel = options.find((option) => option.value === value)?.label ?? options[0]?.label;
 
   return (
-    <div
-      className={cn(
-        "tw-flex tw-h-10 tw-min-w-0 tw-items-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-shadow-[0_8px_18px_rgba(15,23,42,0.035)]",
-        className,
-      )}
-      title={selectedLabel}
-    >
-      <span className="tw-whitespace-nowrap tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-700">{label}</span>
-      <div className="tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-2">
-        {icon ? (
-          <span className="tw-inline-flex tw-w-5 tw-flex-shrink-0 tw-items-center tw-justify-center tw-text-vm-slate-700">
-            <i className={icon} />
-          </span>
-        ) : null}
-        <SelectMenu
-          ariaLabel={ariaLabel}
-          className="tw-min-w-0 tw-flex-1"
-          options={options}
-          portal
-          portalFitContent
-          portalViewportPadding={portalViewportPadding}
-          selectedOptionAdornment={selectedOptionAdornment}
-          truncateTriggerLabel
-          value={value}
-          clearValue={options[0]?.value}
-          onChange={onChange}
-          triggerClassName="!tw-h-8 !tw-border-0 !tw-px-0 !tw-shadow-none tw-text-[0.84rem]"
-        />
+    <div className={cn("tw-grid tw-min-w-0 tw-gap-[0.35rem]", className)}>
+      <span className="tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500">{label}</span>
+      <div
+        className={cn(
+          "tw-flex tw-h-10 tw-min-w-0 tw-items-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-shadow-[0_8px_18px_rgba(15,23,42,0.035)]",
+        )}
+        title={selectedLabel}
+      >
+        <div className="tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-2">
+          {icon ? (
+            <span className="tw-inline-flex tw-w-5 tw-flex-shrink-0 tw-items-center tw-justify-center tw-text-vm-slate-700">
+              <i className={icon} />
+            </span>
+          ) : null}
+          <SelectMenu
+            ariaLabel={ariaLabel}
+            className="tw-min-w-0 tw-flex-1"
+            options={options}
+            portal
+            portalFitContent
+            portalViewportPadding={portalViewportPadding}
+            selectedOptionAdornment={selectedOptionAdornment}
+            truncateTriggerLabel
+            value={value}
+            clearValue={options[0]?.value}
+            onChange={onChange}
+            triggerClassName="!tw-h-8 !tw-border-0 !tw-px-0 !tw-shadow-none tw-text-[0.84rem]"
+          />
+        </div>
       </div>
     </div>
   );
@@ -308,13 +309,11 @@ function CheckInVehicleTypeSelect({
 }) {
   return (
     <div className="tw-grid tw-min-w-0 tw-gap-1">
+      <span className="tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500">Loại xe</span>
       <div className={cn(
         "tw-flex tw-h-10 tw-min-w-0 tw-items-center tw-rounded-vm-md tw-border tw-border-solid tw-bg-white tw-pl-3 tw-shadow-[0_8px_18px_rgba(15,23,42,0.035)]",
         error ? "tw-border-red-300" : "tw-border-vm-slate-100",
       )}>
-        <span className="tw-flex-shrink-0 tw-whitespace-nowrap tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-700">
-          Loại xe
-        </span>
         <SelectMenu
           ariaLabel="Chọn loại xe check-in"
           className="tw-min-w-0 tw-flex-1"

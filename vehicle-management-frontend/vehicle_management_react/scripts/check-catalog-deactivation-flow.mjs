@@ -31,7 +31,8 @@ assert.match(page, /khu vực không còn loại xe nào sẽ chuyển sang bả
 assert.match(page, /updateVehicleAvailabilityAtLot/);
 assert.match(page, /updateVehicleAvailabilityForAllLots/);
 assert.match(page, /excludedVehicleTypeIds\.includes\(row\.id\)/);
-assert.match(page, /Đã kích hoạt lại/);
+assert.match(page, /await publishAndApplyVehicle\(row\)/);
+assert.match(page, /Đã kích hoạt \$\{row\.name\} tại \$\{lotScope\.selectedLot\.name\}/);
 assert.match(page, /toast\.success/);
 assert.doesNotMatch(page, />Ngừng dùng toàn Partner</);
 assert.match(page, /Dùng thao tác Kích hoạt lại hoặc Ngừng dùng bên ngoài biểu mẫu/);

@@ -16,6 +16,7 @@ type Props = {
   parkingLots?: ParkingLotApiResponse[];
   onParkingLotChange?: (parkingLotId: string) => void;
   actions?: ReactNode;
+  secondaryActions?: ReactNode;
   guideCode?: string;
   guideEnabled?: boolean;
 };
@@ -42,7 +43,7 @@ export function parkingWorkspaceHref(tab: ParkingWorkspaceTab, parkingLotId: str
   return `/admin/parking-lots?lotId=${encodedLotId}`;
 }
 
-export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots = [], onParkingLotChange, actions, guideCode, guideEnabled }: Props) {
+export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots = [], onParkingLotChange, actions, secondaryActions, guideCode, guideEnabled }: Props) {
   const { user } = useAuth();
   const tabs: Array<{ id: ParkingWorkspaceTab; label: string }> = [
     { id: "overview", label: "Tổng quan" },
@@ -76,10 +77,11 @@ export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots =
           </div>
         </div>
         {parkingLots.length > 1 || actions ? (
-          <div className="tw-flex tw-min-w-0 tw-max-w-full tw-flex-wrap tw-items-center tw-justify-end tw-gap-2.5 max-[850px]:tw-w-full">
+          <div className="tw-flex tw-min-w-0 tw-max-w-full tw-flex-wrap tw-items-end tw-justify-end tw-gap-2.5 max-[850px]:tw-w-full">
             {parkingLots.length > 1 && onParkingLotChange ? (
               <SelectMenu
                 ariaLabel="Chọn bãi xe"
+                label="Bãi xe"
                 className="!tw-w-[260px] tw-max-w-full"
                 triggerClassName="!tw-h-10 !tw-rounded-[8px] !tw-border-[#dbe3f0] !tw-text-[0.82rem] !tw-font-bold !tw-shadow-none"
                 value={parkingLot.parkingLotId}
@@ -93,7 +95,8 @@ export function ParkingLotWorkspaceHeader({ activeTab, parkingLot, parkingLots =
         ) : null}
       </div>
 
-      <nav className="tw-mt-1 tw-flex tw-h-[52px] tw-items-end tw-gap-4 tw-overflow-x-auto tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100" aria-label="Điều hướng quản lý bãi xe">
+      {secondaryActions ? <div className="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2.5" aria-label="Thao tác quản lý bãi xe">{secondaryActions}</div> : null}
+      <nav className="tw-mt-1 tw-flex tw-min-h-[52px] tw-items-end tw-gap-4 tw-overflow-x-auto tw-overflow-y-hidden tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100" aria-label="Điều hướng quản lý bãi xe">
         {tabs.filter((tab) => canAccessAdminRoute(user, parkingWorkspaceHref(tab.id, parkingLot.parkingLotId).split("?")[0])).map((tab) => (
           <Link
             key={tab.id}

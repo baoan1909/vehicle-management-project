@@ -205,6 +205,7 @@ export function KnowledgeDocumentsTab({ onNavigate }: { onNavigate?: (tab: Knowl
   }
 
   async function runAction(action: DocAction) {
+    if (action.kind === "reindex" ? !canReindex : !canApprove) return;
     setActingId(action.document.documentId);
     try {
       const response =
@@ -311,7 +312,7 @@ export function KnowledgeDocumentsTab({ onNavigate }: { onNavigate?: (tab: Knowl
                     <td className="tw-text-xs tw-font-semibold tw-text-slate-500">{formatApplicationDateTime(document.createdAt)}</td>
                     <td className="tw-px-3 tw-py-3">
                       <div className="tw-flex tw-flex-wrap tw-gap-2">
-                        <Button onClick={() => void openDetail(document)} size="sm" variant={document.status === "REVIEW" && canApprove ? "primary" : "ghost"}>{document.status === "REVIEW" && canApprove ? "Xem & duyệt" : "Xem nội dung"}</Button>
+                        <Button onClick={() => void openDetail(document)} size="sm" variant={document.status === "REVIEW" && canApprove ? "primary" : "ghost"}>{document.status === "REVIEW" ? canApprove ? "Xem & duyệt" : "Chỉ xem" : "Xem nội dung"}</Button>
                         {document.status === "READY" && canApprove ? (
                           <Button disabled={busy} loading={busy} onClick={() => setPendingAction({ kind: "archive", document })} size="sm" variant="secondary">Lưu trữ</Button>
                         ) : null}

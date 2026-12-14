@@ -578,10 +578,11 @@ export function UserGuideManagementPage() {
             }}
             tabs={guideTabs}
           />
-          <div className="tw-grid tw-grid-cols-[minmax(280px,1.35fr)_minmax(220px,1fr)_minmax(220px,1fr)] tw-items-center tw-gap-2 max-[900px]:tw-grid-cols-1">
+          <div className="tw-grid tw-grid-cols-[minmax(280px,1.35fr)_minmax(220px,1fr)_minmax(220px,1fr)] tw-items-end tw-gap-2 max-[900px]:tw-grid-cols-1">
             <SearchInput onChange={setKeyword} placeholder="Tìm theo mã hoặc tên..." value={keyword} />
             <SelectMenu
               ariaLabel="Lọc theo tính năng"
+              label="Tính năng"
               onChange={(value) => {
                 setFeatureFilter(value);
                 setPage(0);
@@ -591,6 +592,7 @@ export function UserGuideManagementPage() {
             />
             <SelectMenu
               ariaLabel="Lọc theo loại hiển thị"
+              label="Loại hiển thị"
               onChange={(value) => {
                 setDisplayTypeFilter(value);
                 setPage(0);

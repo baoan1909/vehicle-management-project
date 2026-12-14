@@ -17,7 +17,9 @@ async function fixtures(page: Page) {
     const url = new URL(request.url()), path = url.pathname;
     requests.push({ path: path + url.search, method: request.method(), body: request.postDataJSON() });
     let data: unknown;
-    if (path.endsWith("/iam/accounts/provisioned")) data = [account];
+    if (path.endsWith("/data-exports/catalog") || path.endsWith("/user-guides/resolve")) data = [];
+    else if (path.endsWith("/public/application-time")) data = { timeZone: "Asia/Ho_Chi_Minh" };
+    else if (path.endsWith("/iam/accounts/provisioned")) data = [account];
     else if (path.endsWith("/account-1/status")) data = { ...account, account: { ...account.account, accountStatus: request.postDataJSON().status } };
     else if (path.endsWith("/account-1/role")) data = { ...account, role: { ...account.role, roleCode: request.postDataJSON().roleCode } };
     else if (path.endsWith("/parking-lots")) data = [];

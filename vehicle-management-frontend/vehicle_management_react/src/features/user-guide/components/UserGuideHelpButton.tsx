@@ -21,6 +21,7 @@ export function UserGuideHelpButton({
   const { launchGuide, launchingCode } = useUserGuideManualLauncher();
   const isLaunching = launchingCode !== null;
   const { "aria-label": ariaLabel, ...buttonProps } = props;
+  if (!enabled) return null;
 
   const handleOpen = async () => {
     if (isLaunching) return;

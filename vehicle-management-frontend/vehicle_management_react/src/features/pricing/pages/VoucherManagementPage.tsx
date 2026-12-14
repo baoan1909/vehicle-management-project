@@ -1,3 +1,10 @@
+import { useCatalogRevisionList, revisionRowId } from "@/features/catalog-revisions/useCatalogRevisionList";
+import { withRevisionRows } from "@/features/catalog-revisions/revisionListRows";
+import { CatalogRevisionDrawer } from "@/features/catalog-revisions/components/CatalogRevisionDrawer";
+import { CatalogRevisionBadge, CatalogRevisionRowAction, RevisionListNotice } from "@/features/catalog-revisions/components/CatalogRevisionRow";
+import type { CatalogRevision } from "@/features/catalog-revisions/api/catalogRevisionApi";
+import { Drawer } from "@/shared/components/ui/Drawer";
+import { CreateRevisionButton } from "@/features/catalog-revisions/components/CreateRevisionButton";
 import { ListExportButton, exportSearch } from "@/shared/export/ListExportButton";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -173,10 +180,14 @@ function toForm(voucher: VoucherResponse): VoucherForm {
   };
 }
 
+type VoucherListRecord = VoucherResponse & { revision?: CatalogRevision };
+
 export function VoucherManagementPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [vouchers, setVouchers] = useState<VoucherResponse[]>([]);
+  const revisions = useCatalogRevisionList("VOUCHER");
+  const [detail, setDetail] = useState<VoucherResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [keyword, setKeyword] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -188,14 +199,23 @@ export function VoucherManagementPage() {
   const permissionCodes = useMemo(() => new Set(user?.permissionCodes ?? []), [user?.permissionCodes]);
   const canCreate = permissionCodes.has("VOUCHER_CREATE_ALL");
   const canUpdate = permissionCodes.has("VOUCHER_UPDATE_ALL");
+  const canEditVoucher = (voucher: VoucherListRecord) => canUpdate && !voucher.revision && voucher.status !== "ACTIVE";
   const isPlatformAdmin = permissionCodes.has("PARKING_SCOPE_PLATFORM");
   const isPartnerAdmin = permissionCodes.has("PARKING_SCOPE_PARTNER") && !isPlatformAdmin;
   const isParkingManager = permissionCodes.has("PARKING_SCOPE_ASSIGNED") && !isPartnerAdmin && !isPlatformAdmin;
 
-  const filtered = useMemo(() => {
-    const search = keyword.trim().toLowerCase();
-    return search ? vouchers.filter((item) => `${item.code} ${item.name}`.toLowerCase().includes(search)) : vouchers;
-  }, [keyword, vouchers]);
+  const displayVouchers = withRevisionRows(vouchers.map((voucher) => ({ ...voucher, id: voucher.voucherId, revision: undefined as CatalogRevision | undefined })), revisions.revisions, (source, item) => ({
+    ...source, id: revisionRowId(item), voucherId: revisionRowId(item), revision: item, status: "DRAFT" as const,
+    code: item.fields.code ?? source.code, name: item.fields.name ?? source.name, description: item.fields.description ?? null,
+    discountType: (item.fields.discountType ?? source.discountType) as VoucherResponse["discountType"],
+    discountValue: Number(item.fields.discountValue ?? source.discountValue),
+    maxDiscountAmount: item.fields.maxDiscountAmount ? Number(item.fields.maxDiscountAmount) : null,
+    minimumSubscriptionAmount: Number(item.fields.minimumSubscriptionAmount ?? source.minimumSubscriptionAmount),
+    maxRedemptions: item.fields.maxRedemptions ? Number(item.fields.maxRedemptions) : null,
+    maxRedemptionsPerCustomer: Number(item.fields.maxRedemptionsPerCustomer ?? source.maxRedemptionsPerCustomer),
+    validFrom: item.fields.validFrom ?? source.validFrom, validTo: item.fields.validTo ?? null,
+  }));
+  const filtered = displayVouchers.filter((item) => `${item.code} ${item.name}`.toLowerCase().includes(keyword.trim().toLowerCase()));
 
   const load = async () => {
     setLoading(true);
@@ -225,14 +245,14 @@ export function VoucherManagementPage() {
     }
     setEditing(null); setForm(initial); setFormError(""); setModalOpen(true);
   };
-  const openEdit = (voucher: VoucherResponse) => { if (!canUpdate) return; setEditing(voucher); setForm(toForm(voucher)); setFormError(""); setModalOpen(true); };
+  const openEdit = (voucher: VoucherResponse) => { if (!canEditVoucher(voucher)) return; setEditing(voucher); setForm(toForm(voucher)); setFormError(""); setModalOpen(true); };
   const updateForm = <K extends keyof VoucherForm>(key: K, value: VoucherForm[K]) => {
     setFormError("");
     setForm((current) => ({ ...current, [key]: value }));
   };
 
   const save = async () => {
-    if (editing ? !canUpdate : !canCreate) return;
+    if (editing ? !canEditVoucher(vouchers.find((item) => item.voucherId === editing.voucherId) ?? editing) : !canCreate) return;
     const validationMessage = validateVoucherForm(form);
     if (validationMessage) {
       setFormError(validationMessage);
@@ -285,14 +305,26 @@ export function VoucherManagementPage() {
   return <main className="tw-space-y-5 tw-p-5">
     <header className="tw-flex tw-flex-wrap tw-items-end tw-justify-between tw-gap-3">
       <div><p className="tw-m-0 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[.14em] tw-text-[#1263e9]">Khách đăng ký</p><h1 className="tw-m-0 tw-mt-1 tw-text-2xl tw-font-bold tw-text-slate-900">Voucher vé đăng ký</h1>
-          <ListExportButton source={{ dataset: "vouchers", pageKeys: filtered.map(row => row.voucherId), filters: [...exportSearch(["code", "name"], keyword)] }} /><p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-slate-500">Voucher được giới hạn theo toàn sàn, Partner hoặc một bãi xe cụ thể.</p></div>
-      {canCreate ? <button type="button" onClick={openCreate} className="tw-h-10 tw-rounded-md tw-border-0 tw-bg-[#1263e9] tw-px-4 tw-text-sm tw-font-semibold tw-text-white"><i className="fas fa-plus tw-mr-2" />Tạo voucher</button> : null}
+          <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-slate-500">Voucher được giới hạn theo toàn sàn, Partner hoặc một bãi xe cụ thể.</p></div>
+      <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2"><ListExportButton source={{ dataset: "vouchers", pageKeys: filtered.map(row => row.voucherId), filters: [...exportSearch(["code", "name"], keyword)] }} />{canCreate ? <button type="button" onClick={openCreate} className="tw-h-10 tw-rounded-md tw-border-0 tw-bg-[#1263e9] tw-px-4 tw-text-sm tw-font-semibold tw-text-white"><i className="fas fa-plus tw-mr-2" />Tạo voucher</button> : null}</div>
     </header>
     <section className="tw-rounded-xl tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-shadow-sm">
       <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-slate-100 tw-p-4"><strong className="tw-text-slate-800">Danh sách voucher</strong><label className="tw-relative"><i className="fas fa-search tw-pointer-events-none tw-absolute tw-left-3 tw-top-1/2 -tw-translate-y-1/2 tw-text-slate-400" /><input value={keyword} onChange={(event) => setKeyword(event.target.value)} className="tw-h-9 tw-w-64 tw-rounded-md tw-border tw-border-solid tw-border-slate-200 tw-pl-9 tw-pr-3 tw-text-sm" placeholder="Tìm theo mã, tên..." /></label></div>
-      <div className="tw-overflow-x-auto"><table className="tw-w-full tw-min-w-[1020px] tw-border-collapse tw-text-left tw-text-sm"><thead className="tw-bg-slate-50 tw-text-xs tw-uppercase tw-text-slate-500"><tr><th className="tw-px-4 tw-py-3">Voucher</th><th className="tw-px-4 tw-py-3">Phạm vi</th><th className="tw-px-4 tw-py-3">Ưu đãi</th><th className="tw-px-4 tw-py-3">Điều kiện</th><th className="tw-px-4 tw-py-3">Hiệu lực</th><th className="tw-px-4 tw-py-3">Trạng thái</th><th className="tw-px-4 tw-py-3 tw-text-right">Thao tác</th></tr></thead><tbody>{loading ? <tr><td colSpan={7} className="tw-p-8 tw-text-center tw-text-slate-500">Đang tải...</td></tr> : filtered.length === 0 ? <tr><td colSpan={7} className="tw-p-8 tw-text-center tw-text-slate-500">Chưa có voucher phù hợp.</td></tr> : filtered.map((voucher) => <tr key={voucher.voucherId} className="tw-border-0 tw-border-t tw-border-solid tw-border-slate-100"><td className="tw-px-4 tw-py-3"><strong className="tw-block tw-text-slate-800">{voucher.code}</strong><span className="tw-text-xs tw-text-slate-500">{voucher.name}</span>{voucher.showOnDashboard || voucher.showOnSubscriptionPage ? <span className="tw-mt-1 tw-inline-flex tw-rounded-full tw-bg-blue-50 tw-px-2 tw-py-0.5 tw-text-[0.65rem] tw-font-semibold tw-text-blue-700"><i className="fas fa-bullhorn tw-mr-1" />Đang quảng bá</span> : null}</td><td className="tw-px-4 tw-py-3"><span className="tw-inline-flex tw-rounded-full tw-bg-violet-50 tw-px-2.5 tw-py-1 tw-text-xs tw-font-semibold tw-text-violet-700">{voucher.scopeType === "PLATFORM" ? "Toàn sàn" : voucher.scopeType === "PARTNER" ? "Toàn Partner" : parkingLots.find((lot) => lot.parkingLotId === voucher.parkingLotId)?.name ?? "Một bãi xe"}</span></td><td className="tw-px-4 tw-py-3 tw-font-semibold tw-text-slate-700">{voucher.discountType === "PERCENTAGE" ? `${voucher.discountValue}%${voucher.maxDiscountAmount ? ` · tối đa ${money(voucher.maxDiscountAmount)}` : ""}` : money(voucher.discountValue)}</td><td className="tw-px-4 tw-py-3 tw-text-xs tw-text-slate-600">Đơn tối thiểu: {money(voucher.minimumSubscriptionAmount)}<br />Tổng: {voucher.maxRedemptions ?? "Không giới hạn"} ·/khách: {voucher.maxRedemptionsPerCustomer}</td><td className="tw-px-4 tw-py-3 tw-text-xs tw-text-slate-600">{formatDate(voucher.validFrom)}<br />{voucher.validTo ? `đến ${formatDate(voucher.validTo)}` : "Không giới hạn"}</td><td className="tw-px-4 tw-py-3"><span className={`tw-inline-flex tw-rounded-full tw-px-2.5 tw-py-1 tw-text-xs tw-font-semibold ${statusTone(voucher.status)}`}>{voucher.status === "ACTIVE" ? "Đang áp dụng" : voucher.status === "PAUSED" ? "Tạm dừng" : "Nháp"}</span></td><td className="tw-space-x-2 tw-px-4 tw-py-3 tw-text-right">{canUpdate ? <button type="button" onClick={() => openEdit(voucher)} className="tw-rounded tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-px-2.5 tw-py-1.5 tw-text-xs tw-font-semibold tw-text-slate-700">Sửa</button> : null}{canUpdate && !isParkingManager ? <button type="button" onClick={() => void changeStatus(voucher)} className="tw-rounded tw-border tw-border-solid tw-border-blue-200 tw-bg-blue-50 tw-px-2.5 tw-py-1.5 tw-text-xs tw-font-semibold tw-text-blue-700">{voucher.status === "ACTIVE" ? "Tạm dừng" : "Kích hoạt"}</button> : null}</td></tr>)}</tbody></table></div>
+      <div className="tw-overflow-x-auto"><table className="tw-w-full tw-min-w-[1020px] tw-border-collapse tw-text-left tw-text-sm"><thead className="tw-bg-slate-50 tw-text-xs tw-uppercase tw-text-slate-500"><tr><th className="tw-px-4 tw-py-3">Voucher</th><th className="tw-px-4 tw-py-3">Phạm vi</th><th className="tw-px-4 tw-py-3">Ưu đãi</th><th className="tw-px-4 tw-py-3">Điều kiện</th><th className="tw-px-4 tw-py-3">Hiệu lực</th><th className="tw-px-4 tw-py-3">Trạng thái</th><th className="tw-px-4 tw-py-3 tw-text-right">Thao tác</th></tr></thead><tbody>{loading ? <tr><td colSpan={7} className="tw-p-8 tw-text-center tw-text-slate-500">Đang tải...</td></tr> : filtered.length === 0 ? <tr><td colSpan={7} className="tw-p-8 tw-text-center tw-text-slate-500">Chưa có voucher phù hợp.</td></tr> : filtered.map((voucher) => <tr key={voucher.voucherId} onClick={() => voucher.revision ? revisions.open(voucher.revision.revisionId) : setDetail(voucher)} className="tw-border-0 tw-border-t tw-border-solid tw-border-slate-100"><td className="tw-px-4 tw-py-3"><button type="button" className="tw-border-0 tw-bg-transparent tw-p-0 tw-font-bold tw-text-blue-600" onClick={(event) => { event.stopPropagation(); if (voucher.revision) revisions.open(voucher.revision.revisionId); else setDetail(voucher); }}>{voucher.code}</button>{voucher.revision ? <small className="tw-block tw-text-blue-600">Bản thay thế</small> : null}<span className="tw-block tw-text-xs tw-text-slate-500">{voucher.name}</span>{voucher.showOnDashboard || voucher.showOnSubscriptionPage ? <span className="tw-mt-1 tw-inline-flex tw-rounded-full tw-bg-blue-50 tw-px-2 tw-py-0.5 tw-text-[0.65rem] tw-font-semibold tw-text-blue-700"><i className="fas fa-bullhorn tw-mr-1" />Đang quảng bá</span> : null}</td><td className="tw-px-4 tw-py-3"><span className="tw-inline-flex tw-rounded-full tw-bg-violet-50 tw-px-2.5 tw-py-1 tw-text-xs tw-font-semibold tw-text-violet-700">{voucher.scopeType === "PLATFORM" ? "Toàn sàn" : voucher.scopeType === "PARTNER" ? "Toàn Partner" : parkingLots.find((lot) => lot.parkingLotId === voucher.parkingLotId)?.name ?? "Một bãi xe"}</span></td><td className="tw-px-4 tw-py-3 tw-font-semibold tw-text-slate-700">{voucher.discountType === "PERCENTAGE" ? `${voucher.discountValue}%${voucher.maxDiscountAmount ? ` · tối đa ${money(voucher.maxDiscountAmount)}` : ""}` : money(voucher.discountValue)}</td><td className="tw-px-4 tw-py-3 tw-text-xs tw-text-slate-600">Đơn tối thiểu: {money(voucher.minimumSubscriptionAmount)}<br />Tổng: {voucher.maxRedemptions ?? "Không giới hạn"} ·/khách: {voucher.maxRedemptionsPerCustomer}</td><td className="tw-px-4 tw-py-3 tw-text-xs tw-text-slate-600">{formatDate(voucher.validFrom)}<br />{voucher.validTo ? `đến ${formatDate(voucher.validTo)}` : "Không giới hạn"}</td><td className="tw-px-4 tw-py-3">{voucher.revision ? <CatalogRevisionBadge item={voucher.revision} /> : <span className={`tw-inline-flex tw-rounded-full tw-px-2.5 tw-py-1 tw-text-xs tw-font-semibold ${statusTone(voucher.status)}`}>{voucher.status === "ACTIVE" ? "Đang áp dụng" : voucher.status === "PAUSED" ? "Tạm dừng" : "Nháp"}</span>}</td><td className="tw-space-x-2 tw-px-4 tw-py-3 tw-text-right">{voucher.revision ? <CatalogRevisionRowAction item={voucher.revision} onOpen={() => revisions.open(voucher.revision!.revisionId)} /> : null}{canEditVoucher(voucher) ? <button type="button" onClick={(event) => { event.stopPropagation(); openEdit(voucher); }} className="tw-rounded tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-px-2.5 tw-py-1.5 tw-text-xs tw-font-semibold tw-text-slate-700">Sửa</button> : null}{!voucher.revision && canUpdate && !isParkingManager ? <button type="button" onClick={(event) => { event.stopPropagation(); void changeStatus(voucher); }} className="tw-rounded tw-border tw-border-solid tw-border-blue-200 tw-bg-blue-50 tw-px-2.5 tw-py-1.5 tw-text-xs tw-font-semibold tw-text-blue-700">{voucher.status === "ACTIVE" ? "Tạm dừng" : "Kích hoạt"}</button> : null}</td></tr>)}</tbody></table></div>
     </section>
-    <Modal open={modalOpen && (editing ? canUpdate : canCreate)} onClose={() => setModalOpen(false)} title={editing ? "Cập nhật voucher" : "Tạo voucher"} description="Voucher chỉ giảm giá hóa đơn của vé đăng ký." actions={<div className="tw-flex tw-justify-end tw-gap-2"><button type="button" onClick={() => setModalOpen(false)} className="tw-h-10 tw-rounded-md tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-px-4 tw-font-semibold tw-text-slate-700">Hủy</button><button type="button" disabled={saving} onClick={() => void save()} className="tw-h-10 tw-rounded-md tw-border-0 tw-bg-[#1263e9] tw-px-4 tw-font-semibold tw-text-white disabled:tw-opacity-60">{saving ? "Đang lưu..." : "Lưu voucher"}</button></div>}>
+    <RevisionListNotice loading={revisions.loading} error={revisions.error} onRetry={() => void revisions.refresh()} />
+    <CatalogRevisionDrawer kind="VOUCHER" revisionId={revisions.openId} onClose={revisions.close} onChanged={(item) => { revisions.update(item); if (item.state === "PUBLISHED") void load(); }} />
+    <Drawer open={Boolean(detail)} onClose={() => setDetail(null)} title="Chi tiết voucher" actions={detail ? <CreateRevisionButton kind="VOUCHER" sourceId={detail.voucherId} parkingLotId={detail.parkingLotId} active={detail.status === "ACTIVE"} onCreated={(item) => { setDetail(null); revisions.created(item); }} /> : undefined}>
+      {detail ? <dl className="tw-space-y-4 tw-text-sm">
+        <div><dt className="tw-font-bold">Mã voucher</dt><dd className="tw-m-0">{detail.code}</dd></div>
+        <div><dt className="tw-font-bold">Tên</dt><dd className="tw-m-0">{detail.name}</dd></div>
+        <div><dt className="tw-font-bold">Mô tả</dt><dd className="tw-m-0">{detail.description || "—"}</dd></div>
+        <div><dt className="tw-font-bold">Trạng thái</dt><dd className="tw-m-0">{detail.status === "ACTIVE" ? "Đang áp dụng" : detail.status === "PAUSED" ? "Tạm dừng" : "Nháp"}</dd></div>
+        <div><dt className="tw-font-bold">Ưu đãi</dt><dd className="tw-m-0">{detail.discountType === "PERCENTAGE" ? `${detail.discountValue}%` : money(detail.discountValue)}</dd></div>
+        <div><dt className="tw-font-bold">Hiệu lực</dt><dd className="tw-m-0">{formatDate(detail.validFrom)} — {detail.validTo ? formatDate(detail.validTo) : "Không giới hạn"}</dd></div>
+      </dl> : null}
+    </Drawer>
+    <Modal open={modalOpen && (editing ? canEditVoucher(editing) : canCreate)} onClose={() => setModalOpen(false)} title={editing ? "Cập nhật voucher" : "Tạo voucher"} description="Voucher chỉ giảm giá hóa đơn của vé đăng ký." actions={<div className="tw-flex tw-justify-end tw-gap-2"><button type="button" onClick={() => setModalOpen(false)} className="tw-h-10 tw-rounded-md tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-px-4 tw-font-semibold tw-text-slate-700">Hủy</button><button type="button" disabled={saving} onClick={() => void save()} className="tw-h-10 tw-rounded-md tw-border-0 tw-bg-[#1263e9] tw-px-4 tw-font-semibold tw-text-white disabled:tw-opacity-60">{saving ? "Đang lưu..." : "Lưu voucher"}</button></div>}>
       <div className="tw-grid tw-grid-cols-2 tw-gap-4 max-[640px]:tw-grid-cols-1">
         {formError ? <div className="tw-col-span-2 tw-flex tw-gap-2 tw-rounded-md tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-p-3 tw-text-sm tw-font-medium tw-text-red-700 max-[640px]:tw-col-span-1" role="alert"><i className="fas fa-exclamation-circle tw-mt-0.5" /><span>{formError}</span></div> : null}
         <Field className="tw-col-span-2 max-[640px]:tw-col-span-1" label="Bãi xe áp dụng"><SelectMenu ariaLabel="Bãi xe áp dụng"

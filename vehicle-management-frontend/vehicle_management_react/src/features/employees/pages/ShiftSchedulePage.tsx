@@ -1,4 +1,5 @@
 import { ListExportButton, exportEq } from "@/shared/export/ListExportButton";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { getEnumLabel } from "@/shared/utils/enumLabels";
 import { getRoleLabel } from "@/shared/utils/accountStatus";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -94,7 +95,7 @@ type ScopedGate = GateApiResponse & { parkingLotId: string; zoneStatus: string }
 const DRAWER_ANIMATION_MS = 280;
 
 const statusOptions = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Nháp", value: "DRAFT" },
   { label: "Đã lên lịch", value: "SCHEDULED" },
   { label: "Đang mở", value: "OPEN" },
@@ -103,7 +104,7 @@ const statusOptions = [
 ];
 
 const shiftTypeOptions = [
-  { label: "Tất cả loại ca", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Ca sáng", value: "MORNING" },
   { label: "Ca chiều", value: "AFTERNOON" },
   { label: "Ca đêm", value: "NIGHT" },
@@ -802,6 +803,7 @@ function ShiftDetailDrawer({
               {assignmentAction !== "add" ? (
                 <SelectMenu
                   ariaLabel="Phân công hiện tại"
+                  label="Phân công hiện tại"
                   disabled={!currentAssignmentOptions.length}
                   options={currentAssignmentOptions.length ? currentAssignmentOptions : [{ label: "Chưa có phân công", value: "" }]}
                   value={selectedAssignmentId}
@@ -812,6 +814,7 @@ function ShiftDetailDrawer({
               {assignmentAction === "swap" ? (
                 <SelectMenu
                   ariaLabel="Phân công đổi ca"
+                  label="Phân công đổi ca"
                   disabled={!allAssignmentOptions.length}
                   options={allAssignmentOptions}
                   value={secondAssignmentId}
@@ -820,6 +823,7 @@ function ShiftDetailDrawer({
               ) : (
                 <SelectMenu
                   ariaLabel="Nhân viên"
+                  label="Nhân viên"
                   disabled={!employeeOptions.length}
                   options={employeeOptions.length ? employeeOptions : [{ label: "Chưa có nhân viên", value: "" }]}
                   value={selectedEmployeeId}
@@ -831,6 +835,7 @@ function ShiftDetailDrawer({
                 <>
                   <SelectMenu
                     ariaLabel="Cổng"
+                    label="Cổng"
                     disabled={!gateOptions.length}
                     options={gateOptions.length ? gateOptions : [{ label: "Chưa có cổng hoạt động", value: "" }]}
                     value={selectedGateId}
@@ -1249,7 +1254,7 @@ function EmployeeParkingLotAssignmentsPanel({
       </div>
 
       <Card className="tw-p-4">
-        <div className="tw-grid tw-grid-cols-[minmax(220px,1fr)_240px_220px] tw-gap-3 max-[960px]:tw-grid-cols-1">
+        <div className="tw-grid tw-items-end tw-grid-cols-[minmax(220px,1fr)_240px_220px] tw-gap-3 max-[960px]:tw-grid-cols-1">
           <label className="tw-flex tw-h-[42px] tw-items-center tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3.5 focus-within:tw-border-brand-200">
             <i className="fas fa-search tw-text-vm-slate-500" />
             <input
@@ -1261,8 +1266,9 @@ function EmployeeParkingLotAssignmentsPanel({
           </label>
           <SelectMenu
             ariaLabel="Lọc theo bãi xe"
+            label="Bãi xe"
             options={[
-              { label: "Tất cả bãi xe", value: "all" },
+              { label: "Tất cả", value: "all" },
               ...parkingLots.map((lot) => ({ label: `${lot.code} - ${lot.name}`, value: lot.parkingLotId })),
             ]}
             value={selectedLot}
@@ -1270,9 +1276,10 @@ function EmployeeParkingLotAssignmentsPanel({
           />
           <SelectMenu
             ariaLabel="Lọc trạng thái phân công bãi xe"
+            label="Trạng thái phân công"
             options={[
               { label: "Đang hiệu lực & sắp tới", value: "CURRENT" },
-              { label: "Tất cả lịch sử", value: "all" },
+              { label: "Tất cả", value: "all" },
               { label: "Đang hiệu lực", value: "ACTIVE" },
               { label: "Sắp hiệu lực", value: "SCHEDULED" },
               { label: "Đã kết thúc", value: "ENDED" },
@@ -1372,6 +1379,7 @@ function EmployeeParkingLotAssignmentsPanel({
 }
 
 export function ShiftSchedulePage() {
+  const { confirm, confirmationDialog } = useConfirmDialog();
   const [searchParams] = useSearchParams();
   const requestedWorkspace = searchParams.get("workspace");
   const requestedParkingLotId = searchParams.get("parkingLotId")?.trim() ?? "";
@@ -1463,7 +1471,7 @@ export function ShiftSchedulePage() {
   }), [weekStartDate]);
 
   const lotOptions = useMemo(() => [
-    { label: "Tất cả bãi xe", value: "all" },
+    { label: "Tất cả", value: "all" },
     ...parkingLots.map((lot) => ({ label: `${lot.code} - ${lot.name}`, value: lot.parkingLotId })),
   ], [parkingLots]);
   const workspaceTabs = useMemo<Array<{ label: string; value: ShiftWorkspace }>>(() => [
@@ -1682,7 +1690,7 @@ export function ShiftSchedulePage() {
     const assigned = assignments.filter((item) => item.shiftId === shift.shiftId && item.status !== "REMOVED").length;
     const target = shift.targetStaffCount;
     const shortage = assigned < target;
-    if (shortage && !window.confirm(`Ca này hiện có ${assigned}/${target} người. Bạn vẫn muốn duyệt và tiếp tục bổ sung nhân sự?`)) return;
+    if (shortage && !await confirm({ title: "Duyệt ca còn thiếu nhân sự", message: `Ca này hiện có ${assigned}/${target} người. Bạn vẫn muốn duyệt và tiếp tục bổ sung nhân sự?` })) return;
     setActionLoading(true);
     setError("");
     try {
@@ -1703,7 +1711,7 @@ export function ShiftSchedulePage() {
     const shortageWarning = shortageCount
       ? ` ${shortageCount} ca đang thiếu nhân sự và vẫn sẽ được duyệt; bạn có thể bổ sung người sau.`
       : "";
-    if (!window.confirm(`Duyệt tất cả ${draftShifts.length} ca nháp của bãi trong tuần này?${shortageWarning}`)) return;
+    if (!await confirm({ title: "Duyệt ca hàng loạt", message: `Duyệt tất cả ${draftShifts.length} ca nháp của bãi trong tuần này?${shortageWarning}` })) return;
     setActionLoading(true);
     setError("");
     try {
@@ -1865,9 +1873,9 @@ export function ShiftSchedulePage() {
 
           <Card className="tw-mt-4 tw-overflow-visible tw-p-3">
             <div
-              className="tw-grid tw-grid-cols-[minmax(220px,270px)_44px_minmax(190px,1fr)_44px_minmax(140px,150px)_minmax(150px,160px)_minmax(180px,1fr)] tw-items-start tw-gap-3 max-[1450px]:tw-grid-cols-3 max-[720px]:tw-grid-cols-1"
+              className="tw-grid tw-grid-cols-[minmax(220px,270px)_44px_minmax(190px,1fr)_44px_minmax(140px,150px)_minmax(150px,160px)_minmax(180px,1fr)] tw-items-end tw-gap-3 max-[1450px]:tw-grid-cols-3 max-[720px]:tw-grid-cols-1"
             >
-              <SelectMenu className="tw-self-start" ariaLabel="Bãi xe" options={lotOptions} value={selectedLot} clearValue="all" onChange={setSelectedLot} />
+              <SelectMenu className="tw-self-start" ariaLabel="Bãi xe" label="Bãi xe" options={lotOptions} value={selectedLot} clearValue="all" onChange={setSelectedLot} />
               <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần trước" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), -1)))}>
                 <i className="fas fa-chevron-left" />
               </Button>
@@ -1878,8 +1886,8 @@ export function ShiftSchedulePage() {
               <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần sau" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), 1)))}>
                 <i className="fas fa-chevron-right" />
               </Button>
-              <SelectMenu className="tw-self-start" ariaLabel="Loại ca" options={shiftTypeOptions} value={selectedShiftType} onChange={setSelectedShiftType} />
-              <SelectMenu className="tw-self-start" ariaLabel="Trạng thái" options={statusOptions} value={selectedStatus} onChange={setSelectedStatus} />
+              <SelectMenu className="tw-self-start" ariaLabel="Loại ca" label="Loại ca" options={shiftTypeOptions} value={selectedShiftType} onChange={setSelectedShiftType} />
+              <SelectMenu className="tw-self-start" ariaLabel="Trạng thái" label="Trạng thái" options={statusOptions} value={selectedStatus} onChange={setSelectedStatus} />
               <label className="tw-m-0 tw-box-border tw-flex tw-h-[42px] tw-self-start tw-items-center tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3.5 tw-shadow-[0_4px_10px_rgba(15,23,42,0.025)] focus-within:tw-border-brand-200 focus-within:tw-shadow-[0_0_0_4px_rgba(37,99,235,0.08)]">
                 <i className="fas fa-search tw-flex-shrink-0 tw-text-[0.92rem] tw-leading-none tw-text-vm-slate-500" />
                 <input className="tw-m-0 tw-h-full tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.88rem] tw-font-semibold tw-leading-[42px] tw-text-vm-slate-900 tw-outline-none placeholder:tw-text-vm-slate-500" placeholder="Tìm nhân viên, cổng, ca..." value={searchValue} onChange={(event) => setSearchValue(event.target.value)} />
@@ -1979,6 +1987,7 @@ export function ShiftSchedulePage() {
         open={employeeParkingLotAssignmentOpen}
         parkingLots={parkingLots}
       />
+      {confirmationDialog}
     </>
   );
 }

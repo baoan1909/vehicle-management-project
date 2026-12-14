@@ -43,6 +43,26 @@ export type ParkingLotFilter = {
   status?: ParkingLotStatusApi;
 };
 
+export type ParkingLotActivationReadiness = {
+  catalogAndPricingReady: boolean;
+  vehicleTypesReady: boolean;
+  ticketTypesReady: boolean;
+  activeZoneReady: boolean;
+  activeGateReady: boolean;
+  activeInLaneReady: boolean;
+  activeOutLaneReady: boolean;
+  publishedSpaceLayoutsReady: boolean;
+  locationReady: boolean;
+  ready: boolean;
+  missingItems: string[];
+};
+
+export function getParkingLotActivationReadiness(parkingLotId: string) {
+  return apiClient<ApiResponse<ParkingLotActivationReadiness>>(
+    `${apiEndpoints.parking.parkingLots}/${parkingLotId}/activation-readiness`,
+  );
+}
+
 export type CreateParkingLotRequest = {
   addressDisplay: string;
   addressInputScheme: AddressInputSchemeApi;
@@ -106,12 +126,6 @@ export function updateParkingLot(parkingLotId: string, payload: UpdateParkingLot
 export function activateParkingLot(parkingLotId: string) {
   return apiClient<ApiResponse<ParkingLotApiResponse>>(`${apiEndpoints.parking.parkingLots}/${parkingLotId}/activate`, {
     method: "PATCH",
-  });
-}
-
-export function requestParkingLotActivation(parkingLotId: string) {
-  return apiClient<ApiResponse<ParkingLotApiResponse>>(apiEndpoints.parking.parkingLotActivationRequest(parkingLotId), {
-    method: "POST",
   });
 }
 

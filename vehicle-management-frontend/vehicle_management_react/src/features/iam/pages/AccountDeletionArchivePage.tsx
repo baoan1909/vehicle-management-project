@@ -139,7 +139,7 @@ export function AccountDeletionArchivePage() {
             <h2 className="tw-m-0 tw-text-lg tw-font-black">Tra cứu định danh cũ bằng HMAC fingerprint</h2>
 <ListExportButton source={{ dataset: "deleted-identities", pageKeys: identityMatches.map(row => row.accountId), context: { reason }, disabled: !reason.trim(), body: { identityType, value: identityValue, reason } }} />
             <div className="tw-mt-3 tw-grid tw-grid-cols-[220px_1fr_auto] tw-gap-2 max-[800px]:tw-grid-cols-1">
-              <SelectMenu ariaLabel="Loại định danh"
+              <SelectMenu ariaLabel="Loại định danh" label="Loại định danh"
                   triggerClassName={"tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-px-3"}
                   value={identityType}
                   onChange={(selectedValue) => setIdentityType(selectedValue as DeletedIdentityType)}

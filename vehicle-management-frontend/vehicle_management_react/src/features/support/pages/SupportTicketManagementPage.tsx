@@ -199,7 +199,7 @@ export function SupportTicketManagementPage() {
   useEffect(() => { setCurrentPage(1); }, [activeTab, keyword, statusFilter, priorityFilter, assigneeFilter, pageSize]);
 
   const assigneeByAccountId = useMemo(() => new Map(assignees.map((assignee) => [assignee.accountId, assignee])), [assignees]);
-  const categoryOptions = useMemo(() => [{ label: "Tất cả danh mục", value: "all" }, ...categories.map((category) => ({ label: category.name, value: category.categoryId }))], [categories]);
+  const categoryOptions = useMemo(() => [{ label: "Tất cả", value: "all" }, ...categories.map((category) => ({ label: category.name, value: category.categoryId }))], [categories]);
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   useEffect(() => { setCurrentPage(1); }, [categoryFilter]);
@@ -332,9 +332,9 @@ export function SupportTicketManagementPage() {
     assignedTo: string | undefined,
     note: string,
   ) {
-    if (!selectedTicket) return;
+    if (!selectedTicket || !canReviewEscalations || selectedTicket.assignedTo === user?.id || actionLoading) return;
     const escalation = escalationByTicketId.get(selectedTicket.supportTicketId);
-    if (!escalation) return;
+    if (!escalation || escalation.status !== "PENDING") return;
     const openChatAfterAssignment = decision === "REASSIGN" && assignedTo === user?.id;
     const supportCenterTab = openChatAfterAssignment ? reserveSupportCenterTab() : null;
     setActionLoading(true);
@@ -357,9 +357,9 @@ export function SupportTicketManagementPage() {
   }
 
   async function handleRejectEscalation(note: string) {
-    if (!selectedTicket) return;
+    if (!selectedTicket || !canReviewEscalations || selectedTicket.assignedTo === user?.id || actionLoading) return;
     const escalation = escalationByTicketId.get(selectedTicket.supportTicketId);
-    if (!escalation) return;
+    if (!escalation || escalation.status !== "PENDING") return;
     setActionLoading(true);
     setActionError("");
     try {
@@ -460,18 +460,18 @@ export function SupportTicketManagementPage() {
         ) : null}
 
         <Card className="tw-overflow-hidden tw-shadow-none">
-          <div className="tw-flex tw-flex-nowrap tw-items-center tw-gap-2 tw-overflow-x-auto tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-p-3 max-[900px]:tw-flex-wrap max-[900px]:tw-overflow-visible">
+          <div className="tw-flex tw-flex-nowrap tw-items-end tw-gap-2 tw-overflow-x-auto tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-p-3 max-[900px]:tw-flex-wrap max-[900px]:tw-overflow-visible">
             <SearchInput containerClassName="tw-min-w-[240px] !tw-w-auto tw-flex-1 max-[900px]:!tw-w-full" onChange={setKeyword} placeholder={activeTab === "REVIEW" ? "Tìm yêu cầu xem xét, người yêu cầu..." : "Tìm mã ticket, người yêu cầu, nội dung..."} value={keyword} />
-            <SelectMenu ariaLabel="Trạng thái ticket" className="!tw-w-[150px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setStatusFilter} options={statusOptions} portal value={statusFilter} />
-            <SelectMenu ariaLabel="Ưu tiên ticket" className="!tw-w-[135px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setPriorityFilter} options={priorityOptions} portal value={priorityFilter} />
-            <SelectMenu ariaLabel="Danh mục hỗ trợ" className="!tw-w-[175px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setCategoryFilter} options={categoryOptions} portal portalFitContent searchable value={categoryFilter} />
-            <SelectMenu ariaLabel="Quản trị viên phụ trách" className="!tw-w-[190px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setAssigneeFilter} options={assigneeOptions} portal portalFitContent searchable value={assigneeFilter} />
+            <SelectMenu ariaLabel="Trạng thái ticket" label="Trạng thái" className="!tw-w-[150px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setStatusFilter} options={statusOptions} portal value={statusFilter} />
+            <SelectMenu ariaLabel="Ưu tiên ticket" label="Ưu tiên" className="!tw-w-[135px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setPriorityFilter} options={priorityOptions} portal value={priorityFilter} />
+            <SelectMenu ariaLabel="Danh mục hỗ trợ" label="Danh mục hỗ trợ" className="!tw-w-[175px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setCategoryFilter} options={categoryOptions} portal portalFitContent searchable value={categoryFilter} />
+            <SelectMenu ariaLabel="Quản trị viên phụ trách" label="Quản trị viên phụ trách" className="!tw-w-[190px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setAssigneeFilter} options={assigneeOptions} portal portalFitContent searchable value={assigneeFilter} />
             <button aria-label="Xóa bộ lọc" className="tw-inline-flex tw-h-[42px] tw-flex-shrink-0 tw-items-center tw-justify-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-4 tw-text-[0.9rem] tw-font-bold tw-text-vm-slate-700 tw-transition hover:tw-border-vm-slate-200 hover:tw-bg-vm-slate-25 hover:tw-text-vm-primary" type="button" onClick={() => { setKeyword(""); setStatusFilter("all"); setPriorityFilter("all"); setCategoryFilter("all"); setAssigneeFilter("all"); }}><i className="fas fa-sync-alt" /><span>Xóa bộ lọc</span></button>
           </div>
 
           <div className="tw-overflow-x-auto">
             <div className="tw-min-w-[1050px]">
-              <div className="tw-grid tw-grid-cols-[150px_150px_minmax(160px,1fr)_110px_130px_175px_42px] tw-items-center tw-bg-vm-slate-25 tw-px-3 tw-py-3 tw-text-[0.69rem] tw-font-black tw-text-vm-slate-700">
+              <div className="tw-grid tw-grid-cols-[150px_150px_minmax(160px,1fr)_110px_130px_175px_96px] tw-items-center tw-bg-vm-slate-25 tw-px-3 tw-py-3 tw-text-[0.69rem] tw-font-black tw-text-vm-slate-700">
                 <span>Mã ticket</span><span>Người yêu cầu</span><span>{activeTab === "REVIEW" ? "Lý do xem xét lại" : "Danh mục / yêu cầu"}</span><span>Ưu tiên</span><span>Trạng thái</span><span>Quản trị viên phụ trách</span><span />
               </div>
               {pageTickets.map((ticket) => {
@@ -479,7 +479,7 @@ export function SupportTicketManagementPage() {
                 const assigneeDisplayName = assignedLabel(ticket, assignee, user?.id, user?.fullName);
                 const isCurrentAssignee = Boolean(ticket.assignedTo && ticket.assignedTo === user?.id);
                 return (
-                  <button className="tw-grid tw-min-h-[67px] tw-w-full tw-grid-cols-[150px_150px_minmax(160px,1fr)_110px_130px_175px_42px] tw-items-center tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-text-left tw-transition hover:tw-bg-brand-50/45 focus-visible:tw-relative focus-visible:tw-z-[1] focus-visible:tw-outline-none focus-visible:tw-shadow-vm-focus" key={ticket.supportTicketId} type="button" onClick={() => void openTicket(ticket)}>
+                  <button className="tw-grid tw-min-h-[67px] tw-w-full tw-grid-cols-[150px_150px_minmax(160px,1fr)_110px_130px_175px_96px] tw-items-center tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-text-left tw-transition hover:tw-bg-brand-50/45 focus-visible:tw-relative focus-visible:tw-z-[1] focus-visible:tw-outline-none focus-visible:tw-shadow-vm-focus" key={ticket.supportTicketId} type="button" onClick={() => void openTicket(ticket)}>
                     <span className="tw-grid tw-gap-1"><strong className="tw-text-[0.75rem] tw-font-black tw-text-vm-primary">{shortTicketCode(ticket.supportTicketId)}</strong><small className="tw-text-[0.68rem] tw-font-semibold tw-text-vm-slate-500">{formatDate(ticket.createdAt)}</small></span>
                     <span className="tw-min-w-0 tw-pr-3"><strong className="tw-block tw-truncate tw-text-[0.76rem] tw-font-bold tw-text-vm-slate-900">{ticket.requesterNameSnapshot || ticket.requesterRoleCode}</strong><small className="tw-block tw-truncate tw-text-[0.67rem] tw-font-semibold tw-text-vm-slate-500">{ticket.requesterEmailSnapshot || ticket.requesterAccountId}</small>{escalationByTicketId.has(ticket.supportTicketId) ? <small className="tw-mt-1 tw-block tw-font-black tw-text-amber-700"><i className="fas fa-user-shield tw-mr-1" />Yêu cầu xem xét</small> : null}</span>
                     <span className="tw-min-w-0 tw-pr-3">
@@ -492,7 +492,7 @@ export function SupportTicketManagementPage() {
                       {assignee ? <EntityAvatar initials={initials(assigneeDisplayName)} size="sm" src={assignee.avatarUrl} tone="green" /> : isCurrentAssignee ? <EntityAvatar initials={initials(assigneeDisplayName)} size="sm" src={user?.avatarUrl} tone="green" /> : ticket.assignedTo ? <span className="tw-grid tw-h-8 tw-w-8 tw-flex-shrink-0 tw-place-items-center tw-rounded-full tw-bg-green-50 tw-text-[0.72rem] tw-text-green-700"><i className="fas fa-user-check" /></span> : <span className="tw-grid tw-h-8 tw-w-8 tw-flex-shrink-0 tw-place-items-center tw-rounded-full tw-bg-vm-slate-100 tw-text-[0.72rem] tw-text-vm-slate-500"><i className="far fa-user-clock" /></span>}
                       <strong className="tw-truncate tw-text-[0.72rem] tw-font-bold tw-text-vm-slate-700">{assigneeDisplayName}</strong>
                     </span>
-                    <i className="fas fa-ellipsis-v tw-justify-self-end tw-text-vm-slate-500" />
+                    {escalationByTicketId.get(ticket.supportTicketId)?.status === "PENDING" ? <span className={cn("tw-justify-self-end tw-text-[0.76rem] tw-font-bold", canReviewEscalations && !isCurrentAssignee ? "tw-text-vm-primary" : "tw-text-vm-slate-500")}>{canReviewEscalations && !isCurrentAssignee ? "Xét duyệt" : "Chỉ xem"}</span> : <i className="fas fa-ellipsis-v tw-justify-self-end tw-text-vm-slate-500" />}
                   </button>
                 );
               })}

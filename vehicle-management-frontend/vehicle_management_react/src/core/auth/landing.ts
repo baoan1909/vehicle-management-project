@@ -1,4 +1,4 @@
-import { getAccessibleLandingPath, getProfileRoute } from "@/app/routePermissions";
+import { getAccessibleLandingPath, getProfileRoute, isCustomerPreOnboarding } from "@/app/routePermissions";
 import type { CurrentUser } from "@/shared/types/common";
 
 /**
@@ -16,6 +16,7 @@ export function resolvePostLoginPath(user: CurrentUser | null) {
   if (!user) return "/login";
   if (user.accessState === "UNKNOWN") return "/";
   if (user.requiredAction === "VERIFY_EMAIL") return "/login";
+  if (isCustomerPreOnboarding(user)) return "/";
 
   if (user.requiredAction) {
     return getProfileRoute(user);

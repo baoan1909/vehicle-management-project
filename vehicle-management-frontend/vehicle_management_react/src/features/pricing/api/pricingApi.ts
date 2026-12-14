@@ -35,6 +35,29 @@ export type PriceRuleFilter = {
   vehicleTypeId?: string;
 };
 
+export type PriceRuleApproval = {
+  approvalRequestId: string;
+  priceRuleId: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+  requestedBy: string;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  createdAt: string;
+  note: string | null;
+};
+
+export function getPriceRuleApprovals(parkingLotId: string) {
+  return apiClient<ApiResponse<PriceRuleApproval[]>>(`${apiEndpoints.catalog.priceRules}/approvals?parkingLotId=${encodeURIComponent(parkingLotId)}`);
+}
+
+export function submitPriceRule(priceRuleId: string) {
+  return apiClient<ApiResponse<PriceRuleApproval>>(`${apiEndpoints.catalog.priceRules}/${priceRuleId}/submit`, { method: "POST" });
+}
+
+export function reviewPriceRule(priceRuleId: string, approve: boolean, note: string, approvalRequestId: string) {
+  return apiClient<ApiResponse<PriceRuleApproval>>(`${apiEndpoints.catalog.priceRules}/${priceRuleId}/${approve ? "approve" : "reject"}`, { method: "POST", body: { approvalRequestId, note } });
+}
+
 export type CreatePriceRuleRequest = {
   basePrice: number;
   lostCardFee?: number | null;
@@ -52,6 +75,7 @@ export type CreatePriceRuleRequest = {
 export type UpdatePriceRuleRequest = Omit<CreatePriceRuleRequest, "parkingLotId" | "pricePlanId">;
 
 export type PricePlanApiResponse = {
+  organizationId?: string | null;
   appliesTo: PricePlanAppliesTo;
   code: string;
   createdAt: string | null;

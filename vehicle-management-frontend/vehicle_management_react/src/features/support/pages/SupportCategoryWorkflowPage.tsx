@@ -26,7 +26,7 @@ type SupportCategoryRow = SupportTicketCategoryResponse & {
 };
 
 const priorityOptions = [
-  { label: "Ưu tiên: Tất cả", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Khẩn cấp", value: "URGENT" },
   { label: "Cao", value: "HIGH" },
   { label: "Bình thường", value: "NORMAL" },
@@ -34,7 +34,7 @@ const priorityOptions = [
 ];
 
 const statusOptions = [
-  { label: "Trạng thái: Tất cả", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Đang hoạt động", value: "ACTIVE" },
   { label: "Ngưng sử dụng", value: "INACTIVE" },
 ];
@@ -536,13 +536,13 @@ export function SupportCategoryWorkflowPage() {
           <MetricCard icon="fas fa-ticket-alt" iconClassName="tw-bg-orange-50 tw-text-orange-500" label="Yêu cầu đang mở" meta="Đang mở / Đang xử lý" metaClassName="tw-text-vm-primary" value={openTicketCount.toLocaleString("vi-VN")} />
         </div>
 
-        <div className="tw-mt-5 tw-grid tw-grid-cols-[minmax(240px,1fr)_180px_190px_120px] tw-gap-3 max-[1180px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
+        <div className="tw-mt-5 tw-grid tw-items-end tw-grid-cols-[minmax(240px,1fr)_180px_190px_120px] tw-gap-3 max-[1180px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
           <label className="tw-flex tw-h-10 tw-items-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3">
             <input className="tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-text-[0.82rem] tw-font-semibold tw-outline-none placeholder:tw-text-vm-slate-500" placeholder="Tìm theo mã, tên, mô tả..." value={keyword} onChange={(event) => setKeyword(event.target.value)} />
             <i className="fas fa-search tw-text-vm-slate-500" />
           </label>
-          <SelectMenu ariaLabel="Ưu tiên" options={priorityOptions} value={priority} onChange={setPriority} />
-          <SelectMenu ariaLabel="Trạng thái" options={statusOptions} value={status} onChange={setStatus} />
+          <SelectMenu ariaLabel="Ưu tiên" label="Ưu tiên" options={priorityOptions} value={priority} onChange={setPriority} />
+          <SelectMenu ariaLabel="Trạng thái" label="Trạng thái" options={statusOptions} value={status} onChange={setStatus} />
           <button type="button" className="tw-flex tw-h-10 tw-items-center tw-justify-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-700" onClick={() => { setKeyword(""); setPriority("all"); setStatus("all"); }}>
             <i className="fas fa-sync-alt" /> Xóa lọc
           </button>

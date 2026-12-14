@@ -467,7 +467,7 @@ export function LostCardListPage() {
             </div>
 
             <section className="tw-min-w-0 tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
-              <div className={cn("tw-grid tw-items-center tw-gap-3 tw-p-[1.1rem] max-[1360px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1", showParkingLotFilter ? "tw-grid-cols-[minmax(220px,1fr)_150px_200px_minmax(150px,200px)_auto]" : "tw-grid-cols-[minmax(260px,1fr)_170px_250px_auto]")}>
+              <div className={cn("tw-grid tw-items-end tw-gap-3 tw-p-[1.1rem] max-[1360px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1", showParkingLotFilter ? "tw-grid-cols-[minmax(220px,1fr)_150px_200px_minmax(150px,200px)_auto]" : "tw-grid-cols-[minmax(260px,1fr)_170px_250px_auto]")}>
                 <label className="tw-m-0 tw-flex tw-min-h-10 tw-min-w-0 tw-items-center tw-gap-[0.7rem] tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-[0.95rem] tw-text-vm-slate-500">
                   <i className="fas fa-search" />
                   <input
@@ -484,6 +484,7 @@ export function LostCardListPage() {
 
                 <SelectMenu
                   ariaLabel="Trạng thái"
+                  label="Trạng thái"
                   className="tw-w-full"
                   value={statusValue}
                   onChange={(value) => {
@@ -510,6 +511,7 @@ export function LostCardListPage() {
                 {showParkingLotFilter ? (
                   <SelectMenu
                     ariaLabel="Lọc phiếu mất thẻ theo bãi xe"
+                    label="Bãi xe"
                     className="tw-min-w-0"
                     value={parkingLotValue}
                     onChange={(value) => {

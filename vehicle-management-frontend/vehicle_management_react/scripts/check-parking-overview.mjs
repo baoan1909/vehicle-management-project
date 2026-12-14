@@ -16,7 +16,7 @@ for (const tab of ["Tổng quan", "Cấu trúc", "Thiết kế sơ đồ", "Tr�
   assert.ok(header.includes(tab), `Thiếu tab ${tab}`);
 }
 
-for (const integration of ["getParkingLots", "getLevelsByLot", "getLotSpaceSummary", "getZones", "getGates", "getLanes", "activateParkingLot", "requestParkingLotActivation"]) {
+for (const integration of ["getParkingLots", "getLevelsByLot", "getLotSpaceSummary", "getZones", "getGates", "getLanes", "activateParkingLot"]) {
   assert.ok(overview.includes(integration), `Trang Tổng quan chưa tích hợp ${integration}`);
 }
 
@@ -43,7 +43,8 @@ assert.match(overview, /Thêm bãi/);
 assert.match(overview, /markParkingLotMaintenance\(selectedLot\.parkingLotId\)/);
 assert.match(overview, /closeParkingLot\(selectedLot\.parkingLotId\)/);
 assert.match(overview, /deleteParkingLot\(selectedLot\.parkingLotId\)/);
-assert.match(overview, /Yêu cầu kích hoạt/);
+assert.doesNotMatch(overview, /Gửi yêu cầu kích hoạt|requestParkingLotActivation|beginActivation\("request"\)/);
+assert.match(overview, /canActivateAssignedSetup/);
 assert.match(overview, /zone\.status === "ACTIVE" && zone\.trackingMode === "SPACE"/);
 assert.match(overview, /activeSpaceZones\.length === 0[\s\S]*"Không áp dụng"/);
 assert.match(overview, /Partner Admin trực tiếp phụ trách/);
@@ -53,7 +54,7 @@ assert.match(overview, /Manager được phân công/);
 assert.match(overview, /Đã đủ điều kiện kích hoạt/);
 assert.match(overview, /Kích hoạt bãi/);
 assert.match(overview, /tw-whitespace-nowrap/);
-assert.match(overview, /beginActivation\("activate"\)/);
+assert.match(overview, /beginActivation\(\)/);
 assert.match(managerAssignment, /Partner Admin mặc định trực tiếp phụ trách/);
 assert.doesNotMatch(overview, /xuất bản sơ đồ cho tất cả khu vực/);
 

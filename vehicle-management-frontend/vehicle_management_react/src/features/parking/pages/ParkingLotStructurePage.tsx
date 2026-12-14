@@ -103,7 +103,7 @@ type FormModalState =
   | { type: "lane"; mode: "create" | "edit"; id?: string };
 
 const STATUS_FILTERS = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Hoạt động", value: "ACTIVE" },
   { label: "Bảo trì", value: "MAINTENANCE" },
   { label: "Đã đóng", value: "CLOSED" },
@@ -1563,7 +1563,7 @@ export function ParkingLotStructurePage() {
           parkingLot={activeLot}
           parkingLots={lots}
           onParkingLotChange={(parkingLotId) => navigate(`/admin/parking-structure?lotId=${encodeURIComponent(parkingLotId)}`)}
-          actions={(
+          secondaryActions={(
             <>
               <ListExportButton sources={[{ dataset: "parking-levels", params: { lotId: activeLot?.parkingLotId }, pageKeys: visibleLevels.map(row => row.id), disabled: !activeLot }, { dataset: "parking-zones", context: { parkingLotId: activeLot?.parkingLotId }, pageKeys: zones.map(row => row.id), disabled: !activeLot }, { dataset: "parking-gates", pageKeys: gates.map(row => row.id), disabled: !activeLot, contextFilters: [...exportEq("parkingLotId", activeLot?.parkingLotId)] }, { dataset: "parking-lanes", pageKeys: lanes.map(row => row.id), disabled: !activeLot, contextFilters: [...exportEq("parkingLotId", activeLot?.parkingLotId)] }]} />
               {canDeleteLot ? (
@@ -1572,6 +1572,10 @@ export function ParkingLotStructurePage() {
                 </Button>
               ) : null}
               {canEditLot ? <Button variant="secondary" onClick={() => setLotEditOpen(true)}><i className="far fa-edit" aria-hidden="true" />Sửa bãi</Button> : null}
+            </>
+          )}
+          actions={(
+            <>
               {canAssignManager ? <Button variant="secondary" onClick={() => setManagerAssignmentOpen(true)}><i className="fas fa-users-cog" aria-hidden="true" />Gán quản lý</Button> : null}
               {canCreateLot ? <Button onClick={() => setLotWizardOpen(true)}><i className="fas fa-plus" aria-hidden="true" />Thêm bãi</Button> : null}
             </>
@@ -1630,12 +1634,12 @@ export function ParkingLotStructurePage() {
               </span>
             ) : null}
           </div>
-          <div className="tw-mt-3 tw-flex tw-flex-wrap tw-items-center tw-gap-2.5">
+          <div className="tw-mt-3 tw-flex tw-flex-wrap tw-items-end tw-gap-2.5">
             <div className="tw-min-w-[220px] tw-flex-1">
               <SearchInput disabled={!hasActiveLot} value={keyword} onChange={setKeyword} placeholder="Tìm theo mã hoặc tên" aria-label="Tìm theo mã hoặc tên" />
             </div>
             <div className="tw-w-[190px]">
-              <SelectMenu ariaLabel="Trạng thái" disabled={!hasActiveLot} value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTERS} />
+              <SelectMenu ariaLabel="Trạng thái" label="Trạng thái" disabled={!hasActiveLot} value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTERS} />
             </div>
             {canConfigureTopology ? (
               <>

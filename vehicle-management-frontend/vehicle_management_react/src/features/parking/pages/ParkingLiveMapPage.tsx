@@ -524,9 +524,10 @@ export function ParkingLiveMapPage() {
       </div>
 
       {/* Bộ lọc */}
-      <div className="tw-mt-4 tw-grid tw-grid-cols-[190px_170px_180px_150px_minmax(0,1fr)] tw-gap-3 max-[1200px]:tw-grid-cols-3 max-[720px]:tw-grid-cols-1">
+      <div className="tw-mt-4 tw-grid tw-items-end tw-grid-cols-[190px_170px_180px_150px_minmax(0,1fr)] tw-gap-3 max-[1200px]:tw-grid-cols-3 max-[720px]:tw-grid-cols-1">
         <SelectMenu
           ariaLabel="Chọn tầng"
+          label="Tầng"
           value={levelId}
           onChange={(nextLevelId) => {
             setLevelId(nextLevelId);
@@ -536,13 +537,14 @@ export function ParkingLiveMapPage() {
           options={[{ label: topologyLoading ? "Đang tải tầng…" : topologyError ? "Không tải được tầng" : levels.length > 0 ? "Chọn tầng" : "Bãi chưa có tầng", value: "" }, ...levelOptions]}
           clearValue=""
         />
-        <SelectMenu ariaLabel="Lọc khu" value={zoneFilter} onChange={setZoneFilter} options={zoneOptions} />
+        <SelectMenu ariaLabel="Lọc khu" label="Khu vực" value={zoneFilter} onChange={setZoneFilter} options={zoneOptions} />
         <SelectMenu
           ariaLabel="Lọc trạng thái"
+          label="Trạng thái"
           value={statusFilter}
           onChange={setStatusFilter}
           options={[
-            { label: "Tất cả trạng thái", value: "all" },
+            { label: "Tất cả", value: "all" },
             { label: "Còn trống", value: "AVAILABLE" },
             { label: "Đang có xe", value: "OCCUPIED" },
             { label: "Đặt trước", value: "RESERVED" },
@@ -552,10 +554,11 @@ export function ParkingLiveMapPage() {
         />
         <SelectMenu
           ariaLabel="Lọc loại xe"
+          label="Loại xe"
           value={vehicleFilter}
           onChange={setVehicleFilter}
           options={[
-            { label: "Tất cả loại xe", value: "all" },
+            { label: "Tất cả", value: "all" },
             ...vehicleTypes.map((vehicleType) => ({
               label: `${vehicleType.code} — ${vehicleType.name}`,
               value: vehicleType.vehicleTypeId,
@@ -566,7 +569,7 @@ export function ParkingLiveMapPage() {
       </div>
 
       {/* Sơ đồ + chi tiết */}
-      <div className="tw-mt-4 tw-grid tw-grid-cols-[minmax(0,1fr)_350px] tw-items-start tw-gap-4 max-[1200px]:tw-grid-cols-1">
+      <div className="tw-mt-4 tw-grid tw-grid-cols-[minmax(0,1fr)_350px] tw-items-end tw-gap-4 max-[1200px]:tw-grid-cols-1">
         <Card className={cn("tw-overflow-hidden tw-p-3", fullscreen && "tw-fixed tw-inset-4 tw-z-[1100] tw-flex tw-flex-col tw-overflow-auto")}>
           <div className="tw-mb-2 tw-flex tw-justify-end">
             <button
@@ -658,6 +661,7 @@ export function ParkingLiveMapPage() {
           <div className="tw-mt-2">
             <SelectMenu
               ariaLabel="Trạng thái mới"
+              label="Trạng thái mới"
               value={manualStatus}
               onChange={(value) => setManualStatus(value as ParkingSpaceApi["status"])}
               options={API_STATUS_OPTIONS}

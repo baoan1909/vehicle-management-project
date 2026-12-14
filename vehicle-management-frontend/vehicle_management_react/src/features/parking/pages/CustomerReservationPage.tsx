@@ -1,4 +1,5 @@
 import { getEnumLabel } from "@/shared/utils/enumLabels";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -97,6 +98,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   modalReservationId?: string;
   onClose?: () => void;
 } = {}) {
+  const { confirm, confirmationDialog } = useConfirmDialog();
   const { parkingLotId: routeParkingLotId, reservationId: routeReservationId } = useParams();
   const parkingLotId = modalParkingLotId ?? routeParkingLotId;
   const reservationId = modalReservationId ?? routeReservationId;
@@ -251,7 +253,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   }
 
   async function cancel(reservation: CustomerReservation) {
-    if (!window.confirm("Hủy đặt chỗ sẽ giải phóng chỗ ngay và không hoàn tiền đã trả. Bạn xác nhận hủy?")) return;
+    if (!await confirm({ title: "Hủy đặt chỗ", tone: "danger", message: "Hủy đặt chỗ sẽ giải phóng chỗ ngay và không hoàn tiền đã trả. Bạn xác nhận hủy?" })) return;
     setBusy(true);
     setError("");
     try {
@@ -414,6 +416,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
           </button>
         </section>
       ) : null}
+      {confirmationDialog}
     </main>
   );
 }

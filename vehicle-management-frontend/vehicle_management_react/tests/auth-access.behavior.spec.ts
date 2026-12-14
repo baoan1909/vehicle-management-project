@@ -11,6 +11,7 @@ type AccessOverrides = Partial<{
   accountStatus: string;
   accessRevision: string;
   accessState: string;
+  customerContext: boolean;
   customerApprovalStatus: string | null;
   customerStatus: string | null;
   onboardingRequired: boolean;
@@ -436,6 +437,29 @@ test("20 custom role with effective permission receives the same route access", 
   await expect(page.getByTestId("landing")).toHaveText("/admin/dashboard");
 });
 
+for (const roleCode of ["SYSTEM_ADMIN", "CUSTOM_PLATFORM"]) {
+  test(`platform scope prioritizes admin landing over customer grants for ${roleCode}`, async ({ page }) => {
+    await openWithResolvedAccess(page, access({ roleCode, customerContext: true,
+      permissionCodes: ["PARKING_SCOPE_PLATFORM", "DASHBOARD_READ_ALL", "ACCOUNT_READ_ALL",
+        "USER_PROFILE_READ_ALL", "CUSTOMER_VEHICLE_READ_ALL", "SUBSCRIPTION_READ_ALL"] }));
+    await expect(page.getByTestId("can-dashboard")).toHaveText("true");
+    await expect(page.getByTestId("can-customer-vehicles")).toHaveText("true");
+    await expect(page.getByTestId("landing")).toHaveText("/admin/dashboard");
+    await expect(page.getByTestId("profile-route")).toHaveText("/admin/profile");
+    await page.reload();
+    await expect(page.getByTestId("landing")).toHaveText("/admin/dashboard");
+  });
+}
+
+test("platform scope keeps admin landing even with an approved customer profile", async ({ page }) => {
+  await openWithResolvedAccess(page, access({ roleCode: "CUSTOM_PLATFORM", customerContext: true,
+    customerStatus: "ACTIVE", customerApprovalStatus: "APPROVED",
+    permissionCodes: ["PARKING_SCOPE_PLATFORM", "DASHBOARD_READ_ALL", "USER_PROFILE_READ_ALL",
+      "CUSTOMER_VEHICLE_READ_ALL", "SUBSCRIPTION_READ_ALL"] }));
+  await expect(page.getByTestId("landing")).toHaveText("/admin/dashboard");
+  await expect(page.getByTestId("profile-route")).toHaveText("/admin/profile");
+});
+
 test("21 role labels never grant missing permission or missing partner scope", async ({ page }) => {
   await openWithResolvedAccess(page, access({ roleCode: "SYSTEM_ADMIN", permissionCodes: [], accessState: "NO_EFFECTIVE_PERMISSIONS" }));
   await expect(page.getByTestId("can-dashboard")).toHaveText("false");
@@ -567,7 +591,7 @@ test("25 persisted access invalidation refreshes authorization without opening t
   expect(accessCalls).toBe(2);
 });
 
-test("26 pending custom-role customer remains profile-first with support-only routes", async ({ page }) => {
+test("26 pending custom-role customer may browse the client with support-only private routes", async ({ page }) => {
   await openWithResolvedAccess(page, access({
     accountStatus: "PENDING",
     accessRevision: "pending-support",
@@ -580,7 +604,8 @@ test("26 pending custom-role customer remains profile-first with support-only ro
     roleCode: "CUSTOM_SUPPORT_APPLICANT",
   }));
 
-  await expect(page.getByTestId("landing")).toHaveText("/customer/profile");
+  await expect(page.getByTestId("landing")).toHaveText("/");
+  await expect(page.getByTestId("profile-route")).toHaveText("/customer/profile");
   await expect(page.getByTestId("can-customer-support")).toHaveText("true");
   await expect(page.getByTestId("can-customer-chat")).toHaveText("true");
   await expect(page.getByTestId("can-restricted-customer-support")).toHaveText("true");
@@ -591,7 +616,7 @@ test("26 pending custom-role customer remains profile-first with support-only ro
   await expect(page.getByTestId("can-dashboard")).toHaveText("false");
 });
 
-test("27 rejected custom-role customer remains profile-first with support-only routes", async ({ page }) => {
+test("27 rejected custom-role customer may browse the client and correct their profile", async ({ page }) => {
   await openWithResolvedAccess(page, access({
     accountStatus: "PENDING",
     accessRevision: "rejected-support",
@@ -604,7 +629,8 @@ test("27 rejected custom-role customer remains profile-first with support-only r
     roleCode: "ANOTHER_CUSTOM_SUPPORT_ROLE",
   }));
 
-  await expect(page.getByTestId("landing")).toHaveText("/customer/profile");
+  await expect(page.getByTestId("landing")).toHaveText("/");
+  await expect(page.getByTestId("profile-route")).toHaveText("/customer/profile");
   await expect(page.getByTestId("can-customer-support")).toHaveText("true");
   await expect(page.getByTestId("can-customer-chat")).toHaveText("true");
   await expect(page.getByTestId("can-restricted-customer-support")).toHaveText("true");

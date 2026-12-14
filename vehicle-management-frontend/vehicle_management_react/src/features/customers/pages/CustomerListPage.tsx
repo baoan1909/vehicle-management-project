@@ -654,7 +654,7 @@ export function CustomerListPage() {
   }
 
   async function handleApproveSelectedCustomer() {
-    if (!selectedCustomer) return;
+    if (!selectedCustomer || !canApproveCustomer || submitting) return;
     if (selectedCustomer.approvalStatus !== "PENDING") {
       toast.info("Khách hàng này không ở trạng thái chờ duyệt.", "Không cần duyệt");
       return;
@@ -843,6 +843,7 @@ export function CustomerListPage() {
               {hasParkingLotScope ? <div className="tw-mt-3">
                 <SelectMenu
                   ariaLabel="Lọc khách hàng theo bãi xe"
+                  label="Bãi xe"
                   options={[{ label: "Tất cả bãi được quản lý", value: "all" }, ...parkingLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId }))]}
                   value={parkingLotId}
                   onChange={(value) => { setParkingLotId(value); setCustomerPage(1); }}

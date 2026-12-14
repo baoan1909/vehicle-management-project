@@ -1,14 +1,25 @@
+import { useCatalogRevisionList, isRevisionRowId, revisionRowId } from "@/features/catalog-revisions/useCatalogRevisionList";
+import { withRevisionRows, namedRevisionRow } from "@/features/catalog-revisions/revisionListRows";
+import { CatalogRevisionDrawer } from "@/features/catalog-revisions/components/CatalogRevisionDrawer";
+import { CatalogRevisionBadge, CatalogRevisionRowAction, RevisionListNotice } from "@/features/catalog-revisions/components/CatalogRevisionRow";
+import { CreateRevisionButton } from "@/features/catalog-revisions/components/CreateRevisionButton";
 import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button, DatePicker, SearchInput, useToast } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog";
+import { useListSelection } from "@/hooks/useListSelection";
+import { useBulkAction } from "@/hooks/useBulkAction";
+import { SelectionCheckbox, BulkActionBar } from "@/shared/components/table/ListSelection";
+import { BulkEditDialog } from "@/shared/components/table/BulkEditDialog";
 import { UserGuideHelpButton, userGuideAnchorProps, useUserGuide, useUserGuideActivation } from "@/features/user-guide";
 import { PaginationFooter } from "@/shared/components/ui/PaginationFooter";
 import { Modal } from "@/shared/components/ui/Modal";
 import { SelectMenu, type SelectMenuOption } from "@/shared/components/ui/SelectMenu";
 import { hasAnyPermission } from "@/shared/auth/permissions";
+import { isApiError } from "@/core/api/apiError";
 import {
   getParkingLots,
   type ParkingLotApiResponse,
@@ -25,6 +36,10 @@ import {
   deactivatePriceRule,
   getPricePlans,
   getPriceRules,
+  getPriceRuleApprovals,
+  submitPriceRule,
+  reviewPriceRule,
+  type PriceRuleApproval,
   getPricingTicketTypes,
   getPricingVehicleTypes,
   initializePriceRuleDrafts,
@@ -50,7 +65,7 @@ import {
 const pageSizeOptions = [5, 10, 20];
 
 const statusOptions: SelectMenuOption[] = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Đang áp dụng", value: "active" },
   { label: "Nháp", value: "draft" },
   { label: "Sắp hiệu lực", value: "upcoming" },
@@ -59,24 +74,24 @@ const statusOptions: SelectMenuOption[] = [
 ];
 
 const appliesToOptions: SelectMenuOption[] = [
-  { label: "Tất cả đối tượng", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Mọi đối tượng", value: "ALL" },
   { label: "Khách vãng lai", value: "VISITOR" },
   { label: "Khách đăng ký", value: "CUSTOMER" }
 ];
 
 const pricePlanOptions: SelectMenuOption[] = [
-  { label: "Tất cả kế hoạch", value: "all" }
+  { label: "Tất cả", value: "all" }
 ];
 
 const vehicleTypeOptions: SelectMenuOption[] = [
-  { label: "Tất cả loại xe", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Xe máy", value: "moto" },
   { label: "Ô tô", value: "car" }
 ];
 
 const ticketTypeOptions: SelectMenuOption[] = [
-  { label: "Tất cả loại vé", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Vé lượt", value: "DAILY" },
   { label: "Vé tháng", value: "MONTHLY" },
   { label: "Vé quý", value: "QUARTERLY" },
@@ -209,11 +224,6 @@ function getPricingStatus(isActive: boolean | null | undefined, effectiveFrom: s
   return "active";
 }
 
-function getSelectTriggerLabel(prefix: string, options: SelectMenuOption[], value: string) {
-  const selected = options.find((option) => option.value === value) ?? options[0];
-  return `${prefix}: ${selected?.label ?? "-"}`;
-}
-
 function getAppliesToLabel(value: string) {
   const label: Record<string, string> = {
     ALL: "Mọi đối tượng",
@@ -284,6 +294,7 @@ function mapPricePlan(row: PricePlanApiResponse): PricePlanRecord {
   const updated = getDateTimeParts(row.updatedAt ?? row.createdAt);
 
   return {
+    organizationId: row.organizationId ?? null,
     id: row.pricePlanId,
     appliesTo: row.appliesTo,
     code: row.code,
@@ -368,21 +379,6 @@ function HeaderSort() {
   return <i className="fas fa-sort tw-ml-[0.18rem] tw-text-[0.72rem] tw-text-slate-400" aria-hidden="true" />;
 }
 
-function CheckButton({ checked, label }: { checked?: boolean; label: string }) {
-  return (
-    <button
-      aria-label={label}
-      className={cn(
-        "tw-inline-flex tw-h-[18px] tw-w-[18px] tw-items-center tw-justify-center tw-rounded tw-border tw-border-solid tw-border-slate-300 tw-bg-white tw-text-[0.66rem] tw-text-white",
-        checked ? "tw-border-vm-primary tw-bg-vm-primary" : "",
-      )}
-      type="button"
-    >
-      {checked ? <i className="fas fa-check" /> : null}
-    </button>
-  );
-}
-
 function ActionButton({ children, icon, onClick, primary = false }: { children: string; icon: string; onClick?: () => void; primary?: boolean }) {
   return (
     <button
@@ -446,7 +442,7 @@ function MetricGrid({ items }: { items: PricingMetric[] }) {
   );
 }
 
-function StatusBadge({ status }: { status: PricingStatus }) {
+function StatusBadge({ status, awaitingApproval = false }: { status: PricingStatus; awaitingApproval?: boolean }) {
   const label: Record<PricingStatus, string> = {
     active: "Đang áp dụng",
     draft: "Nháp",
@@ -463,9 +459,9 @@ function StatusBadge({ status }: { status: PricingStatus }) {
   };
 
   return (
-    <span className={cn("tw-inline-flex tw-min-h-6 tw-items-center tw-gap-[0.35rem] tw-rounded-full tw-px-[0.65rem] tw-text-[0.72rem] tw-font-extrabold", className[status])}>
+    <span className={cn("tw-inline-flex tw-min-h-6 tw-items-center tw-gap-[0.35rem] tw-rounded-full tw-px-[0.65rem] tw-text-[0.72rem] tw-font-extrabold", awaitingApproval ? "tw-bg-blue-50 tw-text-vm-primary" : className[status])}>
       <span className="tw-h-[0.42rem] tw-w-[0.42rem] tw-rounded-full tw-bg-current" />
-      {label[status]}
+      {awaitingApproval ? "Chờ duyệt" : label[status]}
     </span>
   );
 }
@@ -496,18 +492,16 @@ function FilterSelect({
   ariaLabel,
   className,
   options,
-  triggerLabel,
   value,
   onChange
 }: {
   ariaLabel: string;
   className?: string;
   options: SelectMenuOption[];
-  triggerLabel?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
-  return <SelectMenu ariaLabel={ariaLabel} className={cn("!tw-min-h-10 !tw-w-full", className)} options={options} triggerLabel={triggerLabel} value={value} onChange={onChange} />;
+  return <SelectMenu ariaLabel={ariaLabel} label={ariaLabel} className={cn("!tw-min-h-10 !tw-w-full", className)} options={options} value={value} onChange={onChange} />;
 }
 
 function MoneyInput({
@@ -569,7 +563,7 @@ function PageHeader({
     <div className="tw-flex tw-items-center tw-justify-between tw-gap-4 max-[760px]:tw-flex-col max-[760px]:tw-items-stretch">
       <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-4">
         <h2 className="tw-m-0 tw-text-[25px] tw-font-extrabold tw-leading-none tw-text-[#111827]">{title}</h2>
-        {guideCode ? <UserGuideHelpButton enabled={guideEnabled} guideCode={guideCode} /> : null}
+        {guideCode && guideEnabled ? <UserGuideHelpButton guideCode={guideCode} /> : null}
       </div>
       <div className="tw-flex tw-items-center tw-gap-3 max-[760px]:tw-grid max-[760px]:tw-grid-cols-2">
         {exportAction}
@@ -620,11 +614,11 @@ function PricePlanToolbar({
 }) {
   return (
     <div className="tw-grid tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4">
-      <div className="tw-grid tw-grid-cols-[minmax(260px,1fr)_168px_168px_180px_140px] tw-items-center tw-gap-3 max-[1200px]:tw-grid-cols-2 max-[700px]:tw-grid-cols-1">
+      <div className="tw-grid tw-grid-cols-[minmax(260px,1fr)_200px_200px_180px_140px] tw-items-end tw-gap-3 max-[1200px]:tw-grid-cols-2 max-[700px]:tw-grid-cols-1">
         <SearchInput placeholder="Tìm mã, tên kế hoạch..." value={searchValue} onChange={onSearchChange} />
-        <FilterSelect ariaLabel="Trạng thái" options={statusOptions} triggerLabel={getSelectTriggerLabel("Trạng thái", statusOptions, status)} value={status} onChange={onStatusChange} />
-        <FilterSelect ariaLabel="Áp dụng cho" options={appliesToOptions} triggerLabel={getSelectTriggerLabel("Áp dụng", appliesToOptions, appliesTo)} value={appliesTo} onChange={onAppliesToChange} />
-        <DatePicker ariaLabel="Ngày hiệu lực" placeholder="Ngày hiệu lực" value={effectiveDate} onChange={onEffectiveDateChange} />
+        <FilterSelect ariaLabel="Trạng thái" options={statusOptions} value={status} onChange={onStatusChange} />
+        <FilterSelect ariaLabel="Áp dụng cho" options={appliesToOptions} value={appliesTo} onChange={onAppliesToChange} />
+        <label className="tw-m-0 tw-grid tw-min-w-0 tw-gap-[0.35rem]"><span className="tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500">Ngày hiệu lực</span><DatePicker ariaLabel="Ngày hiệu lực" placeholder="Chọn ngày" value={effectiveDate} onChange={onEffectiveDateChange} /></label>
         <ClearButton onClick={onReset} />
       </div>
     </div>
@@ -669,11 +663,11 @@ function PriceRuleToolbar({
   return (
     <div className="tw-grid tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4">
       <SearchInput placeholder="Tìm tên quy tắc..." value={searchValue} onChange={onSearchChange} />
-      <div className="tw-grid tw-grid-cols-[250px_225px_225px_225px_140px] tw-gap-3 max-[1180px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
-        <FilterSelect ariaLabel="Kế hoạch giá" options={planOptions} triggerLabel={getSelectTriggerLabel("Kế hoạch", planOptions, plan)} value={plan} onChange={onPlanChange} />
-        <FilterSelect ariaLabel="Loại xe" options={vehicleTypeOptions} triggerLabel={getSelectTriggerLabel("Loại xe", vehicleTypeOptions, vehicleType)} value={vehicleType} onChange={onVehicleTypeChange} />
-        <FilterSelect ariaLabel="Loại vé" options={ticketTypeOptions} triggerLabel={getSelectTriggerLabel("Loại vé", ticketTypeOptions, ticketType)} value={ticketType} onChange={onTicketTypeChange} />
-        <FilterSelect ariaLabel="Trạng thái" options={statusOptions} triggerLabel={getSelectTriggerLabel("Trạng thái", statusOptions, status)} value={status} onChange={onStatusChange} />
+      <div className="tw-grid tw-grid-cols-[250px_225px_225px_225px_140px] tw-items-end tw-gap-3 max-[1180px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
+        <FilterSelect ariaLabel="Kế hoạch giá" options={planOptions} value={plan} onChange={onPlanChange} />
+        <FilterSelect ariaLabel="Loại xe" options={vehicleTypeOptions} value={vehicleType} onChange={onVehicleTypeChange} />
+        <FilterSelect ariaLabel="Loại vé" options={ticketTypeOptions} value={ticketType} onChange={onTicketTypeChange} />
+        <FilterSelect ariaLabel="Trạng thái" options={statusOptions} value={status} onChange={onStatusChange} />
         <ClearButton onClick={onReset} />
       </div>
       <div className="tw-flex tw-flex-wrap tw-gap-2">
@@ -697,6 +691,7 @@ function PriceRuleToolbar({
 }
 
 type PricingStatusActionTarget = {
+  isDraft?: boolean;
   effectiveFrom?: string;
   effectiveTo?: string | null;
   id: string;
@@ -728,7 +723,7 @@ function PricingStatusConfirmModal({
         <div className="tw-flex tw-justify-end tw-gap-2" {...userGuideAnchorProps(target?.kind === "plan" ? "PRICING.PLAN.STATUS" : "PRICING.RULE.STATUS")}>
           <Button variant="secondary" disabled={saving} onClick={onClose}>Hủy</Button>
           <Button variant={isDeactivating ? "danger" : "primary"} disabled={requiresDateConfirmation && !datesConfirmed} loading={saving} onClick={() => void onConfirm()}>
-            {isDeactivating ? "Ngưng sử dụng" : "Kích hoạt lại"}
+            {isDeactivating ? "Ngưng sử dụng" : target?.isDraft ? "Xuất bản" : "Kích hoạt lại"}
           </Button>
         </div>
       }
@@ -739,7 +734,7 @@ function PricingStatusConfirmModal({
       }
       onClose={onClose}
       open={Boolean(target)}
-      title={`${isDeactivating ? "Ngưng sử dụng" : "Kích hoạt lại"} ${entityLabel}`}
+      title={`${isDeactivating ? "Ngưng sử dụng" : target?.isDraft ? "Xuất bản" : "Kích hoạt lại"} ${entityLabel}`}
       width="sm"
     >
       <div>
@@ -766,6 +761,8 @@ function PricingStatusConfirmModal({
 }
 
 function PricePlanTable({
+  selection,
+  selectionBusy,
   canToggleStatus,
   currentPage,
   onSelectRow,
@@ -778,6 +775,8 @@ function PricePlanTable({
   statusChangingId,
   totalRecords
 }: {
+  selection: ReturnType<typeof useListSelection>;
+  selectionBusy: boolean;
   canToggleStatus: (row: PricePlanRecord) => boolean;
   currentPage: number;
   onSelectRow: (id: string) => void;
@@ -800,7 +799,7 @@ function PricePlanTable({
         <table className="table tw-m-0 tw-min-w-[920px] tw-border-separate tw-border-spacing-0 [&_td]:tw-border-0 [&_td]:tw-border-t [&_td]:tw-border-solid [&_td]:tw-border-[#eef2f7] [&_td]:tw-text-[0.9rem] [&_td]:tw-align-middle [&_thead_th]:tw-bg-white [&_thead_th]:tw-text-[0.82rem] [&_thead_th]:tw-font-extrabold [&_thead_th]:tw-text-slate-900">
           <thead>
             <tr>
-              <th className="tw-w-10 !tw-pl-[0.8rem]"><CheckButton label="Chọn tất cả kế hoạch" /></th>
+              <th className="tw-w-10 !tw-pl-[0.8rem]"><SelectionCheckbox label="Chọn tất cả kế hoạch trong trang" checked={selection.allOnPage} indeterminate={selection.someOnPage} onChange={selection.togglePage} disabled={selectionBusy} /></th>
               <th>Mã kế hoạch <HeaderSort /></th>
               <th>Tên kế hoạch</th>
               <th>Áp dụng</th>
@@ -821,13 +820,13 @@ function PricePlanTable({
                 key={row.id}
                 onClick={() => onSelectRow(row.id)}
               >
-                <td className="tw-w-10 !tw-pl-[0.8rem]" onClick={(event) => event.stopPropagation()}><CheckButton label={`Chọn ${row.code}`} /></td>
+                <td className="tw-w-10 !tw-pl-[0.8rem]" onClick={(event) => event.stopPropagation()}><SelectionCheckbox label={`Chọn ${row.code}${row.revision ? " (bản thay thế)" : ""}`} checked={selection.selectedIds.has(row.id)} onChange={() => selection.toggle(row.id)} disabled={selectionBusy || Boolean(row.revision)} /></td>
                 <td className="tw-font-extrabold tw-text-vm-primary">{row.code}</td>
-                <td>{row.name}</td>
+                <td><span>{row.name}</span>{row.revision ? <small className="tw-block tw-text-xs tw-text-blue-600">Bản thay thế</small> : null}</td>
                 <td><AppliesToBadge value={row.appliesTo} /></td>
                 <td>{row.effectiveFrom}</td>
                 <td>{row.effectiveTo ?? "-"}</td>
-                <td><StatusBadge status={row.status} /></td>
+                <td>{row.revision ? <CatalogRevisionBadge item={row.revision} /> : <StatusBadge status={row.status} />}</td>
                 <td>
                   <div className="tw-grid tw-gap-[0.1rem]">
                     <span className="tw-text-[0.88rem] tw-text-vm-slate-700">{row.updatedDate}</span>
@@ -835,8 +834,8 @@ function PricePlanTable({
                   </div>
                 </td>
                 <td className="tw-text-center">
-                  {canToggleStatus(row) ? <button
-                    aria-label={row.isActive ? `Ngưng sử dụng kế hoạch ${row.name}` : `Kích hoạt lại kế hoạch ${row.name}`}
+                  {row.revision ? <CatalogRevisionRowAction item={row.revision} onOpen={() => onSelectRow(row.id)} /> : canToggleStatus(row) ? <button
+                    aria-label={row.isActive ? `Ngưng sử dụng kế hoạch ${row.name}` : `${row.status === "draft" ? "Xuất bản" : "Kích hoạt lại"} kế hoạch ${row.name}`}
                     className={cn(
                       "tw-inline-flex tw-h-8 tw-w-8 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-transparent tw-transition",
                       row.isActive
@@ -883,6 +882,7 @@ function PricePlanDetailPanel({
   onCreate,
   onSave,
   onDiscard,
+  workflowAction,
   row
 }: {
   canSave: boolean;
@@ -891,9 +891,11 @@ function PricePlanDetailPanel({
   onCreate?: (payload: CreatePricePlanRequest) => Promise<void>;
   onSave: (row: PricePlanRecord) => Promise<void>;
   onDiscard?: () => Promise<void>;
+  workflowAction?: ReactNode;
   row: PricePlanRecord | null;
 }) {
   const isCreateMode = !row;
+  const [formDirty, setFormDirty] = useState(false);
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -910,6 +912,7 @@ function PricePlanDetailPanel({
     if (!isOpen) return;
 
     setFormError("");
+    setFormDirty(false);
     setIsSubmitting(false);
 
     if (!row) {
@@ -958,6 +961,7 @@ function PricePlanDetailPanel({
   if (!isOpen) return null;
 
   const updateField = (field: keyof typeof form, value: string) => {
+    setFormDirty(true);
     setForm((current) => ({ ...current, [field]: value }));
   };
 
@@ -1035,6 +1039,7 @@ function PricePlanDetailPanel({
           </button>
         </div>
 
+        <fieldset disabled={!canSave || isSubmitting} className="tw-m-0 tw-min-w-0 tw-border-0 tw-p-0">
         <div className="tw-mt-5 tw-grid tw-gap-4">
           {formError ? (
             <div className="tw-rounded-vm-md tw-border tw-border-solid tw-border-red-100 tw-bg-red-50 tw-px-3 tw-py-2 tw-text-[0.86rem] tw-font-bold tw-text-red-600">
@@ -1095,6 +1100,8 @@ function PricePlanDetailPanel({
           Bản xem trước: {form.code || "-"} áp dụng từ {formatIsoDate(form.effectiveFrom)} đến {form.effectiveTo ? formatIsoDate(form.effectiveTo) : "không giới hạn"}.
         </div>
 
+        </fieldset>
+        {workflowAction ? formDirty ? <p role="status" className="tw-mt-4 tw-text-sm tw-font-semibold tw-text-amber-800">Hãy lưu thay đổi trước khi xuất bản.</p> : <div className="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">{workflowAction}</div> : null}
         <div className="tw-mt-auto tw-grid tw-grid-cols-2 tw-gap-3 tw-pt-6">
           <button className="tw-min-h-11 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-4 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-700 hover:tw-bg-vm-slate-25" type="button" onClick={onClose}>
             Hủy
@@ -1110,7 +1117,7 @@ function PricePlanDetailPanel({
               className="tw-self-center tw-rounded-vm-md tw-bg-vm-slate-50 tw-px-3 tw-py-2 tw-text-right tw-text-sm tw-font-semibold tw-text-vm-slate-500"
               {...userGuideAnchorProps("PRICING.PLAN.SUBMIT")}
             >
-              Chỉ có quyền xem
+              {row?.isActive ? "Đang áp dụng · Chỉ xem" : "Chỉ có quyền xem"}
             </span>
           )}
         </div>
@@ -1126,6 +1133,7 @@ function PriceRuleCreatePanel({
   onCreate,
   onUpdate,
   onDiscard,
+  workflowAction,
   parkingLotId,
   parkingLotName,
   plans,
@@ -1139,6 +1147,7 @@ function PriceRuleCreatePanel({
   onCreate: (payload: CreatePriceRuleRequest) => Promise<void>;
   onUpdate?: (priceRuleId: string, payload: UpdatePriceRuleRequest) => Promise<void>;
   onDiscard?: () => Promise<void>;
+  workflowAction?: ReactNode;
   parkingLotId: string;
   parkingLotName: string;
   plans: PricePlanRecord[];
@@ -1147,6 +1156,7 @@ function PriceRuleCreatePanel({
   vehicleTypes: VehicleTypeApiResponse[];
 }) {
   const isEditMode = Boolean(row);
+  const [formDirty, setFormDirty] = useState(false);
   const [form, setForm] = useState({
     basePrice: "",
     lostCardFee: "0",
@@ -1164,7 +1174,7 @@ function PriceRuleCreatePanel({
 
   const availablePlans = isEditMode && row
     ? plans.filter((plan) => plan.id === row.pricePlanId)
-    : plans.filter((plan) => (plan.isActive || plan.status === "draft") && plan.appliesTo !== "ALL");
+    : plans.filter((plan) => plan.status === "active" && plan.appliesTo !== "ALL");
   const selectedPlan = availablePlans.find((plan) => plan.id === form.pricePlanId) ?? null;
   const isVisitorPlan = selectedPlan?.appliesTo === "VISITOR";
   const isCustomerPlan = selectedPlan?.appliesTo === "CUSTOMER";
@@ -1193,6 +1203,7 @@ function PriceRuleCreatePanel({
   useEffect(() => {
     if (!isOpen) return;
 
+    setFormDirty(false);
     if (row) {
       setForm({
         basePrice: String(row.basePrice),
@@ -1261,6 +1272,7 @@ function PriceRuleCreatePanel({
   if (!isOpen) return null;
 
   const updateField = (field: keyof typeof form, value: string) => {
+    setFormDirty(true);
     setForm((current) => ({ ...current, [field]: value }));
   };
 
@@ -1357,6 +1369,7 @@ function PriceRuleCreatePanel({
           </button>
         </div>
 
+        <fieldset disabled={!canSubmit || isSubmitting} className="tw-m-0 tw-min-w-0 tw-border-0 tw-p-0">
         <div className="tw-mt-5 tw-grid tw-gap-4">
           {formError ? (
             <div className="tw-rounded-vm-md tw-border tw-border-solid tw-border-red-100 tw-bg-red-50 tw-px-3 tw-py-2 tw-text-[0.86rem] tw-font-bold tw-text-red-600">
@@ -1434,6 +1447,8 @@ function PriceRuleCreatePanel({
           </div>
         </div>
 
+        </fieldset>
+        {workflowAction ? formDirty ? <p role="status" className="tw-mt-4 tw-text-sm tw-font-semibold tw-text-amber-800">Hãy lưu thay đổi trước khi gửi duyệt hoặc xuất bản.</p> : <div className="tw-mt-4 tw-grid tw-gap-2">{workflowAction}</div> : null}
         <div className="tw-mt-auto tw-grid tw-grid-cols-2 tw-gap-3 tw-pt-6">
           <button className="tw-min-h-11 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-4 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-700 hover:tw-bg-vm-slate-25" type="button" onClick={onClose}>
             Hủy
@@ -1449,7 +1464,7 @@ function PriceRuleCreatePanel({
               className="tw-self-center tw-rounded-vm-md tw-bg-vm-slate-50 tw-px-3 tw-py-2 tw-text-right tw-text-sm tw-font-semibold tw-text-vm-slate-500"
               {...userGuideAnchorProps("PRICING.RULE.SUBMIT")}
             >
-              Chỉ có quyền xem
+              {row?.isActive ? "Đang áp dụng · Chỉ xem" : "Chỉ có quyền xem"}
             </span>
           )}
         </div>
@@ -1459,10 +1474,16 @@ function PriceRuleCreatePanel({
 }
 
 function PriceRuleTable({
+  selection,
+  selectionBusy,
+  canEdit,
+  canReview,
   canToggleStatus,
+  isAwaitingApproval,
   currentPage,
   onSelectRow,
   onToggleStatus,
+  onReview,
   onPageChange,
   onPageSizeChange,
   pageSize,
@@ -1471,10 +1492,16 @@ function PriceRuleTable({
   statusChangingId,
   totalRecords
 }: {
+  selection: ReturnType<typeof useListSelection>;
+  selectionBusy: boolean;
+  canEdit: (row: PriceRuleRecord) => boolean;
+  canReview: (row: PriceRuleRecord) => boolean;
   canToggleStatus: (row: PriceRuleRecord) => boolean;
+  isAwaitingApproval: (row: PriceRuleRecord) => boolean;
   currentPage: number;
   onSelectRow: (id: string) => void;
   onToggleStatus: (row: PriceRuleRecord) => void;
+  onReview: (row: PriceRuleRecord) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
   pageSize: number;
@@ -1493,7 +1520,7 @@ function PriceRuleTable({
         <table className="table tw-m-0 tw-min-w-[1080px] tw-border-separate tw-border-spacing-0 [&_td]:tw-border-0 [&_td]:tw-border-t [&_td]:tw-border-solid [&_td]:tw-border-[#eef2f7] [&_td]:tw-text-[0.88rem] [&_td]:tw-align-middle [&_thead_th]:tw-bg-white [&_thead_th]:tw-text-[0.8rem] [&_thead_th]:tw-font-extrabold [&_thead_th]:tw-text-slate-900">
           <thead>
             <tr>
-              <th className="tw-w-10 !tw-pl-[0.8rem]"><CheckButton label="Chọn tất cả quy tắc" /></th>
+              <th className="tw-w-10 !tw-pl-[0.8rem]"><SelectionCheckbox label="Chọn tất cả quy tắc trong trang" checked={selection.allOnPage} indeterminate={selection.someOnPage} onChange={selection.togglePage} disabled={selectionBusy} /></th>
               <th>Tên quy tắc <HeaderSort /></th>
               <th>Bãi xe</th>
               <th>Kế hoạch</th>
@@ -1517,8 +1544,8 @@ function PriceRuleTable({
                 key={row.id}
                 onClick={() => onSelectRow(row.id)}
               >
-                <td className="tw-w-10 !tw-pl-[0.8rem]" onClick={(event) => event.stopPropagation()}><CheckButton label={`Chọn ${row.ruleName}`} /></td>
-                <td className="tw-max-w-[190px] tw-font-medium tw-text-[#111827]">{row.ruleName}</td>
+                <td className="tw-w-10 !tw-pl-[0.8rem]" onClick={(event) => event.stopPropagation()}><SelectionCheckbox label={`Chọn ${row.ruleName}${row.revision ? " (bản thay thế)" : ""}`} checked={selection.selectedIds.has(row.id)} onChange={() => selection.toggle(row.id)} disabled={selectionBusy || Boolean(row.revision)} /></td>
+                <td className="tw-max-w-[190px] tw-font-medium tw-text-[#111827]"><span>{row.ruleName}</span>{row.revision ? <small className="tw-block tw-text-xs tw-text-blue-600">Bản thay thế</small> : null}</td>
                 <td className="tw-max-w-[190px] tw-font-semibold tw-text-vm-slate-700">{row.parkingLotName}</td>
                 <td className="tw-font-extrabold tw-text-vm-primary">{row.pricePlanCode}</td>
                 <td>{row.vehicleTypeName}</td>
@@ -1527,10 +1554,14 @@ function PriceRuleTable({
                 <td className="tw-font-bold">{formatMoney(row.basePrice)} / {getPriceRuleUnitLabel(row.unit).toLowerCase()}</td>
                 <td>{formatMoney(row.lostCardFee)}</td>
                 <td>{row.priority}</td>
-                <td><StatusBadge status={row.status} /></td>
+                <td>{row.revision ? <CatalogRevisionBadge item={row.revision} /> : <StatusBadge status={row.status} awaitingApproval={isAwaitingApproval(row)} />}</td>
                 <td className="tw-text-center">
+                  <div className="tw-inline-flex tw-items-center tw-gap-1">
+                  {row.revision ? <CatalogRevisionRowAction item={row.revision} onOpen={() => onSelectRow(row.id)} /> : null}
+                  {!row.revision && canReview(row) ? <Button size="sm" className="tw-whitespace-nowrap" aria-label={`Duyệt và xuất bản quy tắc ${row.ruleName}`} onClick={(event) => { event.stopPropagation(); onReview(row); }}>Duyệt và xuất bản</Button> : null}
+                  {canEdit(row) ? <Button size="sm" variant="ghost" className="tw-whitespace-nowrap" aria-label={`Chỉnh sửa quy tắc ${row.ruleName}`} onClick={(event) => { event.stopPropagation(); onSelectRow(row.id); }}>Chỉnh sửa</Button> : null}
                   {canToggleStatus(row) ? <button
-                    aria-label={row.isActive ? `Ngưng sử dụng quy tắc ${row.ruleName}` : `Kích hoạt lại quy tắc ${row.ruleName}`}
+                    aria-label={row.isActive ? `Ngưng sử dụng quy tắc ${row.ruleName}` : `${row.status === "draft" ? "Xuất bản" : "Kích hoạt lại"} quy tắc ${row.ruleName}`}
                     className={cn(
                       "tw-inline-flex tw-h-8 tw-w-8 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-transparent tw-transition",
                       row.isActive
@@ -1546,7 +1577,8 @@ function PriceRuleTable({
                     }}
                   >
                     <i className={statusChangingId === row.id ? "fas fa-spinner fa-spin" : row.isActive ? "fas fa-ban" : "fas fa-check"} />
-                  </button> : <span className="tw-text-xs tw-font-semibold tw-text-vm-slate-400">Chỉ xem</span>}
+                  </button> : !row.revision && !canEdit(row) && !canReview(row) ? <span className="tw-text-xs tw-font-semibold tw-text-vm-slate-400">Chỉ xem</span> : null}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -1571,9 +1603,14 @@ function PriceRuleTable({
 }
 
 export function PricePlanListPage() {
+  const { confirm, confirmationDialog } = useConfirmDialog();
+  const bulk = useBulkAction();
+  const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const { user } = useAuth();
   const userGuide = useUserGuide();
   const [records, setRecords] = useState<PricePlanRecord[]>([]);
+  const revisions = useCatalogRevisionList("PRICE_PLAN");
+  const [sourceRefresh, setSourceRefresh] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [searchValue, setSearchValue] = useState("");
   const [statusValue, setStatusValue] = useState("active");
@@ -1590,6 +1627,7 @@ export function PricePlanListPage() {
   const canCreate = hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]) && hasAnyPermission(user, ["PRICE_PLAN_CREATE_ALL"]);
   const canUpdate = hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]) && hasAnyPermission(user, ["PRICE_PLAN_UPDATE_ALL"]);
   const canDelete = hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]) && hasAnyPermission(user, ["PRICE_PLAN_DELETE_ALL"]);
+  const canEditPlan = (row: PricePlanRecord) => canUpdate && !row.revision && !row.isActive;
 
   const pricePlanGuideEnabled = !isLoading && (canCreate || canUpdate || canDelete);
   useUserGuideActivation("PRICE_PLAN_SETUP", pricePlanGuideEnabled);
@@ -1641,21 +1679,31 @@ export function PricePlanListPage() {
     return () => {
       isMounted = false;
     };
-  }, [toast]);
+  }, [toast, sourceRefresh]);
+
+  const displayRecords = withRevisionRows(records, revisions.revisions, (source, item) => ({
+    ...namedRevisionRow(source, item), isActive: false,
+    effectiveFrom: item.fields.effectiveFrom ? formatIsoDate(item.fields.effectiveFrom) : source.effectiveFrom,
+    effectiveTo: item.fields.effectiveTo ? formatIsoDate(item.fields.effectiveTo) : null,
+  }));
 
   const filteredRecords = useMemo(
     () =>
-      records.filter((row) => {
+      displayRecords.filter((row) => {
         const matchesStatus = statusValue === "all" ? true : row.status === statusValue;
         const matchesAppliesTo = appliesToValue === "all" ? true : row.appliesTo === appliesToValue;
         const matchesDate = isEffectiveOnDate(row, effectiveDate);
 
         return matchesStatus && matchesAppliesTo && matchesDate && matchesText([row.code, row.name, row.description], searchValue);
       }),
-    [appliesToValue, effectiveDate, records, searchValue, statusValue],
+    [appliesToValue, effectiveDate, displayRecords, searchValue, statusValue],
   );
 
   const page = getPageItems(filteredRecords, currentPage, pageSize);
+  const selection = useListSelection(filteredRecords.filter((row) => !row.revision).map((row) => row.id), page.rows.filter((row) => !row.revision).map((row) => row.id), JSON.stringify([searchValue, statusValue, appliesToValue, effectiveDate]));
+  const selectedPlans = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+  const canEditSelectedPlans = selectedPlans.length > 0 && selectedPlans.every(canEditPlan);
+  useEffect(() => { if (!canEditSelectedPlans) setBulkEditOpen(false); }, [canEditSelectedPlans]);
   const effectiveSelectedId = filteredRecords.some((row) => row.id === selectedId) ? selectedId : null;
   const selectedRecord = filteredRecords.find((row) => row.id === effectiveSelectedId) ?? null;
 
@@ -1674,6 +1722,8 @@ export function PricePlanListPage() {
   };
 
   const handleSavePlan = async (updatedRecord: PricePlanRecord) => {
+    const current = records.find((row) => row.id === updatedRecord.id);
+    if (!current || !canEditPlan(current)) throw new Error("Kế hoạch giá đang áp dụng chỉ được xem.");
     const response = await updatePricePlan(updatedRecord.id, {
       code: updatedRecord.code, name: updatedRecord.name,
       description: updatedRecord.description || null,
@@ -1733,6 +1783,31 @@ export function PricePlanListPage() {
     }
   };
 
+  async function publishSelectedPlans() {
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    if (!await confirm({ title: "Xuất bản kế hoạch giá đã chọn", message: `Xuất bản ${targets.length} kế hoạch? Hãy kiểm tra ngày hiệu lực trước khi xác nhận.`, confirmLabel: "Xuất bản" })) return;
+    const results = await bulk.run(targets, (row) => row.name, async (row) => {
+      if (row.isActive) throw new Error("Kế hoạch đã được xuất bản");
+      const response = await activatePricePlan(row.id);
+      setRecords((items) => items.map((item) => item.id === row.id ? mapPricePlan(response.data) : item));
+    });
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+  }
+
+  async function editSelectedPlans(field: string, value: string) {
+    if (!canEditSelectedPlans) { toast.error("Không thể sửa lựa chọn có kế hoạch đang áp dụng hoặc không có quyền cập nhật."); setBulkEditOpen(false); return; }
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    const results = await bulk.run(targets, (row) => row.name, async (row) => {
+      const response = await updatePricePlan(row.id, { code: row.code, name: row.name,
+        description: field === "description" ? value : row.description,
+        effectiveFrom: field === "effectiveFrom" ? value : toIsoDate(row.effectiveFrom)!,
+        effectiveTo: field === "effectiveTo" ? value || null : toIsoDate(row.effectiveTo) });
+      setRecords((items) => items.map((item) => item.id === row.id ? mapPricePlan(response.data) : item));
+    });
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+    setBulkEditOpen(false);
+  }
+
   return (
     <PricingPageShell guideAnchor="WORKFLOW.PRICING.PLANS">
       <PageHeader
@@ -1741,10 +1816,10 @@ export function PricePlanListPage() {
         guideEnabled={pricePlanGuideEnabled}
         title="Kế hoạch giá"
         onCreateClick={canCreate ? () => setIsCreatePanelOpen(true) : undefined}
-        exportAction={<ListExportButton source={{ dataset: "price-plans", pageKeys: page.rows.map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("pricingStatus", statusValue), ...exportEq("appliesTo", appliesToValue), ...(effectiveDate ? [{ fields: ["effectiveFrom", "effectiveTo"], operator: "effectiveOn" as const, values: [effectiveDate] }] : [])] }} />}
+        exportAction={<ListExportButton source={{ dataset: "price-plans", pageKeys: page.rows.filter(row => !row.revision).map(row => row.id), filters: [...exportSearch(["code", "name", "description"], searchValue), ...exportEq("pricingStatus", statusValue), ...exportEq("appliesTo", appliesToValue), ...(effectiveDate ? [{ fields: ["effectiveFrom", "effectiveTo"], operator: "effectiveOn" as const, values: [effectiveDate] }] : [])] }} />}
       />
-      {records.some((row) => row.status === "draft") ? <div role="status" className="tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {records.filter((row) => row.status === "draft").length} kế hoạch giá nháp chưa áp dụng. <button type="button" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</button></div> : null}
-      <MetricGrid items={buildPricePlanMetrics(records)} />
+      {displayRecords.some((row) => row.status === "draft") ? <div role="status" className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {displayRecords.filter((row) => row.status === "draft").length} kế hoạch giá nháp chưa áp dụng. <Button size="sm" variant="secondary" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</Button></div> : null}
+      <MetricGrid items={buildPricePlanMetrics(displayRecords)} />
       <main className="tw-min-w-0 tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
         <PricePlanToolbar
           appliesTo={appliesToValue}
@@ -1773,11 +1848,14 @@ export function PricePlanListPage() {
           <div className="tw-px-4 tw-py-5 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-500">Đang tải dữ liệu bảng giá...</div>
         ) : null}
         <PricePlanTable
-          canToggleStatus={(row) => (row.isActive ? canDelete : canUpdate)}
+          selection={selection}
+          selectionBusy={bulk.busy}
+          canToggleStatus={(row) => !row.revision && (row.isActive ? canDelete : canUpdate)}
           currentPage={page.safeCurrentPage}
           selectedId={effectiveSelectedId}
           statusChangingId={statusChangingId}
           onSelectRow={(id) => {
+            if (isRevisionRowId(id)) { revisions.open(id); return; }
             setSelectedId(id);
             setIsDetailPanelOpen(true);
           }}
@@ -1795,6 +1873,7 @@ export function PricePlanListPage() {
           rows={page.rows}
           totalRecords={filteredRecords.length}
         />
+        <BulkActionBar count={selection.selectedIds.size} busy={bulk.busy} onClear={selection.clear} actions={canUpdate ? [{ label: "Xuất bản đã chọn", onClick: () => void publishSelectedPlans() }, ...(canEditSelectedPlans ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : [])] : []} />
       </main>
       {userGuide.activeGuide?.code === "PRICE_PLAN_SETUP"
         && userGuide.currentStep?.anchorKey === "PRICING.PLAN.STATUS"
@@ -1806,9 +1885,15 @@ export function PricePlanListPage() {
             Chưa có kế hoạch phù hợp để thay đổi trạng thái. Hãy tạo kế hoạch hoặc dùng tài khoản có quyền kích hoạt/ngừng sử dụng.
           </div>
         ) : null}
+      <RevisionListNotice loading={revisions.loading} error={revisions.error} onRetry={() => void revisions.refresh()} />
+      <CatalogRevisionDrawer kind="PRICE_PLAN" revisionId={revisions.openId} onClose={revisions.close} onChanged={(item) => { revisions.update(item); if (item.state === "PUBLISHED") { setSourceRefresh((value) => value + 1); setStatusValue("active"); } }} />
       <PricePlanDetailPanel canSave={canCreate} isOpen={isCreatePanelOpen} row={null} onClose={() => setIsCreatePanelOpen(false)} onCreate={handleCreatePlan} onSave={handleSavePlan} />
-      <PricePlanDetailPanel canSave={canUpdate} isOpen={isDetailPanelOpen && Boolean(selectedRecord)} row={selectedRecord} onClose={() => setIsDetailPanelOpen(false)} onSave={handleSavePlan} onDiscard={canDelete && selectedRecord?.status === "draft" ? async () => {
-        if (!window.confirm("Bỏ bản nháp kế hoạch giá này?")) return;
+      <PricePlanDetailPanel canSave={Boolean(selectedRecord && canEditPlan(selectedRecord))} isOpen={isDetailPanelOpen && Boolean(selectedRecord)} row={selectedRecord} onClose={() => setIsDetailPanelOpen(false)} onSave={handleSavePlan}
+        workflowAction={selectedRecord?.isActive
+          ? <CreateRevisionButton kind="PRICE_PLAN" sourceId={selectedRecord.id} onCreated={(item) => { setIsDetailPanelOpen(false); setStatusValue("draft"); setCurrentPage(1); revisions.created(item); }} />
+          : canUpdate && selectedRecord?.status === "draft" ? <Button onClick={() => { setIsDetailPanelOpen(false); setStatusTarget(selectedRecord); }}>Xuất bản kế hoạch giá</Button> : undefined}
+        onDiscard={canDelete && selectedRecord?.status === "draft" ? async () => {
+        if (!await confirm({ title: "Bỏ bản nháp kế hoạch giá", message: "Bạn muốn bỏ bản nháp kế hoạch giá này?", tone: "danger" })) return;
         try {
           await deactivatePricePlan(selectedRecord.id);
           setRecords((items) => items.map((item) => item.id === selectedRecord.id ? { ...item, status: "inactive", isActive: false } : item));
@@ -1818,22 +1903,28 @@ export function PricePlanListPage() {
       } : undefined} />
       <PricingStatusConfirmModal
         saving={Boolean(statusChangingId)}
-        target={statusTarget ? { id: statusTarget.id, isActive: statusTarget.isActive, kind: "plan", name: statusTarget.name, effectiveFrom: statusTarget.effectiveFrom, effectiveTo: statusTarget.effectiveTo } : null}
+        target={statusTarget ? { id: statusTarget.id, isActive: statusTarget.isActive, isDraft: statusTarget.status === "draft", kind: "plan", name: statusTarget.name, effectiveFrom: statusTarget.effectiveFrom, effectiveTo: statusTarget.effectiveTo } : null}
         onClose={() => {
           if (statusChangingId) return;
           setStatusTarget(null);
         }}
         onConfirm={handleConfirmPlanStatus}
       />
+      {confirmationDialog}
+      <BulkEditDialog open={bulkEditOpen} count={selection.selectedIds.size} busy={bulk.busy} onClose={() => setBulkEditOpen(false)} onSave={editSelectedPlans} itemLabel="kế hoạch giá" fields={[{ id: "description", label: "Mô tả", type: "text", allowEmpty: true }, { id: "effectiveFrom", label: "Ngày bắt đầu hiệu lực", type: "date" }, { id: "effectiveTo", label: "Ngày kết thúc hiệu lực", type: "date", allowEmpty: true }]} />
     </PricingPageShell>
   );
 }
 
 export function PriceRuleListPage() {
+  const { confirm, confirmationDialog } = useConfirmDialog();
+  const bulk = useBulkAction();
+  const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const { user } = useAuth();
   const userGuide = useUserGuide();
   const [searchParams, setSearchParams] = useSearchParams();
   const [records, setRecords] = useState<PriceRuleRecord[]>([]);
+  const revisions = useCatalogRevisionList("PRICE_RULE");
   const [plans, setPlans] = useState<PricePlanRecord[]>([]);
   const [parkingLots, setParkingLots] = useState<ParkingLotApiResponse[]>([]);
   const [selectedParkingLotId, setSelectedParkingLotId] = useState("");
@@ -1856,11 +1947,19 @@ export function PriceRuleListPage() {
   const [statusChangingId, setStatusChangingId] = useState<string | null>(null);
   const [isInitializingDrafts, setIsInitializingDrafts] = useState(false);
   const [priceRuleRefreshRevision, setPriceRuleRefreshRevision] = useState(0);
+  const [approvals, setApprovals] = useState<Record<string, PriceRuleApproval>>({});
+  const [approvalFilter, setApprovalFilter] = useState<"all" | "PENDING">("all");
+  const [workflowTarget, setWorkflowTarget] = useState<{ kind: "submit" | "approve" | "reject"; row: PriceRuleRecord; approvalRequestId: string } | null>(null);
+  const [decisionNote, setDecisionNote] = useState("");
+  const [workflowSaving, setWorkflowSaving] = useState(false);
   const toast = useToast();
   const canCreate = hasAnyPermission(user, ["PRICE_RULE_CREATE_ALL"]);
   const canUpdate = hasAnyPermission(user, ["PRICE_RULE_UPDATE_ALL"]);
   const canDelete = hasAnyPermission(user, ["PRICE_RULE_DELETE_ALL"]);
   const hasAssignedParkingScope = hasAnyPermission(user, ["PARKING_SCOPE_ASSIGNED"]);
+  const canPublish = canUpdate && hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]);
+  const canSubmitForApproval = canUpdate && hasAssignedParkingScope && !canPublish;
+  const canEditRule = (row: PriceRuleRecord) => canUpdate && !row.revision && !row.isActive && (canPublish || row.status === "draft");
 
   const priceRuleGuideEnabled = !isLoading && (canCreate || canUpdate || canDelete);
   useUserGuideActivation("PRICE_RULE_SETUP", priceRuleGuideEnabled);
@@ -1935,9 +2034,15 @@ export function PriceRuleListPage() {
 
     let isMounted = true;
     setIsLoading(true);
-    void getPriceRules({ parkingLotId: selectedParkingLotId || undefined })
-      .then((ruleResponse) => {
+    setRecords([]);
+    setApprovals({});
+    // Read the approval versions first. A concurrent edit can then only leave an
+    // older version beside newer content, which the server safely rejects.
+    void getPriceRuleApprovals(selectedParkingLotId)
+      .then(async (approvalResponse) => [await getPriceRules({ parkingLotId: selectedParkingLotId }), approvalResponse] as const)
+      .then(([ruleResponse, approvalResponse]) => {
         if (!isMounted) return;
+        setApprovals(Object.fromEntries(approvalResponse.data.map((approval) => [approval.priceRuleId, approval])));
         const planLookup = new Map(plans.map((plan) => [plan.id, plan]));
         const vehicleTypeLookup = new Map(vehicleTypes.map((vehicleType) => [vehicleType.vehicleTypeId, vehicleType]));
         const ticketTypeLookup = new Map(ticketTypes.map((ticketType) => [ticketType.ticketTypeId, ticketType]));
@@ -1988,10 +2093,18 @@ export function PriceRuleListPage() {
   const selectedParkingLot = parkingLots.find(
     (parkingLot) => parkingLot.parkingLotId === selectedParkingLotId,
   ) ?? null;
+  const activePlans = plans.filter((plan) => plan.status === "active" && plan.appliesTo !== "ALL" && plan.organizationId === selectedParkingLot?.organizationId);
 
+  const displayRecords = withRevisionRows(records, revisions.revisions, (source, item) => ({
+    ...source, id: revisionRowId(item), revision: item, isActive: false, status: "draft" as const,
+    ruleName: item.fields.ruleName ?? source.ruleName,
+    timeFrom: item.fields.timeFrom ?? null, timeTo: item.fields.timeTo ?? null,
+    basePrice: Number(item.fields.basePrice ?? source.basePrice), unit: item.fields.unit ?? source.unit,
+    lostCardFee: Number(item.fields.lostCardFee ?? source.lostCardFee), priority: Number(item.fields.priority ?? source.priority),
+  }));
   const filteredRecords = useMemo(
     () =>
-      records.filter((row) => {
+      displayRecords.filter((row) => {
         const matchesParkingLot = selectedParkingLotId
           ? row.parkingLotId === selectedParkingLotId
           : !(hasAssignedParkingScope && parkingLots.length > 1);
@@ -2000,6 +2113,7 @@ export function PriceRuleListPage() {
         const matchesVehicle = vehicleTypeValue === "all" ? true : row.vehicleTypeId === vehicleTypeValue;
         const matchesTicket = ticketTypeValue === "all" ? true : row.ticketTypeCode === ticketTypeValue;
         const matchesStatus = statusValue === "all" ? true : row.status === statusValue;
+        const matchesApproval = approvalFilter === "all" || row.revision?.state === "PENDING" || approvals[row.id]?.status === "PENDING";
 
         return (
           matchesParkingLot &&
@@ -2008,6 +2122,7 @@ export function PriceRuleListPage() {
           matchesVehicle &&
           matchesTicket &&
           matchesStatus &&
+          matchesApproval &&
           matchesText([
             row.parkingLotName,
             row.ruleName,
@@ -2019,10 +2134,12 @@ export function PriceRuleListPage() {
       }),
     [
       activeGroup,
+      approvalFilter,
+      approvals,
       hasAssignedParkingScope,
       parkingLots.length,
       planValue,
-      records,
+      displayRecords,
       searchValue,
       selectedParkingLotId,
       statusValue,
@@ -2032,6 +2149,12 @@ export function PriceRuleListPage() {
   );
 
   const page = getPageItems(filteredRecords, currentPage, pageSize);
+  const selection = useListSelection(filteredRecords.filter((row) => !row.revision).map((row) => row.id), page.rows.filter((row) => !row.revision).map((row) => row.id), JSON.stringify([selectedParkingLotId, searchValue, statusValue, activeGroup, planValue, vehicleTypeValue, ticketTypeValue, approvalFilter]));
+  const selectedRules = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+  const canEditSelectedRules = selectedRules.length > 0 && selectedRules.every(canEditRule);
+  useEffect(() => {
+    if (!canEditSelectedRules) setBulkEditOpen(false);
+  }, [canEditSelectedRules]);
   const effectiveSelectedId = filteredRecords.some((row) => row.id === selectedId) ? selectedId : null;
   const selectedRecord = filteredRecords.find((row) => row.id === effectiveSelectedId) ?? null;
 
@@ -2103,6 +2226,7 @@ export function PriceRuleListPage() {
     );
 
     setRecords((currentRecords) => currentRecords.map((record) => (record.id === updatedRecord.id ? updatedRecord : record)));
+    setPriceRuleRefreshRevision((revision) => revision + 1);
     toast.success(response.message || "Cập nhật quy tắc giá thành công.", "Cập nhật thành công");
   };
 
@@ -2149,6 +2273,69 @@ export function PriceRuleListPage() {
     }
   };
 
+  async function handleWorkflowAction() {
+    if (!workflowTarget || workflowSaving) return;
+    if (workflowTarget.kind === "submit" ? !canSubmitForApproval : !canPublish) return;
+    setWorkflowSaving(true);
+    try {
+      const response = workflowTarget.kind === "submit"
+        ? await submitPriceRule(workflowTarget.row.id)
+        : await reviewPriceRule(workflowTarget.row.id, workflowTarget.kind === "approve", decisionNote.trim(), workflowTarget.approvalRequestId);
+      toast.success(response.message);
+      setWorkflowTarget(null);
+      setIsDetailPanelOpen(false);
+      setPriceRuleRefreshRevision((revision) => revision + 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể xử lý yêu cầu duyệt giá.");
+      if (isApiError(error) && error.status === 409) {
+        setWorkflowTarget(null);
+        setIsDetailPanelOpen(false);
+        setPriceRuleRefreshRevision((revision) => revision + 1);
+      }
+    } finally {
+      setWorkflowSaving(false);
+    }
+  }
+
+  function openWorkflow(kind: "submit" | "approve" | "reject", row: PriceRuleRecord) {
+    if (kind === "submit" ? !canSubmitForApproval : !canPublish) return;
+    setDecisionNote("");
+    setWorkflowTarget({ kind, row, approvalRequestId: approvals[row.id]?.approvalRequestId ?? "" });
+  }
+
+  async function processSelectedRules(kind: "submit" | "publish" | "approve") {
+    if (kind === "submit" ? !canSubmitForApproval : !canPublish) return;
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    const label = kind === "submit" ? "Gửi duyệt" : kind === "approve" ? "Duyệt và xuất bản" : "Xuất bản";
+    if (!await confirm({ title: `${label} quy tắc giá đã chọn`, message: `${label} ${targets.length} quy tắc tại bãi đang chọn? Mỗi mục sẽ được kiểm tra quyền và điều kiện riêng.` })) return;
+    const results = await bulk.run(targets, (row) => row.ruleName, async (row) => {
+      if (kind === "submit") await submitPriceRule(row.id);
+      else if (kind === "approve") await reviewPriceRule(row.id, true, "", approvals[row.id]?.approvalRequestId ?? "");
+      else await activatePriceRule(row.id);
+    });
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+    setPriceRuleRefreshRevision((revision) => revision + 1);
+  }
+
+  async function editSelectedRules(field: string, value: string) {
+    if (!canEditSelectedRules) {
+      toast.error("Không thể sửa lựa chọn có quy tắc đang áp dụng hoặc không có quyền cập nhật.");
+      setBulkEditOpen(false);
+      return;
+    }
+    const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    const results = await bulk.run(targets, (row) => row.ruleName, async (row) => {
+      await updatePriceRule(row.id, { vehicleTypeId: row.vehicleTypeId, ticketTypeId: row.ticketTypeId,
+        ruleName: row.ruleName, timeFrom: row.timeFrom, timeTo: row.timeTo, unit: row.unit,
+        basePrice: field === "basePrice" ? Number(value) : row.basePrice,
+        lostCardFee: field === "lostCardFee" ? Number(value) : row.lostCardFee,
+        priority: field === "priority" ? Number(value) : row.priority });
+    });
+    selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
+    setBulkEditOpen(false);
+    setPriceRuleRefreshRevision((revision) => revision + 1);
+  }
+
   return (
     <PricingPageShell guideAnchor="WORKFLOW.PRICING.RULES">
       <PageHeader
@@ -2156,10 +2343,10 @@ export function PriceRuleListPage() {
         guideCode="PRICE_RULE_SETUP"
         guideEnabled={priceRuleGuideEnabled}
         title="Quy tắc giá"
-        onCreateClick={canCreate && Boolean(selectedParkingLotId)
+        onCreateClick={canCreate && Boolean(selectedParkingLotId) && activePlans.length > 0
           ? () => setIsCreatePanelOpen(true)
           : undefined}
-        exportAction={<ListExportButton source={{ dataset: "price-rules", pageKeys: page.rows.map(row => row.id), context: { parkingLotId: selectedParkingLotId }, filters: [...exportSearch(["ruleName", "pricePlanName", "pricePlanCode", "vehicleTypeName", "ticketTypeName", "parkingLotName"], searchValue), ...exportEq("pricingStatus", statusValue), ...exportEq("vehicleTypeId", vehicleTypeValue), ...exportEq("ticketTypeId", ticketTypeValue)], disabled: !selectedParkingLotId }} />}
+        exportAction={<ListExportButton source={{ dataset: "price-rules", pageKeys: page.rows.filter(row => !row.revision).map(row => row.id), context: { parkingLotId: selectedParkingLotId }, filters: [...exportSearch(["ruleName", "pricePlanName", "pricePlanCode", "vehicleTypeName", "ticketTypeName", "parkingLotName"], searchValue), ...exportEq("pricingStatus", statusValue), ...exportEq("vehicleTypeId", vehicleTypeValue), ...exportEq("ticketTypeId", ticketTypeValue)], disabled: !selectedParkingLotId }} />}
       />
       <section className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
         <div className="tw-grid tw-grid-cols-1 tw-gap-2 min-[900px]:tw-grid-cols-[minmax(0,1fr)_auto] min-[900px]:tw-gap-x-3">
@@ -2189,7 +2376,7 @@ export function PriceRuleListPage() {
           <div className="min-[900px]:tw-col-start-2 min-[900px]:tw-row-start-2" {...userGuideAnchorProps("PRICING.RULE.INITIALIZE_DRAFTS")}>
             <Button
               className="tw-h-[42px] max-[899px]:tw-w-full"
-              disabled={!canCreate || !selectedParkingLotId}
+              disabled={!canCreate || !selectedParkingLotId || activePlans.length === 0}
               loading={isInitializingDrafts}
               variant="secondary"
               onClick={() => void handleInitializeDrafts()}
@@ -2203,9 +2390,12 @@ export function PriceRuleListPage() {
             Vui lòng chọn một bãi xe trước khi tạo quy tắc giá.
           </p>
         ) : null}
+        {selectedParkingLotId && activePlans.length === 0 ? <p role="status" className="tw-mt-3 tw-text-sm tw-font-semibold tw-text-amber-800">Partner Admin cần xuất bản kế hoạch giá đang hiệu lực trước khi manager lập quy tắc giá.</p> : null}
+        <p className="tw-mt-3 tw-text-sm tw-text-vm-slate-600">Kế hoạch giá đang hiệu lực → Manager lập nháp và gửi duyệt → Partner Admin duyệt và xuất bản.</p>
+        <div className="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2"><Button variant={approvalFilter === "all" ? "primary" : "secondary"} onClick={() => { setApprovalFilter("all"); setCurrentPage(1); }}>Tất cả yêu cầu</Button><Button variant={approvalFilter === "PENDING" ? "primary" : "secondary"} onClick={() => { setApprovalFilter("PENDING"); setStatusValue("all"); setCurrentPage(1); }}>Chờ duyệt ({Object.values(approvals).filter((approval) => approval.status === "PENDING").length + revisions.revisions.filter((item) => item.state === "PENDING" && item.parkingLotId === selectedParkingLotId).length})</Button></div>
       </section>
-      {records.some((row) => row.status === "draft") ? <div role="status" className="tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {records.filter((row) => row.status === "draft").length} quy tắc giá nháp chưa áp dụng. <button type="button" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</button></div> : null}
-      <MetricGrid items={buildPriceRuleMetrics(records)} />
+      {displayRecords.some((row) => row.status === "draft") ? <div role="status" className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-bg-amber-50 tw-p-3 tw-text-amber-900">Có {displayRecords.filter((row) => row.status === "draft").length} quy tắc giá nháp chưa áp dụng. <Button size="sm" variant="secondary" onClick={() => { setStatusValue("draft"); setCurrentPage(1); }}>Xem nháp</Button></div> : null}
+      <MetricGrid items={buildPriceRuleMetrics(displayRecords)} />
       <main className="tw-min-w-0 tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
         <PriceRuleToolbar
           activeGroup={activeGroup}
@@ -2247,16 +2437,23 @@ export function PriceRuleListPage() {
           <div className="tw-px-4 tw-py-5 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-500">Đang tải dữ liệu quy tắc giá...</div>
         ) : null}
         <PriceRuleTable
-          canToggleStatus={(row) => (row.isActive ? canDelete : canUpdate)}
+          selection={selection}
+          selectionBusy={bulk.busy}
+          canEdit={canEditRule}
+          canReview={(row) => !row.revision && canPublish && approvals[row.id]?.status === "PENDING"}
+          onReview={(row) => openWorkflow("approve", row)}
+          canToggleStatus={(row) => !row.revision && canPublish && approvals[row.id]?.status !== "PENDING" && (row.isActive ? canDelete : canUpdate)}
+          isAwaitingApproval={(row) => approvals[row.id]?.status === "PENDING"}
           currentPage={page.safeCurrentPage}
           selectedId={effectiveSelectedId}
           statusChangingId={statusChangingId}
           onSelectRow={(id) => {
+            if (isRevisionRowId(id)) { revisions.open(id); return; }
             setSelectedId(id);
             setIsDetailPanelOpen(true);
           }}
           onToggleStatus={(row) => {
-            if ((row.isActive && canDelete) || (!row.isActive && canUpdate)) {
+            if (canPublish && ((row.isActive && canDelete) || (!row.isActive && canUpdate))) {
               setStatusTarget(row);
             }
           }}
@@ -2269,13 +2466,18 @@ export function PriceRuleListPage() {
           rows={page.rows}
           totalRecords={filteredRecords.length}
         />
+        <BulkActionBar count={selection.selectedIds.size} busy={bulk.busy} onClear={selection.clear} actions={canPublish ? [
+          { label: "Duyệt và xuất bản đã chọn", onClick: () => void processSelectedRules("approve") },
+          { label: "Xuất bản đã chọn", onClick: () => void processSelectedRules("publish") },
+          ...(canEditSelectedRules ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : []),
+        ] : canUpdate ? [...(canSubmitForApproval ? [{ label: "Gửi duyệt đã chọn", onClick: () => void processSelectedRules("submit") }] : []), ...(canEditSelectedRules ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : [])] : []} />
       </main>
       <PriceRuleCreatePanel
         canSubmit={canCreate}
         isOpen={isCreatePanelOpen}
         parkingLotId={selectedParkingLotId}
         parkingLotName={selectedParkingLot?.name ?? ""}
-        plans={plans}
+        plans={activePlans}
         row={null}
         ticketTypes={ticketTypes}
         vehicleTypes={vehicleTypes}
@@ -2283,8 +2485,8 @@ export function PriceRuleListPage() {
         onCreate={handleCreateRule}
       />
       <PriceRuleCreatePanel
-        onDiscard={canDelete && selectedRecord?.status === "draft" ? async () => {
-          if (!window.confirm("Bỏ bản nháp quy tắc giá này?")) return;
+        onDiscard={canDelete && selectedRecord?.status === "draft" && approvals[selectedRecord.id]?.status !== "PENDING" ? async () => {
+          if (!await confirm({ title: "Bỏ bản nháp quy tắc giá", message: "Bạn muốn bỏ bản nháp quy tắc giá này?", tone: "danger" })) return;
           try {
             await deactivatePriceRule(selectedRecord.id);
             setRecords((items) => items.map((item) => item.id === selectedRecord.id ? { ...item, status: "inactive", isActive: false } : item));
@@ -2292,7 +2494,13 @@ export function PriceRuleListPage() {
             toast.success("Đã bỏ bản nháp quy tắc giá.");
           } catch (error) { toast.error(error instanceof Error ? error.message : "Không thể bỏ bản nháp."); }
         } : undefined}
-        canSubmit={canUpdate}
+        canSubmit={Boolean(selectedRecord && canEditRule(selectedRecord))}
+        workflowAction={selectedRecord ? <>
+          {selectedRecord.isActive ? <CreateRevisionButton kind="PRICE_RULE" sourceId={selectedRecord.id} parkingLotId={selectedRecord.parkingLotId} onCreated={(item) => { setIsDetailPanelOpen(false); setStatusValue("draft"); setApprovalFilter("all"); setCurrentPage(1); revisions.created(item); }} /> : null}
+          {approvals[selectedRecord.id] ? <p role="status" className="tw-m-0 tw-rounded-vm-md tw-bg-blue-50 tw-p-3 tw-text-sm tw-text-blue-900">{approvals[selectedRecord.id].status === "PENDING" ? "Đang chờ duyệt. Bạn có thể chỉnh sửa nếu có quyền cập nhật. Mỗi lần lưu sẽ thay thế bản chờ duyệt; người duyệt phải kiểm tra bản mới nhất." : approvals[selectedRecord.id].status === "REJECTED" ? `Đã từ chối: ${approvals[selectedRecord.id].note ?? ""}. Hãy sửa bản nháp và gửi lại.` : "Đã được phê duyệt."}</p> : null}
+          {canPublish && approvals[selectedRecord.id]?.status === "PENDING" ? <div className="tw-flex tw-gap-2"><Button onClick={() => openWorkflow("approve", selectedRecord)}>Duyệt và xuất bản</Button><Button variant="danger" onClick={() => openWorkflow("reject", selectedRecord)}>Từ chối</Button></div>
+            : selectedRecord.status === "draft" && canUpdate && approvals[selectedRecord.id]?.status !== "PENDING" ? <div className="tw-flex tw-flex-wrap tw-gap-2">{canSubmitForApproval ? <Button onClick={() => openWorkflow("submit", selectedRecord)}>Gửi Partner Admin duyệt</Button> : null}{canPublish ? <Button onClick={() => { setIsDetailPanelOpen(false); setStatusTarget(selectedRecord); }}>Xuất bản quy tắc giá</Button> : null}</div> : null}
+        </> : undefined}
         isOpen={isDetailPanelOpen && Boolean(selectedRecord)}
         parkingLotId={selectedRecord?.parkingLotId ?? selectedParkingLotId}
         parkingLotName={selectedRecord?.parkingLotName ?? selectedParkingLot?.name ?? ""}
@@ -2304,15 +2512,25 @@ export function PriceRuleListPage() {
         onCreate={handleCreateRule}
         onUpdate={handleUpdateRule}
       />
+      <RevisionListNotice loading={revisions.loading} error={revisions.error} onRetry={() => void revisions.refresh()} />
+      <CatalogRevisionDrawer kind="PRICE_RULE" revisionId={revisions.openId} onClose={revisions.close} onChanged={(item) => { revisions.update(item); if (item.state === "PUBLISHED") { setPriceRuleRefreshRevision((value) => value + 1); setStatusValue("active"); } }} />
       <PricingStatusConfirmModal
         saving={Boolean(statusChangingId)}
-        target={statusTarget ? { id: statusTarget.id, isActive: statusTarget.isActive, kind: "rule", name: statusTarget.ruleName } : null}
+        target={statusTarget ? { id: statusTarget.id, isActive: statusTarget.isActive, isDraft: statusTarget.status === "draft", kind: "rule", name: statusTarget.ruleName } : null}
         onClose={() => {
           if (statusChangingId) return;
           setStatusTarget(null);
         }}
         onConfirm={handleConfirmRuleStatus}
       />
+      <Modal open={Boolean(workflowTarget)} onClose={() => { if (!workflowSaving) setWorkflowTarget(null); }} title={workflowTarget?.kind === "reject" ? "Từ chối quy tắc giá" : workflowTarget?.kind === "approve" ? "Duyệt và xuất bản quy tắc giá" : "Gửi quy tắc giá để phê duyệt"}
+        actions={<div className="tw-flex tw-justify-end tw-gap-2"><Button disabled={workflowSaving} variant="secondary" onClick={() => setWorkflowTarget(null)}>Hủy</Button><Button loading={workflowSaving} disabled={workflowTarget?.kind === "reject" && !decisionNote.trim()} onClick={() => void handleWorkflowAction()}>Xác nhận</Button></div>}>
+        <p>{workflowTarget?.row.ruleName}</p>
+        <p className="tw-text-sm tw-text-vm-slate-600">Nội dung đã lưu sẽ được {workflowTarget?.kind === "submit" ? "gửi duyệt và khóa chỉnh sửa trong thời gian chờ" : workflowTarget?.kind === "approve" ? "xuất bản để áp dụng tại bãi" : "trả về cho manager chỉnh sửa và gửi lại"}.</p>
+        {workflowTarget?.kind !== "submit" ? <label className="tw-grid tw-gap-2"><span>Lý do / ghi chú{workflowTarget?.kind === "reject" ? " (bắt buộc)" : ""}</span><textarea aria-label="Lý do phê duyệt" className="tw-min-h-24 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-p-3" value={decisionNote} maxLength={2000} onChange={(event) => setDecisionNote(event.target.value)} /></label> : null}
+      </Modal>
+      {confirmationDialog}
+      <BulkEditDialog open={bulkEditOpen} count={selection.selectedIds.size} busy={bulk.busy} onClose={() => setBulkEditOpen(false)} onSave={editSelectedRules} itemLabel="quy tắc giá" fields={[{ id: "basePrice", label: "Giá cơ bản", type: "number", unit: "VNĐ" }, { id: "lostCardFee", label: "Phí mất thẻ", type: "number", unit: "VNĐ" }, { id: "priority", label: "Ưu tiên", type: "number", integer: true }]} />
     </PricingPageShell>
   );
 }

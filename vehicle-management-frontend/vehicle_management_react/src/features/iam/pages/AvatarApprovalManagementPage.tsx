@@ -95,9 +95,9 @@ export function AvatarApprovalManagementPage() {
           <ListExportButton source={{ dataset: "avatars", pageKeys: items.map(row => row.approvalRequestId), query: { status: filter === "ALL" ? undefined : filter } }} />
               <p className="tw-mb-0 tw-mt-2 tw-text-sm tw-font-semibold tw-text-vm-slate-500">Ảnh cũ tiếp tục hiển thị cho đến khi ảnh mới được phê duyệt.</p>
             </div>
-            <div className="tw-flex tw-items-center tw-gap-3">
+            <div className="tw-flex tw-items-end tw-gap-3">
               <OnboardingApprovalPolicyButton />
-              <div className="tw-w-48"><SelectMenu ariaLabel="Lọc trạng thái duyệt ảnh" options={statusOptions} value={filter} onChange={(value) => setFilter(value as FilterStatus)} /></div>
+              <div className="tw-w-48"><SelectMenu ariaLabel="Lọc trạng thái duyệt ảnh" label="Trạng thái duyệt ảnh" options={statusOptions} value={filter} onChange={(value) => setFilter(value as FilterStatus)} /></div>
               <Button loading={loading} type="button" variant="secondary" onClick={() => void loadItems()}><i className="fas fa-sync-alt" /> Làm mới</Button>
             </div>
           </header>
@@ -117,8 +117,9 @@ export function AvatarApprovalManagementPage() {
                     <div className="tw-text-center"><span className="tw-mb-2 tw-block tw-text-xs tw-font-black tw-uppercase tw-text-vm-slate-500">Ảnh đề nghị</span>{candidateUrl ? <img alt="Avatar đề nghị" className="tw-mx-auto tw-h-28 tw-w-28 tw-rounded-full tw-object-cover" src={candidateUrl} /> : <div className="tw-mx-auto tw-grid tw-h-28 tw-w-28 tw-place-items-center tw-rounded-full tw-bg-vm-slate-100"><i className="far fa-image tw-text-3xl tw-text-vm-slate-400" /></div>}</div>
                   </div>
                   <p className="tw-mb-0 tw-mt-4 tw-break-all tw-text-xs tw-font-semibold tw-text-vm-slate-500">Tài khoản: {item.ownerAccountId}</p>
-                  {item.approvalStatus === "PENDING" && canReview ? <><textarea className="tw-mt-3 tw-min-h-20 tw-w-full tw-resize-y tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-p-3 tw-text-sm" placeholder="Ghi chú duyệt hoặc lý do từ chối" value={notes[item.approvalRequestId] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [item.approvalRequestId]: event.target.value }))} /><div className="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-3"><Button loading={savingId === item.approvalRequestId} type="button" onClick={() => void review(item, "approve")}><i className="fas fa-check" /> Duyệt</Button><Button disabled={savingId === item.approvalRequestId} type="button" variant="danger" onClick={() => void review(item, "reject")}><i className="fas fa-times" /> Từ chối</Button></div></> : null}
+                  {item.approvalStatus === "PENDING" && canReview ? <><textarea className="tw-mt-3 tw-min-h-20 tw-w-full tw-resize-y tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-200 tw-p-3 tw-text-sm" placeholder="Ghi chú duyệt hoặc lý do từ chối" value={notes[item.approvalRequestId] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [item.approvalRequestId]: event.target.value }))} /><div className="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-3"><Button loading={savingId === item.approvalRequestId} type="button" onClick={() => void review(item, "approve")}><i aria-hidden="true" className="fas fa-check" /> Duyệt</Button><Button disabled={savingId === item.approvalRequestId} type="button" variant="danger" onClick={() => void review(item, "reject")}><i aria-hidden="true" className="fas fa-times" /> Từ chối</Button></div></> : null}
                   {item.reviewNote ? <p className="tw-mb-0 tw-mt-3 tw-rounded-vm-md tw-bg-vm-slate-25 tw-p-3 tw-text-sm tw-font-semibold tw-text-vm-slate-700">{item.reviewNote}</p> : null}
+                  {item.approvalStatus === "PENDING" && !canReview ? <p className="tw-mb-0 tw-mt-3 tw-text-sm tw-font-semibold tw-text-vm-slate-500">Chỉ xem</p> : null}
                 </article>
               );
             })}

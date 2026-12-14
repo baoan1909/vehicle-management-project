@@ -104,7 +104,7 @@ const statusTabs: Array<{ label: string; value: "all" | BroadcastAnnouncementSta
 
 function buildAudienceOptions(roleOptions: RoleOption[]) {
   return [
-    { label: "Tất cả đối tượng", value: "all" },
+    { label: "Tất cả", value: "all" },
     { label: "Tất cả tài khoản đang hoạt động", value: "ALL_ACTIVE_ACCOUNTS" },
   ...roleOptions.map((role) => ({ label: getRoleLabel(role.code, role.label), value: role.code })),
   ];
@@ -1235,7 +1235,7 @@ export function AnnouncementManagementPage() {
         </div>
 
         <main className="tw-mt-5 tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-vm-card">
-          <div className="tw-grid tw-grid-cols-[minmax(260px,1fr)_180px_180px_42px] tw-gap-2 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-3 max-[1120px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
+          <div className="tw-grid tw-items-end tw-grid-cols-[minmax(260px,1fr)_180px_180px_42px] tw-gap-2 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-3 max-[1120px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
             <label className="tw-flex tw-h-[42px] tw-items-center tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3">
               <i className="fas fa-search tw-text-vm-slate-500" />
               <input
@@ -1250,6 +1250,7 @@ export function AnnouncementManagementPage() {
             </label>
             <SelectMenu
               ariaLabel="Loại thông báo"
+              label="Loại thông báo"
               options={typeOptions}
               portal
               searchable
@@ -1262,6 +1263,7 @@ export function AnnouncementManagementPage() {
             />
             <SelectMenu
               ariaLabel="Đối tượng nhận"
+              label="Đối tượng nhận"
               options={audienceSelectOptions}
               portal
               value={audienceFilter}

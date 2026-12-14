@@ -1,5 +1,7 @@
 import { useCallback, useState, type PropsWithChildren } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/core/auth/useAuth";
+import { getProfileRoute, isCustomerPreOnboarding } from "@/app/routePermissions";
 import { AdminAnnouncementTicker } from "@/features/notifications/components/AdminAnnouncementTicker";
 import { UserGuideBackendHost } from "@/features/user-guide/components/UserGuideBackendHost";
 import { deriveGuideContext, shouldAutoStartGuide } from "@/features/user-guide/utils/guideContext";
@@ -9,6 +11,11 @@ import { ClientSupportWidget } from "@/features/support/components/ClientSupport
 
 export function ClientLayout({ children }: PropsWithChildren) {
   const location = useLocation();
+  const { user } = useAuth();
+  const onboardingNotice = isCustomerPreOnboarding(user) ? <aside role="status" className="tw-mx-auto tw-mb-4 tw-flex tw-max-w-7xl tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-amber-200 tw-bg-amber-50 tw-p-4 tw-text-sm tw-text-amber-900">
+    <span>Bạn vẫn có thể tìm bãi, xem bảng giá, hướng dẫn và liên hệ hỗ trợ. {user?.requiredAction === "WAIT_FOR_APPROVAL" ? "Hồ sơ đang chờ phê duyệt." : "Hoàn tất hồ sơ để đăng ký và sử dụng dịch vụ cá nhân."}</span>
+    <Link className="tw-font-bold tw-text-vm-primary" to={getProfileRoute(user)}>{user?.requiredAction === "WAIT_FOR_APPROVAL" ? "Xem hồ sơ" : "Hoàn tất hồ sơ"}</Link>
+  </aside> : null;
   const isCustomerPortal = location.pathname.startsWith("/customer");
   const guideContext = deriveGuideContext(location.pathname);
   const [announcementTickerVisible, setAnnouncementTickerVisible] = useState(false);
@@ -37,6 +44,7 @@ export function ClientLayout({ children }: PropsWithChildren) {
               announcementTickerVisible && (isCustomerPortal ? "!tw-pt-[39px]" : "!tw-pt-10"),
             )}
           >
+            {onboardingNotice}
             {children}
           </div>
         </UserGuideBackendHost>
@@ -47,6 +55,7 @@ export function ClientLayout({ children }: PropsWithChildren) {
           announcementTickerVisible && (isCustomerPortal ? "!tw-pt-[39px]" : "!tw-pt-10"),
         )}
       >
+        {onboardingNotice}
         {children}
         </div>
       )}

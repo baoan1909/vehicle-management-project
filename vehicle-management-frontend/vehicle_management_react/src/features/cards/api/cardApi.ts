@@ -103,8 +103,8 @@ export async function fetchCards(filters: CardFilters = {}) {
   return response.data ?? [];
 }
 
-export async function fetchCardTypes() {
-  const response = await apiClient<ApiResponse<CardTypeResponse[]>>(`${apiEndpoints.catalog.cardTypes}?isActive=true`);
+export async function fetchCardTypes(isActive: boolean | null = true) {
+  const response = await apiClient<ApiResponse<CardTypeResponse[]>>(`${apiEndpoints.catalog.cardTypes}${isActive === null ? "" : `?isActive=${isActive}`}`);
   return response.data ?? [];
 }
 

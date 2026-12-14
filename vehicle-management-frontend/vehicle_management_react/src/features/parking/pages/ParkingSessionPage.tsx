@@ -73,7 +73,7 @@ function statusTone(status?: string): BadgeTone {
 
 function buildVehicleTypeOptions(vehicleTypes: VehicleTypeResponse[]) {
   return [
-    { label: "Loại xe: Tất cả", value: "all" },
+    { label: "Tất cả", value: "all" },
     ...vehicleTypes.map((vehicleType) => ({
       label: [vehicleType.code, vehicleType.name].filter(Boolean).join(" • "),
       value: vehicleType.vehicleTypeId,
@@ -83,7 +83,7 @@ function buildVehicleTypeOptions(vehicleTypes: VehicleTypeResponse[]) {
 
 function buildZoneOptions(zones: ZoneResponse[]) {
   return [
-    { label: "Khu vực: Tất cả", value: "all" },
+    { label: "Tất cả", value: "all" },
     ...zones.map((zone) => ({
       label: [zone.code, zone.name].filter(Boolean).join(" • "),
       value: zone.zoneId,

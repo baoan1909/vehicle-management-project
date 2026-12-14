@@ -442,7 +442,7 @@ export function PlatformFeeListSection({ onCreate, onOpenDetail, onPreview }: Li
       <PlatformFeeConfigurationDialog open={configurationOpen} onClose={() => setConfigurationOpen(false)} />
 
       <Card className="tw-overflow-hidden">
-        <div className="tw-grid tw-grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto] tw-items-center tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-p-4 max-[1100px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
+        <div className="tw-grid tw-grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto] tw-items-end tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-p-4 max-[1100px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
           <span className="tw-relative tw-block max-[1000px]:tw-col-span-2 max-[640px]:tw-col-span-1">
             <i className="fas fa-search tw-absolute tw-left-3 tw-top-1/2 tw--translate-y-1/2 tw-text-vm-slate-400" aria-hidden="true" />
             <input
@@ -455,6 +455,7 @@ export function PlatformFeeListSection({ onCreate, onOpenDetail, onPreview }: Li
           </span>
           <SelectMenu
             ariaLabel="Lọc phạm vi phí sàn"
+            label="Phạm vi"
             options={scopeOptions}
             portal
             value={scopeType}
@@ -465,6 +466,7 @@ export function PlatformFeeListSection({ onCreate, onOpenDetail, onPreview }: Li
           />
           <SelectMenu
             ariaLabel="Lọc trạng thái phí sàn"
+            label="Trạng thái"
             options={statusOptions}
             portal
             value={status}
@@ -475,6 +477,7 @@ export function PlatformFeeListSection({ onCreate, onOpenDetail, onPreview }: Li
           />
           <SelectMenu
             ariaLabel="Lọc cơ sở tính phí sàn"
+            label="Cơ sở tính phí"
             options={feeBasisOptions}
             portal
             value={feeBasis}
@@ -540,7 +543,7 @@ export function PlatformFeeListSection({ onCreate, onOpenDetail, onPreview }: Li
                         >
                           <i className="far fa-eye" aria-hidden="true" />
                         </button>
-                        {canUpdate ? (
+                        {canUpdate && item.status === "DRAFT" ? (
                           <button
                             aria-label={`Sửa phí ${item.feeCode}`}
                             className="tw-inline-flex tw-h-8 tw-w-8 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-transparent tw-text-[0.9rem] tw-text-vm-slate-500 tw-transition hover:tw-bg-brand-50 hover:tw-text-vm-primary"

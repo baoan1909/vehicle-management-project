@@ -45,6 +45,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             />
           ) : null}
           <div
+            data-admin-main
             className={cn(
               "content-wrapper tw-bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.08),transparent_30%),linear-gradient(180deg,#f8fafc_0%,#eef2f7_100%)] tw-pb-6 tw-transition-[margin,padding] tw-duration-300",
               announcementTickerVisible ? "tw-min-h-[calc(100vh-112px)] tw-pt-[112px]" : "tw-min-h-[calc(100vh-72px)] tw-pt-[72px]",

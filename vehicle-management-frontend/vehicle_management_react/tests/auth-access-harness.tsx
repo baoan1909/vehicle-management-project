@@ -6,6 +6,7 @@ import {
   canAccessAdminRoute,
   canAccessCustomerRoute,
   canAccessRestrictedCustomerSupportRoute,
+  getProfileRoute,
 } from "@/app/routePermissions";
 import { apiClient } from "@/core/api/apiClient";
 import { resolvePostLoginPath } from "@/core/auth/landing";
@@ -100,6 +101,7 @@ function Probe() {
       <output data-testid="full-name">{auth.user?.fullName ?? "none"}</output>
       <output data-testid="profile-version">{accountStateSync.profileInvalidationVersion}</output>
       <output data-testid="landing">{auth.user ? resolvePostLoginPath(auth.user) : "/login"}</output>
+      <output data-testid="profile-route">{getProfileRoute(auth.user)}</output>
       <output data-testid="can-dashboard">{String(canAccessAdminRoute(auth.user, "/admin/dashboard"))}</output>
       <output data-testid="can-customer-support">{String(canAccessCustomerRoute(auth.user, "/customer/support"))}</output>
       <output data-testid="can-customer-chat">{String(canAccessCustomerRoute(auth.user, "/customer/support/chat"))}</output>

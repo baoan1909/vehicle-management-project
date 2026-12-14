@@ -117,7 +117,7 @@ export function UserGuideStepBuilder({ displayType, fieldErrors = {}, onChange, 
             <div className="tw-flex tw-flex-col tw-gap-2">
               {isJourney ? <div className="tw-grid tw-grid-cols-2 tw-gap-2 max-[700px]:tw-grid-cols-1">
                 <div><Input className={fieldClassName} disabled={readOnly} onChange={(event) => updateJourney(index, { stepKey: event.target.value.toUpperCase() })} placeholder="Step key (VD: PARKING_SCOPE)" value={journey?.stepKey ?? ""} />{fieldErrors[`steps.${index}.stepKey`] ? <p className={errorClassName}>{fieldErrors[`steps.${index}.stepKey`]}</p> : null}</div>
-                <div><SelectMenu ariaLabel={`Readiness key bước ${index + 1}`} disabled={readOnly || !metadata} onChange={(value) => updateJourney(index, { readinessKey: value })} options={readinessOptions} value={journey?.readinessKey ?? ""} />{fieldErrors[`steps.${index}.readinessKey`] ? <p className={errorClassName}>{fieldErrors[`steps.${index}.readinessKey`]}</p> : null}</div>
+                <div><SelectMenu ariaLabel={`Readiness key bước ${index + 1}`} label="Điều kiện thực hiện" disabled={readOnly || !metadata} onChange={(value) => updateJourney(index, { readinessKey: value })} options={readinessOptions} value={journey?.readinessKey ?? ""} />{fieldErrors[`steps.${index}.readinessKey`] ? <p className={errorClassName}>{fieldErrors[`steps.${index}.readinessKey`]}</p> : null}</div>
               </div> : null}
               <Input aria-label={`Tiêu đề bước ${index + 1}`} className={fieldClassName} disabled={readOnly} onChange={(event) => updateStep(index, { title: event.target.value })} placeholder="Tiêu đề bước" value={step.title} />
               {fieldErrors[`steps.${index}.title`] ? <p className={errorClassName}>{fieldErrors[`steps.${index}.title`]}</p> : null}
@@ -129,7 +129,7 @@ export function UserGuideStepBuilder({ displayType, fieldErrors = {}, onChange, 
                   <Input className={fieldClassName} disabled={readOnly} onChange={(event) => updateJourney(index, { routeTemplate: event.target.value || null })} placeholder="Route nội bộ, có thể dùng {PARKING_LOT_ID}" value={journey?.routeTemplate ?? ""} />
                   <Input className={fieldClassName} disabled={readOnly} onChange={(event) => updateJourney(index, { actionLabel: event.target.value || null })} placeholder="Nhãn hành động" value={journey?.actionLabel ?? ""} />
                 </div>
-                <SelectMenu ariaLabel={`Coach mark liên kết bước ${index + 1}`} disabled={readOnly || !metadata} onChange={(value) => updateJourney(index, { linkedGuideId: value || null })} options={coachMarkOptions} value={journey?.linkedGuideId ?? ""} />
+                <SelectMenu ariaLabel={`Coach mark liên kết bước ${index + 1}`} label="Hướng dẫn liên kết" disabled={readOnly || !metadata} onChange={(value) => updateJourney(index, { linkedGuideId: value || null })} options={coachMarkOptions} value={journey?.linkedGuideId ?? ""} />
                 <details className="tw-rounded-vm-md tw-bg-vm-slate-25 tw-p-3">
                   <summary className="tw-cursor-pointer tw-text-[0.82rem] tw-font-extrabold tw-text-vm-slate-700">Nội dung theo trạng thái</summary>
                   <div className="tw-mt-3 tw-grid tw-gap-3">
@@ -149,7 +149,7 @@ export function UserGuideStepBuilder({ displayType, fieldErrors = {}, onChange, 
                 </details>
               </> : <>
                 <div className="tw-grid tw-grid-cols-2 tw-gap-2">
-                  <SelectMenu ariaLabel={`Vị trí bước ${index + 1}`} disabled={readOnly} onChange={(value) => updateStep(index, { placement: (value || null) as UserGuideStepPlacement | null })} options={placementOptions} value={step.placement ?? ""} />
+                  <SelectMenu ariaLabel={`Vị trí bước ${index + 1}`} label="Vị trí hiển thị" disabled={readOnly} onChange={(value) => updateStep(index, { placement: (value || null) as UserGuideStepPlacement | null })} options={placementOptions} value={step.placement ?? ""} />
                   <Input className={fieldClassName} disabled={readOnly} onChange={(event) => updateStep(index, { anchorKey: event.target.value || null })} placeholder="Anchor key" value={step.anchorKey ?? ""} />
                 </div>
                 <div className="tw-grid tw-grid-cols-2 tw-gap-2">

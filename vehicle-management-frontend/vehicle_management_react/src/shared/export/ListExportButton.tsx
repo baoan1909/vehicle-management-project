@@ -146,7 +146,7 @@ export function ListExportButton({ source, sources, label = "Xuất dữ liệu"
 
   if (!available.length) return catalogError ? <span className="tw-text-xs tw-text-red-600" role="status">{catalogError}</span> : null;
   return <>
-    <Button variant="secondary" disabled={available.every(candidate => candidate.disabled)} onClick={() => { setError(""); setOpen(true); }}>
+    <Button className="!tw-flex tw-ml-auto tw-w-fit tw-justify-self-end tw-self-end" variant="secondary" disabled={available.every(candidate => candidate.disabled)} onClick={() => { setError(""); setOpen(true); }}>
       <i className="fas fa-download" aria-hidden="true" />{label}<i className="fas fa-chevron-down tw-text-xs" aria-hidden="true" />
     </Button>
     {createPortal(<Drawer open={open} onClose={() => { abortRef.current?.abort(); setOpen(false); }} title={dataset?.title ?? label} width="md"

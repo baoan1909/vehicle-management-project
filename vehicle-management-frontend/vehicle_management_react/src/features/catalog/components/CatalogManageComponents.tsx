@@ -1,3 +1,4 @@
+import { CatalogRevisionBadge } from "@/features/catalog-revisions/components/CatalogRevisionRow";
 import type { ReactNode } from "react";
 import { DetailPanel } from "@/components/ui/DetailPanel";
 import { FilterToolbar } from "@/shared/components/ui/FilterToolbar";
@@ -7,6 +8,8 @@ import { SelectMenu, type SelectMenuOption } from "@/shared/components/ui/Select
 import { StatusTabs } from "@/shared/components/ui/StatusTabs";
 import { cn } from "@/lib/cn";
 import { UserGuideHelpButton } from "@/features/user-guide";
+import { SelectionCheckbox } from "@/shared/components/table/ListSelection";
+import type { useListSelection } from "@/hooks/useListSelection";
 import type { CatalogStatus, CatalogStatusTabValue, TicketCatalogRecord, VehicleCatalogRecord } from "./catalogManageData";
 
 type MetricTone = "blue" | "green" | "red";
@@ -54,20 +57,26 @@ type CatalogPaginationProps = {
   totalRecords: number;
 };
 
-type TicketTableProps = {
+type CatalogSelectionProps = {
+  selection: ReturnType<typeof useListSelection>;
+  selectionBusy: boolean;
+};
+
+type TicketTableProps = CatalogSelectionProps & {
   guideAnchorKey?: string;
   rows: TicketCatalogRecord[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
 
-type VehicleGridProps = {
+type VehicleGridProps = CatalogSelectionProps & {
   rows: VehicleCatalogRecord[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
 
 type TicketDetailProps = {
+  revisionAction?: ReactNode;
   guideAnchorKey?: string;
   onActivate?: (row: TicketCatalogRecord) => void;
   onDeactivate?: (row: TicketCatalogRecord) => void;
@@ -76,6 +85,7 @@ type TicketDetailProps = {
 };
 
 type VehicleDetailProps = {
+  revisionAction?: ReactNode;
   onActivate?: (row: VehicleCatalogRecord) => void;
   onDeactivate?: (row: VehicleCatalogRecord) => void;
   onEdit?: (row: VehicleCatalogRecord) => void;
@@ -195,7 +205,7 @@ export function CatalogHeader({ createLabel, guideCode, guideEnabled, onCreateCl
     <div className="tw-flex tw-items-center tw-justify-between tw-gap-4 max-[760px]:tw-flex-col max-[760px]:tw-items-stretch">
       <div className="tw-flex tw-items-center tw-gap-4 max-[760px]:tw-flex-col max-[760px]:tw-items-stretch">
         <h2 className="tw-m-0 tw-text-[25px] tw-font-extrabold tw-leading-none tw-text-[#111827]">{title}</h2>
-        {guideCode ? <UserGuideHelpButton enabled={guideEnabled} guideCode={guideCode} /> : null}
+        {guideCode && guideEnabled ? <UserGuideHelpButton guideCode={guideCode} /> : null}
       </div>
 
       <div className="tw-flex tw-items-center tw-gap-3 max-[760px]:tw-flex-col max-[760px]:tw-items-stretch">
@@ -248,7 +258,7 @@ export function CatalogStatusTabs({ activeValue, counts, onChange }: CatalogStat
     { value: "inactive" as const, label: "Ngừng dùng" }
   ];
 
-  return <StatusTabs activeValue={activeValue} ariaLabel="Catalog status tabs" className="tw-w-fit tw-max-w-full" counts={counts} onChange={onChange} tabs={tabs} />;
+  return <StatusTabs activeValue={activeValue} ariaLabel="Catalog status tabs" className="tw-w-fit tw-min-w-0 tw-max-w-full tw-overflow-x-auto" counts={counts} onChange={onChange} tabs={tabs} />;
 }
 
 export function CatalogToolbar({ children, onReset, onSearchChange, searchPlaceholder, searchValue, variant = "ticket" }: CatalogToolbarProps) {
@@ -257,8 +267,8 @@ export function CatalogToolbar({ children, onReset, onSearchChange, searchPlaceh
       className={cn(
         "tw-grid tw-items-end tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 max-[760px]:tw-grid-cols-1",
         variant === "vehicle"
-          ? "tw-grid-cols-[minmax(280px,1fr)_minmax(150px,168px)_auto]"
-          : "tw-grid-cols-[minmax(280px,1fr)_repeat(2,minmax(150px,168px))_auto]",
+          ? "tw-grid-cols-[minmax(160px,1fr)_minmax(190px,210px)_auto]"
+          : "tw-grid-cols-[minmax(160px,1fr)_repeat(2,minmax(190px,210px))_auto]",
       )}
       onReset={onReset}
       onSearchChange={onSearchChange}
@@ -315,7 +325,7 @@ export function CatalogPagination({
   );
 }
 
-export function TicketCatalogTable({ guideAnchorKey, onSelect, rows, selectedId }: TicketTableProps) {
+export function TicketCatalogTable({ guideAnchorKey, onSelect, rows, selectedId, selection, selectionBusy }: TicketTableProps) {
   const guideAnchorRowId = rows.some((row) => row.id === selectedId) ? selectedId : rows[0]?.id;
 
   return (
@@ -323,7 +333,7 @@ export function TicketCatalogTable({ guideAnchorKey, onSelect, rows, selectedId 
       <table className="table tw-m-0 tw-min-w-[760px] [&_td]:tw-border-0 [&_td]:tw-border-t [&_td]:tw-border-solid [&_td]:tw-border-[#eef2f7] [&_td]:tw-text-[0.9rem] [&_td]:tw-text-[#111827] [&_td]:tw-align-middle [&_th]:tw-whitespace-nowrap [&_thead_th]:tw-border-0 [&_thead_th]:tw-border-b [&_thead_th]:tw-border-solid [&_thead_th]:tw-border-vm-slate-100 [&_thead_th]:tw-bg-white [&_thead_th]:tw-text-[0.82rem] [&_thead_th]:tw-font-extrabold [&_thead_th]:tw-text-vm-slate-700">
         <thead {...(guideAnchorKey && rows.length === 0 ? { "data-user-guide-anchor": guideAnchorKey } : {})}>
           <tr>
-            <th className="tw-w-11 tw-text-center" />
+            <th className="tw-w-11 tw-text-center"><SelectionCheckbox label="Chọn tất cả loại vé trong trang" checked={selection.allOnPage} indeterminate={selection.someOnPage} onChange={selection.togglePage} disabled={selectionBusy} /></th>
             <th>Mã</th>
             <th>Tên</th>
             <th>Thời hạn</th>
@@ -343,21 +353,14 @@ export function TicketCatalogTable({ guideAnchorKey, onSelect, rows, selectedId 
                 key={row.id}
                 onClick={() => onSelect(row.id)}
               >
-                <td className="tw-w-11 tw-text-center">
-                  <span
-                    className={cn(
-                      "tw-inline-flex tw-h-[18px] tw-w-[18px] tw-items-center tw-justify-center tw-rounded-full tw-border tw-border-solid tw-border-vm-slate-200 tw-text-[0.62rem] tw-text-white",
-                      selected ? "tw-border-vm-primary tw-bg-vm-primary" : "",
-                    )}
-                  >
-                    {selected ? <i className="fas fa-check" /> : null}
-                  </span>
+                <td className="tw-w-11 tw-text-center" onClick={(event) => event.stopPropagation()}>
+                  <SelectionCheckbox label={`Chọn ${row.name}${row.revision ? " (bản thay thế)" : ""}`} checked={selection.selectedIds.has(row.id)} onChange={() => selection.toggle(row.id)} disabled={selectionBusy || Boolean(row.revision)} />
                 </td>
                 <td className="!tw-font-extrabold !tw-text-vm-primary">{row.code}</td>
-                <td>{row.name}</td>
+                <td><span>{row.name}</span>{row.revision ? <small className="tw-block tw-text-xs tw-text-blue-600">Bản thay thế</small> : null}</td>
                 <td>{row.duration}</td>
                 <td>
-                  <CatalogStatusBadge status={row.status} />
+                  {row.revision ? <CatalogRevisionBadge item={row.revision} /> : <CatalogStatusBadge status={row.status} />}
                 </td>
                 <td>{row.priceRuleCount}</td>
                 <td>
@@ -375,7 +378,7 @@ export function TicketCatalogTable({ guideAnchorKey, onSelect, rows, selectedId 
   );
 }
 
-export function TicketDetailPanel({ guideAnchorKey, onActivate, onDeactivate, onEdit, row }: TicketDetailProps) {
+export function TicketDetailPanel({ revisionAction, guideAnchorKey, onActivate, onDeactivate, onEdit, row }: TicketDetailProps) {
   if (!row) {
     return (
       <div {...(guideAnchorKey ? { "data-user-guide-anchor": guideAnchorKey } : {})}>
@@ -396,8 +399,9 @@ export function TicketDetailPanel({ guideAnchorKey, onActivate, onDeactivate, on
         </div>
         </div>
       }
-      actions={onEdit || onActivate || onDeactivate ? (
+      actions={revisionAction || onEdit || onActivate || onDeactivate ? (
         <div className="tw-mt-[1.6rem] tw-grid tw-gap-2">
+          {revisionAction}
           {onEdit ? <button className="tw-inline-flex tw-min-h-11 tw-w-full tw-items-center tw-justify-center tw-gap-[0.55rem] tw-rounded-vm-md tw-border tw-border-solid tw-border-brand-200 tw-bg-white tw-font-extrabold tw-text-vm-primary tw-transition hover:tw-bg-brand-50" type="button" onClick={() => onEdit(row)}>
             <i className="far fa-edit" />
             <span>Cập nhật</span>
@@ -429,7 +433,7 @@ export function TicketDetailPanel({ guideAnchorKey, onActivate, onDeactivate, on
         <div>
           <dt>Trạng thái</dt>
           <dd>
-            <CatalogStatusBadge status={row.status} />
+            {row.revision ? <CatalogRevisionBadge item={row.revision} /> : <CatalogStatusBadge status={row.status} />}
           </dd>
         </div>
         <div {...(guideAnchorKey ? { "data-user-guide-anchor": guideAnchorKey } : {})}>
@@ -458,7 +462,7 @@ export function TicketDetailPanel({ guideAnchorKey, onActivate, onDeactivate, on
   );
 }
 
-export function VehicleCatalogGrid({ onSelect, rows, selectedId }: VehicleGridProps) {
+export function VehicleCatalogGrid({ onSelect, rows, selectedId, selection, selectionBusy }: VehicleGridProps) {
   return (
     <div className="tw-grid tw-grid-cols-3 tw-gap-[0.9rem] tw-p-4 max-[1100px]:tw-grid-cols-2 max-[760px]:tw-grid-cols-1">
       {rows.map((row) => {
@@ -466,25 +470,21 @@ export function VehicleCatalogGrid({ onSelect, rows, selectedId }: VehicleGridPr
         const tone = row.status === "active" ? "blue" : "red";
 
         return (
-          <button
+          <div
             className={cn(
               "tw-relative tw-flex tw-min-h-[260px] tw-flex-col tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-text-left tw-text-[#111827] tw-shadow-[0_10px_24px_rgba(15,23,42,0.035)] tw-transition-[border-color,box-shadow,transform] tw-duration-150 hover:tw--translate-y-px hover:tw-border-[rgba(37,99,235,0.82)] hover:tw-shadow-[0_14px_28px_rgba(37,99,235,0.1)]",
               selected ? "tw-border-[rgba(37,99,235,0.82)] tw-shadow-[0_14px_28px_rgba(37,99,235,0.1)]" : "",
             )}
             key={row.id}
-            type="button"
-            onClick={() => onSelect(row.id)}
+            role="group"
+            aria-label={row.name}
           >
-            {selected ? (
-              <span className="tw-absolute tw-right-[0.9rem] tw-top-[0.9rem] tw-inline-flex tw-h-7 tw-w-7 tw-items-center tw-justify-center tw-rounded-full tw-bg-vm-primary tw-text-[0.8rem] tw-text-white">
-                <i className="fas fa-check" />
-              </span>
-            ) : null}
+            <span className="tw-absolute tw-right-4 tw-top-4"><SelectionCheckbox label={`Chọn ${row.name}${row.revision ? " (bản thay thế)" : ""}`} checked={selection.selectedIds.has(row.id)} onChange={() => selection.toggle(row.id)} disabled={selectionBusy || Boolean(row.revision)} /></span>
             <div className="tw-flex tw-items-center tw-gap-[0.9rem] [&_strong]:tw-mb-[0.45rem] [&_strong]:tw-block [&_strong]:tw-text-[1rem] [&_strong]:tw-font-extrabold">
               <CatalogIcon icon={row.icon} tone={tone} />
-              <div>
-                <strong>{row.name}</strong>
-                <CatalogStatusBadge status={row.status} />
+              <div className="tw-flex tw-min-w-0 tw-flex-col tw-items-start">
+                <button className="tw-border-0 tw-bg-transparent tw-p-0 tw-text-left tw-font-extrabold tw-text-inherit" type="button" onClick={() => onSelect(row.id)}><strong>{row.name}</strong>{row.revision ? <small className="tw-block tw-text-xs tw-text-blue-600">Bản thay thế</small> : null}</button>
+                {row.revision ? <CatalogRevisionBadge item={row.revision} /> : <CatalogStatusBadge status={row.status} />}
               </div>
             </div>
             <dl className="tw-my-4 tw-grid tw-gap-3 [&_dd]:tw-m-0 [&_dd]:tw-text-[0.86rem] [&_dd]:tw-font-bold [&_dd]:tw-text-[#111827] [&_div]:tw-grid [&_div]:tw-grid-cols-[42px_minmax(0,1fr)] [&_div]:tw-gap-[0.65rem] [&_dt]:tw-text-[0.82rem] [&_dt]:tw-font-extrabold [&_dt]:tw-text-vm-slate-500">
@@ -507,14 +507,14 @@ export function VehicleCatalogGrid({ onSelect, rows, selectedId }: VehicleGridPr
                 <strong>{formatCount(row.priceRuleCount)}</strong>
               </div>
             </div>
-          </button>
+          </div>
         );
       })}
     </div>
   );
 }
 
-export function VehicleDetailPanel({ onActivate, onDeactivate, onEdit, row }: VehicleDetailProps) {
+export function VehicleDetailPanel({ revisionAction, onActivate, onDeactivate, onEdit, row }: VehicleDetailProps) {
   if (!row) {
     return (
       <DetailPanel title="Thông tin loại phương tiện" empty={<p className="tw-m-auto tw-text-center tw-font-bold tw-text-vm-slate-500">Chưa có loại phương tiện phù hợp.</p>} />
@@ -529,8 +529,9 @@ export function VehicleDetailPanel({ onActivate, onDeactivate, onEdit, row }: Ve
           <CatalogIcon icon={row.icon} tone={row.status === "active" ? "blue" : "red"} detail />
         </div>
       }
-      actions={onEdit || onActivate || onDeactivate ? (
+      actions={revisionAction || onEdit || onActivate || onDeactivate ? (
         <div className="tw-mt-[1.6rem] tw-grid tw-gap-2">
+          {revisionAction}
           {onEdit ? <button className="tw-inline-flex tw-min-h-11 tw-w-full tw-items-center tw-justify-center tw-gap-[0.55rem] tw-rounded-vm-md tw-border tw-border-solid tw-border-brand-200 tw-bg-white tw-font-extrabold tw-text-vm-primary tw-transition hover:tw-bg-brand-50" type="button" onClick={() => onEdit(row)}>
             <i className="far fa-edit" />
             <span>Cập nhật</span>
@@ -562,7 +563,7 @@ export function VehicleDetailPanel({ onActivate, onDeactivate, onEdit, row }: Ve
         <div>
           <dt>Trạng thái</dt>
           <dd>
-            <CatalogStatusBadge status={row.status} />
+            {row.revision ? <CatalogRevisionBadge item={row.revision} /> : <CatalogStatusBadge status={row.status} />}
           </dd>
         </div>
         <div>

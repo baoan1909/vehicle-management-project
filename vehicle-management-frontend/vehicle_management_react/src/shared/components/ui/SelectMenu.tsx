@@ -31,6 +31,7 @@ type SelectMenuProps = {
     placeholder?: string;
   };
   getOptionAction?: (option: SelectMenuOption) => SelectMenuOptionAction | undefined;
+  label?: string;
   menuClassName?: string;
   name?: string;
   onChange: (value: string) => void;
@@ -56,6 +57,7 @@ export function SelectMenu({
   disabled = false,
   editable,
   getOptionAction,
+  label,
   menuClassName,
   name,
   onChange,
@@ -79,6 +81,7 @@ export function SelectMenu({
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const menuId = useId();
+  const triggerId = `${menuId}-trigger`;
   const menuRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const selected = options.find((option) => option.value === value) ?? options[0];
@@ -325,6 +328,7 @@ export function SelectMenu({
 
   return (
     <div className={cn("tw-relative tw-min-w-0 tw-w-full", className)} ref={rootRef}>
+      {label ? <label className="tw-mb-[0.35rem] tw-block tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500" htmlFor={triggerId}>{label}</label> : null}
       {name ? <input type="hidden" name={name} value={value} disabled={disabled} /> : null}
       {editable ? (
         <div className={cn(
@@ -332,7 +336,7 @@ export function SelectMenu({
           disabled && "tw-cursor-not-allowed tw-bg-vm-slate-25 tw-opacity-50",
           triggerClassName,
         )} onClick={() => { if (!disabled) { inputRef.current?.focus(); setOpen(true); } }}>
-          <input ref={inputRef} type="text" role="combobox" autoComplete="off" disabled={disabled}
+          <input id={triggerId} ref={inputRef} type="text" role="combobox" autoComplete="off" disabled={disabled}
             aria-label={ariaLabel} aria-autocomplete="list" aria-expanded={open} aria-controls={open ? menuId : undefined}
             aria-activedescendant={open && activeIndex >= 0 ? `${menuId}-${activeIndex}` : undefined}
             aria-invalid={editable.invalid} aria-describedby={editable.describedBy}
@@ -366,6 +370,7 @@ export function SelectMenu({
           {editable.suffix ? <span className="tw-shrink-0 tw-text-xs tw-font-bold tw-text-vm-slate-500">{editable.suffix}</span> : null}
         </div>
       ) : <button
+        id={triggerId}
         aria-expanded={open}
         aria-label={ariaLabel}
         className={cn(

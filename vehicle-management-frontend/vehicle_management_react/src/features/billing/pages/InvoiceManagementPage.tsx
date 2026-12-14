@@ -32,7 +32,7 @@ const emptySummary: InvoiceManagementSummary = {
 };
 
 const statusOptions = [
-  { label: "Tất cả trạng thái", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Chờ thanh toán", value: "UNPAID" },
   { label: "Đã thanh toán", value: "PAID" },
   { label: "Đã hủy", value: "CANCELLED" },
@@ -40,7 +40,7 @@ const statusOptions = [
 ];
 
 const paymentMethodOptions = [
-  { label: "Tất cả hình thức", value: "all" },
+  { label: "Tất cả", value: "all" },
   { label: "Tiền mặt", value: "CASH" },
   { label: "VNPay", value: "VNPAY" },
   { label: "Chuyển khoản", value: "BANK_TRANSFER" },
@@ -437,7 +437,7 @@ export function InvoiceManagementPage() {
       <Card className="tw-grid tw-grid-cols-[minmax(170px,0.8fr)_minmax(260px,1.6fr)_minmax(150px,0.7fr)_minmax(150px,0.7fr)_minmax(220px,0.9fr)_auto] tw-items-end tw-gap-3 tw-p-3 max-[1450px]:tw-grid-cols-3 max-[700px]:tw-grid-cols-1">
         <label className="tw-m-0 tw-grid tw-gap-1.5 tw-text-[0.74rem] tw-font-bold tw-text-vm-slate-600">Bãi xe
           <SelectMenu ariaLabel="Lọc hóa đơn theo bãi xe" options={[
-            { label: "Tất cả bãi xe", value: "all" },
+            { label: "Tất cả", value: "all" },
             ...visibleLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId })),
           ]} portal value={selectedLotId} onChange={(value) => { setSelectedLotId(value); setPage(1); }} />
         </label>

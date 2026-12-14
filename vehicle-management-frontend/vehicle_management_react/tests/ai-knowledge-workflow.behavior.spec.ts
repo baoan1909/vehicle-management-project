@@ -21,6 +21,7 @@ async function fixture(page: Page, options: { empty?: boolean; readonly?: boolea
   let documentStatus = options.archivedOnly ? "ARCHIVED" : "REVIEW";
   let versionStatus = "READY";
   let qualityFails = !!options.dashboardError;
+  await page.route("**/data-exports/catalog", (route) => route.fulfill({ json: envelope([]) }));
   await page.route("**/ai/**", async (route) => {
     const request = route.request();
     if (!["fetch", "xhr"].includes(request.resourceType())) return route.continue();
@@ -112,7 +113,7 @@ test("read-only account can inspect but has no upload, approval, model or activa
   await expect(page.getByRole("link", { name: "Model & kết nối" })).toHaveCount(0);
   await page.getByRole("button", { name: "Mở tài liệu chờ duyệt" }).click();
   await expect(page.getByRole("button", { name: "Tải lên tài liệu" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Xem nội dung", exact: true }).click();
+  await page.getByRole("button", { name: "Chỉ xem", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("button", { name: /Duyệt nội dung|Từ chối/ })).toHaveCount(0);
   await page.getByRole("dialog").getByRole("button", { name: "Đóng", exact: true }).filter({ hasText: /^Đóng$/ }).click();
   await page.getByRole("navigation", { name: "Các bước quản lý tri thức" }).getByRole("button", { name: "3 Bật tìm kiếm" }).click();
