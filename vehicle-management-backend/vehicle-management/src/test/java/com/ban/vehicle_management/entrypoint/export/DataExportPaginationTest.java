@@ -33,4 +33,24 @@ class DataExportPaginationTest {
         exporting("page");
         assertEquals(List.of(20, 10), DataExportPagination.lists(20, 10, List::of));
     }
+
+    @Test void exportOnlyLoaderNeverRunsForOrdinaryRequest() {
+        assertEquals("ordinary", DataExportPagination.list(() -> "ordinary", () -> { fail("Export bypassed ordinary loader"); return "export"; }));
+        exporting("filtered");
+        assertEquals("export", DataExportPagination.list(() -> { fail("Ordinary limit truncated export"); return "ordinary"; }, () -> "export"));
+    }
+
+    @Test void customExportMetadataUsesAllRowsAndGeneratedResponseMapping() {
+        exporting("all");
+        var mapper = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.billing.invoice.mapper.InvoiceApiMapper.class);
+        var result = DataExportPagination.customPage(9, 5,
+                (page, size) -> new com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceManagementPageResponse(
+                        IntStream.range(page * size, Math.min((page + 1) * size, 203)).mapToObj(index ->
+                                (com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceManagementItemResponse) null).toList(),
+                        page, size, 203, 3),
+                com.ban.vehicle_management.entrypoint.dto.billing.invoice.response.InvoiceManagementPageResponse::items,
+                mapper::toExportPageResponse);
+        assertEquals(203, result.items().size()); assertEquals(0, result.page());
+        assertEquals(203, result.size()); assertEquals(203L, result.totalElements()); assertEquals(1, result.totalPages());
+    }
 }

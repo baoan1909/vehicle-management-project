@@ -37,6 +37,9 @@ class TicketTypeUsecaseImplTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(ticketTypePortOut.findOrganizationIdById(any(UUID.class))).thenAnswer(invocation ->
+                ticketTypePortOut.findById(invocation.getArgument(0)).map(item -> item.getOrganizationId() == null ? ORGANIZATION_ID : item.getOrganizationId()));
+        lenient().when(ticketTypePortOut.findByIdForUpdate(any(UUID.class))).thenAnswer(invocation -> ticketTypePortOut.findById(invocation.getArgument(0)));
         lenient().when(catalogAccessGuard.writableOrganizationId((UUID) null)).thenReturn(ORGANIZATION_ID);
         lenient().when(catalogAccessGuard.visibleOrganizationIds()).thenReturn(Set.of(ORGANIZATION_ID));
     }
@@ -94,9 +97,9 @@ class TicketTypeUsecaseImplTest {
     }
 
     @Test
-    void shouldUpdateActiveTicketType() {
+    void shouldUpdateDraftTicketType() {
         UUID ticketTypeId = UUID.randomUUID();
-        TicketType existingTicketType = ticketType(ticketTypeId, "DAILY", TicketTypeStatus.ACTIVE);
+        TicketType existingTicketType = ticketType(ticketTypeId, "DAILY", TicketTypeStatus.DRAFT);
         TicketType requestTicketType = new TicketType();
         requestTicketType.setCode("MONTHLY");
         requestTicketType.setName("Monthly ticket");
@@ -181,6 +184,7 @@ class TicketTypeUsecaseImplTest {
 
     private TicketType ticketType(UUID ticketTypeId, String code, TicketTypeStatus status) {
         TicketType ticketType = new TicketType();
+        ticketType.setOrganizationId(ORGANIZATION_ID);
         ticketType.setTicketTypeId(ticketTypeId);
         ticketType.setCode(code);
         ticketType.setName(code + " ticket");
@@ -188,5 +192,22 @@ class TicketTypeUsecaseImplTest {
         ticketType.setDurationDays(1);
         ticketType.setStatus(status);
         return ticketType;
+    }
+
+    @Test
+    void activeContentCannotBeEditedEvenWithoutUsage() {
+        UUID id = UUID.randomUUID();
+        TicketType existing = new TicketType();
+        existing.setTicketTypeId(id);
+        existing.setOrganizationId(ORGANIZATION_ID);
+        existing.setStatus(TicketTypeStatus.ACTIVE);
+        when(ticketTypePortOut.findById(id)).thenReturn(Optional.of(existing));
+
+        assertThrows(com.ban.vehicle_management.shared.exception.ConflictException.class,
+                () -> ticketTypeUseCase.updateTicketType(id, new TicketType()));
+
+        verify(currentAccountPortIn).requirePermission("TICKET_TYPE_UPDATE_ALL");
+        verify(ticketTypePortOut).findByIdForUpdate(id);
+        verify(ticketTypePortOut, never()).save(any(TicketType.class));
     }
 }

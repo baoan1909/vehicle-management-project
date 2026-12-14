@@ -27,11 +27,13 @@ class CurrentAccountAccessResponseTest {
                 "customerApprovalStatus",
                 "permissionCodes");
         assertEquals(legacyFields, componentNames.subList(0, legacyFields.size()));
-        assertEquals(List.of("onboardingApprovalStatus", "onboardingRequired", "accessState", "requiredAction", "accessRevision"),
+        assertEquals(List.of("onboardingApprovalStatus", "onboardingRequired", "accessState", "requiredAction", "accessRevision", "customerContext"),
                 componentNames.subList(legacyFields.size(), componentNames.size()));
         assertFalse(componentNames.contains("roleActive"));
         assertFalse(componentNames.contains("activeOrganizationIds"));
         assertEquals(Boolean.class,
                 CurrentAccountAccessResponse.class.getRecordComponents()[11].getType());
+        assertEquals(boolean.class,
+                CurrentAccountAccessResponse.class.getRecordComponents()[15].getType());
     }
 }

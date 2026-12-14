@@ -32,6 +32,13 @@ class PartnerCatalogDraftPersistenceIT extends PostgresIntegrationTestSupport {
     @Autowired ParkingLotRepository lots;
     @Autowired JdbcTemplate jdbc;
     @Autowired PlatformTransactionManager transactionManager;
+    @Autowired PriceRuleApprovalPersistenceAdapter ruleApprovals;
+    @Autowired PriceRulePersistenceAdapter ruleAdapter;
+    @Autowired PricePlanPersistenceAdapter planAdapter;
+    @Autowired VehicleTypePersistenceAdapter vehicleAdapter;
+    @Autowired TicketTypePersistenceAdapter ticketAdapter;
+    @Autowired CardTypePersistenceAdapter cardTypeAdapter;
+    @Autowired VoucherPersistenceAdapter voucherAdapter;
 
     @Test
     void copiesOnlySharedCatalogAsDraftAndDoesNotReseed() {
@@ -71,6 +78,7 @@ class PartnerCatalogDraftPersistenceIT extends PostgresIntegrationTestSupport {
         UUID organization = organization();
         seed.copySharedCatalog(organization);
         UUID lot = createLot(organization, "Duplicate lineage lot");
+        jdbc.update("update catalog.price_plans set lifecycle_status='ACTIVE', effective_from=current_date-1, effective_to=current_date+1 where organization_id=?", organization);
         assertTrue(rules.initializeDraftsFromInternalCatalog(organization, lot) > 0);
         assertEquals(1L, jdbc.queryForObject("""
                 select count(*) from catalog.price_rules rule join catalog.ticket_types ticket using(ticket_type_id)
@@ -89,12 +97,17 @@ class PartnerCatalogDraftPersistenceIT extends PostgresIntegrationTestSupport {
         assertTrue(availability.findExcludedVehicleTypeIds(lot).contains(vehicle));
         assertFalse(availability.isVehicleTypeEnabled(lot, vehicle));
         assertFalse(lots.hasPublishedCatalogForActivation(lot));
+        assertFalse(lots.hasEnabledPublishedVehicleTypes(lot));
+        assertFalse(lots.hasEnabledPublishedTicketTypes(lot));
         assertTrue(rules.findActiveVisitorRuleByTimeInParkingLot(lot, vehicle, LocalDate.now(), LocalTime.NOON).isEmpty());
         jdbc.update("update catalog.vehicle_types set lifecycle_status='ACTIVE' where vehicle_type_id=?", vehicle);
         jdbc.update("update catalog.ticket_types set status='ACTIVE' where ticket_type_id=?", ticket);
         jdbc.update("update catalog.price_plans set lifecycle_status='ACTIVE', effective_from=current_date-1, effective_to=current_date+1 where organization_id=?", organization);
         availability.setVehicleTypeEnabled(organization, lot, vehicle, true);
         availability.setTicketTypeEnabled(organization, lot, ticket, true);
+        assertTrue(lots.hasEnabledPublishedVehicleTypes(lot));
+        assertTrue(lots.hasEnabledPublishedTicketTypes(lot));
+        assertFalse(lots.hasEnabledPublishedVehicleTypes(secondLot));
         availability.setVehicleTypeEnabled(organization, secondLot, vehicle, true);
         availability.setTicketTypeEnabled(organization, secondLot, ticket, true);
         assertTrue(rules.initializeDraftsFromInternalCatalog(organization, lot) > 0);
@@ -110,6 +123,12 @@ class PartnerCatalogDraftPersistenceIT extends PostgresIntegrationTestSupport {
         assertTrue(rules.findActiveVisitorRuleByTimeInParkingLot(secondLot, vehicle, LocalDate.now(), LocalTime.NOON).isEmpty());
         jdbc.update("update catalog.price_rules set lifecycle_status='INACTIVE' where organization_id=? and parking_lot_id=? and vehicle_type_id=? and time_from='20:00:00'", organization, lot, vehicle);
         assertFalse(lots.hasPublishedCatalogForActivation(lot));
+        availability.setVehicleTypeEnabled(organization, lot, vehicle, false);
+        assertFalse(lots.hasEnabledPublishedVehicleTypes(lot));
+        assertTrue(lots.hasEnabledPublishedTicketTypes(lot));
+        assertTrue(lots.hasEnabledPublishedVehicleTypes(secondLot));
+        availability.setTicketTypeEnabled(organization, lot, ticket, false);
+        assertFalse(lots.hasEnabledPublishedTicketTypes(lot));
     }
 
     @Test
@@ -186,6 +205,105 @@ class PartnerCatalogDraftPersistenceIT extends PostgresIntegrationTestSupport {
         } finally {
             jdbc.update("delete from iam.organizations where organization_id=?", organization);
         }
+    }
+
+    @Test
+    void ruleTemplatesAreAvailableOnlyAfterPlansArePublishedAndEffective() {
+        UUID organization = organization();
+        seed.copySharedCatalog(organization);
+        UUID lot = createLot(organization, "Published plan prerequisite");
+        assertEquals(0, rules.initializeDraftsFromInternalCatalog(organization, lot));
+        jdbc.update("update catalog.price_plans set lifecycle_status='ACTIVE', effective_from=current_date+1, effective_to=current_date+2 where organization_id=?", organization);
+        assertEquals(0, rules.initializeDraftsFromInternalCatalog(organization, lot));
+        jdbc.update("update catalog.price_plans set effective_from=current_date-1 where organization_id=?", organization);
+        assertTrue(rules.initializeDraftsFromInternalCatalog(organization, lot) > 0);
+    }
+
+    @Test
+    void publishedPriceRuleGuideHasConsistentParentMetadataAfterMigration() {
+        assertEquals(1L, jdbc.queryForObject("""
+                select count(*) from notification.user_guides guide
+                join notification.user_guide_versions version on version.guide_id=guide.guide_id
+                    and version.version_number=guide.current_version
+                where guide.code='PRICE_RULE_SETUP' and guide.status='PUBLISHED'
+                    and guide.current_version=2 and version.published_at is not null
+                """, Long.class));
+    }
+
+    @Test
+    void approvalHistoryReturnsOnlyLatestRequestsForAuthorizedRuleIds() {
+        UUID organization = organization();
+        seed.copySharedCatalog(organization);
+        jdbc.update("update catalog.price_plans set lifecycle_status='ACTIVE', effective_from=current_date-1, effective_to=current_date+1 where organization_id=?", organization);
+        UUID lot = createLot(organization, "Approval storage lot");
+        rules.initializeDraftsFromInternalCatalog(organization, lot);
+        var ruleIds = jdbc.queryForList("select price_rule_id from catalog.price_rules where parking_lot_id=? order by price_rule_id", UUID.class, lot);
+        assertTrue(ruleIds.size() >= 2);
+        var old = approval(ruleIds.get(0), com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.REJECTED, java.time.Instant.now().minusSeconds(60));
+        ruleApprovals.save(old);
+        var pending = approval(ruleIds.get(0), com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.PENDING, java.time.Instant.now());
+        ruleApprovals.save(pending);
+        ruleApprovals.save(approval(ruleIds.get(1), com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.PENDING, java.time.Instant.now()));
+        var visible = ruleApprovals.findLatestForRules(java.util.Set.of(ruleIds.get(0)));
+        assertEquals(1, visible.size());
+        assertEquals(pending.getApprovalRequestId(), visible.getFirst().getApprovalRequestId());
+        assertEquals(com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.PENDING, visible.getFirst().getStatus());
+        assertTrue(ruleApprovals.findLatestForRules(java.util.Set.of()).isEmpty());
+    }
+
+    @Test
+    void scopeLookupDoesNotCacheRuleBeforeAcquiringLock() {
+        UUID organization = organization();
+        seed.copySharedCatalog(organization);
+        jdbc.update("update catalog.price_plans set lifecycle_status='ACTIVE', effective_from=current_date-1, effective_to=current_date+1 where organization_id=?", organization);
+        UUID lot = createLot(organization, "Rule lock refresh lot");
+        rules.initializeDraftsFromInternalCatalog(organization, lot);
+        UUID ruleId = jdbc.queryForObject("select price_rule_id from catalog.price_rules where parking_lot_id=? limit 1", UUID.class, lot);
+        assertEquals(organization, ruleAdapter.findScopeById(ruleId).orElseThrow().organizationId());
+        jdbc.update("update catalog.price_rules set base_price=123456 where price_rule_id=?", ruleId);
+        assertEquals(new java.math.BigDecimal("123456.00"), ruleAdapter.findByIdForUpdate(ruleId).orElseThrow().getBasePrice());
+    }
+
+    @Test
+    void catalogOwnerLookupsDoNotCacheDraftsBeforeTheLockedRead() {
+        UUID organization = organization();
+        seed.copySharedCatalog(organization);
+        UUID plan = jdbc.queryForObject("select price_plan_id from catalog.price_plans where organization_id=? limit 1", UUID.class, organization);
+        UUID vehicle = jdbc.queryForObject("select vehicle_type_id from catalog.vehicle_types where organization_id=? limit 1", UUID.class, organization);
+        UUID ticket = jdbc.queryForObject("select ticket_type_id from catalog.ticket_types where organization_id=? limit 1", UUID.class, organization);
+        assertEquals(organization, planAdapter.findOrganizationIdById(plan).orElseThrow());
+        assertEquals(organization, vehicleAdapter.findOrganizationIdById(vehicle).orElseThrow());
+        assertEquals(organization, ticketAdapter.findOrganizationIdById(ticket).orElseThrow());
+        jdbc.update("update catalog.price_plans set lifecycle_status='ACTIVE' where price_plan_id=?", plan);
+        jdbc.update("update catalog.vehicle_types set lifecycle_status='ACTIVE' where vehicle_type_id=?", vehicle);
+        jdbc.update("update catalog.ticket_types set status='ACTIVE' where ticket_type_id=?", ticket);
+        assertTrue(planAdapter.findByIdForUpdate(plan).orElseThrow().getIsActive());
+        assertTrue(vehicleAdapter.findByIdForUpdate(vehicle).orElseThrow().getIsActive());
+        assertEquals(com.ban.vehicle_management.shared.enumeration.catalog.TicketTypeStatus.ACTIVE,
+                ticketAdapter.findByIdForUpdate(ticket).orElseThrow().getStatus());
+    }
+
+    @Test
+    void globalCatalogLockQueriesReturnTheCurrentConfiguration() {
+        UUID cardType = jdbc.queryForObject("select card_type_id from catalog.card_types limit 1", UUID.class);
+        assertEquals(cardType, cardTypeAdapter.findByIdForUpdate(cardType).orElseThrow().getCardTypeId());
+        UUID voucher = UUID.randomUUID();
+        jdbc.update("insert into catalog.vouchers(voucher_id, code, name, scope_type, discount_type, discount_value, minimum_subscription_amount, max_redemptions_per_customer, valid_from, status) values (?, ?, 'Lock test', 'PLATFORM', 'FIXED_AMOUNT', 1000, 0, 1, now(), 'DRAFT')", voucher, "LOCK_" + voucher);
+        assertEquals(voucher, voucherAdapter.findVoucherByIdForUpdate(voucher).orElseThrow().getVoucherId());
+    }
+
+    private com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest approval(UUID ruleId,
+            com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus status, java.time.Instant createdAt) {
+        var request = new com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest();
+        request.setApprovalRequestId(UUID.randomUUID());
+        request.setRequestType("PRICE_RULE_PUBLICATION");
+        request.setTargetSchema("catalog");
+        request.setTargetTable("price_rules");
+        request.setTargetId(ruleId);
+        request.setStatus(status);
+        request.setCreatedAt(createdAt);
+        request.setRequestData(java.util.Map.of());
+        return request;
     }
 
     private UUID organization() {

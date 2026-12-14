@@ -34,6 +34,12 @@ class CardTypeUseCaseImplTest {
     @InjectMocks
     private CardTypeUseCaseImpl cardTypeUseCase;
 
+    @org.junit.jupiter.api.BeforeEach
+    void setUpLocking() {
+        org.mockito.Mockito.lenient().when(cardTypePort.findByIdForUpdate(any(UUID.class)))
+                .thenAnswer(invocation -> cardTypePort.findById(invocation.getArgument(0)));
+    }
+
     @Test
     void shouldCreateCardTypeWithDefaultReturnRequiredFlag() {
         CardType requestCardType = new CardType();
@@ -188,6 +194,23 @@ class CardTypeUseCaseImplTest {
         when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> cardTypeUseCase.getCardTypeById(cardTypeId));
+    }
+
+    @Test
+    void activeContentCannotBeEditedEvenWithoutUsage() {
+        UUID id = UUID.randomUUID();
+        CardType existing = new CardType();
+        existing.setCardTypeId(id);
+
+        existing.setIsActive(true);
+        when(cardTypePort.findById(id)).thenReturn(Optional.of(existing));
+
+        assertThrows(com.ban.vehicle_management.shared.exception.ConflictException.class,
+                () -> cardTypeUseCase.updateCardType(id, new CardType()));
+
+        verify(currentAccountPortIn).requirePermission("CARD_TYPE_UPDATE_ALL");
+        verify(cardTypePort).findByIdForUpdate(id);
+        verify(cardTypePort, never()).save(any(CardType.class));
     }
 }
 

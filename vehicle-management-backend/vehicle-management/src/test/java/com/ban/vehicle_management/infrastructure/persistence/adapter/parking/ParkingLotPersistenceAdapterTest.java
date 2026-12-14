@@ -76,6 +76,8 @@ class ParkingLotPersistenceAdapterTest {
     void shouldAllowActivationWhenTopologyIsActiveAndNoSpaceZoneNeedsPublishedLayout() {
         UUID parkingLotId = UUID.randomUUID();
         when(parkingLotRepository.hasPublishedCatalogForActivation(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedVehicleTypes(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedTicketTypes(parkingLotId)).thenReturn(true);
         when(zoneRepository.existsByParkingLotIdAndStatus(parkingLotId, ZoneStatus.ACTIVE)).thenReturn(true);
         when(gateRepository.existsActiveGateByParkingLotId(parkingLotId)).thenReturn(true);
         when(laneRepository.existsActiveByParkingLotIdAndDirection(parkingLotId, LaneDirection.IN)).thenReturn(true);
@@ -94,6 +96,8 @@ class ParkingLotPersistenceAdapterTest {
     void shouldRejectActivationWhenActiveSpaceZoneHasNoPublishedLayout() {
         UUID parkingLotId = UUID.randomUUID();
         when(parkingLotRepository.hasPublishedCatalogForActivation(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedVehicleTypes(parkingLotId)).thenReturn(true);
+        when(parkingLotRepository.hasEnabledPublishedTicketTypes(parkingLotId)).thenReturn(true);
         when(zoneRepository.existsByParkingLotIdAndStatus(parkingLotId, ZoneStatus.ACTIVE)).thenReturn(true);
         when(gateRepository.existsActiveGateByParkingLotId(parkingLotId)).thenReturn(true);
         when(laneRepository.existsActiveByParkingLotIdAndDirection(parkingLotId, LaneDirection.IN)).thenReturn(true);
@@ -107,4 +111,16 @@ class ParkingLotPersistenceAdapterTest {
 
         assertFalse(parkingLotPersistenceAdapter.isReadyForActivation(parkingLotId));
     }
+    @Test
+    void readinessRequiresBothCatalogTypesEvenWhenPricingAndTopologyAreReady() {
+        var missingVehicles = new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(
+                true, true, true, true, true, true, false, true);
+        var missingTickets = new com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness(
+                true, true, true, true, true, true, true, false);
+        assertFalse(missingVehicles.ready());
+        assertFalse(missingTickets.ready());
+        assertTrue(missingVehicles.missingItems().stream().anyMatch(item -> item.contains("phương tiện")));
+        assertTrue(missingTickets.missingItems().stream().anyMatch(item -> item.contains("loại vé")));
+    }
+
 }

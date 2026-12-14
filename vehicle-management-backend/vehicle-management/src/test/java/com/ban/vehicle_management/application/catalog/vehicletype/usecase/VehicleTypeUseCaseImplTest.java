@@ -50,6 +50,9 @@ class VehicleTypeUseCaseImplTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(vehicleTypePort.findOrganizationIdById(any(UUID.class))).thenAnswer(invocation ->
+                vehicleTypePort.findById(invocation.getArgument(0)).map(item -> item.getOrganizationId() == null ? ORGANIZATION_ID : item.getOrganizationId()));
+        lenient().when(vehicleTypePort.findByIdForUpdate(any(UUID.class))).thenAnswer(invocation -> vehicleTypePort.findById(invocation.getArgument(0)));
         lenient().when(catalogAccessGuard.writableOrganizationId((UUID) null)).thenReturn(ORGANIZATION_ID);
         lenient().when(catalogAccessGuard.visibleOrganizationIds()).thenReturn(Set.of(ORGANIZATION_ID));
     }
@@ -109,17 +112,18 @@ class VehicleTypeUseCaseImplTest {
     void shouldUpdateVehicleType() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setCode("MOTORBIKE");
         existingVehicleType.setName("Motorbike");
         existingVehicleType.setDescription("Old");
-        existingVehicleType.setIsActive(true);
+        existingVehicleType.setLifecycleStatus(com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus.DRAFT);
 
         VehicleType requestVehicleType = new VehicleType();
         requestVehicleType.setCode("CAR");
         requestVehicleType.setName("Car");
         requestVehicleType.setDescription("Updated");
-        requestVehicleType.setIsActive(true);
+        requestVehicleType.setIsActive(false);
 
         when(vehicleTypePort.findById(vehicleTypeId)).thenReturn(Optional.of(existingVehicleType));
         when(vehicleTypePort.save(any(VehicleType.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -129,13 +133,14 @@ class VehicleTypeUseCaseImplTest {
         assertEquals("CAR", updatedVehicleType.getCode());
         assertEquals("Car", updatedVehicleType.getName());
         assertEquals("Updated", updatedVehicleType.getDescription());
-        assertTrue(updatedVehicleType.getIsActive());
+        assertFalse(updatedVehicleType.getIsActive());
     }
 
     @Test
     void assignedManagerCannotUpdatePartnerWideVehicleTypeDefinition() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setCode("MOTORBIKE");
@@ -163,16 +168,17 @@ class VehicleTypeUseCaseImplTest {
         UUID vehicleTypeId = UUID.randomUUID();
         UUID parkingLotId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setCode("MOTORBIKE");
         existingVehicleType.setName("Motorbike");
-        existingVehicleType.setIsActive(true);
+        existingVehicleType.setLifecycleStatus(com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus.DRAFT);
 
         VehicleType requestVehicleType = new VehicleType();
         requestVehicleType.setCode("MOTORBIKE");
         requestVehicleType.setName("Xe máy");
-        requestVehicleType.setIsActive(true);
+        requestVehicleType.setIsActive(false);
 
         when(vehicleTypePort.findById(vehicleTypeId)).thenReturn(Optional.of(existingVehicleType));
         when(vehicleTypePort.save(any(VehicleType.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -188,22 +194,23 @@ class VehicleTypeUseCaseImplTest {
     void shouldRejectStatusChangeThroughGenericUpdate() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setCode("MOTORBIKE");
         existingVehicleType.setName("Motorbike");
-        existingVehicleType.setIsActive(true);
+        existingVehicleType.setLifecycleStatus(com.ban.vehicle_management.shared.enumeration.catalog.CatalogLifecycleStatus.DRAFT);
 
         VehicleType requestVehicleType = new VehicleType();
         requestVehicleType.setCode("MOTORBIKE");
         requestVehicleType.setName("Motorbike");
-        requestVehicleType.setIsActive(false);
+        requestVehicleType.setIsActive(true);
 
         when(vehicleTypePort.findById(vehicleTypeId)).thenReturn(Optional.of(existingVehicleType));
 
         assertThrows(BadRequestException.class,
                 () -> vehicleTypeUseCase.updateVehicleType(vehicleTypeId, requestVehicleType));
 
-        assertTrue(existingVehicleType.getIsActive());
+        org.junit.jupiter.api.Assertions.assertFalse(existingVehicleType.getIsActive());
         verify(vehicleTypePort, never()).save(any(VehicleType.class));
     }
 
@@ -223,6 +230,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldSoftDeleteVehicleTypeBySettingInactive() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setCode("CAR");
         existingVehicleType.setName("Car");
@@ -243,6 +251,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldDeactivateActivePriceRulesWhenCascadeIsConfirmed() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setCode("MOTORBIKE");
@@ -265,6 +274,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldRequireConfirmationBeforeCascadingActivePriceRules() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setIsActive(true);
@@ -284,6 +294,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldBlockDeactivationWhileParkingSessionsRemainOpen() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setIsActive(true);
@@ -303,6 +314,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldDetachVehicleTypeFromActiveZonesInsteadOfBlockingDeactivation() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setIsActive(true);
@@ -322,6 +334,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldReportAllDeactivationDependencies() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setIsActive(true);
@@ -348,6 +361,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldRejectPublishingVehicleWithoutValidCanonicalReference() {
         UUID id = UUID.randomUUID();
         VehicleType draft = new VehicleType();
+        draft.setOrganizationId(ORGANIZATION_ID);
         draft.setVehicleTypeId(id);
         draft.setCode("UNSUPPORTED");
         draft.setName("Unsupported");
@@ -361,6 +375,7 @@ class VehicleTypeUseCaseImplTest {
     void shouldActivateInactiveVehicleType() {
         UUID vehicleTypeId = UUID.randomUUID();
         VehicleType existingVehicleType = new VehicleType();
+        existingVehicleType.setOrganizationId(ORGANIZATION_ID);
         existingVehicleType.setVehicleTypeId(vehicleTypeId);
         existingVehicleType.setCode(" car ");
         existingVehicleType.setName(" Car ");
@@ -387,6 +402,23 @@ class VehicleTypeUseCaseImplTest {
         when(vehicleTypePort.findById(vehicleTypeId)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> vehicleTypeUseCase.getVehicleTypeById(vehicleTypeId));
+    }
+
+    @Test
+    void activeContentCannotBeEditedEvenWithoutUsage() {
+        UUID id = UUID.randomUUID();
+        VehicleType existing = new VehicleType();
+        existing.setVehicleTypeId(id);
+        existing.setOrganizationId(ORGANIZATION_ID);
+        existing.setIsActive(true);
+        when(vehicleTypePort.findById(id)).thenReturn(Optional.of(existing));
+
+        assertThrows(com.ban.vehicle_management.shared.exception.ConflictException.class,
+                () -> vehicleTypeUseCase.updateVehicleType(id, new VehicleType()));
+
+        verify(currentAccountPortIn).requirePermission("VEHICLE_TYPE_UPDATE_ALL");
+        verify(vehicleTypePort).findByIdForUpdate(id);
+        verify(vehicleTypePort, never()).save(any(VehicleType.class));
     }
 }
 

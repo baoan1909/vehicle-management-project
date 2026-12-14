@@ -263,6 +263,24 @@ class ParkingTopologyPersistenceIT extends com.ban.vehicle_management.testsuppor
                 zoneId, lotA, levelB1));
     }
 
+    @Test
+    void activationLockLoadsBusinessVisibleSetupLot() {
+        assertEquals(lotA, parkingLotPortOut.findByIdForUpdate(lotA).orElseThrow().getParkingLotId());
+        assertTrue(parkingLotPortOut.findByIdForUpdate(UUID.randomUUID()).isEmpty());
+    }
+
+    @Test
+    void activationLockCannotReopenClosedLot() {
+        jdbcTemplate.update("update parking.parking_lots set status='CLOSED' where parking_lot_id=?", lotA);
+        assertTrue(parkingLotPortOut.findByIdForUpdate(lotA).isEmpty());
+    }
+
+    @Test
+    void activationLockHidesClosingOrganizations() {
+        jdbcTemplate.update("update iam.organizations set status='CLOSING' where organization_id=?", ORGANIZATION_ID);
+        assertTrue(parkingLotPortOut.findByIdForUpdate(lotA).isEmpty());
+    }
+
     private Zone newZone(UUID levelId, String code, String name, int capacity) {
         Zone zone = new Zone();
         zone.setParkingLotId(lotA);

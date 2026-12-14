@@ -94,6 +94,65 @@ class OrganizationAccessGuardTest {
         assertEquals(organizationId, guard.resolveOrganizationIdForParkingLotCreation(organizationId));
     }
 
+    @Test
+    void assignedCustomOperatorCanActivateSetupWithoutLotUpdatePermission() {
+        UUID id = UUID.randomUUID();
+        ParkingLot lot = parkingLot(id, UUID.randomUUID());
+        lot.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.SETUP);
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("CUSTOM_OPERATOR",
+                Set.of("PARKING_SCOPE_ASSIGNED", "PARKING_TOPOLOGY_CONFIGURE_ALL"), Set.of(), Set.of(id), EmployeeStatus.ACTIVE));
+        assertDoesNotThrow(() -> guard.ensureCanActivateParkingLot(lot));
+        lot.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.MAINTENANCE);
+        assertThrows(AccessDeniedException.class, () -> guard.ensureCanActivateParkingLot(lot));
+    }
+
+    @Test
+    void activationRequiresConfigurationActionAndExactAssignment() {
+        UUID id = UUID.randomUUID();
+        ParkingLot lot = parkingLot(id, UUID.randomUUID());
+        lot.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.SETUP);
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("PARKING_MANAGER",
+                Set.of("PARKING_SCOPE_ASSIGNED"), Set.of(), Set.of(id), EmployeeStatus.ACTIVE));
+        assertThrows(AccessDeniedException.class, () -> guard.ensureCanActivateParkingLot(lot));
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("CUSTOM_OPERATOR",
+                Set.of("PARKING_SCOPE_ASSIGNED", "PARKING_TOPOLOGY_CONFIGURE_ALL"), Set.of(), Set.of(UUID.randomUUID()), EmployeeStatus.ACTIVE));
+        assertThrows(AccessDeniedException.class, () -> guard.ensureCanActivateParkingLot(lot));
+    }
+
+    @Test
+    void platformReadScopeDoesNotExpandAssignedActivationRights() {
+        ParkingLot lot = parkingLot(UUID.randomUUID(), UUID.randomUUID());
+        lot.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.SETUP);
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("CUSTOM_OPERATOR",
+                Set.of("PARKING_SCOPE_PLATFORM", "PARKING_SCOPE_ASSIGNED", "PARKING_TOPOLOGY_CONFIGURE_ALL"),
+                Set.of(), Set.of(UUID.randomUUID()), EmployeeStatus.ACTIVE));
+        assertThrows(AccessDeniedException.class, () -> guard.ensureCanActivateParkingLot(lot));
+    }
+
+    @Test
+    void partnerActivationStillRequiresUpdatePermissionAndOwnership() {
+        UUID organization = UUID.randomUUID();
+        ParkingLot lot = parkingLot(UUID.randomUUID(), organization);
+        lot.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.MAINTENANCE);
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("CUSTOM_PARTNER",
+                Set.of("PARKING_SCOPE_PARTNER", "PARKING_LOT_UPDATE_ALL"), Set.of(organization), Set.of(), null));
+        assertDoesNotThrow(() -> guard.ensureCanActivateParkingLot(lot));
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("PARTNER_ADMIN",
+                Set.of("PARKING_SCOPE_PARTNER", "PARKING_TOPOLOGY_CONFIGURE_ALL"), Set.of(organization), Set.of(), null));
+        assertThrows(AccessDeniedException.class, () -> guard.ensureCanActivateParkingLot(lot));
+    }
+
+    @Test
+    void suspendedOperationsCannotBeActivatedByAssignedSetupOperator() {
+        UUID id = UUID.randomUUID();
+        ParkingLot lot = parkingLot(id, UUID.randomUUID());
+        lot.setStatus(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus.SETUP);
+        lot.setManagementState(com.ban.vehicle_management.shared.enumeration.parking.ParkingLotManagementState.OPERATION_SUSPENDED);
+        when(currentAccountPortIn.getCurrentAccountOrThrow()).thenReturn(access("CUSTOM_OPERATOR",
+                Set.of("PARKING_SCOPE_ASSIGNED", "PARKING_TOPOLOGY_CONFIGURE_ALL"), Set.of(), Set.of(id), EmployeeStatus.ACTIVE));
+        assertThrows(AccessDeniedException.class, () -> guard.ensureCanActivateParkingLot(lot));
+    }
+
     private CurrentAccountAccess access(
             String roleCode, Set<String> permissions, Set<UUID> organizations,
             Set<UUID> lots, EmployeeStatus employeeStatus) {

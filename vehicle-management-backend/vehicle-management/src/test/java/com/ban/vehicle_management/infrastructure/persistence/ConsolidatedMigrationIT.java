@@ -3,7 +3,6 @@ package com.ban.vehicle_management.infrastructure.persistence;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -12,11 +11,40 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.core.env.Environment;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.junit.jupiter.api.parallel.Isolated;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 /** Verifies the new installation without changing application mappings or business rules. */
 @SpringBootTest
 @ActiveProfiles("test")
-class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Isolated("Migration contracts require pristine seed data, independent of committed fixtures in other integration tests")
+class ConsolidatedMigrationIT {
+    // This suite asserts exact installation contents; the shared application-test
+    // container can legitimately contain committed concurrency-test fixtures.
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
+            DockerImageName.parse(System.getenv().getOrDefault("POSTGRES_SPATIAL_TEST_IMAGE",
+                    "vehicle-management/postgres-pgvector-postgis:17")).asCompatibleSubstituteFor("postgres"))
+            .withDatabaseName("migration_contract_test")
+            .withUsername("migration_test_owner")
+            .withPassword("migration_test_password");
+    static { POSTGRES.start(); }
+
+    @DynamicPropertySource
+    static void pristineDatabase(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.hikari.minimum-idle", () -> 0);
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> 4);
+        registry.add("spring.flyway.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.flyway.user", POSTGRES::getUsername);
+        registry.add("spring.flyway.password", POSTGRES::getPassword);
+    }
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
     @Autowired Environment environment;
@@ -24,7 +52,8 @@ class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
     @Test
     void installsAndUpgradesBaselineConfirmationAndShiftMigrations() {
         flyway.validate();
-        assertEquals(39, flyway.info().applied().length);
+        assertEquals(40, flyway.info().applied().length);
+        assertEquals("20261213090000", flyway.info().current().getVersion().toString());
         assertEquals(0, flyway.info().pending().length);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         assertEquals("Asia/Ho_Chi_Minh", jdbc.queryForObject("SHOW timezone", String.class));
@@ -60,9 +89,9 @@ class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
                             info -> info.getVersion().toString(), info -> info.getChecksum()));
             Flyway upgrade = Flyway.configure().dataSource(url, username, password)
                     .locations("classpath:db/migration").load();
-            assertEquals(10, upgrade.migrate().migrationsExecuted);
+            assertEquals(11, upgrade.migrate().migrationsExecuted);
             upgrade.validate();
-            assertEquals(39, upgrade.info().applied().length);
+            assertEquals(40, upgrade.info().applied().length);
             assertEquals(0, upgrade.info().pending().length);
             assertEquals(0, upgrade.migrate().migrationsExecuted);
             java.util.Arrays.stream(upgrade.info().applied())
@@ -138,8 +167,15 @@ class ConsolidatedMigrationIT extends PostgresIntegrationTestSupport {
                 Map.entry("notification.user_guide_journey_step_configs", 36), Map.entry("billing.ledger_accounts", 9),
                 Map.entry("operations.support_ticket_categories", 41)
         ).forEach((table, expected) -> assertEquals(expected, count(table), table));
-        assertEquals(24, jdbc.queryForObject("SELECT count(*) FROM notification.user_guides WHERE status='DRAFT'", Integer.class));
-        assertEquals(25, jdbc.queryForObject("SELECT count(*) FROM notification.user_guides WHERE status='PUBLISHED'", Integer.class));
+        assertEquals(23, jdbc.queryForObject("SELECT count(*) FROM notification.user_guides WHERE status='DRAFT'", Integer.class));
+        assertEquals(26, jdbc.queryForObject("SELECT count(*) FROM notification.user_guides WHERE status='PUBLISHED'", Integer.class));
+        assertEquals(1, jdbc.queryForObject("""
+                SELECT count(*) FROM notification.user_guides guide
+                JOIN notification.user_guide_versions version ON version.guide_id=guide.guide_id
+                    AND version.version_number=guide.current_version
+                WHERE guide.code='PRICE_RULE_SETUP' AND guide.status='PUBLISHED'
+                  AND guide.current_version=2 AND version.published_at IS NOT NULL
+                """, Integer.class));
         assertEquals(23, jdbc.queryForObject("SELECT count(*) FROM operations.support_ticket_categories WHERE status='ACTIVE'", Integer.class));
         assertEquals(0, jdbc.queryForObject("""
                 SELECT count(*) FROM reference.gis_wards
