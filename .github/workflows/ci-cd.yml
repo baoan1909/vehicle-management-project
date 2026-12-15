@@ -1,7 +1,7 @@
 name: CoParking CI/CD
 
 on:
-  # develop is the integration branch that will later deploy automatically to staging.
+  # Only a successful push to main deploys to staging.
   push:
     branches: [develop, main, master]
   pull_request:
@@ -618,6 +618,65 @@ jobs:
           context: ${{ env.FRONTEND_DIR }}
           file: ${{ env.FRONTEND_DIR }}/Dockerfile
           push: true
+          build-args: |
+            VITE_KEYCLOAK_LOGIN_URL=https://auth-coparking.banhubtech.id.vn/realms/vehicle-management/protocol/openid-connect/auth?client_id=vehicle-management-frontend&redirect_uri=https%3A%2F%2Fcoparking.banhubtech.id.vn%2Flogin&response_type=code&scope=openid%20profile%20email%20roles
           tags: |
             ${{ steps.images.outputs.frontend }}:latest
             ${{ steps.images.outputs.frontend }}:${{ github.sha }}
+
+  deploy-staging:
+    name: Deploy staging
+    needs: cd-images
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: coparking-staging-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout deployment script
+        uses: actions/checkout@v6
+
+      - name: Skip commits superseded on main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          current_sha="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          if [ "$current_sha" = "$EXPECTED_SHA" ]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+            echo 'A newer commit is on main; skipping this deployment.'
+          fi
+
+      - name: Deploy images over SSH
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+          SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+          DEPLOY_SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "Missing GitHub Actions secret: $name" >&2
+              exit 1
+            fi
+          done
+          [[ "$SSH_HOST" =~ ^[A-Za-z0-9.-]+$ && "$SSH_USER" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] || exit 1
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/staging_key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/staging_key" "$HOME/.ssh/known_hosts"
+          ssh -i "$HOME/.ssh/staging_key" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 "$SSH_USER@$SSH_HOST" \
+            "bash -s -- $DEPLOY_SHA $REPOSITORY" < deploy/staging/deploy.sh
