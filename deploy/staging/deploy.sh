@@ -24,9 +24,6 @@ services:
       - coparking
       - staging-db
       - staging-services
-  frontend:
-    ports: !override
-      - "127.0.0.1:8088:8080"
 networks:
   staging-db:
     external: true
@@ -37,11 +34,13 @@ networks:
 YAML
 
 export BACKEND_IMAGE="ghcr.io/${repository}/coparking-backend:${sha}"
+# The shared Compose file still validates this variable. Frontend runs on
+# Vercel; this script neither pulls nor starts the frontend service.
 export FRONTEND_IMAGE="ghcr.io/${repository}/coparking-frontend:${sha}"
 compose=(docker compose --env-file "$stage_dir/.env" -f "$stage_dir/docker-compose.yml" -f "$override")
 "${compose[@]}" config -q
-"${compose[@]}" pull backend frontend
-"${compose[@]}" up -d --no-deps backend
+"${compose[@]}" pull backend
+"${compose[@]}" up -d --no-deps --pull never backend
 
 wait_for_health() {
   local service="$1" id health
@@ -60,6 +59,4 @@ wait_for_health() {
 }
 
 wait_for_health backend
-"${compose[@]}" up -d --no-deps frontend
-wait_for_health frontend
-echo "Staging deployment completed for $sha"
+echo "Backend staging deployment completed for $sha; frontend is managed by Vercel"

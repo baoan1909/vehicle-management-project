@@ -562,7 +562,7 @@ jobs:
           exit 1
 
   cd-images:
-    name: CD - Build and Publish Docker Images
+    name: CD - Build and Publish Backend Image
     runs-on: ubuntu-latest
     needs:
       - secret-scan
@@ -590,7 +590,6 @@ jobs:
         run: |
           REPOSITORY_LOWER="${GITHUB_REPOSITORY,,}"
           echo "backend=ghcr.io/${REPOSITORY_LOWER}/coparking-backend" >> "$GITHUB_OUTPUT"
-          echo "frontend=ghcr.io/${REPOSITORY_LOWER}/coparking-frontend" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -611,18 +610,6 @@ jobs:
           tags: |
             ${{ steps.images.outputs.backend }}:latest
             ${{ steps.images.outputs.backend }}:${{ github.sha }}
-
-      - name: Build and push frontend image
-        uses: docker/build-push-action@v6
-        with:
-          context: ${{ env.FRONTEND_DIR }}
-          file: ${{ env.FRONTEND_DIR }}/Dockerfile
-          push: true
-          build-args: |
-            VITE_KEYCLOAK_LOGIN_URL=https://auth-coparking.banhubtech.id.vn/realms/vehicle-management/protocol/openid-connect/auth?client_id=vehicle-management-frontend&redirect_uri=https%3A%2F%2Fcoparking.banhubtech.id.vn%2Flogin&response_type=code&scope=openid%20profile%20email%20roles
-          tags: |
-            ${{ steps.images.outputs.frontend }}:latest
-            ${{ steps.images.outputs.frontend }}:${{ github.sha }}
 
   deploy-staging:
     name: Deploy staging
