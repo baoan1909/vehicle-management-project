@@ -59,4 +59,21 @@ wait_for_health() {
 }
 
 wait_for_health backend
+
+# Host Nginx uses the backend's bridge IP because this VPS cannot reliably
+# publish the backend port. Refresh it after container recreation.
+upstream=/etc/nginx/conf.d/coparking-api-upstream.conf
+if [ -f "$upstream" ]; then
+  backend_id="$("${compose[@]}" ps -q backend)"
+  backend_ip="$(docker inspect --format '{{(index .NetworkSettings.Networks "coparking-staging_coparking").IPAddress}}' "$backend_id")"
+  [[ "$backend_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Invalid backend bridge IP' >&2; exit 1; }
+  previous_upstream="$(cat "$upstream")"
+  printf 'upstream coparking_api_backend {\n    server %s:8080;\n}\n' "$backend_ip" > "$upstream"
+  if ! nginx -t; then
+    printf '%s\n' "$previous_upstream" > "$upstream"
+    echo 'Nginx validation failed; restored previous upstream file' >&2
+    exit 1
+  fi
+  systemctl reload nginx
+fi
 echo "Backend staging deployment completed for $sha; frontend is managed by Vercel"
