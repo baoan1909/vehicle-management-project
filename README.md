@@ -5,15 +5,13 @@ CoParking là hệ thống quản lý bãi xe thông minh theo mô hình SaaS. H
 **Bản chạy thử, demo và nghiệm thu** · [CoParking staging](https://coparking.banhubtech.id.vn/)
 
 ## 1. Chức năng chính
-| ----------------------------- | --- -----------------------------------------------------------------------------------------------------------------------------------------------|
-|           Người dùng          |                                                              Chức năng                                                                             |
-| ----------------------------- | --- -----------------------------------------------------------------------------------------------------------------------------------------------|
-| Khách hàng                    | Tra cứu bãi xe trên bản đồ, xem thông tin và giá, đặt chỗ, quản lý phương tiện, đăng ký hoặc gia hạn vé, theo dõi giao dịch và gửi yêu cầu hỗ trợ. |
-| Quản trị hệ thống             | Quản lý tài khoản và quyền cấp nền tảng, xử lý hồ sơ đối tác, quản lý danh mục dùng chung và theo dõi hoạt động hệ thống.                          |
-| Chủ bãi xe / quản trị đối tác | Quản lý các bãi thuộc tổ chức, thiết lập cơ cấu bãi và giá dịch vụ, phân công nhân sự và theo dõi báo cáo theo phạm vi được cấp.                   |
-| Quản lý bãi xe                | Theo dõi phiên gửi xe, thẻ, chỗ đỗ, ca làm và tình hình vận hành tại các bãi được phân công.                                                       |
-| Nhân viên bãi xe              | Ghi nhận xe vào và ra, đối chiếu thông tin thẻ hoặc vé, xử lý thu phí và tình huống phát sinh theo quyền được giao.                                |
-| ----------------------------- | --- -----------------------------------------------------------------------------------------------------------------------------------------------|
+
+Khách hàng:                    Tra cứu bãi xe trên bản đồ, xem thông tin và giá, đặt chỗ, quản lý phương tiện, đăng ký hoặc gia hạn vé, theo dõi giao dịch và gửi yêu cầu hỗ trợ. 
+Quản trị hệ thống:             Quản lý tài khoản và quyền cấp nền tảng, xử lý hồ sơ đối tác, quản lý danh mục dùng chung và theo dõi hoạt động hệ thống.                          
+Chủ bãi xe / quản trị đối tác: Quản lý các bãi thuộc tổ chức, thiết lập cơ cấu bãi và giá dịch vụ, phân công nhân sự và theo dõi báo cáo theo phạm vi được cấp.                   
+Quản lý bãi xe:                Theo dõi phiên gửi xe, thẻ, chỗ đỗ, ca làm và tình hình vận hành tại các bãi được phân công.                                                       
+Nhân viên bãi xe:              Ghi nhận xe vào và ra, đối chiếu thông tin thẻ hoặc vé, xử lý thu phí và tình huống phát sinh theo quyền được giao.                                
+
 Màn hình vận hành hỗ trợ nhập nội dung mã QR bằng cách dán hoặc tải ảnh QR lên. Dịch vụ OCR hỗ trợ đọc biển số từ ảnh khi được cấu hình. Mẫu phần cứng RFID được dùng để thử nghiệm riêng với đầu đọc RC522 và mô hình thanh chắn. Trợ lý AI và các phương thức thanh toán trực tuyến được sử dụng khi môi trường đã có cấu hình tương ứng.
 
 ## 2. Kiến trúc và công nghệ
