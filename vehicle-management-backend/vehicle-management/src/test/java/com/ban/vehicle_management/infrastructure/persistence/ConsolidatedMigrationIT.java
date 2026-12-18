@@ -3,6 +3,7 @@ package com.ban.vehicle_management.infrastructure.persistence;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.util.List;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -52,8 +53,8 @@ class ConsolidatedMigrationIT {
     @Test
     void installsAndUpgradesBaselineConfirmationAndShiftMigrations() {
         flyway.validate();
-        assertEquals(41, flyway.info().applied().length);
-        assertEquals("20261213090000", flyway.info().current().getVersion().toString());
+        assertEquals(42, flyway.info().applied().length);
+        assertEquals("20261218130000", flyway.info().current().getVersion().toString());
         assertEquals(0, flyway.info().pending().length);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         assertEquals("Asia/Ho_Chi_Minh", jdbc.queryForObject("SHOW timezone", String.class));
@@ -61,6 +62,20 @@ class ConsolidatedMigrationIT {
                 SELECT character_maximum_length FROM information_schema.columns
                 WHERE table_schema='ai' AND table_name='ai_tool_calls' AND column_name='status'
                 """, Integer.class));
+        assertEquals(List.of(
+                "gemini-3.6-flash:ACTIVE:100",
+                "gemini-3.1-flash-lite:FALLBACK:0",
+                "gemini-3.5-flash-lite:FALLBACK:0",
+                "gemini-3-flash-preview:FALLBACK:0",
+                "gemini-3.5-flash:FALLBACK:0",
+                "gemini-2.5-flash-lite:FALLBACK:0",
+                "gemini-2.5-flash:FALLBACK:0"
+        ), jdbc.queryForList("""
+                SELECT concat(model_id, ':', status, ':', rollout_percentage)
+                FROM ai.ai_model_configurations
+                WHERE provider = 'GEMINI' AND use_case = 'SUPPORT_CHAT'
+                ORDER BY priority
+                """, String.class));
         var toolCallId = java.util.UUID.randomUUID();
         try {
             jdbc.update("INSERT INTO ai.ai_tool_calls(tool_call_id,tool_name,status,tool_type) VALUES (?,?,?,?)",
@@ -89,9 +104,9 @@ class ConsolidatedMigrationIT {
                             info -> info.getVersion().toString(), info -> info.getChecksum()));
             Flyway upgrade = Flyway.configure().dataSource(url, username, password)
                     .locations("classpath:db/migration").load();
-            assertEquals(12, upgrade.migrate().migrationsExecuted);
+            assertEquals(13, upgrade.migrate().migrationsExecuted);
             upgrade.validate();
-            assertEquals(41, upgrade.info().applied().length);
+            assertEquals(42, upgrade.info().applied().length);
             assertEquals(0, upgrade.info().pending().length);
             assertEquals(0, upgrade.migrate().migrationsExecuted);
             java.util.Arrays.stream(upgrade.info().applied())
