@@ -280,8 +280,12 @@ public class CardUseCaseImpl implements CardPortIn, CardLifecyclePortIn, CardBat
             throw new BadRequestException("Loại thẻ không được để trống");
         }
 
-        return cardTypePort.findById(cardTypeId)
+        CardType cardType = cardTypePort.findByIdForUpdate(cardTypeId)
                 .orElseThrow(() -> new BadRequestException("Loại thẻ không tồn tại"));
+        if (!Boolean.TRUE.equals(cardType.getIsActive())) {
+            throw new BadRequestException("Loại thẻ đã ngưng sử dụng; hãy chọn loại thẻ đang áp dụng");
+        }
+        return cardType;
     }
 
     private void writeReclassificationAudit(

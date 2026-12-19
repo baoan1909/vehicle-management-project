@@ -45,6 +45,9 @@ public class NotificationRealtimeRabbitConsumer {
             LOGGER.warn("Skip invalid notification realtime message {}", message);
             return;
         }
+        if (!notificationPortOut.isTypeVisibleToAccount(message.accountId(), message.notificationType())) {
+            return;
+        }
 
         String user = message.accountId().toString();
         messagingTemplate.convertAndSendToUser(user, QUEUE_SEND_DESTINATION, message);

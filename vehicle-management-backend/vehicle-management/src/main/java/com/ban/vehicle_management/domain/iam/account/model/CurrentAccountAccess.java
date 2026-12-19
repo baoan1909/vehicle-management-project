@@ -101,9 +101,10 @@ public record CurrentAccountAccess(
 
     /** Selects the customer profile surface without granting business permissions. */
     public boolean hasCustomerContext() {
-        if (permissionCodes.contains("PARKING_SCOPE_PLATFORM")) return false;
-        if (customerStatus != null || customerApprovalStatus != null) return true;
+        if (permissionCodes.contains("PARKING_SCOPE_PLATFORM") || permissionCodes.contains("PARKING_SCOPE_PARTNER")
+                || permissionCodes.contains("PARKING_SCOPE_ASSIGNED")) return false;
         if (employeeStatus != null || hasActivePartnerOrganizationMembership || !assignedParkingLotIds.isEmpty()) return false;
+        if (customerStatus != null || customerApprovalStatus != null) return true;
         var prerequisites = new com.ban.vehicle_management.domain.iam.account.policy.PermissionAccessPrerequisitePolicy();
         return permissionCodes.stream().anyMatch(permission -> prerequisites.classificationFor(permission)
                 == com.ban.vehicle_management.domain.iam.account.policy.PermissionAccessPrerequisitePolicy.PermissionPrerequisite.CUSTOMER_APPROVED);

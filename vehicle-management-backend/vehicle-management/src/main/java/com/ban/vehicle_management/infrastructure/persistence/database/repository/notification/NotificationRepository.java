@@ -3,9 +3,11 @@ package com.ban.vehicle_management.infrastructure.persistence.database.repositor
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.notification.NotificationEntity;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationChannel;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationStatus;
+import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,21 +17,49 @@ import org.springframework.data.repository.query.Param;
 
 public interface NotificationRepository extends JpaRepository<NotificationEntity, UUID> {
 
-    List<NotificationEntity> findByAccountIdAndCreatedAtBeforeAndStatusNotOrderByCreatedAtDesc(
-            UUID accountId,
-            Instant createdAt,
-            NotificationStatus status,
+    @Query("""
+            select notification from NotificationEntity notification
+            where notification.accountId = :accountId
+              and notification.channel = :channel
+              and notification.notificationType in :visibleTypes
+              and notification.createdAt < :beforeCreatedAt
+              and notification.status <> :failedStatus
+              and (:unreadOnly = false or (notification.readAt is null and notification.status <> :readStatus))
+            order by notification.createdAt desc, notification.notificationId desc
+            """)
+    List<NotificationEntity> findVisibleByAccountId(
+            @Param("accountId") UUID accountId,
+            @Param("channel") NotificationChannel channel,
+            @Param("visibleTypes") Set<NotificationType> visibleTypes,
+            @Param("beforeCreatedAt") Instant beforeCreatedAt,
+            @Param("unreadOnly") boolean unreadOnly,
+            @Param("failedStatus") NotificationStatus failedStatus,
+            @Param("readStatus") NotificationStatus readStatus,
             Pageable pageable
     );
 
-    List<NotificationEntity> findByAccountIdAndReadAtIsNullAndCreatedAtBeforeAndStatusNotOrderByCreatedAtDesc(
-            UUID accountId,
-            Instant createdAt,
-            NotificationStatus status,
-            Pageable pageable
-    );
+    interface UnreadTypeCount {
+        NotificationType getNotificationType();
+        long getUnreadCount();
+    }
 
-    long countByAccountIdAndReadAtIsNullAndStatusNot(UUID accountId, NotificationStatus status);
+    @Query("""
+            select notification.notificationType as notificationType, count(notification) as unreadCount
+            from NotificationEntity notification
+            where notification.accountId = :accountId
+              and notification.channel = :channel
+              and notification.notificationType in :visibleTypes
+              and notification.readAt is null
+              and notification.status not in (:failedStatus, :readStatus)
+            group by notification.notificationType
+            """)
+    List<UnreadTypeCount> countVisibleUnreadByAccountId(
+            @Param("accountId") UUID accountId,
+            @Param("channel") NotificationChannel channel,
+            @Param("visibleTypes") Set<NotificationType> visibleTypes,
+            @Param("failedStatus") NotificationStatus failedStatus,
+            @Param("readStatus") NotificationStatus readStatus
+    );
 
     @Query("""
             select notification.broadcastId
@@ -43,9 +73,10 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
     );
 
     List<NotificationEntity>
-    findByAccountIdAndChannelAndStatusAndReadAtIsNullAndRealtimeDeliveredAtIsNullAndCreatedAtGreaterThanEqualOrderByCreatedAtAsc(
+    findByAccountIdAndChannelAndNotificationTypeInAndStatusAndReadAtIsNullAndRealtimeDeliveredAtIsNullAndCreatedAtGreaterThanEqualOrderByCreatedAtAsc(
             UUID accountId,
             NotificationChannel channel,
+            Set<NotificationType> visibleTypes,
             NotificationStatus status,
             Instant createdAt
     );
@@ -56,11 +87,15 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
             set notification.status = :readStatus,
                 notification.readAt = :readAt
             where notification.accountId = :accountId
+              and notification.channel = :channel
+              and notification.notificationType in :visibleTypes
               and notification.readAt is null
-              and notification.status <> :failedStatus
+              and notification.status not in (:failedStatus, :readStatus)
             """)
     int markAllReadByAccountId(
             @Param("accountId") UUID accountId,
+            @Param("channel") NotificationChannel channel,
+            @Param("visibleTypes") Set<NotificationType> visibleTypes,
             @Param("readStatus") NotificationStatus readStatus,
             @Param("failedStatus") NotificationStatus failedStatus,
             @Param("readAt") Instant readAt

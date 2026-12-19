@@ -68,6 +68,7 @@ public class CardTypePersistenceAdapter implements CardTypePortOut {
                 cardTypeId,
                 List.of(
                         CardStatus.AVAILABLE,
+                        CardStatus.RESERVED,
                         CardStatus.ASSIGNED,
                         CardStatus.IN_USE,
                         CardStatus.BLOCKED,

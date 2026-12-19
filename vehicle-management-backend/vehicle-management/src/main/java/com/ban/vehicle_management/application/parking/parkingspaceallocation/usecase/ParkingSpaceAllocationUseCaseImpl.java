@@ -154,6 +154,9 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
     public ParkingSpaceAllocation activateAllocation(UUID allocationId) {
         currentAccountPortIn.requirePermission(PARKING_SPACE_ASSIGN_ALL);
         ParkingSpaceAllocation allocation = findAllocationForWrite(allocationId);
+        if (allocation.getSubscriptionId() == null) {
+            throw new ConflictException("Registration holds must be submitted as a ticket before activation");
+        }
         ParkingSpace space = parkingSpacePortOut.findByIdForUpdate(allocation.getParkingSpaceId())
                 .or(() -> parkingSpacePortOut.findById(allocation.getParkingSpaceId()))
                 .orElseThrow(() -> new NotFoundException("Parking space not found"));

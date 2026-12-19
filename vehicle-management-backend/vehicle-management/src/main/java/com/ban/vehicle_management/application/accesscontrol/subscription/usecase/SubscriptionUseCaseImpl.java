@@ -5,6 +5,7 @@ import com.ban.vehicle_management.application.accesscontrol.subscription.authori
 import com.ban.vehicle_management.application.accesscontrol.subscription.config.SubscriptionTimeProperties;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionVoucherQuote;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionSpaceSelection;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRegistrationSpaces;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalQuote;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalResult;
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.in.SubscriptionPortIn;
@@ -21,6 +22,7 @@ import com.ban.vehicle_management.application.notification.notification.model.Se
 import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.parking.allocation.SubscriptionParkingAllocationService;
+import com.ban.vehicle_management.application.parking.allocation.SubscriptionRegistrationHoldService;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
 import com.ban.vehicle_management.application.people.customer.port.out.CustomerPortOut;
 import com.ban.vehicle_management.application.people.customervehicle.port.out.CustomerVehiclePortOut;
@@ -98,6 +100,8 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
     private final SubscriptionAccessGuard subscriptionAccessGuard;
     private final NotificationPortIn notificationPortIn;
     private final SubscriptionParkingAllocationService parkingAllocationService;
+    private final SubscriptionRegistrationHoldService registrationHoldService;
+    private final Duration registrationHoldDuration;
     private final Duration allocationHoldDuration;
     private final Duration spaceSelectionDuration;
     private final SubscriptionPolicy subscriptionPolicy = new SubscriptionPolicy();
@@ -121,6 +125,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             SubscriptionAccessGuard subscriptionAccessGuard,
             NotificationPortIn notificationPortIn,
             SubscriptionParkingAllocationService parkingAllocationService,
+            SubscriptionRegistrationHoldService registrationHoldService,
             SubscriptionTimeProperties timeProperties
     ) {
         this.subscriptionPortOut = subscriptionPortOut;
@@ -139,6 +144,8 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         this.subscriptionAccessGuard = subscriptionAccessGuard;
         this.notificationPortIn = notificationPortIn;
         this.parkingAllocationService = parkingAllocationService;
+        this.registrationHoldService = registrationHoldService;
+        this.registrationHoldDuration = timeProperties == null ? Duration.ofMinutes(5) : timeProperties.getRegistrationHoldTimeout();
         this.allocationHoldDuration = timeProperties == null
                 ? Duration.ofHours(48) : timeProperties.getPaymentTimeout();
         this.spaceSelectionDuration = timeProperties == null
@@ -154,6 +161,18 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
     @Override
     @Transactional
     public Subscription createOwnSubscription(Subscription subscription, String idempotencyKey) {
+        return createOwnSubscription(subscription, idempotencyKey, null);
+    }
+
+    @Override
+    @Transactional
+    public Subscription createOwnSubscription(Subscription subscription, String idempotencyKey, UUID parkingSpaceId) {
+        return createOwnSubscription(subscription, idempotencyKey, parkingSpaceId, null);
+    }
+
+    @Override
+    @Transactional
+    public Subscription createOwnSubscription(Subscription subscription, String idempotencyKey, UUID parkingSpaceId, UUID holdId) {
         subscriptionAccessGuard.ensureCanCreateOwn();
         UUID customerId = subscriptionAccessGuard.resolveCurrentApprovedCustomerId();
         subscription.setCustomerId(customerId);
@@ -166,7 +185,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
 
         subscription.setIdempotencyKey(normalizedKey);
         try {
-            return createPendingSubscription(subscription);
+            return createPendingSubscription(subscription, parkingSpaceId, holdId);
         } catch (DataIntegrityViolationException idempotentConflict) {
             Subscription raced = findIdempotentSubscription(customerId, normalizedKey);
             if (raced != null) {
@@ -174,6 +193,42 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             }
             throw idempotentConflict;
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SubscriptionRegistrationSpaces previewOwnRegistrationSpaces(Subscription subscription) {
+        subscriptionAccessGuard.ensureCanCreateOwn();
+        subscription.setCustomerId(subscriptionAccessGuard.resolveCurrentApprovedCustomerId());
+        subscription.setSubscriptionId(UUID.randomUUID());
+        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription);
+        subscription.setPriceRuleId(preparedData.priceRule().getPriceRuleId());
+        preparePeriodPricing(subscription, preparedData);
+        subscriptionPolicy.initializeNewSubscription(subscription,
+                totalDurationDays(subscription, preparedData.ticketType()), currentDate());
+        return parkingAllocationService.previewRegistrationSpaces(subscription, preparedData.priceRule().getVehicleTypeId());
+    }
+
+    @Override
+    @Transactional
+    public SubscriptionRegistrationSpaces holdOwnRegistrationSpace(Subscription subscription, UUID requestId, UUID parkingSpaceId) {
+        subscriptionAccessGuard.ensureCanCreateOwn();
+        subscription.setCustomerId(subscriptionAccessGuard.resolveCurrentApprovedCustomerId());
+        subscription.setSubscriptionId(UUID.randomUUID());
+        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription);
+        subscription.setPriceRuleId(preparedData.priceRule().getPriceRuleId());
+        preparePeriodPricing(subscription, preparedData);
+        subscriptionPolicy.initializeNewSubscription(subscription,
+                totalDurationDays(subscription, preparedData.ticketType()), currentDate());
+        return registrationHoldService.hold(subscription, preparedData.priceRule().getVehicleTypeId(), requestId,
+                parkingSpaceId, Instant.now().plus(registrationHoldDuration));
+    }
+
+    @Override
+    @Transactional
+    public void releaseOwnRegistrationSpace(UUID holdId) {
+        subscriptionAccessGuard.ensureCanCreateOwn();
+        registrationHoldService.release(subscriptionAccessGuard.resolveCurrentApprovedCustomerId(), holdId);
     }
 
     @Override
@@ -207,7 +262,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         subscriptionAccessGuard.ensureCanCreateAll();
         subscriptionAccessGuard.ensureCanCreateAtParkingLot(subscription.getParkingLotId());
         requireField(subscription.getCustomerId(), "customerId");
-        return createPendingSubscription(subscription);
+        return createPendingSubscription(subscription, null, null);
     }
 
     @Override
@@ -255,7 +310,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
     @Override
     @Transactional
     public Subscription updatePendingSubscription(UUID subscriptionId, Subscription requestedSubscription) {
-        Subscription existingSubscription = findSubscriptionOrThrow(subscriptionId);
+        Subscription existingSubscription = findSubscriptionForUpdate(subscriptionId);
         subscriptionAccessGuard.ensureCanUpdate(existingSubscription);
 
         existingSubscription.setCustomerVehicleId(requestedSubscription.getCustomerVehicleId());
@@ -278,7 +333,11 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         );
 
         ensureNoOverlappingSubscription(existingSubscription, subscriptionId);
-        return subscriptionPortOut.save(existingSubscription);
+        if (parkingAllocationService != null) {
+            parkingAllocationService.release(subscriptionId, true);
+        }
+        Subscription savedSubscription = subscriptionPortOut.save(existingSubscription);
+        return reserveRegistrationSpace(savedSubscription, preparedData, null);
     }
 
     @Override
@@ -327,7 +386,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         if (parkingAllocationService != null) {
             TrackingMode allocationMode = parkingAllocationService.holdForApproval(subscription,
                     preparedData.priceRule().getVehicleTypeId(), now.plus(allocationHoldDuration));
-            if (allocationMode == TrackingMode.SPACE) {
+            if (allocationMode == TrackingMode.SPACE && subscription.getSpaceSelectionConfirmedAt() == null) {
                 Duration timeout = subscription.getStatus()
                         == com.ban.vehicle_management.shared.enumeration.accesscontrol.SubscriptionStatus.PENDING_PAYMENT
                         ? allocationHoldDuration : spaceSelectionDuration;
@@ -434,7 +493,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
 
         Instant now = Instant.now();
         voucherPortIn.redeemSubscriptionVoucher(subscriptionId, subscription.getParkingLotId(), now);
-        if (Boolean.TRUE.equals(subscription.getSpaceSelectionRequired())) {
+        if (Boolean.TRUE.equals(subscription.getSpaceSelectionRequired()) && subscription.getSpaceSelectionConfirmedAt() == null) {
             subscriptionPolicy.requireSpaceSelection(subscription, now.plus(spaceSelectionDuration));
             parkingAllocationService.extendSpaceHold(subscriptionId, now.plus(spaceSelectionDuration));
         }
@@ -863,7 +922,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         return expiredSubscription;
     }
 
-    private Subscription createPendingSubscription(Subscription subscription) {
+    private Subscription createPendingSubscription(Subscription subscription, UUID parkingSpaceId, UUID holdId) {
         subscription.setSubscriptionId(UUID.randomUUID());
 
         SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription);
@@ -879,8 +938,27 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
 
         ensureNoOverlappingSubscription(subscription, null);
         Subscription savedSubscription = subscriptionPortOut.save(subscription);
+        if (holdId != null) {
+            registrationHoldService.claim(savedSubscription, holdId, parkingSpaceId,
+                    DateTimeUtils.startOfNextDayInVietnam(savedSubscription.getRequestedEffectiveFrom()));
+            subscriptionPolicy.confirmRegistrationSpaceSelection(savedSubscription, Instant.now());
+            savedSubscription = subscriptionPortOut.save(savedSubscription);
+        } else {
+            savedSubscription = reserveRegistrationSpace(savedSubscription, preparedData, parkingSpaceId);
+        }
         notifySubscriptionCreated(savedSubscription);
         return savedSubscription;
+    }
+
+    private Subscription reserveRegistrationSpace(Subscription subscription, SubscriptionPreparedData preparedData,
+            UUID parkingSpaceId) {
+        if (parkingAllocationService != null && parkingAllocationService.holdForRegistration(subscription,
+                preparedData.priceRule().getVehicleTypeId(), parkingSpaceId,
+                DateTimeUtils.startOfNextDayInVietnam(subscription.getRequestedEffectiveFrom()))) {
+            subscriptionPolicy.confirmRegistrationSpaceSelection(subscription, Instant.now());
+            return subscriptionPortOut.save(subscription);
+        }
+        return subscription;
     }
 
     private SubscriptionPreparedData prepareSubscriptionData(Subscription subscription) {

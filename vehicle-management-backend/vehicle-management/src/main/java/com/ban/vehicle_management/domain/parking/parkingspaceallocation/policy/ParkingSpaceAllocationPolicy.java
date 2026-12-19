@@ -29,6 +29,7 @@ public class ParkingSpaceAllocationPolicy {
 
     public void activate(ParkingSpaceAllocation allocation) {
         requireAllocation(allocation);
+        requireField(allocation.getSubscriptionId(), "subscriptionId");
         if (allocation.getAllocationStatus() != ParkingSpaceAllocationStatus.HELD) {
             throw new BadRequestException("Only HELD allocation can be activated");
         }
@@ -64,7 +65,17 @@ public class ParkingSpaceAllocationPolicy {
     public void validateState(ParkingSpaceAllocation allocation) {
         requireAllocation(allocation);
         requireField(allocation.getParkingSpaceId(), "parkingSpaceId");
-        requireField(allocation.getSubscriptionId(), "subscriptionId");
+        if (allocation.getSubscriptionId() == null) {
+            requireField(allocation.getRegistrationRequestId(), "registrationRequestId");
+            requireField(allocation.getRegistrationCustomerVehicleId(), "registrationCustomerVehicleId");
+            requireField(allocation.getRegistrationTicketTypeId(), "registrationTicketTypeId");
+            if (allocation.getAllocationStatus() == ParkingSpaceAllocationStatus.ACTIVE) {
+                throw new BadRequestException("A registration hold cannot be active before submission");
+            }
+        } else if (allocation.getRegistrationRequestId() != null || allocation.getRegistrationCustomerVehicleId() != null
+                || allocation.getRegistrationTicketTypeId() != null) {
+            throw new BadRequestException("Submitted allocations must not retain registration hold credentials");
+        }
         requireField(allocation.getEffectiveFrom(), "effectiveFrom");
         requireField(allocation.getEffectiveTo(), "effectiveTo");
         requireField(allocation.getAllocationStatus(), "allocationStatus");

@@ -10,6 +10,9 @@ public record CreateSubscriptionRequest(
         String voucherCode,
         UUID parkingLotId,
         Integer periodQuantity,
-        Boolean physicalCardRequested
+        Boolean physicalCardRequested,
+        UUID parkingSpaceId,
+        UUID registrationRequestId,
+        UUID parkingSpaceHoldId
 ) {
 }
