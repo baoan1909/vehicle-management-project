@@ -265,6 +265,9 @@ function CustomerRouteGate({ element, path }: { element: ReactNode; path: string
     return <AdminPermissionLoading />;
   }
 
+  if (path === customerFallbackRoute && getProfileRoute(user) === adminFallbackRoute) {
+    return <Navigate to={adminFallbackRoute} replace />;
+  }
   const accessStateRedirect = getAccessStateRedirect(user, path);
   if (accessStateRedirect && !canAccessRestrictedCustomerSupportRoute(user, path)) {
     return <Navigate to={accessStateRedirect} replace />;

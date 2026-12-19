@@ -70,6 +70,14 @@ export async function fixture(page: Page, options: { failSecondVehicle?: boolean
         existing.revision++; data = capabilities(existing);
       }
     }
+    else if (path.endsWith("/card-types") && method === "POST") {
+      const created = { ...body, cardTypeId: `card-type-${state.cardTypes.length + 1}`, isActive: true };
+      state.cardTypes.push(created); data = created;
+    }
+    else if (/\/card-types\/card-type-\d+$/.test(path) && method === "DELETE") {
+      state.cardTypes.find((item) => item.cardTypeId === path.split("/").at(-1))!.isActive = false;
+      data = null;
+    }
     else if (path.endsWith("/card-types")) data = state.cardTypes;
     else if (path.endsWith("/data-exports/catalog")) data = ["vehicle-types", "ticket-types", "price-plans", "price-rules", "parking-lots"].map((id) => ({ id, title: id, path: `/api/catalog/${id}`, method: "GET", columns: [{ key: "name", label: "Tên" }] }));
     else if (path.endsWith("/activation-readiness")) data = {

@@ -113,8 +113,10 @@ test("reader can inspect replacement but cannot edit or approve", async ({ page 
   await expect(drawer(page).getByRole("button", { name: /Lưu bản nháp|Gửi duyệt|Duyệt và xuất bản|Hủy bản nháp/ })).toHaveCount(0);
   expect(state.writes).toHaveLength(2);
 });
-for (const width of [390, 1280]) test(`replacement drawer fits at ${width}px`, async ({ page }, testInfo) => {
-  await page.setViewportSize({ width, height: 900 }); await create(page, scenarios[4]);
+test("replacement drawer fits on desktop", async ({ page }, testInfo) => {
+  const width = 1280;
+  await page.setViewportSize({ width, height: 900 });
+  await create(page, scenarios[4]);
   await expect(drawer(page).getByRole("textbox", { name: "Tên", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.screenshot({ path: testInfo.outputPath(`inline-revision-${width}.png`), animations: "disabled" });

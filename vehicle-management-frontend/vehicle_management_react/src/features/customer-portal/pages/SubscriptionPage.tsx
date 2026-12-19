@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSubscriptionRegistrationHold } from "../hooks/useSubscriptionRegistrationHold";
+import { SubscriptionRegistrationSpacePicker } from "../components/SubscriptionRegistrationSpacePicker";
+import { RegistrationHoldCountdown } from "../components/RegistrationHoldCountdown";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getApplicationTimeZone, todayApplicationIsoDate } from "@/shared/time/applicationTime";
@@ -44,7 +47,7 @@ import { CreateVehicleDialog } from "../components/CreateVehicleDialog";
 import { parsePortalDate } from "../utils/portalDate";
 import { getSubscriptionPeriod } from "../utils/subscriptionPeriod";
 import { CustomerPortalLayout, PortalPagination } from "./PortalShared";
-import { DatePicker, Modal, SelectMenu, useToast } from "@/components/ui";
+import { Button, DatePicker, Modal, SelectMenu, useToast } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
 import { hasAnyPermission } from "@/shared/auth/permissions";
 import { createParkingLotCustomerConversation, shareChatSubscriptionOrder } from "@/features/support/api/chatApi";
@@ -59,7 +62,14 @@ import {
   unblockMySubscriptionAccess,
 } from "@/features/subscriptions/api/subscriptionQrApi";
 
+function defaultRegistrationTicketType(types: CustomerPortalTicketType[]) {
+  return types.find((type) => type.code?.toUpperCase() === "MONTHLY")?.ticketTypeId
+    ?? types.find((type) => type.name?.toLocaleLowerCase("vi-VN").includes("tháng"))?.ticketTypeId
+    ?? types[0]?.ticketTypeId ?? "";
+}
+
 type SubscriptionForm = {
+  parkingSpaceId?: string;
   parkingLotId: string;
   customerVehicleId: string;
   requestedEffectiveFrom: string;
@@ -278,6 +288,7 @@ export function SubscriptionPage() {
   const [voucherQuoteError, setVoucherQuoteError] = useState("");
   const [voucherQuoteLoading, setVoucherQuoteLoading] = useState(false);
   const [registrationModalOpen, setRegistrationModalOpen] = useState(false);
+  const [registrationSpacePickerOpen, setRegistrationSpacePickerOpen] = useState(false);
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentChoice, setPaymentChoice] = useState<CustomerPaymentChoice>("VNPAY");
@@ -320,6 +331,7 @@ export function SubscriptionPage() {
   };
 
   const openRegistrationModal = () => {
+    setForm((current) => ({ ...current, ticketTypeId: defaultRegistrationTicketType(ticketTypes), periodQuantity: 1 }));
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.set("register", "true");
     setSearchParams(nextSearchParams);
@@ -512,6 +524,13 @@ export function SubscriptionPage() {
   const selectedVehicle = vehicleById.get(form.customerVehicleId);
   const selectedParkingLot = parkingLotById.get(form.parkingLotId);
   const selectedPriceRule = findMatchingPriceRule(selectedVehicle, form.ticketTypeId, priceRules, partnerVehicleTypes);
+  const registrationSpaceKey = [form.parkingLotId, form.customerVehicleId, form.ticketTypeId,
+    form.requestedEffectiveFrom, form.periodQuantity].join("|");
+  const registrationHold = useSubscriptionRegistrationHold(Boolean(registrationModalOpen && !lotLookupsLoading && selectedPriceRule
+    && form.parkingLotId && form.customerVehicleId && form.ticketTypeId && form.requestedEffectiveFrom), registrationSpaceKey, form);
+  const registrationSpaces = registrationHold.availability;
+  const registrationSpacesLoading = registrationHold.loading;
+  const registrationSpacesError = registrationHold.error;
   const selectedTicketType = ticketTypeById.get(form.ticketTypeId);
   const subscriptionSubtotal = selectedPriceRule?.basePrice == null
     ? null
@@ -608,7 +627,7 @@ export function SubscriptionPage() {
         ...current,
         parkingLotId,
         customerVehicleId: current.customerVehicleId || nextVehicles.find((vehicle) => vehicle.status === "ACTIVE")?.customerVehicleId || "",
-        ticketTypeId: current.ticketTypeId || lookups.ticketTypes[0]?.ticketTypeId || "",
+        ticketTypeId: current.ticketTypeId || defaultRegistrationTicketType(lookups.ticketTypes),
       }));
     } catch (requestError) {
       setLoadError(requestError instanceof Error ? requestError.message : "Không thể tải dữ liệu vé tháng.");
@@ -699,7 +718,7 @@ export function SubscriptionPage() {
       setTicketTypes(lookups.ticketTypes);
       setPartnerVehicleTypes(lookups.vehicleTypes);
       setVoucherBanners(scopedVouchers);
-      setForm((current) => ({ ...current, ticketTypeId: lookups.ticketTypes[0]?.ticketTypeId ?? "", periodQuantity: 1 }));
+      setForm((current) => ({ ...current, ticketTypeId: defaultRegistrationTicketType(lookups.ticketTypes), periodQuantity: 1 }));
     } catch (error) {
       if (requestId === lotLookupRequestRef.current) {
         setSubscriptionFormError(error instanceof Error ? error.message : "Không thể tải giá vé của bãi xe.");
@@ -757,6 +776,14 @@ export function SubscriptionPage() {
     }
   };
 
+  useEffect(() => {
+    setRegistrationSpacePickerOpen(false);
+  }, [registrationSpaceKey]);
+  useEffect(() => {
+    if (!registrationModalOpen || !registrationSpacePickerOpen || registrationSpacesError) return undefined;
+    const timer = window.setInterval(() => void registrationHold.refresh().catch(() => {}), 5000);
+    return () => window.clearInterval(timer);
+  }, [registrationModalOpen, registrationSpacePickerOpen, registrationSpacesError, registrationHold.refresh]);
   const handleCreate = async () => {
     if (saving) return;
     setSaving(true);
@@ -774,7 +801,9 @@ export function SubscriptionPage() {
       if (!form.requestedEffectiveFrom) {
         throw new Error("Vui lòng chọn ngày bắt đầu.");
       }
-      await createMySubscription(form, typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      const holdFields = await registrationHold.prepareSubmission();
+      await createMySubscription({ ...form, ...holdFields }, typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      registrationHold.markSubmitted();
       toast.success(
         "Yêu cầu đang chờ nhân viên phê duyệt.",
         "Đã gửi đăng ký vé",
@@ -788,6 +817,8 @@ export function SubscriptionPage() {
         ? requestError.message
         : "Không thể gửi yêu cầu đăng ký vé.";
       setSubscriptionFormError(message);
+      registrationHold.resumeAfterFailure();
+      void registrationHold.refresh().catch(() => {});
       toast.error(
         message,
         message.includes("Ngày bắt đầu") ? "Ngày bắt đầu chưa hợp lệ" : "Đăng ký không thành công",
@@ -1085,7 +1116,7 @@ export function SubscriptionPage() {
           <PortalPagination currentPage={safeCurrentPage} pageSize={pageSize} totalRecords={filteredSubscriptions.length} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
         </section>
 
-        <Modal description="Chọn phương tiện và gói phù hợp với bạn." onClose={closeRegistrationModal} open={registrationModalOpen && !vehicleModalOpen} title="Đăng ký vé mới" width="lg">
+        <Modal description="Chọn phương tiện và gói phù hợp với bạn." onClose={closeRegistrationModal} open={registrationModalOpen && !vehicleModalOpen && !registrationSpacePickerOpen} title="Đăng ký vé mới" width="lg">
         <div data-user-guide-anchor="CUSTOMER.SUBSCRIPTION.MODAL" className="tw-min-w-0 tw-max-w-full [&_select]:tw-w-full [&_input]:tw-w-full [&_label]:tw-min-w-0">
           {subscriptionFormError ? <div className="tw-mt-3 tw-flex tw-gap-2 tw-rounded-md tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-p-3 tw-text-[0.76rem] tw-font-medium tw-text-red-700" role="alert"><i className="fas fa-exclamation-circle tw-mt-0.5" /><span>{subscriptionFormError}</span></div> : null}
           <div className="tw-mt-3 tw-grid tw-gap-2.5">
@@ -1154,6 +1185,24 @@ export function SubscriptionPage() {
               />
               {subscriptionFormError.includes("Ngày bắt đầu") ? <small className="tw-text-[0.7rem] tw-font-medium tw-text-red-600" id="subscription-effective-from-error">{subscriptionFormError}</small> : null}
             </div>
+            {registrationSpaces?.spaceSelectionRequired === true && registrationSpaces.zones.some((zone) => zone.spaces.length > 0) ? <section
+              className="tw-grid tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-p-3" aria-label="Vị trí đỗ khi đăng ký">
+              <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
+                <div className="tw-grid tw-gap-1">
+                  <strong className="tw-text-sm tw-text-vm-slate-900">Vị trí đỗ</strong>
+                  <span className="tw-text-sm tw-text-vm-slate-600">{registrationSpaces?.selectedParkingSpaceCode
+                    ? `Tạm giữ ô ${registrationSpaces.selectedParkingSpaceCode}`
+                    : registrationSpacesLoading ? "Đang tự động chọn chỗ..." : "Chưa có ô tạm giữ"}</span>
+                  {registrationSpaces?.holdExpiresAt ? <RegistrationHoldCountdown expiresAt={registrationSpaces.holdExpiresAt} /> : null}
+                </div>
+                <Button size="sm" variant="secondary" disabled={saving} onClick={() => {
+                  setRegistrationSpacePickerOpen(true);
+                  void registrationHold.refresh().catch(() => {});
+                }}>Chọn vị trí</Button>
+              </div>
+              {registrationSpacesLoading ? <small role="status" className="tw-text-vm-slate-500">Đang kiểm tra vị trí còn trống...</small> : null}
+              {registrationSpacesError ? <small role="alert" className="tw-text-vm-slate-500">{registrationSpacesError}</small> : null}
+            </section> : null}
             <div data-user-guide-anchor="CUSTOMER.SUBSCRIPTION.PHYSICAL_CARD" className="tw-grid tw-gap-1.5 tw-text-[0.72rem] tw-font-normal tw-text-[#263044]">
               <span>Bạn có muốn sử dụng thẻ vật lý không?</span>
               <div className="tw-grid tw-grid-cols-2 tw-gap-2" role="group" aria-label="Lựa chọn sử dụng thẻ vật lý">
@@ -1455,6 +1504,11 @@ export function SubscriptionPage() {
         setForm((current) => ({ ...current, customerVehicleId: vehicle.customerVehicleId }));
         setVehicleModalOpen(false);
       }} /> : null}
+      <SubscriptionRegistrationSpacePicker open={registrationModalOpen && registrationSpacePickerOpen}
+        availability={registrationSpaces} loading={registrationSpacesLoading} error={registrationSpacesError} selectedSpaceId={registrationSpaces?.selectedParkingSpaceId ?? undefined}
+        onChange={async (parkingSpaceId) => { await registrationHold.selectSpace(parkingSpaceId); }}
+        onClose={() => setRegistrationSpacePickerOpen(false)}
+        onRefresh={() => void registrationHold.refresh().catch(() => {})} />
       <SubscriptionSpaceSelectionModal
         open={Boolean(spaceSelectionSubscriptionId)}
         subscriptionId={spaceSelectionSubscriptionId}

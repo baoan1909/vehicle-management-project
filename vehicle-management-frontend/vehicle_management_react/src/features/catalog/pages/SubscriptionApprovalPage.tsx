@@ -54,6 +54,8 @@ type SubscriptionView = {
   physicalCardStatus: SubscriptionApiResponse["physicalCardStatus"];
   cardReceiptDate: string | null;
   plate: string;
+  spaceSelectionRequired: boolean;
+  spaceSelectionConfirmedAt: string | null;
   status: SubscriptionStatus;
   statusLabel: string;
   subscriptionId: string;
@@ -185,6 +187,8 @@ function toSubscriptionView(
       : "Chưa xác định bãi",
     packageTone: isVip ? "success" : "primary",
     plate: vehicle?.licensePlate ?? shortCode("XE", subscription.customerVehicleId),
+    spaceSelectionRequired: subscription.spaceSelectionRequired === true,
+    spaceSelectionConfirmedAt: subscription.spaceSelectionConfirmedAt ?? null,
     status: subscription.status,
     statusLabel: subscription.accessBlocked ? "Tạm khóa" : statusLabels[subscription.status],
     subscriptionId: subscription.subscriptionId,
@@ -442,7 +446,6 @@ function ReviewDrawer({
             {canApprove && canRejectAction ? <Button {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.REJECT")} disabled={actionLoading} variant="danger" onClick={() => onReject(request, rejectReason)}>Từ chối</Button> : null}
             {canApprove && canApproveAction ? <Button {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.APPROVE")} disabled={actionLoading} onClick={() => onApprove(request)}>Duyệt yêu cầu</Button> : null}
             {canAssignCard && canAssignCardAction ? <Button {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.ASSIGN_CARD")} disabled={actionLoading} onClick={() => onAssignCard(request)}>Gán thẻ</Button> : null}
-            {canAssignCardAction && !canAssignCard && guideCode === "SUBSCRIPTION_CARD_FULFILLMENT" ? <Button {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.ASSIGN_CARD")} disabled>Chưa đủ điều kiện gán thẻ</Button> : null}
             {waitingPayment && canRecordPaymentAction ? <Button {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.CASH_PAYMENT")} disabled={actionLoading} onClick={() => onOpenCashPayment(request)}>Xác nhận tại quầy</Button> : null}
             {canManageAccess ? <Button {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.ACCESS_TOGGLE")} disabled={actionLoading} variant={request.accessBlocked ? "primary" : "danger"} onClick={() => onToggleAccess(request)}>{request.accessBlocked ? "Kích hoạt lại vé" : "Khóa vé"}</Button> : null}
           </div>
@@ -486,8 +489,26 @@ function ReviewDrawer({
           <DetailLine label="Ngày hiệu lực" value={request.date} />
           <DetailLine label="Loại vé" value={`${request.packageLabel} - ${request.amount}`} />
           <DetailLine label="Hóa đơn" value={request.invoiceHint} />
-          <DetailLine label="Quyền sử dụng" value={request.accessBlocked ? "Đang tạm khóa QR và thẻ vật lý" : "Đang được sử dụng"} />
+          <DetailLine label="Quyền sử dụng" value={request.accessBlocked
+            ? "Đang tạm khóa QR và thẻ vật lý"
+            : request.status === "ACTIVE"
+              ? "Đang được sử dụng"
+              : request.status === "PENDING_SPACE"
+                ? "Chờ chọn vị trí để kích hoạt"
+                : request.statusLabel} />
         </section>
+
+        {request.spaceSelectionRequired ? (
+          <section className="tw-grid tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-pb-4">
+            <h3 className="tw-m-0 tw-text-[0.9rem] tw-font-black tw-text-vm-slate-900"><i aria-hidden="true" className="fas fa-map-marker-alt tw-mr-2 tw-text-vm-slate-500" />Vị trí đỗ</h3>
+            <DetailLine label="Trạng thái" value={request.spaceSelectionConfirmedAt ? "Đã xác nhận vị trí" : "Chưa xác nhận vị trí"} />
+            {!request.spaceSelectionConfirmedAt ? <p className="tw-m-0 tw-rounded-vm-md tw-bg-brand-50 tw-p-3 tw-text-[0.8rem] tw-font-semibold tw-text-vm-slate-700">
+              {request.status === "PENDING_SPACE"
+                ? "Vé chưa được kích hoạt. Cần hoàn tất chọn vị trí trước khi gán thẻ vật lý. Khách hàng có thể mở Vé của tôi → Thao tác → Chọn vị trí."
+                : "Hoàn tất thanh toán vé để tiếp tục chọn vị trí đỗ."}
+            </p> : null}
+          </section>
+        ) : null}
 
         <section className="tw-grid tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-pb-4" {...userGuideAnchorProps("SUBSCRIPTION.APPROVAL.REQUEST_CARD")}>
           <h3 className="tw-m-0 tw-text-[0.9rem] tw-font-black tw-text-vm-slate-900"><i className="far fa-id-card tw-mr-2 tw-text-vm-slate-500" />Thẻ tháng</h3>
@@ -497,7 +518,7 @@ function ReviewDrawer({
             : request.physicalCardStatus === "PAYMENT_PENDING"
               ? "Chờ khách thanh toán khoản cọc thẻ"
               : request.physicalCardStatus === "RESERVED"
-                ? "Đã giữ thẻ; sẵn sàng để gán"
+                ? request.status === "PENDING_SPACE" ? "Đã giữ thẻ; chờ hoàn tất chọn vị trí" : "Đã giữ thẻ; sẵn sàng để gán"
                 : request.physicalCardStatus === "WAITING_INVENTORY"
                   ? "Đã thanh toán; đang chờ thẻ khả dụng"
                   : request.cardReceiptDate
@@ -505,7 +526,9 @@ function ReviewDrawer({
                     : "Đã gán thẻ vật lý"} />
           {request.physicalCardStatus === "PAYMENT_PENDING" ? (
             <div className="tw-rounded-vm-md tw-border tw-border-solid tw-border-orange-100 tw-bg-orange-50 tw-p-3 tw-text-[0.8rem] tw-font-bold tw-text-orange-700">
-              Khoản cọc thẻ chưa được thanh toán. QR của vé vẫn hoạt động bình thường.
+              {request.status === "ACTIVE"
+                ? "Khoản cọc thẻ chưa được thanh toán. QR của vé vẫn hoạt động bình thường."
+                : "Hoàn tất thanh toán trước khi nhận thẻ vật lý."}
             </div>
           ) : null}
         </section>
@@ -632,7 +655,10 @@ export function SubscriptionApprovalPage() {
     && (
       (selectedRequest.status === "PENDING" && (canApproveAction || canRejectAction))
       || ((selectedRequest.status === "PENDING_PAYMENT" || selectedRequest.physicalCardStatus === "PAYMENT_PENDING") && canRecordPaymentAction)
-      || (selectedRequest.status === "ACTIVE" && selectedRequest.physicalCardRequested && canAssignCardAction)
+      || (selectedRequest.status === "ACTIVE" && selectedRequest.physicalCardRequested
+        && !selectedRequest.cardReceiptDate
+        && (selectedRequest.physicalCardStatus === "RESERVED" || selectedRequest.physicalCardStatus === "WAITING_INVENTORY")
+        && canAssignCardAction)
     ),
   );
   useUserGuideActivation(selectedGuideCode, selectedGuideEnabled);
@@ -664,7 +690,7 @@ export function SubscriptionApprovalPage() {
     setActionError("");
     try {
       await approveSubscription(request.subscriptionId);
-      await refreshAfterAction("Đã duyệt đăng ký và giữ thẻ tự động.");
+      await refreshAfterAction("Đã duyệt đăng ký vé tháng.");
     } catch (approveError) {
       setActionError(approveError instanceof Error ? approveError.message : "Không thể duyệt đăng ký.");
     } finally {
@@ -739,7 +765,7 @@ export function SubscriptionApprovalPage() {
     try {
       const invoice = await getSubscriptionInvoice(
         request.subscriptionId,
-        request.physicalCardStatus === "PAYMENT_PENDING"
+        request.status !== "PENDING_PAYMENT" && request.physicalCardStatus === "PAYMENT_PENDING"
           ? "SUBSCRIPTION_CARD_DEPOSIT"
           : "SUBSCRIPTION_PURCHASE",
       );
@@ -787,13 +813,15 @@ export function SubscriptionApprovalPage() {
               <div>
                 <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-4">
                   <h1 className="tw-m-0 tw-text-vm-page-title tw-font-black tw-text-vm-slate-900">Duyệt đăng ký vé tháng & Gán thẻ</h1>
-          <ListExportButton source={{ dataset: "subscriptions", pageKeys: filteredRequests.map(row => row.subscriptionId), query: { ...splitDateRange(dateRange), customerId: customerIdFilter, status: statusFilter === "all" ? undefined : statusFilter, ticketTypeId: ticketTypeFilter === "all" ? undefined : ticketTypeFilter }, filters: [...exportSearch(["customerName", "licensePlate", "ticketTypeName"], searchValue)] }} />
                   <UserGuideHelpButton enabled={selectedGuideEnabled} guideCode={selectedGuideCode} />
                 </div>
               </div>
-              <Button variant="secondary" onClick={() => void loadData()} disabled={loading}>
-                <i className="fas fa-sync-alt tw-mr-2" />Làm mới
-              </Button>
+              <div className="tw-ml-auto tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2">
+                <ListExportButton source={{ dataset: "subscriptions", pageKeys: filteredRequests.map(row => row.subscriptionId), query: { ...splitDateRange(dateRange), customerId: customerIdFilter, status: statusFilter === "all" ? undefined : statusFilter, ticketTypeId: ticketTypeFilter === "all" ? undefined : ticketTypeFilter }, filters: [...exportSearch(["customerName", "licensePlate", "ticketTypeName"], searchValue)] }} />
+                <Button variant="secondary" onClick={() => void loadData()} disabled={loading}>
+                  <i className="fas fa-sync-alt tw-mr-2" />Làm mới
+                </Button>
+              </div>
             </header>
 
             {customerIdFilter ? <div className="tw-flex tw-items-center tw-justify-between tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-brand-100 tw-bg-brand-50 tw-px-4 tw-py-2 tw-text-[0.85rem] tw-font-semibold tw-text-vm-slate-700">
@@ -942,7 +970,7 @@ export function SubscriptionApprovalPage() {
           <div className="tw-rounded-vm-md tw-bg-vm-slate-25 tw-p-4">
             <span className="tw-block tw-text-[0.75rem] tw-font-bold tw-text-vm-slate-500">Số tiền cần thu</span>
             <strong className="tw-mt-1 tw-block tw-text-[1.3rem] tw-font-black tw-text-vm-primary">
-              {cashPaymentInvoice ? formatMoney(cashPaymentInvoice.finalAmount) : "Đang tải..."}
+              {cashPaymentInvoice ? formatMoney(cashPaymentInvoice.finalAmount) : cashPaymentLoading ? "Đang tải..." : "Chưa xác định"}
             </strong>
             {cashPaymentInvoice ? <span className="tw-text-[0.76rem] tw-font-semibold tw-text-vm-slate-500">{cashPaymentInvoice.invoiceNo}</span> : null}
           </div>

@@ -212,5 +212,64 @@ class CardTypeUseCaseImplTest {
         verify(cardTypePort).findByIdForUpdate(id);
         verify(cardTypePort, never()).save(any(CardType.class));
     }
+
+    @Test
+    void directWritesRequirePartnerScopeBeforeAccessingCardTypes() {
+        org.mockito.Mockito.doAnswer(invocation -> {
+            if ("PARKING_SCOPE_PARTNER".equals(invocation.getArgument(0))) {
+                throw new org.springframework.security.access.AccessDeniedException("Partner scope required");
+            }
+            return null;
+        }).when(currentAccountPortIn).requirePermission(any(String.class));
+        UUID id = UUID.randomUUID();
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> cardTypeUseCase.createCardType(new CardType()));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> cardTypeUseCase.updateCardType(id, new CardType()));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> cardTypeUseCase.deleteCardType(id));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> cardTypeUseCase.activateCardType(id));
+        org.mockito.Mockito.verifyNoInteractions(cardTypePort);
+    }
+
+    @Test
+    void approvedRevisionCannotReclassifyOrChangeReturnPolicyOfExistingActiveCards() {
+        UUID id = UUID.randomUUID();
+        CardType existing = new CardType();
+        existing.setCardTypeId(id); existing.setCode("VISITOR"); existing.setName("Visitor");
+        existing.setIsActive(true); existing.setIsReturnRequired(true);
+        when(cardTypePort.findById(id)).thenReturn(Optional.of(existing));
+        when(cardTypePort.hasActiveCards(id)).thenReturn(true);
+        var approval = new com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest();
+        approval.setRequestType("CATALOG_CONFIGURATION_REVISION");
+        approval.setTargetSchema("catalog"); approval.setTargetTable("card_types"); approval.setTargetId(id);
+        approval.setStatus(com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.PENDING);
+        approval.setRequestData(java.util.Map.of("phase", "PENDING"));
+        CardType replacement = new CardType();
+        replacement.setCode("REGISTERED"); replacement.setName("Registered"); replacement.setIsReturnRequired(true);
+        assertThrows(ConflictException.class, () -> cardTypeUseCase.applyRevision(id, replacement, approval));
+        replacement.setCode("VISITOR"); replacement.setIsReturnRequired(false);
+        assertThrows(ConflictException.class, () -> cardTypeUseCase.applyRevision(id, replacement, approval));
+        assertEquals("VISITOR", existing.getCode()); assertTrue(existing.getIsReturnRequired());
+        verify(cardTypePort, never()).save(any());
+    }
+
+    @Test
+    void approvedDisplayChangesKeepTheReferencedCardTypeId() {
+        UUID id = UUID.randomUUID();
+        CardType existing = new CardType();
+        existing.setCardTypeId(id); existing.setCode("VISITOR"); existing.setName("Visitor");
+        existing.setIsActive(true); existing.setIsReturnRequired(true);
+        when(cardTypePort.findById(id)).thenReturn(Optional.of(existing));
+        when(cardTypePort.hasActiveCards(id)).thenReturn(true);
+        when(cardTypePort.save(existing)).thenReturn(existing);
+        var approval = new com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest();
+        approval.setRequestType("CATALOG_CONFIGURATION_REVISION");
+        approval.setTargetSchema("catalog"); approval.setTargetTable("card_types"); approval.setTargetId(id);
+        approval.setStatus(com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus.PENDING);
+        approval.setRequestData(java.util.Map.of("phase", "PENDING"));
+        CardType replacement = new CardType();
+        replacement.setCode(" visitor "); replacement.setName("Updated visitor"); replacement.setIsReturnRequired(true);
+        CardType saved = cardTypeUseCase.applyRevision(id, replacement, approval);
+        assertEquals(id, saved.getCardTypeId()); assertEquals("Updated visitor", saved.getName());
+        assertEquals("VISITOR", saved.getCode()); assertTrue(saved.getIsActive());
+    }
 }
 

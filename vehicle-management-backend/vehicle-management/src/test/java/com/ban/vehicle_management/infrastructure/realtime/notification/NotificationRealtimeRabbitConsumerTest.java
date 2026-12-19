@@ -86,6 +86,14 @@ class NotificationRealtimeRabbitConsumerTest {
         verify(notificationPortOut, never()).markRealtimeDelivered(eq(notificationId), any(Instant.class));
     }
 
+    @Test
+    void queuedNotificationIsNotDeliveredAfterRecipientLosesVisibility() {
+        UUID id = UUID.randomUUID();
+        consumer.handle(message(UUID.randomUUID(), id));
+        verify(messagingTemplate, never()).convertAndSendToUser(eq(id.toString()), any(), any());
+        verify(notificationPortOut, never()).markRealtimeDelivered(any(UUID.class), any());
+    }
+
     private NotificationRealtimeMessage message(UUID notificationId, UUID accountId) {
         return new NotificationRealtimeMessage(
                 notificationId,

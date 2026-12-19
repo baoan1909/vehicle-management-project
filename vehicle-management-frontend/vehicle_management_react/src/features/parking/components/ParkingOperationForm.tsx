@@ -520,7 +520,7 @@ export function ParkingOperationForm({
                   disabled={vehicleTypeDisabled}
                   onChange={onVehicleTypeChange}
                   menuClassName="tw-min-w-[240px]"
-                  triggerClassName="!tw-h-10 !tw-border-0 !tw-px-0 !tw-shadow-none tw-text-[0.92rem] tw-font-bold"
+                    triggerClassName="!tw-h-10 !tw-min-h-0 !tw-border-0 !tw-bg-transparent !tw-px-0 !tw-py-0 !tw-shadow-none tw-text-[0.92rem] tw-font-bold"
                 />
               )}
             </div>
@@ -562,7 +562,7 @@ export function ParkingOperationForm({
               value={laneId}
               clearValue={laneOptions[0]?.value ?? ""}
               onChange={onLaneChange}
-              triggerClassName="!tw-h-10 !tw-border-0 !tw-px-0 !tw-shadow-none tw-text-[0.92rem] tw-font-bold"
+                triggerClassName="!tw-h-10 !tw-min-h-0 !tw-border-0 !tw-bg-transparent !tw-px-0 !tw-py-0 !tw-shadow-none tw-text-[0.92rem] tw-font-bold"
             />
           </div>
           <FieldError message={validationErrors.laneId} />

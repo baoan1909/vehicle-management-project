@@ -21,6 +21,9 @@ import com.ban.vehicle_management.application.catalog.pricerule.usecase.PriceRul
 import com.ban.vehicle_management.application.catalog.tickettype.port.out.TicketTypePortOut;
 import com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
+import com.ban.vehicle_management.application.iam.organization.port.out.OrganizationPortOut;
+import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
+import com.ban.vehicle_management.application.notification.notification.model.BroadcastNotificationCommand;
 import com.ban.vehicle_management.domain.catalog.priceplan.model.PricePlan;
 import com.ban.vehicle_management.domain.catalog.pricerule.model.PriceRule;
 import com.ban.vehicle_management.domain.catalog.tickettype.model.TicketType;
@@ -50,6 +53,9 @@ class PriceRuleUseCaseImplTest {
 
     @Mock
     private CurrentAccountPortIn currentAccountPortIn;
+
+    @Mock private OrganizationPortOut organizationPortOut;
+    @Mock private NotificationPortIn notificationPortIn;
 
     @Mock
     private CatalogAccessGuard catalogAccessGuard;
@@ -457,6 +463,40 @@ class PriceRuleUseCaseImplTest {
         assertEquals(ApprovalRequestStatus.APPROVED, result.getStatus());
         assertEquals(currentAccountPortIn.getCurrentAccountIdOrThrow(), result.getApprovedBy());
         assertNotNull(result.getApprovedAt());
+    }
+
+    @Test
+    void activationNotifiesOnlyPartnerAndStaffOfTheAffectedLot() {
+        PriceRule rule = approvalDraft();
+        ApprovalRequest request = pendingRequest(rule);
+        UUID partner = UUID.randomUUID(), manager = UUID.randomUUID(), employee = UUID.randomUUID();
+        when(organizationPortOut.findActiveOperationalAccountIdsByParkingLotId(PARKING_LOT_ID))
+                .thenReturn(java.util.Set.of(manager, employee));
+        when(organizationPortOut.findActiveAccountIdsByParkingLotIdWithPermissions(
+                PARKING_LOT_ID, java.util.Set.of("PARKING_SCOPE_PARTNER"))).thenReturn(java.util.Set.of(partner));
+        when(approvalPortOut.findLatest(rule.getPriceRuleId())).thenReturn(Optional.of(request));
+        when(approvalPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(priceRulePortOut.save(rule)).thenReturn(rule);
+
+        priceRuleUseCase.reviewPriceRule(rule.getPriceRuleId(), request.getApprovalRequestId(), true, null);
+
+        var command = org.mockito.ArgumentCaptor.forClass(BroadcastNotificationCommand.class);
+        verify(notificationPortIn).sendBroadcastWebNotification(command.capture());
+        org.junit.jupiter.api.Assertions.assertFalse(command.getValue().allActiveAccounts());
+        assertEquals(java.util.Set.of(partner, manager, employee), command.getValue().accountIds());
+        org.junit.jupiter.api.Assertions.assertTrue(command.getValue().roleCodes().isEmpty());
+        org.junit.jupiter.api.Assertions.assertTrue(command.getValue().recipientCriteria().requireBusinessAccess());
+    }
+
+    @Test
+    void activationWithoutEligibleStaffDoesNotFallBackToGlobalBroadcast() {
+        PriceRule rule = approvalDraft();
+        ApprovalRequest request = pendingRequest(rule);
+        when(approvalPortOut.findLatest(rule.getPriceRuleId())).thenReturn(Optional.of(request));
+        when(approvalPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(priceRulePortOut.save(rule)).thenReturn(rule);
+        priceRuleUseCase.reviewPriceRule(rule.getPriceRuleId(), request.getApprovalRequestId(), true, null);
+        verify(notificationPortIn, never()).sendBroadcastWebNotification(any());
     }
 
     @Test

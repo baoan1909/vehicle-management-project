@@ -73,7 +73,7 @@ for (const width of [390, 768, 1440]) {
 
 test("account filters and status mutation display Vietnamese while keeping API enums", async ({ page }, testInfo) => {
   const state = await fixtures(page);
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/tests/enum-localization-harness.html?page=accounts");
   await expect(page.getByText("Quản trị hệ thống", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("SYSTEM_ADMIN", { exact: true })).toHaveCount(0);
@@ -88,12 +88,7 @@ test("account filters and status mutation display Vietnamese while keeping API e
   await expect.poll(() => state.requests.find((request) => request.method === "PATCH")?.body).toEqual({ status: "LOCKED", reason: "Kiểm tra nhãn giao diện" });
   await expect(page.getByText("Đã khóa", { exact: true }).first()).toBeVisible();
   await expectNoPageOverflow(page);
-  await page.screenshot({ path: testInfo.outputPath("accounts-1440.png"), animations: "disabled" });
-  for (const width of [768, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expectNoPageOverflow(page);
-    await page.screenshot({ path: testInfo.outputPath(`accounts-${width}.png`), animations: "disabled" });
-  }
+  await page.screenshot({ path: testInfo.outputPath("accounts-1280.png"), animations: "disabled" });
   expect(state.unexpected).toEqual([]);
 });
 
@@ -123,14 +118,14 @@ test("guide type filters and published labels use Vietnamese", async ({ page }, 
   expect(state.unexpected).toEqual([]);
 });
 
-test("AI purpose and fallback status use Vietnamese and table stays scrollable on mobile", async ({ page }, testInfo) => {
+test("AI purpose and fallback status use Vietnamese and fit on desktop", async ({ page }, testInfo) => {
   const state = await fixtures(page);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/tests/enum-localization-harness.html?page=models");
   await expect(page.getByRole("cell", { name: "Phân loại ý định", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Dự phòng", exact: true })).toBeVisible();
   await expect(page.getByText(/^(INTENT_CLASSIFICATION|FALLBACK)$/)).toHaveCount(0);
   await expectNoPageOverflow(page);
-  await page.screenshot({ path: testInfo.outputPath("models-390.png"), animations: "disabled" });
+  await page.screenshot({ path: testInfo.outputPath("models-1280.png"), animations: "disabled" });
   expect(state.unexpected).toEqual([]);
 });

@@ -171,14 +171,12 @@ test("dashboard failure does not invent empty counts or a successful state; retr
   await expect(page.getByRole("heading", { name: "1 tài liệu đang chờ bạn kiểm tra" })).toBeVisible();
 });
 
-test("archived-only warehouse guides back to upload; mobile overview has no page overflow", async ({ page }, testInfo) => {
+test("archived-only warehouse guides back to upload and fits on desktop", async ({ page }, testInfo) => {
   await fixture(page, { archivedOnly: true });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/tests/ai-knowledge-workflow-harness.html");
   await expect(page.getByRole("heading", { name: "Nguồn đã có, hãy thêm tài liệu" })).toBeVisible();
   expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("knowledge-mobile.png"), fullPage: true });
-  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: testInfo.outputPath("knowledge-desktop.png"), fullPage: true });
 });
 

@@ -92,10 +92,10 @@ export function AvatarApprovalManagementPage() {
             <div>
               <p className="tw-m-0 tw-text-xs tw-font-black tw-uppercase tw-tracking-[.12em] tw-text-vm-primary">Quản trị hồ sơ</p>
               <h1 className="tw-m-0 tw-mt-1 tw-text-vm-page-title tw-font-black tw-text-vm-slate-900">Duyệt ảnh đại diện</h1>
-          <ListExportButton source={{ dataset: "avatars", pageKeys: items.map(row => row.approvalRequestId), query: { status: filter === "ALL" ? undefined : filter } }} />
               <p className="tw-mb-0 tw-mt-2 tw-text-sm tw-font-semibold tw-text-vm-slate-500">Ảnh cũ tiếp tục hiển thị cho đến khi ảnh mới được phê duyệt.</p>
             </div>
-            <div className="tw-flex tw-items-end tw-gap-3">
+            <div className="tw-flex tw-flex-wrap tw-items-end tw-justify-end tw-gap-3">
+              <ListExportButton source={{ dataset: "avatars", pageKeys: items.map(row => row.approvalRequestId), query: { status: filter === "ALL" ? undefined : filter } }} />
               <OnboardingApprovalPolicyButton />
               <div className="tw-w-48"><SelectMenu ariaLabel="Lọc trạng thái duyệt ảnh" label="Trạng thái duyệt ảnh" options={statusOptions} value={filter} onChange={(value) => setFilter(value as FilterStatus)} /></div>
               <Button loading={loading} type="button" variant="secondary" onClick={() => void loadItems()}><i className="fas fa-sync-alt" /> Làm mới</Button>

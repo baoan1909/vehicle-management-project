@@ -87,7 +87,8 @@ class CardParkingLotIssuanceScopeTest {
     private void stubCardCreation(UUID cardTypeId) {
         CardType cardType = new CardType();
         cardType.setCode("VISITOR");
-        when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.of(cardType));
+        cardType.setIsActive(true);
+        when(cardTypePort.findByIdForUpdate(cardTypeId)).thenReturn(Optional.of(cardType));
         when(cardPort.nextCardNumberSequence(CardNumberSeries.VISITOR)).thenReturn(1L);
         when(cardPort.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
     }

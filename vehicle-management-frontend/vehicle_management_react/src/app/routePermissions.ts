@@ -126,6 +126,7 @@ export function getRoutePermissions(path: string) {
 }
 
 export function canAccessAdminRoute(user: CurrentUser | null | undefined, path: string) {
+  if (path === "/admin/card-types" && (!hasAnyPermission(user, ["PARKING_SCOPE_PARTNER", "PARKING_SCOPE_ASSIGNED"]) || hasAnyPermission(user, ["PARKING_SCOPE_PLATFORM"]))) return false;
   return hasAnyPermission(user, getRoutePermissions(path));
 }
 
@@ -235,7 +236,8 @@ export function getFirstPermissionedCustomerPath(user: CurrentUser | null | unde
 function hasCustomerProfileContext(user: CurrentUser | null | undefined) {
   // Platform operators keep the admin portal even when their grants or profile
   // also cover customer capabilities. This is a scope decision, not a role check.
-  if (hasAnyPermission(user, ["PARKING_SCOPE_PLATFORM"])) return false;
+  if (user?.employeeStatus || hasAnyPermission(user, ["PARKING_SCOPE_PLATFORM", "PARKING_SCOPE_PARTNER", "PARKING_SCOPE_ASSIGNED"])) return false;
+  if (typeof user?.customerContext === "boolean") return user.customerContext;
   return Boolean(
     user
     && (

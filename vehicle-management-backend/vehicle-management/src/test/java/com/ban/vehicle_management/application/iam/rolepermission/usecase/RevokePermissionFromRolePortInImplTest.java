@@ -1,5 +1,6 @@
 package com.ban.vehicle_management.application.iam.rolepermission.usecase;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -12,6 +13,7 @@ import com.ban.vehicle_management.application.iam.rolepermission.model.command.R
 import com.ban.vehicle_management.application.iam.rolepermission.model.result.RolePermissionsResult;
 import com.ban.vehicle_management.application.iam.rolepermission.port.in.GetRolePermissionsPortIn;
 import com.ban.vehicle_management.application.iam.rolepermission.port.out.RolePermissionPortOut;
+import com.ban.vehicle_management.domain.audit.auditlog.model.AuditLog;
 import com.ban.vehicle_management.domain.iam.permission.model.Permission;
 import com.ban.vehicle_management.domain.iam.role.model.Role;
 import com.ban.vehicle_management.domain.iam.role.model.RolePermission;
@@ -21,6 +23,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -42,6 +45,7 @@ class RevokePermissionFromRolePortInImplTest {
     void revokedPermissionInvalidatesAllActiveAccountsUsingTheRole() {
         UUID roleId = UUID.randomUUID();
         UUID permissionId = UUID.randomUUID();
+        UUID actorId = UUID.randomUUID();
         Role role = new Role();
         role.setRoleId(roleId);
         role.setCode("CUSTOM_OPERATIONS");
@@ -62,6 +66,7 @@ class RevokePermissionFromRolePortInImplTest {
         when(rolePermissionPortOut.findByRoleIdAndPermissionId(roleId, permissionId))
                 .thenReturn(Optional.of(rolePermission));
         when(getRolePermissionsPortIn.getRolePermissions(roleId)).thenReturn(result);
+        when(currentAccountPortIn.getCurrentAccountId()).thenReturn(Optional.of(actorId));
 
         useCase.revokePermissionFromRole(new RevokePermissionFromRoleCommand(roleId, permissionId));
 
@@ -71,5 +76,15 @@ class RevokePermissionFromRolePortInImplTest {
                 roleId,
                 "Quyền của vai trò Custom operations đã được cập nhật."
         );
+        ArgumentCaptor<AuditLog> savedAudit = ArgumentCaptor.forClass(AuditLog.class);
+        verify(auditLogPortOut).save(savedAudit.capture());
+        AuditLog audit = savedAudit.getValue();
+        assertEquals(actorId, audit.getActorAccountId());
+        assertEquals(roleId, audit.getTargetId());
+        assertEquals("ROLE_PERMISSION_REVOKE", audit.getAction());
+        assertEquals("DASHBOARD_READ_ALL", audit.getOldData().get("permissionCode"));
+        assertEquals(true, audit.getOldData().get("active"));
+        assertEquals(false, audit.getNewData().get("active"));
+        assertEquals(List.of("DASHBOARD_READ_ALL"), audit.getNewData().get("removedPermissionCodes"));
     }
 }

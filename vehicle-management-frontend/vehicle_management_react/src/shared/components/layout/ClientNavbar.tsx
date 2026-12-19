@@ -256,7 +256,7 @@ export function ClientNavbar() {
           {user ? (
             <>
               <span className="vm-header-chat-action"><ChatInboxButton /></span>
-              <NotificationBell variant="admin" />
+              <NotificationBell variant="customer" />
               <div className="vm-profile-popover-root tw-relative" ref={profileRef}>
                 <button
                   type="button"

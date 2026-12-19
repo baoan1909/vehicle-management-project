@@ -355,10 +355,23 @@ function buildQuery(filter: Record<string, string | number | boolean | null | un
   return query ? `?${query}` : "";
 }
 
-export function getUserGuideFeatures(filter: UserGuideFeatureFilter = {}) {
-  return apiClient<ApiResponse<PageResponse<UserGuideFeatureResponse>>>(
+function normalizeGuidePage<T>(response: ApiResponse<PageResponse<T>>, page = 0, size = 20): ApiResponse<PageResponse<T>> {
+  const data = response.data;
+  return { ...response, data: {
+    content: Array.isArray(data?.content) ? data.content : [],
+    page: data?.page ?? page,
+    size: data?.size ?? size,
+    totalElements: data?.totalElements ?? 0,
+    totalPages: data?.totalPages ?? 0,
+    first: data?.first ?? page === 0,
+    last: data?.last ?? true,
+  } };
+}
+
+export async function getUserGuideFeatures(filter: UserGuideFeatureFilter = {}) {
+  return normalizeGuidePage(await apiClient<ApiResponse<PageResponse<UserGuideFeatureResponse>>>(
     `${apiEndpoints.userGuides.features}${buildQuery(filter)}`,
-  );
+  ), filter.page ?? 0, filter.size ?? 20);
 }
 
 export function createUserGuideFeature(payload: CreateUserGuideFeatureRequest) {
@@ -375,10 +388,10 @@ export function updateUserGuideFeature(featureId: string, payload: UpdateUserGui
   );
 }
 
-export function getUserGuides(filter: UserGuideFilter = {}) {
-  return apiClient<ApiResponse<PageResponse<UserGuideAdminResponse>>>(
+export async function getUserGuides(filter: UserGuideFilter = {}) {
+  return normalizeGuidePage(await apiClient<ApiResponse<PageResponse<UserGuideAdminResponse>>>(
     `${apiEndpoints.userGuides.adminGuides}${buildQuery(filter)}`,
-  );
+  ), filter.page ?? 0, filter.size ?? 20);
 }
 
 export function getUserGuideStatusCounts(filter: UserGuideCountFilter = {}) {
@@ -405,16 +418,22 @@ export function updateUserGuide(guideId: string, payload: UpdateUserGuideRequest
   );
 }
 
-export function getUserGuideVersions(guideId: string) {
-  return apiClient<ApiResponse<UserGuideVersionAdminResponse[]>>(
-    apiEndpoints.userGuides.adminVersions(guideId),
-  );
+function normalizeGuideVersion(version: UserGuideVersionAdminResponse): UserGuideVersionAdminResponse {
+  return { ...version, steps: Array.isArray(version.steps) ? version.steps : [], audiences: Array.isArray(version.audiences) ? version.audiences : [] };
 }
 
-export function getUserGuideVersion(guideId: string, versionNumber: number) {
-  return apiClient<ApiResponse<UserGuideVersionAdminResponse>>(
+export async function getUserGuideVersions(guideId: string) {
+  const response = await apiClient<ApiResponse<UserGuideVersionAdminResponse[]>>(
+    apiEndpoints.userGuides.adminVersions(guideId),
+  );
+  return { ...response, data: Array.isArray(response.data) ? response.data.map(normalizeGuideVersion) : [] };
+}
+
+export async function getUserGuideVersion(guideId: string, versionNumber: number) {
+  const response = await apiClient<ApiResponse<UserGuideVersionAdminResponse>>(
     apiEndpoints.userGuides.adminVersion(guideId, versionNumber),
   );
+  return { ...response, data: normalizeGuideVersion(response.data) };
 }
 
 export function createUserGuideDraftVersion(guideId: string, payload: CreateUserGuideVersionRequest) {

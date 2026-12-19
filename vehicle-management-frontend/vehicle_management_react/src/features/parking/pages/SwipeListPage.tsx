@@ -282,7 +282,7 @@ function FilterSelect({
             value={value}
             clearValue={options[0]?.value}
             onChange={onChange}
-            triggerClassName="!tw-h-8 !tw-border-0 !tw-px-0 !tw-shadow-none tw-text-[0.84rem]"
+            triggerClassName="!tw-h-8 !tw-min-h-0 !tw-border-0 !tw-bg-transparent !tw-px-0 !tw-py-0 !tw-shadow-none tw-text-[0.84rem]"
           />
         </div>
       </div>
@@ -340,7 +340,7 @@ function CheckInVehicleTypeSelect({
           portal
           portalFitContent
           portalViewportPadding={24}
-          triggerClassName="!tw-h-8 !tw-border-0 !tw-px-2 !tw-shadow-none tw-text-[0.84rem]"
+          triggerClassName="!tw-h-8 !tw-min-h-0 !tw-border-0 !tw-bg-transparent !tw-px-2 !tw-py-0 !tw-shadow-none tw-text-[0.84rem]"
           value={value}
           onChange={onChange}
         />
@@ -2060,9 +2060,9 @@ export function SwipeListPage() {
             <div className="tw-max-w-[390px]" {...userGuideAnchorProps("PARKING_OPERATION.MODE")}>
               <OperationModeTabs mode={mode} onChange={setMode} />
             </div>
-            <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-items-center tw-gap-2.5 max-[860px]:tw-grid-cols-1">
-              <div className="tw-col-span-2 tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-end tw-gap-x-3 tw-gap-y-1 max-[860px]:tw-col-span-1 max-[860px]:tw-justify-start">
-                <input aria-label="Mã đầu đọc RFID" className="tw-w-44 tw-rounded-md tw-border tw-border-slate-300 tw-bg-white tw-px-2 tw-py-1 tw-text-sm"
+            <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-items-end tw-gap-2.5 max-[860px]:tw-grid-cols-1">
+              <div className="tw-col-span-2 tw-flex tw-min-h-10 tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-end tw-gap-x-3 tw-gap-y-1 max-[860px]:tw-col-span-1 max-[860px]:tw-justify-start">
+                <input aria-label="Mã đầu đọc RFID" className="tw-h-10 tw-w-44 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-text-sm"
                   placeholder="Mã đầu đọc RFID" value={hardwareReaderCode}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -2071,7 +2071,7 @@ export function SwipeListPage() {
                     setPendingHardwareScan(null);
                     try { window.localStorage.setItem("parking-operations-rfid-reader-code", value); } catch { /* Optional preference. */ }
                   }} />
-                <label className="tw-flex tw-cursor-pointer tw-items-center tw-gap-2 tw-whitespace-nowrap tw-text-sm tw-font-semibold tw-text-slate-700">
+                <label className="tw-mb-0 tw-flex tw-min-h-10 tw-cursor-pointer tw-items-center tw-gap-2 tw-whitespace-nowrap tw-text-sm tw-font-semibold tw-text-slate-700">
                   <input type="checkbox" checked={hardwareScanEnabled} disabled={!hardwareReaderCode.trim()}
                     onChange={(event) => setHardwareScanEnabled(event.target.checked)} />
                   Nhận quẹt RFID

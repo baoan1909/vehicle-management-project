@@ -46,6 +46,15 @@ class CatalogRevisionCatalogServiceTest {
         assertTrue(service.canPublish(CatalogRevisionKind.PRICE_RULE));
         assertFalse(service.canPublish(CatalogRevisionKind.TICKET_TYPE));
     }
+
+    @Test void cardTypeChangesRequirePartnerScopeEvenWithAnUpdateGrant() {
+        when(account.hasPermission("CARD_TYPE_UPDATE_ALL")).thenReturn(true);
+        assertFalse(service.canWrite(CatalogRevisionKind.CARD_TYPE));
+        assertFalse(service.canPublish(CatalogRevisionKind.CARD_TYPE));
+        when(account.hasPermission("PARKING_SCOPE_PARTNER")).thenReturn(true);
+        assertTrue(service.canWrite(CatalogRevisionKind.CARD_TYPE));
+        assertTrue(service.canPublish(CatalogRevisionKind.CARD_TYPE));
+    }
     @Test void deniedSourceScopeStopsBeforeLoadingOrLockingRow() {
         UUID id = UUID.randomUUID(), organization = UUID.randomUUID(), lot = UUID.randomUUID();
         when(priceRuleOut.findScopeById(id)).thenReturn(Optional.of(new PriceRuleScope(organization, lot)));
