@@ -48,6 +48,18 @@ class CurrentAccountAccessTest {
     }
 
     @Test
+    void staffWithACustomerRecordStillUseInternalOnboarding() {
+        CurrentAccountAccess employee = access("EMPLOYEE", Set.of(), Set.of(), Set.of(),
+                EmployeeStatus.ACTIVE, CustomerStatus.ACTIVE, CustomerApprovalStatus.PENDING, true);
+        assertFalse(employee.hasCustomerContext());
+        for (String scope : Set.of("PARKING_SCOPE_PARTNER", "PARKING_SCOPE_ASSIGNED")) {
+            CurrentAccountAccess internal = access("CUSTOM_INTERNAL", Set.of(scope), Set.of(), Set.of(),
+                    null, CustomerStatus.ACTIVE, CustomerApprovalStatus.PENDING, true);
+            assertFalse(internal.hasCustomerContext());
+        }
+    }
+
+    @Test
     void standardAndCustomRolesWithSameStateHaveSameEffectivePermissions() {
         CurrentAccountAccess standard = access("SYSTEM_ADMIN", Set.of("ACCOUNT_READ_ALL"),
                 Set.of(), Set.of(), null, null, null, false);

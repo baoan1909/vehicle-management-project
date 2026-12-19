@@ -88,6 +88,17 @@ class AllocationActivateRecheckTest {
     }
 
     @Test
+    void shouldNotActivateAnUnsubmittedRegistrationHold() {
+        ParkingSpaceAllocation held = heldAllocation();
+        held.setSubscriptionId(null);
+        held.setRegistrationRequestId(UUID.randomUUID());
+        when(allocationPortOut.findById(allocationId)).thenReturn(Optional.of(held));
+        assertThrows(ConflictException.class, () -> useCase.activateAllocation(allocationId));
+        verify(subscriptionPortOut, never()).findById(any());
+        verify(allocationPortOut, never()).save(any());
+    }
+
+    @Test
     void shouldRejectActivateWhenOverlappingAllocationAppeared() {
         ParkingSpaceAllocation held = heldAllocation();
         when(allocationPortOut.findById(allocationId)).thenReturn(Optional.of(held));

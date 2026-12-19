@@ -79,6 +79,43 @@ class LostCardReportPolicyTest {
     }
 
     @Test
+    void shouldRejectProcessingAnAlreadyCancelledReportWithoutChangingDecision() {
+        LostCardReport report = validReport(LostCardReportStatus.OPEN);
+        UUID actor = UUID.randomUUID();
+        Instant cancelledAt = Instant.parse("2026-05-15T12:00:00Z");
+        lostCardReportPolicy.cancel(report, actor, cancelledAt, "QA original cancellation");
+
+        assertThrows(BadRequestException.class,
+                () -> lostCardReportPolicy.cancel(report, UUID.randomUUID(), cancelledAt.plusSeconds(1), "Repeat"));
+        assertThrows(BadRequestException.class,
+                () -> lostCardReportPolicy.resolve(report, UUID.randomUUID(), cancelledAt.plusSeconds(1)));
+
+        assertEquals(LostCardReportStatus.CANCELLED, report.getStatus());
+        assertEquals(actor, report.getCancelledBy());
+        assertEquals(cancelledAt, report.getCancelledAt());
+        assertEquals("QA original cancellation", report.getCancelReason());
+        assertNull(report.getResolvedAt());
+    }
+
+    @Test
+    void shouldRejectProcessingAnAlreadyResolvedReportWithoutChangingDecision() {
+        LostCardReport report = validReport(LostCardReportStatus.OPEN);
+        UUID actor = UUID.randomUUID();
+        Instant resolvedAt = Instant.parse("2026-05-15T12:00:00Z");
+        lostCardReportPolicy.resolve(report, actor, resolvedAt);
+
+        assertThrows(BadRequestException.class,
+                () -> lostCardReportPolicy.resolve(report, UUID.randomUUID(), resolvedAt.plusSeconds(1)));
+        assertThrows(BadRequestException.class,
+                () -> lostCardReportPolicy.cancel(report, UUID.randomUUID(), resolvedAt.plusSeconds(1), "Repeat"));
+
+        assertEquals(LostCardReportStatus.RESOLVED, report.getStatus());
+        assertEquals(actor, report.getResolvedBy());
+        assertEquals(resolvedAt, report.getResolvedAt());
+        assertNull(report.getCancelledAt());
+    }
+
+    @Test
     void shouldNormalizeLostCardReporterFields() {
         LostCardReport report = validReport(LostCardReportStatus.OPEN);
         report.setReporterName("  Nguyen Van A  ");

@@ -157,6 +157,42 @@ class CustomerVehicleUseCaseImplTest {
     }
 
     @Test
+    void shouldKeepOriginalPlateWhenVehicleHasAnActiveSubscription() {
+        UUID vehicleId = UUID.randomUUID();
+        CustomerVehicle existingVehicle = validCustomerVehicle(vehicleId);
+        String originalPlate = existingVehicle.getLicensePlate();
+        CustomerVehicle request = validCustomerVehicle(vehicleId);
+        request.setLicensePlate("51B-67890");
+        when(customerVehiclePortOut.findById(vehicleId)).thenReturn(Optional.of(existingVehicle));
+        when(customerVehiclePortOut.existsActiveSubscription(vehicleId)).thenReturn(true);
+
+        ConflictException conflict = assertThrows(ConflictException.class,
+                () -> customerVehicleUseCase.updateCustomerVehicle(vehicleId, request));
+
+        assertEquals("License plate cannot be changed while the vehicle has an active subscription", conflict.getMessage());
+        assertEquals(originalPlate, existingVehicle.getLicensePlate());
+        verify(customerVehiclePortOut, never()).save(any(CustomerVehicle.class));
+    }
+
+    @Test
+    void shouldKeepOriginalPlateWhenVehicleHasAnOpenParkingSession() {
+        UUID vehicleId = UUID.randomUUID();
+        CustomerVehicle existingVehicle = validCustomerVehicle(vehicleId);
+        String originalPlate = existingVehicle.getLicensePlate();
+        CustomerVehicle request = validCustomerVehicle(vehicleId);
+        request.setLicensePlate("51B-67890");
+        when(customerVehiclePortOut.findById(vehicleId)).thenReturn(Optional.of(existingVehicle));
+        when(customerVehiclePortOut.existsOpenParkingSession(vehicleId)).thenReturn(true);
+
+        ConflictException conflict = assertThrows(ConflictException.class,
+                () -> customerVehicleUseCase.updateCustomerVehicle(vehicleId, request));
+
+        assertEquals("License plate cannot be changed while the vehicle has an open parking session", conflict.getMessage());
+        assertEquals(originalPlate, existingVehicle.getLicensePlate());
+        verify(customerVehiclePortOut, never()).save(any(CustomerVehicle.class));
+    }
+
+    @Test
     void shouldApplyCustomerVehicleBatchWithCreateUpdateAndInactivate() {
         UUID customerId = UUID.randomUUID();
         UUID vehicleToUpdateId = UUID.randomUUID();

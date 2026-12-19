@@ -59,6 +59,7 @@ class NotificationRealtimeRabbitConsumerTest {
         UUID notificationId = UUID.randomUUID();
         NotificationRealtimeMessage message = message(notificationId, accountId);
 
+        when(notificationPortOut.isTypeVisibleToAccount(accountId, NotificationType.SYSTEM_NOTICE)).thenReturn(true);
         when(simpUserRegistry.getUser(accountId.toString())).thenReturn(simpUser);
         when(simpUser.getSessions()).thenReturn(Set.of(simpSession));
         when(simpSession.getSubscriptions()).thenReturn(Set.of(simpSubscription));
@@ -76,6 +77,7 @@ class NotificationRealtimeRabbitConsumerTest {
         UUID notificationId = UUID.randomUUID();
         NotificationRealtimeMessage message = message(notificationId, accountId);
 
+        when(notificationPortOut.isTypeVisibleToAccount(accountId, NotificationType.SYSTEM_NOTICE)).thenReturn(true);
         when(simpUserRegistry.getUser(accountId.toString())).thenReturn(null);
 
         consumer.handle(message);

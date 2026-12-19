@@ -90,6 +90,22 @@ class CustomerReservationUseCaseImplTest {
     }
 
     @Test
+    void latePaymentWhileReservationStillAwaitsPaymentRequiresManualReview() {
+        CustomerReservation reservation = pending();
+        Instant paidAt = Instant.now().minusSeconds(1);
+        reservation.setPaymentHoldExpiresAt(paidAt.minusSeconds(1));
+        when(reservations.findByInvoiceIdForUpdate(reservation.getInvoiceId()))
+                .thenReturn(Optional.of(reservation));
+
+        useCase.onPaymentConfirmed(reservation.getInvoiceId(), paidAt);
+
+        assertEquals(CustomerReservationStatus.PAYMENT_REVIEW, reservation.getStatus());
+        assertEquals(paidAt, reservation.getPaidAt());
+        assertNull(reservation.getCheckInDeadline());
+        verify(reservations).save(reservation);
+    }
+
+    @Test
     void latePaymentAfterSchedulerExpirationNeedsManualReview() {
         CustomerReservation reservation = pending();
         reservation.setStatus(CustomerReservationStatus.EXPIRED);
