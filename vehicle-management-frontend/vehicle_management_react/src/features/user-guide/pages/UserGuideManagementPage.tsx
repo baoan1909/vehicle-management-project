@@ -269,6 +269,7 @@ export function UserGuideManagementPage() {
       setGuides(response.data.content);
       setTotalPages(response.data.totalPages);
       setTotalElements(response.data.totalElements);
+      if (page > 0 && page >= response.data.totalPages) setPage(Math.max(0, response.data.totalPages - 1));
     } catch (error) {
       setGuides([]);
       setLoadError(error instanceof Error ? error.message : "Không tải được danh sách hướng dẫn.");
@@ -543,12 +544,13 @@ export function UserGuideManagementPage() {
       <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
         <div>
           <h1 className="tw-m-0 tw-text-[1.3rem] tw-font-black tw-text-vm-slate-900">Hướng dẫn sử dụng</h1>
-          <ListExportButton source={{ dataset: tab === "guides" ? "user-guides" : "guide-features", pageKeys: tab === "guides" ? guides.map(row => row.guideId) : features.map(row => row.featureId), query: tab === "features" ? { page: 0, size: 200 } : { page, size: pageSize, keyword: debouncedKeyword, status: status === "all" ? undefined : status, featureId: featureFilter === "all" ? undefined : featureFilter, displayType: displayTypeFilter === "all" ? undefined : displayTypeFilter } }} />
           <p className="tw-m-0 tw-text-[0.86rem] tw-font-semibold tw-text-vm-slate-500">
             Quản lý tính năng, nội dung từng bước, đối tượng, phiên bản và phát hành.
           </p>
         </div>
-        <div className="tw-flex tw-gap-2">
+        <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2">
+          <Button variant="secondary" disabled={loading} onClick={() => { void loadFeatures(); void loadGuides(); void loadGuideCounts(); }}><i className="fas fa-sync-alt" />Làm mới</Button>
+          <ListExportButton source={{ dataset: tab === "guides" ? "user-guides" : "guide-features", pageKeys: tab === "guides" ? guides.map(row => row.guideId) : features.map(row => row.featureId), query: tab === "features" ? { page: 0, size: 200 } : { page, size: pageSize, keyword: debouncedKeyword, status: status === "all" ? undefined : status, featureId: featureFilter === "all" ? undefined : featureFilter, displayType: displayTypeFilter === "all" ? undefined : displayTypeFilter } }} />
           {tab === "guides" && canCreate ? <Button onClick={openCreateGuide}>Tạo hướng dẫn</Button> : null}
           {tab === "features" && canCreate ? <Button onClick={openCreateFeature}>Tạo tính năng</Button> : null}
         </div>

@@ -39,10 +39,16 @@ public class ParkingSpaceAllocationEntity extends AuditableEntity {
     @JoinColumn(name = "parking_space_id", referencedColumnName = "parking_space_id", insertable = false, updatable = false)
     private ParkingSpaceEntity parkingSpace;
 
-    @Column(name = "subscription_id", nullable = false)
+    @Column(name = "subscription_id")
     private UUID subscriptionId;
+    @Column(name = "registration_request_id")
+    private UUID registrationRequestId;
+    @Column(name = "registration_customer_vehicle_id")
+    private UUID registrationCustomerVehicleId;
+    @Column(name = "registration_ticket_type_id")
+    private UUID registrationTicketTypeId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subscription_id", referencedColumnName = "subscription_id", insertable = false, updatable = false)
     private SubscriptionEntity subscription;
 

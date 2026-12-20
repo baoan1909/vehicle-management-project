@@ -51,7 +51,8 @@ public class NotificationController {
         List<Notification> notifications = notificationPortIn.getMyNotifications(
                 Boolean.TRUE.equals(request.unreadOnly()),
                 paginationRequestConverter.resolveLimit(request.limit()),
-                request.beforeCreatedAt()
+                request.beforeCreatedAt(),
+                request.group()
         );
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched notifications successfully",

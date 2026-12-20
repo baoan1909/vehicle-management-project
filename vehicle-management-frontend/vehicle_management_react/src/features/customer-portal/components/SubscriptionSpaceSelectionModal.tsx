@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Modal } from "@/components/ui";
+import { SubscriptionParkingSpaceMap } from "./SubscriptionParkingSpaceMap";
 import {
   confirmMySubscriptionSpaceSelection,
   getMySubscriptionSpaceSelection,
@@ -76,9 +77,6 @@ export function SubscriptionSpaceSelectionModal({ open, subscriptionId, onClose,
     }
   };
 
-  const canvasWidth = Math.max(Number(selection?.canvasWidth ?? 1000), 1);
-  const canvasHeight = Math.max(Number(selection?.canvasHeight ?? 700), 1);
-
   return <Modal
     description="Hệ thống luôn giữ sẵn một chỗ cho vé của bạn trong suốt phiên chọn vị trí."
     actions={<>
@@ -105,27 +103,9 @@ export function SubscriptionSpaceSelectionModal({ open, subscriptionId, onClose,
       <div className="tw-rounded-lg tw-bg-[#f4f7fb] tw-p-3 tw-text-sm tw-text-[#40516a]">Vị trí đang giữ: <strong>{selection?.selectedParkingSpaceCode ?? "Đang tải..."}</strong></div>
       {error ? <div className="tw-rounded-lg tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-p-3 tw-text-sm tw-text-red-700">{error}</div> : null}
       {loading ? <div className="tw-py-12 tw-text-center tw-text-[#66758b]">Đang tải sơ đồ...</div> : null}
-      {!loading && mode === "MANUAL" && selection ? <div className="tw-overflow-auto tw-rounded-xl tw-border tw-border-solid tw-border-[#dce5f0] tw-bg-[#eef3f8] tw-p-3">
-        <div className="tw-relative tw-mx-auto tw-aspect-[10/7] tw-min-w-[560px] tw-max-w-[900px] tw-overflow-hidden tw-rounded-lg tw-bg-white" role="list" aria-label="Sơ đồ vị trí đỗ có thể chọn">
-          {selection.spaces.map((space) => {
-            const left = Number(space.x ?? 0) / canvasWidth * 100;
-            const top = Number(space.y ?? 0) / canvasHeight * 100;
-            const width = Math.max(Number(space.width ?? 60) / canvasWidth * 100, 3);
-            const height = Math.max(Number(space.height ?? 35) / canvasHeight * 100, 3);
-            const tone = space.selected ? "tw-border-[#0b63e6] tw-bg-[#dceaff] tw-text-[#084aa6]" : space.selectable ? "tw-border-[#36a76b] tw-bg-[#e9f9ef] tw-text-[#147343]" : "tw-cursor-not-allowed tw-border-[#cbd3de] tw-bg-[#e6eaf0] tw-text-[#8591a3]";
-            return <button
-              aria-label={`${space.code}${space.selected ? ", đang giữ" : space.selectable ? ", còn trống" : ", không khả dụng"}`}
-              className={`tw-absolute tw-grid tw-place-items-center tw-overflow-hidden tw-rounded tw-border tw-border-solid tw-text-[11px] tw-font-bold ${tone}`}
-              disabled={!space.selectable || saving}
-              key={space.parkingSpaceId}
-              role="listitem"
-              style={{ height: `${height}%`, left: `${left}%`, top: `${top}%`, transform: `rotate(${Number(space.rotation ?? 0)}deg)`, width: `${width}%` }}
-              type="button"
-              onClick={() => void choose(space.parkingSpaceId, space.selectable)}
-            >{space.code}</button>;
-          })}
-        </div>
-      </div> : null}
+      {!loading && mode === "MANUAL" && selection ? <SubscriptionParkingSpaceMap spaces={selection.spaces}
+        canvasWidth={selection.canvasWidth} canvasHeight={selection.canvasHeight} disabled={saving}
+        onChoose={(id, selectable) => void choose(id, selectable)} /> : null}
     </div>
   </Modal>;
 }

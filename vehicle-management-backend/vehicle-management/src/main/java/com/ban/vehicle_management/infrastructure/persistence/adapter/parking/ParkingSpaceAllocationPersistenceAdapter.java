@@ -33,6 +33,14 @@ public class ParkingSpaceAllocationPersistenceAdapter implements ParkingSpaceAll
     public Optional<ParkingSpaceAllocation> findById(UUID allocationId) {
         return repository.findById(allocationId).map(mapper::toDomain);
     }
+    @Override
+    public Optional<ParkingSpaceAllocation> findByIdForUpdate(UUID allocationId) {
+        return repository.findByIdForUpdate(allocationId).map(mapper::toDomain);
+    }
+    @Override
+    public Optional<ParkingSpaceAllocation> findByRegistrationRequestIdForUpdate(UUID requestId) {
+        return repository.findByRegistrationRequestIdForUpdate(requestId).map(mapper::toDomain);
+    }
 
     @Override
     @Transactional(readOnly = true)

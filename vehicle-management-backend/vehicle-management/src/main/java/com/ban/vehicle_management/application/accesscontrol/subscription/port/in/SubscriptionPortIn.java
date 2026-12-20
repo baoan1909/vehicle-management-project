@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.accesscontrol.subscription.port.i
 
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionVoucherQuote;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionSpaceSelection;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRegistrationSpaces;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalQuote;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalResult;
 import com.ban.vehicle_management.domain.accesscontrol.subscription.model.Subscription;
@@ -17,6 +18,11 @@ public interface SubscriptionPortIn {
     Subscription createOwnSubscription(Subscription subscription);
 
     Subscription createOwnSubscription(Subscription subscription, String idempotencyKey);
+    Subscription createOwnSubscription(Subscription subscription, String idempotencyKey, UUID parkingSpaceId);
+    Subscription createOwnSubscription(Subscription subscription, String idempotencyKey, UUID parkingSpaceId, UUID holdId);
+    SubscriptionRegistrationSpaces holdOwnRegistrationSpace(Subscription subscription, UUID requestId, UUID parkingSpaceId);
+    void releaseOwnRegistrationSpace(UUID holdId);
+    SubscriptionRegistrationSpaces previewOwnRegistrationSpaces(Subscription subscription);
 
     SubscriptionVoucherQuote quoteOwnSubscriptionVoucher(Subscription subscription);
 

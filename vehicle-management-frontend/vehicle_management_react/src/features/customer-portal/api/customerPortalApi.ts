@@ -120,7 +120,44 @@ export type CreateMySubscriptionRequest = {
   voucherCode?: string;
   periodQuantity: number;
   physicalCardRequested: boolean;
+  parkingSpaceId?: string;
+  parkingSpaceHoldId?: string;
+  registrationRequestId?: string;
 };
+
+export type CustomerPortalRegistrationSpaces = {
+  holdId?: string | null;
+  selectedParkingSpaceId?: string | null;
+  selectedParkingSpaceCode?: string | null;
+  holdExpiresAt?: string | null;
+  spaceSelectionRequired: boolean;
+  zones: {
+    zoneId: string;
+    code: string;
+    canvasWidth: number | string;
+    canvasHeight: number | string;
+    spaces: CustomerPortalSubscriptionSpace[];
+  }[];
+};
+
+export async function previewMySubscriptionRegistrationSpaces(payload: CreateMySubscriptionRequest) {
+  const response = await apiClient<ApiResponse<CustomerPortalRegistrationSpaces>>(
+    `${apiEndpoints.accessControl.subscriptions}/me/space-selection/preview`,
+    { body: payload, method: "POST" },
+  );
+  return response.data;
+}
+
+export async function holdMySubscriptionRegistrationSpace(payload: CreateMySubscriptionRequest) {
+  const response = await apiClient<ApiResponse<CustomerPortalRegistrationSpaces>>(
+    `${apiEndpoints.accessControl.subscriptions}/me/space-selection/hold`, { body: payload, method: "POST" },
+  );
+  return response.data;
+}
+
+export function releaseMySubscriptionRegistrationSpace(holdId: string) {
+  return apiClient<void>(`${apiEndpoints.accessControl.subscriptions}/me/space-selection/holds/${holdId}`, { method: "DELETE" });
+}
 
 export type CustomerPortalSubscriptionVoucherQuote = {
   voucherCode: string | null;

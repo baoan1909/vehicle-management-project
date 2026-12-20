@@ -21,6 +21,12 @@ public class SubscriptionTimeProperties {
 
     @NotNull
     private Duration spaceSelectionTimeout = Duration.ofHours(24);
+    @NotNull
+    private Duration registrationHoldTimeout = Duration.ofMinutes(5);
+    @AssertTrue(message = "app.subscription.registration-hold-timeout must be greater than zero")
+    public boolean isRegistrationHoldTimeoutValid() {
+        return registrationHoldTimeout != null && !registrationHoldTimeout.isZero() && !registrationHoldTimeout.isNegative();
+    }
 
     @AssertTrue(message = "app.subscription.payment-timeout must be greater than zero")
     public boolean isPaymentTimeoutValid() {

@@ -63,7 +63,8 @@ public class CatalogRevisionCatalogService {
         return switch (kind) {
             case PRICE_PLAN, TICKET_TYPE -> account.hasPermission("PARKING_SCOPE_PARTNER");
             case PRICE_RULE, VEHICLE_TYPE -> account.hasPermission("PARKING_SCOPE_PARTNER") || account.hasPermission("PARKING_SCOPE_ASSIGNED");
-            case VOUCHER, CARD_TYPE -> true;
+            case VOUCHER -> true;
+            case CARD_TYPE -> account.hasPermission("PARKING_SCOPE_PARTNER");
         };
     }
     public boolean canPublish(CatalogRevisionKind kind) {

@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.*;
 @Transactional
 class CatalogRevisionPersistenceIT extends PostgresIntegrationTestSupport {
     @Autowired CatalogRevisionPortIn revisions;
+    @Autowired com.ban.vehicle_management.application.catalog.cardtype.port.in.CardTypePortIn cardTypes;
     @Autowired PartnerCatalogSeedPersistenceAdapter seed;
     @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager entityManager;
@@ -136,6 +137,44 @@ class CatalogRevisionPersistenceIT extends PostgresIntegrationTestSupport {
         }
         assertEquals(1L, jdbc.queryForObject("select count(*) from operations.approval_requests where request_type='CATALOG_CONFIGURATION_REVISION' and target_id=? and status='PENDING'", Long.class, f.sourceId()));
         assertTrue(jdbc.queryForObject("select is_active from catalog.card_types where card_type_id=?", Boolean.class, f.sourceId()));
+    }
+
+    @Test
+    void reservedCardsPreventTypeDeactivation() {
+        Fixture type = fixture(CatalogRevisionKind.CARD_TYPE);
+        UUID lot = fixture(CatalogRevisionKind.PRICE_RULE).lotId();
+        UUID cardId = UUID.randomUUID();
+        jdbc.update("insert into access_control.cards(card_id,card_number,uid,card_type_id,parking_lot_id,status) values (?,?,?,?,?,'RESERVED')",
+                cardId, "TEST_" + cardId, cardId.toString(), type.sourceId(), lot);
+        assertThrows(ConflictException.class, () -> cardTypes.deleteCardType(type.sourceId()));
+        assertTrue(jdbc.queryForObject("select is_active from catalog.card_types where card_type_id=?", Boolean.class, type.sourceId()));
+    }
+
+    @Test
+    void deactivationPreservesTheForeignKeyOfRetiredCards() {
+        Fixture type = fixture(CatalogRevisionKind.CARD_TYPE);
+        UUID lot = fixture(CatalogRevisionKind.PRICE_RULE).lotId();
+        UUID cardId = UUID.randomUUID();
+        jdbc.update("insert into access_control.cards(card_id,card_number,uid,card_type_id,parking_lot_id,status) values (?,?,?,?,?,'RETIRED')",
+                cardId, "TEST_" + cardId, cardId.toString(), type.sourceId(), lot);
+        cardTypes.deleteCardType(type.sourceId());
+        entityManager.flush(); entityManager.clear();
+        assertFalse(jdbc.queryForObject("select is_active from catalog.card_types where card_type_id=?", Boolean.class, type.sourceId()));
+        assertEquals(type.sourceId(), jdbc.queryForObject("select card_type_id from access_control.cards where card_id=?", UUID.class, cardId));
+    }
+
+    @Test
+    void seededCardTypeGrantsMatchInternalStaffResponsibilities() {
+        var grants = jdbc.queryForList("""
+                select r.code || ':' || p.permission_code from iam.role_permissions rp
+                join iam.roles r on r.role_id=rp.role_id
+                join iam.permissions p on p.permission_id=rp.permission_id
+                where rp.is_active=true and r.code in ('SYSTEM_ADMIN','PARTNER_ADMIN','PARKING_MANAGER','EMPLOYEE')
+                  and p.permission_code like 'CARD_TYPE_%'
+                """, String.class);
+        assertEquals(Set.of("PARTNER_ADMIN:CARD_TYPE_CREATE_ALL", "PARTNER_ADMIN:CARD_TYPE_READ_ALL",
+                "PARTNER_ADMIN:CARD_TYPE_UPDATE_ALL", "PARTNER_ADMIN:CARD_TYPE_DELETE_ALL",
+                "PARKING_MANAGER:CARD_TYPE_READ_ALL", "EMPLOYEE:CARD_TYPE_READ_ALL"), new HashSet<>(grants));
     }
 
     private Fixture fixture(CatalogRevisionKind kind) {

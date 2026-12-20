@@ -3,6 +3,7 @@ package com.ban.vehicle_management.application.parking.parkinglot.usecase;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.doThrow;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
+import com.ban.vehicle_management.application.parking.parkinglot.model.result.ParkingLotActivationReadiness;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.AdministrativeBoundaryPortOut;
 import com.ban.vehicle_management.application.parking.location.port.out.ParkingLocationPortOut;
 import com.ban.vehicle_management.application.parking.location.model.ParkingLocationSearchResult;
@@ -228,6 +230,43 @@ class ParkingLotUseCaseImplTest {
 
         parkingLotUseCase.deleteParkingLot(parkingLotId);
 
+        verify(parkingLotPortOut, never()).save(any(ParkingLot.class));
+    }
+
+    @Test
+    void shouldKeepLotInSetupWhenPublishedPricesAreMissing() {
+        assertActivationBlocked(
+                new ParkingLotActivationReadiness(false, true, true, true, true, true, true, true),
+                "giá đang hiệu lực");
+    }
+
+    @Test
+    void shouldKeepLotInSetupWhenSpaceLayoutIsUnpublished() {
+        assertActivationBlocked(
+                new ParkingLotActivationReadiness(true, true, true, true, true, false, true, true),
+                "sơ đồ");
+    }
+
+    private void assertActivationBlocked(ParkingLotActivationReadiness readiness, String missingItem) {
+        UUID parkingLotId = UUID.randomUUID();
+        ParkingLot lot = validParkingLot();
+        lot.setParkingLotId(parkingLotId);
+        lot.setStatus(ParkingLotStatus.SETUP);
+        lot.setAddressDisplay("So 1 Vo Van Ngan");
+        lot.setCurrentWardCode("00001");
+        lot.setLatitude(BigDecimal.valueOf(10.85));
+        lot.setLongitude(BigDecimal.valueOf(106.77));
+        lot.setGeocodingStatus(GeocodingStatus.RESOLVED);
+        when(parkingLotPortOut.findByIdForUpdate(parkingLotId)).thenReturn(Optional.of(lot));
+        when(parkingLotPortOut.getActivationReadiness(parkingLotId)).thenReturn(readiness);
+        when(administrativeBoundaryPortOut.findCurrentWardCodes(lot.getLatitude(), lot.getLongitude()))
+                .thenReturn(List.of("00001"));
+
+        ConflictException failure = assertThrows(ConflictException.class,
+                () -> parkingLotUseCase.activateParkingLot(parkingLotId));
+
+        assertTrue(failure.getMessage().contains(missingItem));
+        assertEquals(ParkingLotStatus.SETUP, lot.getStatus());
         verify(parkingLotPortOut, never()).save(any(ParkingLot.class));
     }
 

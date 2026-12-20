@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "verifiedAt": "2026-12-05",
+  "verifiedAt": "2026-12-19",
   "sourceRoot": "docs/ai-knowledge/phase-0/authoring/knowledge",
   "exportRoot": "docs/ai-knowledge/phase-0/knowledge",
   "documents": [
@@ -288,11 +288,11 @@
       "slug": "subscription-lifecycle",
       "file": "subscription-lifecycle.md",
       "accessScope": "CUSTOMER",
-      "documentVersion": "2.2.0",
+      "documentVersion": "2.4.0",
       "status": "DRAFT",
       "batch": 2,
-      "sourceSha256": "fac3ea9e4adfd7040693c71408a636295deacfd22b9e7c7645c1c19707b10628",
-      "exportSha256": "71ebaee56d7a070cff37952be75158288d76eebe54f47c1bf76665878fcc886d"
+      "sourceSha256": "44316040b74b3306975bbbd40b1eccd13b16bd38c3ff0347a9afbe33508adcf6",
+      "exportSha256": "11524c6075120aae82ed50462fb934466ad2be69c89414d978f5cbd58cbb2109"
     },
     {
       "slug": "support-ticket-and-escalation",

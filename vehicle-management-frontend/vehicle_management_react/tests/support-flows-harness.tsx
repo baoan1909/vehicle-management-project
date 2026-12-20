@@ -24,7 +24,7 @@ const user: CurrentUser = {
 };
 const auth = { user, authenticationStatus: "authenticated" } as NonNullable<ContextType<typeof AuthContext>>;
 createRoot(document.getElementById("root")!).render(<AuthContext.Provider value={auth}>
-  <AccountStateSyncContext.Provider value={{ items: [], loading: false, unreadCount: 0, syncError: null,
+  <AccountStateSyncContext.Provider value={{ items: [], loading: false, unreadCount: 0, unreadCountByType: {}, syncError: null,
     approvalInvalidationVersion: 0, avatarInvalidationVersion: 0, profileInvalidationVersion: 0,
     markRead: async () => {}, markAllRead: async () => {}, reloadNotifications: async () => {} }}>
   <ToastProvider><MemoryRouter><PlatformMonitoringScopeProvider><UserGuideProvider><UserGuideBackendControllerProvider>

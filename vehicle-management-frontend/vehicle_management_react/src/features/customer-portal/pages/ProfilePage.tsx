@@ -42,7 +42,7 @@ import {
   type OnboardingApprovalResponse,
 } from "@/features/iam/api/onboardingApprovalApi";
 import { Modal } from "@/shared/components/ui/Modal";
-import { SelectMenu, VietnamAddressPicker, type VietnamAddressValue } from "@/components/ui";
+import { Button, InfoBanner, SelectMenu, VietnamAddressPicker, type VietnamAddressValue } from "@/components/ui";
 import { formatInApplicationTime } from "@/shared/time/applicationTime";
 import { UserGuideHelpButton } from "@/features/user-guide/components/UserGuideHelpButton";
 import { useUserGuideActivation } from "@/features/user-guide/hooks/useUserGuideActivation";
@@ -513,31 +513,14 @@ export function ProfilePage() {
       {error ? <div className="vm-info-note tw-bg-red-50 tw-text-red-600"><i className="fas fa-exclamation-circle" /> {error}</div> : null}
       {notice ? <div className="vm-info-note tw-bg-green-50 tw-text-green-700"><i className="fas fa-check-circle" /> {notice}</div> : null}
       {showPendingOrRequiredOnboardingBanner ? (
-        <div className="vm-info-note tw-items-start tw-justify-between tw-gap-4 tw-bg-amber-50 tw-text-amber-800">
-          <div className="tw-flex tw-min-w-0 tw-gap-3">
-            <i className={`fas ${isOnboardingRequired ? "fa-exclamation-circle" : "fa-clock"} tw-mt-1`} />
-            <div>
-              <strong className="tw-block tw-text-vm-slate-900">
-                {isOnboardingRequired ? "Cần hoàn tất hồ sơ" : "Hồ sơ đang chờ duyệt"}
-              </strong>
-              <span className="tw-mt-1 tw-block">
-                {isOnboardingRequired
-                  ? "Bổ sung thông tin bắt buộc rồi gửi hồ sơ để nhân viên phê duyệt."
-                  : "Thông tin đã được gửi và đang chờ nhân viên phụ trách phê duyệt."}
-              </span>
-            </div>
-          </div>
-          {isOnboardingRequired && !isPending ? (
-            <button
-              className="tw-inline-flex tw-min-h-10 tw-flex-shrink-0 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-vm-primary tw-px-4 tw-text-[0.88rem] tw-font-semibold tw-text-white tw-shadow-[0_10px_18px_rgba(37,99,235,0.18)] disabled:tw-cursor-not-allowed disabled:tw-opacity-60"
-              type="button"
-              disabled={saveButtonDisabled}
-              onClick={handleSave}
-            >
-              {saving ? "Đang gửi..." : "Gửi hồ sơ"}
-            </button>
-          ) : null}
-        </div>
+        <InfoBanner
+          className={`tw-mb-5 tw-flex-wrap sm:tw-flex-nowrap ${isOnboardingRequired && !isPending ? "[&>div:last-child]:tw-ml-auto" : ""}`}
+          tone="warning"
+          title={isOnboardingRequired ? "Cần hoàn tất hồ sơ" : "Hồ sơ đang chờ duyệt"}
+          description={isOnboardingRequired ? "Bổ sung thông tin bắt buộc rồi gửi hồ sơ để nhân viên phê duyệt." : "Thông tin đã được gửi và đang chờ nhân viên phụ trách phê duyệt."}
+          icon={<i className={`fas ${isOnboardingRequired ? "fa-exclamation-circle" : "fa-clock"}`} />}
+          action={isOnboardingRequired && !isPending ? <Button type="button" disabled={saveButtonDisabled} loading={saving} onClick={handleSave}>Gửi hồ sơ</Button> : undefined}
+        />
       ) : null}
       {isRejected ? (
         <div className="vm-info-note tw-items-start tw-justify-between tw-gap-4 tw-bg-amber-50 tw-text-amber-800">

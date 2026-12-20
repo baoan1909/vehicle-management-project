@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPortOut;
@@ -295,6 +296,22 @@ class LostCardReportUseCaseImplTest {
         assertEquals(ParkingSessionStatus.OPEN, result.parkingSession().getStatus());
         assertEquals(CardStatus.IN_USE, oldCard.getStatus());
         verify(lostCardReportAccessGuard).ensureCanUpdate();
+    }
+
+    @Test
+    void finalizedReportsCannotRepeatBillingOrParkingEffects() {
+        for (LostCardReportStatus finalStatus : List.of(LostCardReportStatus.CANCELLED, LostCardReportStatus.RESOLVED)) {
+            LostCardReport report = openVisitorReport();
+            report.setStatus(finalStatus);
+            when(lostCardReportPortOut.findById(REPORT_ID)).thenReturn(Optional.of(report));
+
+            assertThrows(ConflictException.class, () -> lostCardReportUseCase.resolveReport(REPORT_ID, null));
+            assertThrows(ConflictException.class, () -> lostCardReportUseCase.cancelReport(REPORT_ID, "Repeated decision"));
+            assertEquals(finalStatus, report.getStatus());
+        }
+
+        verify(lostCardReportPortOut, never()).save(any(LostCardReport.class));
+        verifyNoInteractions(invoicePortOut, paymentPortOut, cardPortOut, parkingSessionPortOut);
     }
 
     @Test

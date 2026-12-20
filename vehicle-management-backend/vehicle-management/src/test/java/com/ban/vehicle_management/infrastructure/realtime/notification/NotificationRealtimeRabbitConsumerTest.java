@@ -59,6 +59,7 @@ class NotificationRealtimeRabbitConsumerTest {
         UUID notificationId = UUID.randomUUID();
         NotificationRealtimeMessage message = message(notificationId, accountId);
 
+        when(notificationPortOut.isTypeVisibleToAccount(accountId, NotificationType.SYSTEM_NOTICE)).thenReturn(true);
         when(simpUserRegistry.getUser(accountId.toString())).thenReturn(simpUser);
         when(simpUser.getSessions()).thenReturn(Set.of(simpSession));
         when(simpSession.getSubscriptions()).thenReturn(Set.of(simpSubscription));
@@ -76,12 +77,21 @@ class NotificationRealtimeRabbitConsumerTest {
         UUID notificationId = UUID.randomUUID();
         NotificationRealtimeMessage message = message(notificationId, accountId);
 
+        when(notificationPortOut.isTypeVisibleToAccount(accountId, NotificationType.SYSTEM_NOTICE)).thenReturn(true);
         when(simpUserRegistry.getUser(accountId.toString())).thenReturn(null);
 
         consumer.handle(message);
 
         verify(messagingTemplate).convertAndSendToUser(accountId.toString(), "/queue/notifications", message);
         verify(notificationPortOut, never()).markRealtimeDelivered(eq(notificationId), any(Instant.class));
+    }
+
+    @Test
+    void queuedNotificationIsNotDeliveredAfterRecipientLosesVisibility() {
+        UUID id = UUID.randomUUID();
+        consumer.handle(message(UUID.randomUUID(), id));
+        verify(messagingTemplate, never()).convertAndSendToUser(eq(id.toString()), any(), any());
+        verify(notificationPortOut, never()).markRealtimeDelivered(any(UUID.class), any());
     }
 
     private NotificationRealtimeMessage message(UUID notificationId, UUID accountId) {

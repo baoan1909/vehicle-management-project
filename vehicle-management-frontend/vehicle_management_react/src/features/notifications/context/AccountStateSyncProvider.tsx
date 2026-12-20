@@ -15,6 +15,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   type NotificationUserResponse,
+  type NotificationType,
 } from "@/features/notifications/api/notificationApi";
 import { subscribeNotificationRealtime } from "@/features/notifications/api/notificationRealtime";
 import { publishNotificationReceived } from "@/features/notifications/utils/notificationEvents";
@@ -38,17 +39,18 @@ type AccountStateSyncContextValue = {
   items: NotificationUserResponse[];
   loading: boolean;
   markAllRead: () => Promise<void>;
-  markRead: (notificationId: string) => Promise<void>;
+  markRead: (notificationId: string, notification?: NotificationUserResponse) => Promise<void>;
   profileInvalidationVersion: number;
   reloadNotifications: () => Promise<void>;
   syncError: Error | null;
   unreadCount: number;
+  unreadCountByType: Partial<Record<NotificationType, number>>;
 };
 
 export const AccountStateSyncContext = createContext<AccountStateSyncContextValue | null>(null);
 
 function isUnread(notification: NotificationUserResponse) {
-  return notification.status !== "READ" && !notification.readAt;
+  return notification.status !== "READ" && notification.status !== "FAILED" && !notification.readAt;
 }
 
 function asError(error: unknown) {
@@ -82,6 +84,7 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
   const toast = useToast();
   const [items, setItems] = useState<NotificationUserResponse[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadCountByType, setUnreadCountByType] = useState<Partial<Record<NotificationType, number>>>({});
   const [loading, setLoading] = useState(false);
   const [syncError, setSyncError] = useState<Error | null>(null);
   const [profileInvalidationVersion, setProfileInvalidationVersion] = useState(0);
@@ -89,10 +92,12 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
   const [avatarInvalidationVersion, setAvatarInvalidationVersion] = useState(0);
   const accountIdRef = useRef<string | null>(null);
   const processedIdsRef = useRef(new Set<string>());
+  const pendingReadIdsRef = useRef(new Set<string>());
   const profileRequestIdRef = useRef(0);
   const notificationRequestIdRef = useRef(0);
   const profileAbortRef = useRef<AbortController | null>(null);
   const notificationLoadPromiseRef = useRef<Promise<void> | null>(null);
+  const notificationReloadQueuedRef = useRef(false);
   const lastForegroundSyncRef = useRef(0);
   const coordinatorRef = useRef<AccountStateSyncCoordinator | null>(null);
 
@@ -178,8 +183,9 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
     }
   }, [requestSync, toast]);
 
-  const reloadNotifications = useCallback(() => {
+  const reloadNotifications = useCallback(function reload(): Promise<void> {
     if (notificationLoadPromiseRef.current) return notificationLoadPromiseRef.current;
+    notificationReloadQueuedRef.current = false;
     const expectedAccountId = accountIdRef.current;
     if (!expectedAccountId) return Promise.resolve();
     const requestId = notificationRequestIdRef.current + 1;
@@ -198,6 +204,7 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
         const nextItems = listResponse.data ?? [];
         setItems(nextItems);
         setUnreadCount(countResponse.data?.unreadCount ?? 0);
+        setUnreadCountByType(countResponse.data?.unreadCountByType ?? {});
         nextItems.slice().reverse().forEach((notification) => processNotification(notification, false));
       } catch (error) {
         if (
@@ -208,7 +215,10 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
         if (requestId === notificationRequestIdRef.current) setLoading(false);
       }
     })().finally(() => {
-      if (notificationLoadPromiseRef.current === promise) notificationLoadPromiseRef.current = null;
+      if (notificationLoadPromiseRef.current === promise) {
+        notificationLoadPromiseRef.current = null;
+        if (notificationReloadQueuedRef.current && accountIdRef.current === expectedAccountId) return reload();
+      }
     });
     notificationLoadPromiseRef.current = promise;
     return promise;
@@ -218,11 +228,17 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
     const accountId = hasResolvedAccess ? user?.id ?? null : null;
     accountIdRef.current = accountId;
     profileRequestIdRef.current += 1;
-    notificationRequestIdRef.current += 1;
     profileAbortRef.current?.abort();
+  }, [hasResolvedAccess, user?.id]);
+
+  useEffect(() => {
+    const accountId = hasResolvedAccess ? user?.id ?? null : null;
+    notificationRequestIdRef.current += 1;
     notificationLoadPromiseRef.current = null;
+    notificationReloadQueuedRef.current = false;
     setItems([]);
     setUnreadCount(0);
+    setUnreadCountByType({});
     setSyncError(null);
     if (!accountId) {
       processedIdsRef.current = new Set();
@@ -246,14 +262,10 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
           processNotification(notification, false);
           return;
         }
-        setItems((current) => [
-          notification,
-          ...current.filter((item) => item.notificationId !== notification.notificationId),
-        ].slice(0, 20));
-        if (isUnread(notification) && !processedIdsRef.current.has(notification.notificationId)) {
-          setUnreadCount((current) => current + 1);
-        }
         processNotification(notification, true);
+        // Replays and other tabs may refer to notifications already included in the REST count.
+        notificationReloadQueuedRef.current = true;
+        void reloadNotifications();
       },
       onError: (error) => setSyncError(error),
     });
@@ -263,7 +275,7 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
       active = false;
       unsubscribe();
     };
-  }, [hasResolvedAccess, processNotification, reloadNotifications, requestSync, user?.id]);
+  }, [hasResolvedAccess, processNotification, reloadNotifications, requestSync, user?.id, user?.accessRevision]);
 
   useEffect(() => {
     if (!hasResolvedAccess || !user?.id) return undefined;
@@ -291,29 +303,47 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
     };
   }, [hasResolvedAccess, reloadNotifications, requestSync, user?.id]);
 
-  const markRead = useCallback(async (notificationId: string) => {
+  const markRead = useCallback(async (notificationId: string, loadedNotification?: NotificationUserResponse) => {
+    const notification = items.find((item) => item.notificationId === notificationId)
+      ?? (loadedNotification?.notificationId === notificationId ? loadedNotification : undefined);
+    if (!notification || !isUnread(notification) || pendingReadIdsRef.current.has(notificationId)) return;
+    pendingReadIdsRef.current.add(notificationId);
+    const expectedAccountId = accountIdRef.current;
+    notificationRequestIdRef.current += 1;
+    notificationLoadPromiseRef.current = null;
     const readAt = new Date().toISOString();
     setItems((current) => current.map((item) => item.notificationId === notificationId
       ? { ...item, readAt, status: "READ" }
       : item));
     setUnreadCount((current) => Math.max(0, current - 1));
+    setUnreadCountByType((current) => ({
+      ...current,
+      [notification.notificationType]: Math.max(0, (current[notification.notificationType] ?? 0) - 1),
+    }));
     try {
       await markNotificationRead(notificationId);
     } catch (error) {
-      setSyncError(asError(error));
-      await reloadNotifications();
+      if (accountIdRef.current === expectedAccountId) setSyncError(asError(error));
+    } finally {
+      pendingReadIdsRef.current.delete(notificationId);
+      if (accountIdRef.current === expectedAccountId) await reloadNotifications();
     }
-  }, [reloadNotifications]);
+  }, [items, reloadNotifications]);
 
   const markAllRead = useCallback(async () => {
+    const expectedAccountId = accountIdRef.current;
+    notificationRequestIdRef.current += 1;
+    notificationLoadPromiseRef.current = null;
     const readAt = new Date().toISOString();
     setItems((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? readAt, status: "READ" })));
     setUnreadCount(0);
+    setUnreadCountByType({});
     try {
       await markAllNotificationsRead();
     } catch (error) {
-      setSyncError(asError(error));
-      await reloadNotifications();
+      if (accountIdRef.current === expectedAccountId) setSyncError(asError(error));
+    } finally {
+      if (accountIdRef.current === expectedAccountId) await reloadNotifications();
     }
   }, [reloadNotifications]);
 
@@ -328,6 +358,7 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
     reloadNotifications,
     syncError,
     unreadCount,
+    unreadCountByType,
   }), [
     approvalInvalidationVersion,
     avatarInvalidationVersion,
@@ -339,6 +370,7 @@ export function AccountStateSyncProvider({ children }: PropsWithChildren) {
     reloadNotifications,
     syncError,
     unreadCount,
+    unreadCountByType,
   ]);
 
   return <AccountStateSyncContext.Provider value={value}>{children}</AccountStateSyncContext.Provider>;

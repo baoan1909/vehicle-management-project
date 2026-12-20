@@ -1,7 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { InvoiceSummaryResponse } from "../src/features/billing/api/invoicePaymentsApi";
+import type { PhysicalCardFulfillmentStatus, SubscriptionApiResponse } from "../src/features/catalog/api/subscriptionApprovalsApi";
 
-async function fixture(page: Page, options: { self?: boolean; targetRole?: string; status?: string } = {}) {
-  const state = { status: options.status ?? "PENDING", writes: [] as string[], unexpected: [] as string[] };
+async function fixture(page: Page, options: {
+  self?: boolean;
+  targetRole?: string;
+  status?: string;
+  physicalCardStatus?: PhysicalCardFulfillmentStatus;
+  invoices?: InvoiceSummaryResponse[];
+  subscription?: Partial<SubscriptionApiResponse>;
+} = {}) {
+  const state = {
+    status: options.status ?? "PENDING", writes: [] as string[], unexpected: [] as string[],
+    cashPayments: [] as { invoiceId: string; amount: number; paymentMethod: string; note: string }[],
+  };
   const ticket = { supportTicketId: "support-1", title: "Phản ánh kiểm thử", content: "Nội dung kiểm thử", status: "IN_PROGRESS", priority: "NORMAL", assignedTo: options.self ? "actor-1" : "assignee-1", requesterAccountId: "customer-1", requesterNameSnapshot: "Khách kiểm thử", requesterRoleCode: "CUSTOMER", createdAt: "2026-12-14T01:00:00Z" };
   page.on("pageerror", (error) => state.unexpected.push(`JS: ${error.message}`));
   await page.route("**/*", async (route) => {
@@ -11,6 +23,12 @@ async function fixture(page: Page, options: { self?: boolean; targetRole?: strin
     let data: unknown;
     if (method !== "GET") {
       state.writes.push(`${method} ${path}`);
+      const paymentMatch = path.match(/\/invoices\/([^/]+)\/payments$/);
+      if (method === "POST" && paymentMatch) {
+        state.cashPayments.push({ ...request.postDataJSON(), invoiceId: paymentMatch[1] });
+        state.status = "ACTIVE";
+        return route.fulfill({ json: { success: true, data: { paymentId: "cash-payment-1" } } });
+      }
       if (!/\/(approve|reject)$/.test(path)) {
         state.unexpected.push(`${method} ${path}`);
         return route.fulfill({ status: 404, json: { success: false, message: "Unexpected write" } });
@@ -34,7 +52,10 @@ async function fixture(page: Page, options: { self?: boolean; targetRole?: strin
     } else if (path.endsWith("/avatar-approvals")) {
       data = [{ approvalRequestId: "request-1", avatarId: "avatar-1", userProfileId: "profile-1", ownerAccountId: "subject-1", approvalStatus: state.status, submittedAt: "2026-12-14T01:00:00Z" }];
     } else if (path.endsWith("/subscriptions")) {
-      data = [{ subscriptionId: "subscription-1", customerId: "customer-1", customerVehicleId: "vehicle-1", ticketTypeId: "ticket-1", status: state.status, price: 100000, physicalCardRequested: false, createdAt: "2026-12-14T01:00:00Z" }];
+      data = [{ subscriptionId: "subscription-1", customerId: "customer-1", customerVehicleId: "vehicle-1", ticketTypeId: "ticket-1", status: state.status, price: 80000, physicalCardRequested: Boolean(options.physicalCardStatus), physicalCardStatus: options.physicalCardStatus, createdAt: "2026-12-14T01:00:00Z", ...options.subscription }];
+    } else if (path.endsWith("/invoices")) {
+      expect(new URL(request.url()).searchParams.get("subscriptionId")).toBe("subscription-1");
+      data = options.invoices ?? [];
     } else if (["/people/customers", "/people/customer-vehicles", "/catalog/ticket-types", "/catalog/vehicle-types", "/cards", "/parking/parking-lots", "/data-exports/catalog", "/support-ticket-categories", "/iam/accounts/provisioned"].some((suffix) => path.endsWith(suffix))) {
       data = [];
     } else {
@@ -125,6 +146,107 @@ for (const decision of ["approve", "reject", "read"] as const) {
       expect(state.writes[0]).toMatch(/subscription-1\/reject$/);
     }
     if (decision === "read") expect(state.writes).toEqual([]);
+    expect(state.unexpected).toEqual([]);
+  });
+}
+
+for (const scenario of [
+  { status: "ACTIVE", physicalCardStatus: "ASSIGNED" as const, cardReceiptDate: "2026-12-19", canAssign: false, spaceSelectionRequired: false },
+  { status: "ACTIVE", physicalCardStatus: "RESERVED" as const, cardReceiptDate: null, canAssign: true, spaceSelectionRequired: false },
+  { status: "PENDING_SPACE", physicalCardStatus: "RESERVED" as const, cardReceiptDate: null, canAssign: false, spaceSelectionRequired: true },
+]) {
+  test(`subscriptions card state: ${scenario.status} / ${scenario.physicalCardStatus} shows the actual next step`, async ({ page }, testInfo) => {
+    const state = await fixture(page, { ...scenario, subscription: {
+      cardReceiptDate: scenario.cardReceiptDate, spaceSelectionRequired: scenario.spaceSelectionRequired,
+    } });
+    await page.goto(url("subscriptions", ["SUBSCRIPTION_READ_ALL", "SUBSCRIPTION_ASSIGN_CARD_ALL"]), { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Xem bảng", exact: true }).click();
+    await page.getByRole("button", { name: "Xem", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Gán thẻ", exact: true })).toHaveCount(scenario.canAssign ? 1 : 0);
+    await expect(page.getByText("Chưa đủ điều kiện gán thẻ", { exact: true })).toHaveCount(0);
+    if (scenario.physicalCardStatus === "ASSIGNED") {
+      await expect(page.getByText("Đã gán ngày 19/12/2026", { exact: true })).toBeVisible();
+    }
+    if (scenario.spaceSelectionRequired) {
+      await expect(page.getByRole("heading", { name: "Vị trí đỗ", exact: true })).toBeVisible();
+      await expect(page.getByText("Chờ chọn vị trí để kích hoạt", { exact: true })).toBeVisible();
+      await expect(page.getByText("Đã giữ thẻ; chờ hoàn tất chọn vị trí", { exact: true })).toBeVisible();
+      await expect(page.getByText("Đang được sử dụng", { exact: true })).toHaveCount(0);
+      await expect(page.getByText(/Khách hàng có thể mở Vé của tôi/)).toBeVisible();
+    }
+    await page.screenshot({ path: testInfo.outputPath("subscription-card-state.png"), fullPage: true });
+    expect(state.writes).toEqual([]);
+    expect(state.unexpected).toEqual([]);
+  });
+}
+
+function subscriptionInvoice(
+  purpose: InvoiceSummaryResponse["purpose"], amount: number,
+  status: InvoiceSummaryResponse["status"] = "UNPAID",
+): InvoiceSummaryResponse {
+  return {
+    invoiceId: `invoice-${purpose}`, invoiceNo: `INV-${purpose}`, subscriptionId: "subscription-1",
+    purpose, amount, discountAmount: 0, finalAmount: amount, status,
+  };
+}
+
+const cashPaymentPermissions = ["SUBSCRIPTION_READ_ALL", "PAYMENT_CREATE_ALL", "PARKING_SCOPE_PARTNER"];
+
+for (const scenario of [
+  {
+    name: "initial purchase collects the ticket and card deposit together",
+    status: "PENDING_PAYMENT", physicalCardStatus: "PAYMENT_PENDING" as const,
+    invoices: [subscriptionInvoice("SUBSCRIPTION_PURCHASE", 130000)],
+    purpose: "SUBSCRIPTION_PURCHASE", amount: 130000,
+  },
+  {
+    name: "initial purchase without a physical card collects only the ticket",
+    status: "PENDING_PAYMENT", physicalCardStatus: undefined,
+    invoices: [subscriptionInvoice("SUBSCRIPTION_PURCHASE", 80000)],
+    purpose: "SUBSCRIPTION_PURCHASE", amount: 80000,
+  },
+  {
+    name: "later physical card request collects its separate deposit",
+    status: "ACTIVE", physicalCardStatus: "PAYMENT_PENDING" as const,
+    invoices: [subscriptionInvoice("SUBSCRIPTION_PURCHASE", 80000, "PAID"), subscriptionInvoice("SUBSCRIPTION_CARD_DEPOSIT", 50000)],
+    purpose: "SUBSCRIPTION_CARD_DEPOSIT", amount: 50000,
+  },
+]) {
+  test(`subscriptions cash payment: ${scenario.name}`, async ({ page }, testInfo) => {
+    const state = await fixture(page, scenario);
+    await page.goto(url("subscriptions", cashPaymentPermissions), { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Xem bảng", exact: true }).click();
+    await page.getByRole("button", { name: "Xem", exact: true }).click();
+    await page.getByRole("button", { name: "Xác nhận tại quầy", exact: true }).click();
+    await expect(page.getByText(`INV-${scenario.purpose}`, { exact: true })).toBeVisible();
+    await expect(page.getByText("Số tiền cần thu", { exact: true }).locator("..")).toContainText(scenario.amount.toLocaleString("vi-VN"));
+    await expect(page.getByText("Không tìm thấy hóa đơn đang chờ thanh toán của đăng ký này.", { exact: true })).toHaveCount(0);
+    const confirmation = page.getByRole("button", { name: "Xác nhận đã thu tiền", exact: true });
+    await expect(confirmation).toBeEnabled();
+    await page.screenshot({ path: testInfo.outputPath("counter-payment.png"), fullPage: true });
+    await confirmation.click();
+    await expect.poll(() => state.cashPayments.length).toBe(1);
+    expect(state.cashPayments[0]).toEqual({
+      invoiceId: `invoice-${scenario.purpose}`, amount: scenario.amount, paymentMethod: "CASH",
+      note: "Nhân viên xác nhận đã thu tiền đăng ký vé tại quầy",
+    });
+    expect(state.writes).toEqual([expect.stringMatching(new RegExp(`/invoices/invoice-${scenario.purpose}/payments$`))]);
+    await expect(confirmation).toHaveCount(0);
+    expect(state.unexpected).toEqual([]);
+  });
+}
+
+for (const invoices of [[], [subscriptionInvoice("SUBSCRIPTION_PURCHASE", 130000, "PAID")]]) {
+  test(`subscriptions cash payment: ${invoices.length ? "paid invoice" : "missing invoice"} cannot be collected`, async ({ page }) => {
+    const state = await fixture(page, { status: "PENDING_PAYMENT", physicalCardStatus: "PAYMENT_PENDING", invoices });
+    await page.goto(url("subscriptions", cashPaymentPermissions), { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Xem bảng", exact: true }).click();
+    await page.getByRole("button", { name: "Xem", exact: true }).click();
+    await page.getByRole("button", { name: "Xác nhận tại quầy", exact: true }).click();
+    await expect(page.getByText("Không tìm thấy hóa đơn đang chờ thanh toán của đăng ký này.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Xác nhận đã thu tiền", exact: true })).toBeDisabled();
+    await expect(page.getByText("Đang tải...", { exact: true })).toHaveCount(0);
+    expect(state.writes).toEqual([]);
     expect(state.unexpected).toEqual([]);
   });
 }

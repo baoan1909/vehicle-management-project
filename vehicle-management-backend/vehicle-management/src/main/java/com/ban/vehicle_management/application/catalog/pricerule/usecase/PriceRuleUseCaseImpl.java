@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import com.ban.vehicle_management.application.notification.notification.model.BroadcastNotificationCommand;
+import com.ban.vehicle_management.application.notification.notification.model.NotificationRecipientCriteria;
+import com.ban.vehicle_management.application.iam.organization.port.out.OrganizationPortOut;
 import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
 import com.ban.vehicle_management.domain.catalog.priceplan.model.PricePlan;
 import com.ban.vehicle_management.domain.catalog.pricerule.model.PriceRule;
@@ -87,6 +89,7 @@ public class PriceRuleUseCaseImpl implements PriceRulePortIn {
     private final CurrentAccountPortIn currentAccountPortIn;
     private final CatalogAccessGuard catalogAccessGuard;
     private final NotificationPortIn notificationPortIn;
+    private final OrganizationPortOut organizationPortOut;
     private final com.ban.vehicle_management.application.catalog.revision.mapper.CatalogRevisionTransferMapper revisionMapper;
     private final PriceRulePolicy priceRulePolicy = new PriceRulePolicy();
 
@@ -94,6 +97,7 @@ public class PriceRuleUseCaseImpl implements PriceRulePortIn {
             PriceRulePortOut priceRulePortOut,
             PricePlanPortOut pricePlanPortOut,
             NotificationPortIn notificationPortIn,
+            OrganizationPortOut organizationPortOut,
             VehicleTypePortOut vehicleTypePortOut,
             TicketTypePortOut ticketTypePortOut,
             CurrentAccountPortIn currentAccountPortIn,
@@ -104,6 +108,7 @@ public class PriceRuleUseCaseImpl implements PriceRulePortIn {
         this.priceRulePortOut = priceRulePortOut;
         this.pricePlanPortOut = pricePlanPortOut;
         this.notificationPortIn = notificationPortIn;
+        this.organizationPortOut = organizationPortOut;
         this.vehicleTypePortOut = vehicleTypePortOut;
         this.ticketTypePortOut = ticketTypePortOut;
         this.currentAccountPortIn = currentAccountPortIn;
@@ -569,10 +574,15 @@ public class PriceRuleUseCaseImpl implements PriceRulePortIn {
         if (priceRule.getLifecycleStatus() == CatalogLifecycleStatus.DRAFT || notificationPortIn == null) {
             return;
         }
+        Set<UUID> recipients = new java.util.HashSet<>(organizationPortOut
+                .findActiveOperationalAccountIdsByParkingLotId(priceRule.getParkingLotId()));
+        recipients.addAll(organizationPortOut.findActiveAccountIdsByParkingLotIdWithPermissions(
+                priceRule.getParkingLotId(), Set.of("PARKING_SCOPE_PARTNER")));
+        if (recipients.isEmpty()) return;
         notificationPortIn.sendBroadcastWebNotification(new BroadcastNotificationCommand(
-                true,
-                null,
-                null,
+                false,
+                Set.of(),
+                recipients,
                 null,
                 NotificationType.PRICE_RULE_CHANGED,
                 title,
@@ -580,7 +590,8 @@ public class PriceRuleUseCaseImpl implements PriceRulePortIn {
                 null,
                 "catalog",
                 "price_rules",
-                priceRule.getPriceRuleId()
+                priceRule.getPriceRuleId(),
+                new NotificationRecipientCriteria(true, Set.of(), Set.of(), true)
         ));
     }
 }

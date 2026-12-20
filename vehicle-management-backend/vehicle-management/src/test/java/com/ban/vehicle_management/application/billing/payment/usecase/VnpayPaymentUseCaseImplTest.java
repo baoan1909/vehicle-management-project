@@ -218,7 +218,7 @@ class VnpayPaymentUseCaseImplTest {
     }
 
     @Test
-    void shouldCompleteInvoiceAndSubscriptionFromSuccessfulIpn() {
+    void shouldCompleteInvoiceAndSubscriptionOnceWhenSuccessfulIpnIsRedelivered() {
         UUID invoiceId = UUID.randomUUID();
         UUID subscriptionId = UUID.randomUUID();
         Invoice invoice = unpaidInvoice(invoiceId, subscriptionId);
@@ -246,11 +246,15 @@ class VnpayPaymentUseCaseImplTest {
         when(paymentPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(invoicePortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        useCase.processIpn(new VnpayCallbackCommand(Map.of("vnp_TxnRef", payment.getTransactionRef())));
+        VnpayCallbackCommand notification = new VnpayCallbackCommand(Map.of("vnp_TxnRef", payment.getTransactionRef()));
+        useCase.processIpn(notification);
+        useCase.processIpn(notification);
 
         assertEquals(PaymentStatus.SUCCESS, payment.getStatus());
         assertEquals(InvoiceStatus.PAID, invoice.getStatus());
         assertEquals(paidAt, invoice.getPaidAt());
+        verify(paymentPortOut).save(payment);
+        verify(invoicePortOut).save(invoice);
         verify(subscriptionPortIn).markSubscriptionInvoicePaymentCompleted(subscriptionId, invoiceId);
         verify(paymentCompletionPortIn).completePaymentTruth(payment.getPaymentId());
     }

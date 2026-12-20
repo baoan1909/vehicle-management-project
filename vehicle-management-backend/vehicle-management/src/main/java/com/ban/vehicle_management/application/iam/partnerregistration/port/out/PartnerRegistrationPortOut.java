@@ -21,4 +21,6 @@ public interface PartnerRegistrationPortOut {
     List<UUID> findPendingIdsCreatedAtOrAfter(Instant effectiveFrom, int limit);
 
     Optional<ApprovalRequest> findLatestByApplicantAccountId(UUID accountId);
+
+    Optional<ApprovalRequest> findLatestByApplicantAccountIdForUpdate(UUID accountId);
 }

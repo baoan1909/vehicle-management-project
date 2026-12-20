@@ -78,6 +78,7 @@ export type NotificationUserResponse = {
 
 export type NotificationUnreadCountResponse = {
   unreadCount: number;
+  unreadCountByType: Partial<Record<NotificationType, number>>;
 };
 
 export type NotificationActiveRoleResponse = {
@@ -130,6 +131,7 @@ export type BroadcastAnnouncementPayload = {
 };
 
 export type NotificationFilter = {
+  group?: "SERVICE" | "OPERATIONS" | "ACCOUNT";
   beforeCreatedAt?: string | null;
   limit?: number;
   unreadOnly?: boolean;

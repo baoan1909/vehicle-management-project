@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.notification.notification.mapper;
 
 import com.ban.vehicle_management.domain.notification.notification.model.Notification;
+import com.ban.vehicle_management.domain.notification.notification.model.NotificationUnreadSummary;
 import com.ban.vehicle_management.entrypoint.dto.notification.notification.response.NotificationUserResponse;
 import com.ban.vehicle_management.entrypoint.dto.notification.notification.response.NotificationUnreadCountResponse;
 import com.ban.vehicle_management.entrypoint.dto.notification.notification.response.NotificationActiveRoleResponse;
@@ -17,7 +18,7 @@ public interface NotificationApiMapper {
 
     List<NotificationUserResponse> toUserResponses(List<Notification> notifications);
 
-    NotificationUnreadCountResponse toUnreadCountResponse(Long unreadCount);
+    NotificationUnreadCountResponse toUnreadCountResponse(NotificationUnreadSummary summary);
 
     NotificationActiveRoleResponse toActiveRoleResponse(Role role);
 

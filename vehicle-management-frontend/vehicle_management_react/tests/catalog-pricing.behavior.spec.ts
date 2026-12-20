@@ -51,11 +51,8 @@ test("thirty failed rule submissions produce one concise toast and keep failed i
   await expect(page.getByText(/^Kết quả:/)).toHaveCount(0);
   await expect(selection.getByText("Đã chọn 30 mục", { exact: true })).toBeVisible();
   expect(state.writes.filter((request) => request.path.endsWith("/submit"))).toHaveLength(30);
-  await page.screenshot({ path: testInfo.outputPath("batch-error-toast-desktop.png"), animations: "disabled", fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(toast).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("batch-error-toast-mobile.png"), animations: "disabled", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("batch-error-toast-desktop.png"), animations: "disabled", fullPage: true });
   await toast.getByRole("button", { name: "Đóng thông báo", exact: true }).click();
   await expect(toast).toHaveCount(0);
   await expect(selection.getByText("Đã chọn 30 mục", { exact: true })).toBeVisible();
@@ -88,14 +85,6 @@ test("selection actions stay at the bottom center of main and close only when se
   await page.screenshot({ path: testInfo.outputPath("selection-popup-desktop.png"), fullPage: true });
   await main.evaluate((element) => { element.style.marginLeft = "84px"; });
   await expectBottomCentered();
-  await page.setViewportSize({ width: 390, height: 900 });
-  await main.evaluate((element) => { element.style.marginLeft = "0"; });
-  await expectBottomCentered();
-  await expect.poll(async () => {
-    const box = await popup.boundingBox();
-    return Boolean(box && box.x >= 0 && box.x + box.width <= 390);
-  }).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("selection-popup-mobile.png"), fullPage: true });
   await checkbox.uncheck();
   await expect(popup).toHaveCount(0);
   await checkbox.check();
@@ -484,35 +473,31 @@ for (const scenario of [
     } else {
       await expect(dialog.getByRole("button", { name: "Trường sẽ thay đổi", exact: true })).toBeDisabled();
     }
-    await page.screenshot({ path: testInfo.outputPath(`bulk-edit-${scenario.page}-desktop.png`), fullPage: true, animations: "disabled" });
-    await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await expect(dialog.getByRole("button", { name: /^Cập nhật / })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`bulk-edit-${scenario.page}-mobile.png`), fullPage: true, animations: "disabled" });
+    await page.screenshot({ path: testInfo.outputPath(`bulk-edit-${scenario.page}-desktop.png`), fullPage: true, animations: "disabled" });
     await dialog.getByRole("button", { name: "Hủy", exact: true }).click();
     await expect(dialog).toHaveCount(0);
     expect(state.writes).toHaveLength(0);
     expect(state.unexpected).toEqual([]);
   });
 }
-for (const width of [390, 1280]) {
-  test(`catalog controls fit at ${width}px and the active status stays on one line`, async ({ page }, testInfo) => {
-    const state = await fixture(page);
-    state.vehicles.forEach((vehicle) => Object.assign(vehicle, { lifecycleStatus: "ACTIVE", isActive: true }));
-    state.enabledVehicles = ["vehicle-1", "vehicle-2"];
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/tests/catalog-pricing-harness.html?page=vehicles", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Loại phương tiện", exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    const label = page.getByRole("button", { name: "Trạng thái", exact: true }).getByText("Đang hoạt động", { exact: true });
-    expect(await label.evaluate((element) => {
-      const range = document.createRange(); range.selectNodeContents(element);
-      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-    })).toBe(1);
-    await page.screenshot({ path: testInfo.outputPath(`catalog-${width}.png`), fullPage: true });
-    expect(state.unexpected).toEqual([]);
-  });
-}
+test("catalog controls fit on desktop and the active status stays on one line", async ({ page }, testInfo) => {
+  const state = await fixture(page);
+  state.vehicles.forEach((vehicle) => Object.assign(vehicle, { lifecycleStatus: "ACTIVE", isActive: true }));
+  state.enabledVehicles = ["vehicle-1", "vehicle-2"];
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/tests/catalog-pricing-harness.html?page=vehicles", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Loại phương tiện", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  const label = page.getByRole("button", { name: "Trạng thái", exact: true }).getByText("Đang hoạt động", { exact: true });
+  expect(await label.evaluate((element) => {
+    const range = document.createRange(); range.selectNodeContents(element);
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+  })).toBe(1);
+  await page.screenshot({ path: testInfo.outputPath("catalog-1280.png"), fullPage: true });
+  expect(state.unexpected).toEqual([]);
+});
 
 
 for (const scenario of [

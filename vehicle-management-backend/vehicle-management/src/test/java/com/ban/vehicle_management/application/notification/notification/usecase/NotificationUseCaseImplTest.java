@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -71,20 +72,7 @@ class NotificationUseCaseImplTest {
     @Mock
     private NotificationCommandMapper notificationCommandMapper;
 
-    private NotificationUseCaseImpl notificationUseCase;
-
-    @BeforeEach
-    void setUp() {
-        notificationUseCase = new NotificationUseCaseImpl(
-                currentAccountPortIn,
-                accountAuthorizationPortOut,
-                notificationPortOut,
-                broadcastAnnouncementPortOut,
-                realtimeEventPublisher,
-                realtimeMessageMapper,
-                notificationCommandMapper
-        );
-    }
+    @InjectMocks private NotificationUseCaseImpl notificationUseCase;
 
     @Test
     void shouldKeepMissingRecipientAsNotFound() {
@@ -227,7 +215,7 @@ class NotificationUseCaseImplTest {
         UUID relatedId = UUID.randomUUID();
         BroadcastNotificationCommand command = new BroadcastNotificationCommand(
                 false,
-                Set.of("customer"),
+                Set.of("employee"),
                 Set.of(firstAccountId),
                 null,
                 NotificationType.PARKING_LOT_MAINTENANCE,
@@ -250,9 +238,13 @@ class NotificationUseCaseImplTest {
 
         when(notificationPortOut.findActiveAccountIdsForBroadcast(
                 false,
-                List.of("CUSTOMER"),
+                List.of("EMPLOYEE"),
                 List.of(firstAccountId)
         )).thenReturn(List.of(firstAccountId, secondAccountId));
+        when(notificationPortOut.isTypeVisibleToAccount(firstAccountId, NotificationType.PARKING_LOT_MAINTENANCE))
+                .thenReturn(true);
+        when(notificationPortOut.isTypeVisibleToAccount(secondAccountId, NotificationType.PARKING_LOT_MAINTENANCE))
+                .thenReturn(true);
         when(notificationCommandMapper.toDomain(any(BroadcastNotificationCommand.class), eq(firstAccountId)))
                 .thenReturn(firstNotification);
         when(notificationCommandMapper.toDomain(any(BroadcastNotificationCommand.class), eq(secondAccountId)))
@@ -407,6 +399,30 @@ class NotificationUseCaseImplTest {
         assertEquals(NotificationStatus.SENT, materializedNotification.getStatus());
         verify(realtimeEventPublisher, never()).publish(any(NotificationRealtimeMessage.class));
         assertEquals(List.of(listedNotification), result);
+    }
+
+    @Test
+    void legacyAllAccountPriceBroadcastExcludesCustomer() {
+        UUID customer = UUID.randomUUID();
+        when(notificationPortOut.findActiveAccountIdsForBroadcast(true, List.of(), List.of()))
+                .thenReturn(List.of(customer));
+        var command = new BroadcastNotificationCommand(true, null, null, null,
+                NotificationType.PRICE_RULE_CHANGED, "Price changed", "Updated rule", null,
+                "catalog", "price_rules", UUID.randomUUID());
+        assertEquals(List.of(), notificationUseCase.sendBroadcastWebNotification(command));
+        verify(notificationPortOut, never()).saveAll(anyList());
+        verify(realtimeEventPublisher, never()).publish(any());
+    }
+
+    @Test
+    void directPriceNotificationCannotBypassRecipientVisibility() {
+        UUID customer = UUID.randomUUID();
+        when(notificationPortOut.findAccountStatusById(customer)).thenReturn(Optional.of(AccountStatus.ACTIVE));
+        assertThrows(com.ban.vehicle_management.shared.exception.BadRequestException.class,
+                () -> notificationUseCase.sendWebNotification(new SendNotificationCommand(customer,
+                        NotificationType.PRICE_RULE_CHANGED, "Price changed", "Updated rule", "catalog",
+                        "price_rules", UUID.randomUUID())));
+        verify(notificationPortOut, never()).save(any());
     }
 
     private Notification notification(UUID accountId, String title) {

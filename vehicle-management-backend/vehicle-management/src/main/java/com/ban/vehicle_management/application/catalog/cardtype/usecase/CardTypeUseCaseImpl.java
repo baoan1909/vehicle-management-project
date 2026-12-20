@@ -38,6 +38,7 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
     @Transactional
     public CardType createCardType(CardType cardType) {
         currentAccountPortIn.requirePermission(CARD_TYPE_CREATE_ALL);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
         cardTypePolicy.initialize(cardType);
 
         if (cardTypePort.existsByCode(cardType.getCode())) {
@@ -63,6 +64,7 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
 
     private CardType updateRevision(UUID cardTypeId, CardType cardType, boolean approvedRevision) {
         currentAccountPortIn.requirePermission(CARD_TYPE_UPDATE_ALL);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
         CardType existingCardType = lockExistingCardType(cardTypeId);
 
         if (approvedRevision && !(Boolean.TRUE.equals(existingCardType.getIsActive()))) {
@@ -72,14 +74,22 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
             throw new ConflictException("Loại thẻ đang áp dụng không thể chỉnh sửa. Hãy tạo cấu hình mới.");
         }
 
+        Boolean requestedActive = cardType.getIsActive();
+        if (cardType.getIsReturnRequired() == null) cardType.setIsReturnRequired(existingCardType.getIsReturnRequired());
+        cardTypePolicy.initialize(cardType);
+        if (cardTypePort.hasActiveCards(cardTypeId)
+                && (!java.util.Objects.equals(existingCardType.getCode(), cardType.getCode())
+                || !java.util.Objects.equals(existingCardType.getIsReturnRequired(), cardType.getIsReturnRequired()))) {
+            throw new ConflictException("Loại thẻ đang có thẻ hoạt động. Không thể đổi mã hoặc yêu cầu trả thẻ; hãy tạo loại thẻ mới.");
+        }
         existingCardType.setCode(cardType.getCode());
         existingCardType.setName(cardType.getName());
         existingCardType.setDescription(cardType.getDescription());
         if (cardType.getIsReturnRequired() != null) {
             existingCardType.setIsReturnRequired(cardType.getIsReturnRequired());
         }
-        if (!approvedRevision && cardType.getIsActive() != null) {
-            existingCardType.setIsActive(cardType.getIsActive());
+        if (!approvedRevision && requestedActive != null) {
+            existingCardType.setIsActive(requestedActive);
         }
 
         cardTypePolicy.initialize(existingCardType);
@@ -109,12 +119,13 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
     @Transactional
     public void deleteCardType(UUID cardTypeId) {
         currentAccountPortIn.requirePermission(CARD_TYPE_DELETE_ALL);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
         CardType existingCardType = lockExistingCardType(cardTypeId);
         if (Boolean.FALSE.equals(existingCardType.getIsActive())) {
             return;
         }
         if (cardTypePort.hasActiveCards(cardTypeId)) {
-            throw new ConflictException("Card type is used by active cards");
+            throw new ConflictException("Loại thẻ vẫn còn thẻ chưa ngưng sử dụng. Hãy xử lý các thẻ liên quan trước.");
         }
 
         cardTypePolicy.deactivate(existingCardType);
@@ -125,6 +136,7 @@ public class CardTypeUseCaseImpl implements CardTypePortIn {
     @Transactional
     public CardType activateCardType(UUID cardTypeId) {
         currentAccountPortIn.requirePermission(CARD_TYPE_UPDATE_ALL);
+        currentAccountPortIn.requirePermission("PARKING_SCOPE_PARTNER");
         CardType existingCardType = lockExistingCardType(cardTypeId);
         if (Boolean.TRUE.equals(existingCardType.getIsActive())) {
             return existingCardType;

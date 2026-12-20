@@ -32,7 +32,8 @@ export function CatalogRevisionDrawer({ kind, revisionId, onClose, onChanged }: 
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const hasRead = hasAnyPermission(user, [`${kind}_READ_ALL`]);
-  const hasUpdate = hasAnyPermission(user, [`${kind}_UPDATE_ALL`]);
+  const hasUpdate = hasAnyPermission(user, [`${kind}_UPDATE_ALL`])
+    && (kind !== "CARD_TYPE" || hasAnyPermission(user, ["PARKING_SCOPE_PARTNER"]));
   useEffect(() => {
     let cancelled = false;
     setItem(null); setFields({}); setNote(""); setStale(false); setError("");

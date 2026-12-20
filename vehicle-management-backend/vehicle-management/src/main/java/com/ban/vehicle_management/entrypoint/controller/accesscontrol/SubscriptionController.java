@@ -19,6 +19,7 @@ import com.ban.vehicle_management.application.accesscontrol.subscription.model.r
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalResult;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionAdminResponse;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionUserResponse;
+import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionRegistrationSpacesResponse;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionVoucherQuoteResponse;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionQrCredentialResponse;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionQrVerificationResponse;
@@ -84,13 +85,41 @@ public class SubscriptionController {
     ) {
         Subscription createdSubscription = subscriptionPortIn.createOwnSubscription(
                 subscriptionApiMapper.toDomain(request),
-                idempotencyKey
+                idempotencyKey,
+                request.parkingSpaceId(),
+                request.parkingSpaceHoldId()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(
                 "Subscription created successfully",
                 subscriptionApiMapper.toUserResponse(createdSubscription)
         ));
+    }
+
+    @PostMapping("/me/space-selection/preview")
+    public ResponseEntity<ApiResponse<SubscriptionRegistrationSpacesResponse>> previewRegistrationSpaces(
+            @RequestBody CreateSubscriptionRequest request
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Fetched available subscription parking spaces successfully",
+                subscriptionApiMapper.toRegistrationSpacesResponse(subscriptionPortIn.previewOwnRegistrationSpaces(
+                        subscriptionApiMapper.toDomain(request)))
+        ));
+    }
+
+    @PostMapping("/me/space-selection/hold")
+    public ResponseEntity<ApiResponse<SubscriptionRegistrationSpacesResponse>> holdRegistrationSpace(
+            @RequestBody CreateSubscriptionRequest request
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok("Registration parking space held",
+                subscriptionApiMapper.toRegistrationSpacesResponse(subscriptionPortIn.holdOwnRegistrationSpace(
+                        subscriptionApiMapper.toDomain(request), request.registrationRequestId(), request.parkingSpaceId()))));
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/me/space-selection/holds/{holdId}")
+    public ResponseEntity<Void> releaseRegistrationSpace(@PathVariable UUID holdId) {
+        subscriptionPortIn.releaseOwnRegistrationSpace(holdId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")

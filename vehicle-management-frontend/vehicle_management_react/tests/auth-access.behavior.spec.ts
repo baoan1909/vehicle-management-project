@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 
 const accessUrl = "**/vehicle-management/api/iam/accounts/current-access";
 const profileUrl = "**/vehicle-management/api/iam/accounts/onboarding";
@@ -137,6 +137,7 @@ async function openWithResolvedAccess(page: Page, value = access()) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.routeWebSocket("**/ws", (socket) => socket.close());
   await page.route(notificationsUrl, (route) => {
     const pathname = new URL(route.request().url()).pathname;
     const data = pathname.endsWith("/unread/count") ? { unreadCount: 0 } : [];
@@ -639,6 +640,96 @@ test("27 rejected custom-role customer may browse the client and correct their p
   await expect(page.getByTestId("can-customer-vehicles")).toHaveText("false");
   await expect(page.getByTestId("can-customer-wallet")).toHaveText("false");
   await expect(page.getByTestId("can-dashboard")).toHaveText("false");
+});
+
+test("notification groups count all role-visible unread beyond the 20 item preview", async ({ page }) => {
+  let readAll = false;
+  await page.route(notificationsUrl, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "PATCH") readAll = true;
+    const data = path.endsWith("/unread/count")
+      ? { unreadCount: readAll ? 0 : 56, unreadCountByType: readAll ? {} : {
+        SUBSCRIPTION_REQUESTED: 22, SUPPORT_TICKET_RESPONDED: 29, ACCOUNT_ACCESS_CHANGED: 5,
+      } }
+      : Array.from({ length: 20 }, (_, i) => ({
+        notificationId: `notification-${i}`, channel: "WEB",
+        notificationType: i < 5 ? "SUBSCRIPTION_REQUESTED" : "SUPPORT_TICKET_RESPONDED",
+        title: `Visible notification ${i}`, message: "Personal notification", status: readAll ? "READ" : "SENT",
+        readAt: readAll ? new Date().toISOString() : null, relatedSchema: null, relatedTable: null,
+        relatedId: null, redirectUrl: null, createdAt: new Date().toISOString(),
+      }));
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(envelope(data)) });
+  });
+  await openWithResolvedAccess(page, access({ roleCode: "CUSTOMER", permissionCodes: ["SUPPORT_TICKET_READ_OWN"] }));
+  const bell = page.getByRole("button", { name: "Thông báo", exact: true });
+  await expect(bell).toHaveText("56");
+  await bell.click();
+  await expect(page.getByRole("button", { name: /Hệ thống & dịch vụ/ })).toContainText("22");
+  await expect(page.getByRole("button", { name: /Vận hành bãi xe/ })).toContainText("29");
+  await expect(page.getByRole("button", { name: /Tài khoản & phê duyệt/ })).toContainText("5");
+  await page.getByRole("button", { name: "Đã đọc tất cả" }).click();
+  await expect(bell).toHaveText("");
+  await expect(page.getByText("Tất cả đã đọc", { exact: true })).toBeVisible();
+});
+
+test("notification counts refresh when role changes for the same account", async ({ page }) => {
+  let customer = false;
+  await page.route(accessUrl, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(envelope(
+    access({ accessRevision: customer ? "customer-revision" : "employee-revision",
+      roleCode: customer ? "CUSTOMER" : "EMPLOYEE",
+      permissionCodes: customer ? ["SUPPORT_TICKET_READ_OWN"] : ["PARKING_SCOPE_ASSIGNED"],
+    }),
+  )) }));
+  await page.route(notificationsUrl, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const data = path.endsWith("/unread/count")
+      ? { unreadCount: customer ? 0 : 1, unreadCountByType: customer ? {} : { PRICE_RULE_CHANGED: 1 } }
+      : customer ? [] : [{ notificationId: "old-price-notice", notificationType: "PRICE_RULE_CHANGED",
+        title: "Internal price notification", message: "Staff only", channel: "WEB", status: "SENT", readAt: null }];
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(envelope(data)) });
+  });
+  await seedToken(page);
+  await mockProfile(page);
+  await page.goto("/tests/auth-access-harness.html");
+  const bell = page.getByRole("button", { name: "Thông báo", exact: true });
+  await expect(bell).toHaveText("1");
+  customer = true;
+  await page.getByTestId("invalidate").click();
+  await expect(page.getByTestId("revision")).toHaveText("customer-revision");
+  await expect(bell).toHaveText("");
+  await bell.click();
+  await expect(page.getByText("Internal price notification", { exact: true })).toHaveCount(0);
+});
+
+test("replayed realtime notifications do not increment the authoritative unread count", async ({ page }) => {
+  let socket: WebSocketRoute | undefined;
+  let subscriptionId = "";
+  let countRequests = 0;
+  await page.routeWebSocket("**/ws", (connected) => {
+    socket = connected;
+    connected.onMessage((message) => {
+      const frame = String(message);
+      if (frame.startsWith("CONNECT")) connected.send("CONNECTED\nversion:1.2\nheart-beat:0,0\n\n\u0000");
+      if (frame.startsWith("SUBSCRIBE")) subscriptionId = /\nid:([^\n]+)/.exec(frame)?.[1] ?? "";
+    });
+  });
+  await page.route(notificationsUrl, (route) => {
+    const counting = new URL(route.request().url()).pathname.endsWith("/unread/count");
+    if (counting) countRequests += 1;
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(envelope(counting
+      ? { unreadCount: 56, unreadCountByType: { SUPPORT_TICKET_RESPONDED: 56 } } : [])) });
+  });
+  await openWithResolvedAccess(page);
+  const bell = page.getByRole("button", { name: "Thông báo", exact: true });
+  await expect(bell).toHaveText("56");
+  await expect.poll(() => subscriptionId).not.toBe("");
+  const previousRequests = countRequests;
+  const notification = { notificationId: "older-unread-already-counted", channel: "WEB",
+    notificationType: "SUPPORT_TICKET_RESPONDED", status: "SENT", title: "Older notification",
+    message: "Already included in the total", readAt: null };
+  for (let i = 0; i < 2; i++) socket!.send(`MESSAGE\nsubscription:${subscriptionId}\nmessage-id:replay-${i}\n\n${JSON.stringify(notification)}\u0000`);
+  await expect.poll(() => countRequests).toBeGreaterThan(previousRequests);
+  await expect(bell).toHaveText("56");
 });
 
 test("28 approval and revoke refresh effective routes without a reload", async ({ page }) => {

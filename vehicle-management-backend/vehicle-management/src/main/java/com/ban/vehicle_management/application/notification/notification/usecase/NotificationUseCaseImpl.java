@@ -1,4 +1,5 @@
 package com.ban.vehicle_management.application.notification.notification.usecase;
+import com.ban.vehicle_management.shared.enumeration.notification.NotificationGroup;
 
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.iam.account.port.out.AccountAuthorizationPortOut;
@@ -14,6 +15,7 @@ import com.ban.vehicle_management.application.notification.notification.port.out
 import com.ban.vehicle_management.domain.iam.account.model.CurrentAccountAccess;
 import com.ban.vehicle_management.domain.notification.broadcastannouncement.model.BroadcastAnnouncement;
 import com.ban.vehicle_management.domain.notification.notification.model.Notification;
+import com.ban.vehicle_management.domain.notification.notification.model.NotificationUnreadSummary;
 import com.ban.vehicle_management.domain.notification.notification.policy.NotificationPolicy;
 import com.ban.vehicle_management.shared.enumeration.iam.AccountStatus;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
@@ -67,6 +69,11 @@ public class NotificationUseCaseImpl implements NotificationPortIn {
         var recipientStatus = notificationPortOut.findAccountStatusById(normalizedCommand.accountId())
                 .orElseThrow(() -> new NotFoundException("Account not found"));
         notificationPolicy.validateRecipient(recipientStatus, normalizedCommand.notificationType());
+        if (notificationPolicy.isRoleRestricted(normalizedCommand.notificationType())
+                && !notificationPortOut.isTypeVisibleToAccount(
+                        normalizedCommand.accountId(), normalizedCommand.notificationType())) {
+            throw new BadRequestException("Notification is not available to the recipient's role");
+        }
 
         Instant now = Instant.now();
         Notification notification = notificationCommandMapper.toDomain(normalizedCommand);
@@ -91,8 +98,14 @@ public class NotificationUseCaseImpl implements NotificationPortIn {
         List<UUID> recipientAccountIds = filterEligibleRecipients(
                 candidateAccountIds,
                 normalizedCommand.recipientCriteria()
-        );
+        ).stream()
+                .filter(accountId -> !notificationPolicy.isRoleRestricted(normalizedCommand.notificationType())
+                        || notificationPortOut.isTypeVisibleToAccount(accountId, normalizedCommand.notificationType()))
+                .toList();
         if (recipientAccountIds.isEmpty()) {
+            if (notificationPolicy.isRoleRestricted(normalizedCommand.notificationType())) {
+                return List.of();
+            }
             if (normalizedCommand.recipientCriteria() != null
                     && normalizedCommand.recipientCriteria().allowNoRecipients()) {
                 return List.of();
@@ -146,23 +159,32 @@ public class NotificationUseCaseImpl implements NotificationPortIn {
     @Override
     @Transactional
     public List<Notification> getMyNotifications(boolean unreadOnly, int limit, Instant beforeCreatedAt) {
+        return getMyNotifications(unreadOnly, limit, beforeCreatedAt, null);
+    }
+
+    @Override
+    @Transactional
+    public List<Notification> getMyNotifications(boolean unreadOnly, int limit, Instant beforeCreatedAt,
+            NotificationGroup group) {
         CurrentAccountAccess currentAccount = currentAccountPortIn.getCurrentAccountOrThrow();
         UUID accountId = currentAccount.accountId();
         materializeActiveBroadcastAnnouncementsForAccount(currentAccount);
-        return notificationPortOut.findByAccountId(
+        if (group == null) return notificationPortOut.findByAccountId(
                 accountId,
                 unreadOnly,
                 beforeCreatedAt == null ? Instant.now().plusSeconds(1) : beforeCreatedAt,
                 normalizeLimit(limit)
         );
+        return notificationPortOut.findByAccountId(accountId, unreadOnly,
+                beforeCreatedAt == null ? Instant.now().plusSeconds(1) : beforeCreatedAt, normalizeLimit(limit), group);
     }
 
     @Override
     @Transactional
-    public long countMyUnread() {
+    public NotificationUnreadSummary countMyUnread() {
         CurrentAccountAccess currentAccount = currentAccountPortIn.getCurrentAccountOrThrow();
         materializeActiveBroadcastAnnouncementsForAccount(currentAccount);
-        return notificationPortOut.countUnreadByAccountId(currentAccount.accountId());
+        return NotificationUnreadSummary.from(notificationPortOut.countUnreadByAccountId(currentAccount.accountId()));
     }
 
     @Override
@@ -206,7 +228,10 @@ public class NotificationUseCaseImpl implements NotificationPortIn {
         List<BroadcastAnnouncement> activeAnnouncements = broadcastAnnouncementPortOut.findActivePublishedForRole(
                 currentAccount.roleCode(),
                 now
-        );
+        ).stream()
+                .filter(announcement -> notificationPolicy.visibleTypes(currentAccount)
+                        .contains(announcement.getNotificationType()))
+                .toList();
         if (activeAnnouncements.isEmpty()) {
             return;
         }

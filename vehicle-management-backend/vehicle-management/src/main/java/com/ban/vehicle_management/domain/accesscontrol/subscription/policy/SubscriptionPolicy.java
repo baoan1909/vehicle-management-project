@@ -164,6 +164,15 @@ public class SubscriptionPolicy {
         validateState(subscription);
     }
 
+    public void confirmRegistrationSpaceSelection(Subscription subscription, Instant confirmedAt) {
+        requireStatus(subscription, SubscriptionStatus.PENDING);
+        requireField(confirmedAt, "spaceSelectionConfirmedAt");
+        subscription.setSpaceSelectionRequired(true);
+        subscription.setSpaceSelectionConfirmedAt(confirmedAt);
+        subscription.setSpaceSelectionExpiresAt(null);
+        validateState(subscription);
+    }
+
     public void confirmSpaceSelection(Subscription subscription, Instant confirmedAt) {
         if (!Boolean.TRUE.equals(subscription.getSpaceSelectionRequired())) {
             throw new ConflictException("Subscription does not require parking space selection");

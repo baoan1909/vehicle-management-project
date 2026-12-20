@@ -4,18 +4,22 @@ import { canAccessAdminRoute, canAccessCustomerRoute, getProfileRoute } from "@/
 import { useAuth } from "@/core/auth/useAuth";
 import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 import {
+  getMyNotifications,
   type NotificationType,
   type NotificationUserResponse,
 } from "@/features/notifications/api/notificationApi";
 import { useAccountStateSync } from "@/features/notifications/context/useAccountStateSync";
+import {
+  getNotificationGroupKey as getGroupKey,
+  getGroupUnreadCounts,
+  type NotificationGroupKey,
+} from "@/features/notifications/utils/notificationGroups";
 import { cn } from "@/lib/cn";
 import type { CurrentUser } from "@/shared/types/common";
 
 type NotificationBellProps = {
   variant?: "admin" | "customer";
 };
-
-type NotificationGroupKey = "service" | "operations" | "account";
 
 const notificationGroups: Array<{
   description: string;
@@ -115,29 +119,6 @@ function isUnread(notification: NotificationUserResponse) {
   return notification.status !== "READ" && !notification.readAt;
 }
 
-function getGroupKey(type: NotificationType): NotificationGroupKey {
-  if (
-    type.startsWith("SUPPORT_TICKET") ||
-    type.startsWith("SHIFT") ||
-    type.startsWith("DEVICE") ||
-    type.startsWith("LANE_") ||
-    type === "PARKING_LOT_MAINTENANCE"
-  ) {
-    return "operations";
-  }
-
-  if (
-    type.startsWith("ACCOUNT") ||
-    type.includes("ONBOARDING") ||
-    type.includes("EMPLOYEE") ||
-    type.includes("SYSTEM_ADMIN")
-  ) {
-    return "account";
-  }
-
-  return "service";
-}
-
 function canOpenNotificationTarget(user: CurrentUser | null | undefined, target: string) {
   const routePath = target.split(/[?#]/, 1)[0];
   if (routePath.startsWith("/admin/") || routePath.startsWith("/api/")) {
@@ -205,11 +186,54 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
     markRead,
     reloadNotifications,
     unreadCount,
+    unreadCountByType,
   } = useAccountStateSync();
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [activeGroup, setActiveGroup] = useState<NotificationGroupKey | null>(null);
   const [open, setOpen] = useState(false);
+  const [groupItems, setGroupItems] = useState<NotificationUserResponse[]>([]);
+  const [groupLoading, setGroupLoading] = useState(false);
+  const [groupError, setGroupError] = useState("");
+  const [groupHasMore, setGroupHasMore] = useState(false);
+  const groupRequestId = useRef(0);
+  const groups = notificationGroups.map((group) => variant === "customer" && group.key === "operations"
+    ? { ...group, title: "Hỗ trợ của bạn", description: "Yêu cầu hỗ trợ và phản hồi của bãi xe", icon: "fas fa-headset" }
+    : group);
+  useEffect(() => {
+    groupRequestId.current += 1;
+    if (!open || !activeGroup) return undefined;
+    let active = true;
+    setGroupItems([]);
+    setGroupLoading(true);
+    setGroupError("");
+    void getMyNotifications({ group: activeGroup.toUpperCase() as "SERVICE" | "OPERATIONS" | "ACCOUNT", limit: 20 })
+      .then((response) => {
+        if (active) { setGroupItems(response.data ?? []); setGroupHasMore((response.data ?? []).length === 20); }
+      })
+      .catch((error) => { if (active) setGroupError(error instanceof Error ? error.message : "Không thể tải thông báo."); })
+      .finally(() => { if (active) setGroupLoading(false); });
+    return () => { active = false; };
+  }, [open, activeGroup, items]);
+
+  async function loadMoreGroupItems() {
+    if (!activeGroup || groupLoading || !groupItems.length) return;
+    setGroupLoading(true);
+    setGroupError("");
+    const beforeCreatedAt = groupItems[groupItems.length - 1].createdAt;
+    const requestId = groupRequestId.current;
+    try {
+      const response = await getMyNotifications({ group: activeGroup.toUpperCase() as "SERVICE" | "OPERATIONS" | "ACCOUNT",
+        limit: 20, beforeCreatedAt });
+      if (groupRequestId.current !== requestId) return;
+      setGroupItems((current) => [...current, ...(response.data ?? []).filter((item) => !current.some((old) => old.notificationId === item.notificationId))]);
+      setGroupHasMore((response.data ?? []).length === 20);
+    } catch (error) {
+      if (groupRequestId.current === requestId) setGroupError(error instanceof Error ? error.message : "Không thể tải thông báo.");
+    } finally {
+      if (groupRequestId.current === requestId) setGroupLoading(false);
+    }
+  }
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
@@ -244,8 +268,9 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
       ),
     [items],
   );
-  const activeGroupMeta = notificationGroups.find((group) => group.key === activeGroup) ?? notificationGroups[0];
-  const activeItems = activeGroup ? groupedItems[activeGroup] : [];
+  const activeGroupMeta = groups.find((group) => group.key === activeGroup) ?? groups[0];
+  const activeItems = activeGroup ? groupItems : [];
+  const groupUnreadCounts = getGroupUnreadCounts(unreadCountByType);
   const badgeValue = unreadCount > 99 ? "99+" : String(unreadCount);
 
   function closePanel() {
@@ -259,7 +284,7 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
 
     closePanel();
     if (isUnread(notification)) {
-      void markRead(notification.notificationId);
+      void markRead(notification.notificationId, notification);
     }
 
     if (canNavigate) {
@@ -276,17 +301,17 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
     await markAllRead();
   }
 
-  const buttonClassName =
-    variant === "admin"
-      ? "tw-relative tw-inline-flex tw-h-[54px] tw-w-[54px] tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-transparent tw-bg-transparent tw-text-[1.18rem] tw-text-slate-900 tw-transition hover:tw-border-slate-200 hover:tw-bg-slate-100"
-      : "vm-customer-bell";
+  const buttonClassName = cn(
+    "tw-relative tw-inline-flex tw-items-center tw-justify-center tw-rounded-vm-lg tw-border tw-border-solid tw-border-transparent tw-bg-transparent tw-text-[1.18rem] tw-text-slate-900 tw-transition hover:tw-border-slate-200 hover:tw-bg-slate-100",
+    variant === "admin" ? "tw-h-[54px] tw-w-[54px]" : "tw-h-[42px] tw-w-[42px]",
+  );
 
   return (
-    <div className={cn("vm-notification-root", variant === "admin" ? "tw-relative" : "vm-customer-action-wrap")} ref={rootRef}>
+    <div className="vm-notification-root tw-relative" ref={rootRef}>
       <button
         aria-expanded={open}
         aria-label="Thông báo"
-        className={cn(buttonClassName, open && variant === "admin" ? "tw-border-slate-200 tw-bg-white tw-shadow-[0_8px_20px_rgba(15,23,42,0.06)]" : "")}
+        className={cn(buttonClassName, open && "tw-border-slate-200 tw-bg-white tw-shadow-[0_8px_20px_rgba(15,23,42,0.06)]")}
         type="button"
         onClick={() => {
           setOpen((current) => !current);
@@ -296,13 +321,10 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
       >
         <i className="far fa-bell" />
         {unreadCount > 0 ? (
-          variant === "admin" ? (
-            <span className="tw-absolute tw-right-2.5 tw-top-2.5 tw-inline-flex tw-h-[17px] tw-min-w-[17px] tw-items-center tw-justify-center tw-rounded-full tw-bg-red-500 tw-px-1 tw-text-[0.58rem] tw-font-extrabold tw-leading-none tw-text-white">
+            <span className={cn("tw-absolute tw-inline-flex tw-h-[17px] tw-min-w-[17px] tw-items-center tw-justify-center tw-rounded-full tw-bg-red-500 tw-px-1 tw-text-[0.58rem] tw-font-extrabold tw-leading-none tw-text-white",
+              variant === "admin" ? "tw-right-2.5 tw-top-2.5" : "tw-right-0 tw-top-0")}>
               {badgeValue}
             </span>
-          ) : (
-            <b>{badgeValue}</b>
-          )
         ) : null}
       </button>
 
@@ -312,12 +334,7 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
         <div
           aria-label="Danh sách thông báo"
           role="dialog"
-          className={cn(
-            "vm-notification-popover tw-overflow-hidden",
-            variant === "admin"
-              ? "tw-absolute tw-right-0 tw-top-[calc(100%+12px)] tw-z-[1080] tw-w-[360px] tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-shadow-[0_18px_42px_rgba(15,23,42,0.16)]"
-              : "vm-customer-popover vm-customer-notifications tw-w-[360px] tw-max-w-[calc(100vw-1rem)] !tw-p-0",
-          )}
+          className="vm-notification-popover tw-absolute tw-right-0 tw-top-[calc(100%+12px)] tw-z-[1080] tw-w-[360px] tw-max-w-[calc(100vw-1rem)] tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200/95 tw-bg-white tw-shadow-[0_18px_42px_rgba(15,23,42,0.16)]"
         >
           <div
             className="tw-flex tw-w-[200%] tw-transition-transform tw-duration-300 tw-ease-out"
@@ -342,9 +359,9 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
               </div>
 
               <div className="tw-grid tw-gap-1 tw-px-1 tw-pb-1">
-                {notificationGroups.map((group) => {
+                {groups.map((group) => {
                   const groupItems = groupedItems[group.key];
-                  const groupUnread = groupItems.filter(isUnread).length;
+                  const groupUnread = groupUnreadCounts[group.key];
                   const latest = groupItems[0];
 
                   return (
@@ -442,7 +459,12 @@ export function NotificationBell({ variant = "admin" }: NotificationBellProps) {
                   );
                 })}
 
-                {activeItems.length === 0 ? (
+                {groupError ? <p role="alert" className="tw-px-3 tw-text-sm tw-text-red-600">{groupError}</p> : null}
+                {groupLoading ? <p role="status" className="tw-px-3 tw-text-sm tw-text-vm-slate-500">Đang tải thông báo...</p> : null}
+                {groupHasMore && activeItems.length > 0 ? <button type="button" disabled={groupLoading}
+                  className="tw-w-full tw-rounded-vm-md tw-border-0 tw-bg-brand-50 tw-p-3 tw-text-sm tw-font-semibold tw-text-vm-primary"
+                  onClick={() => void loadMoreGroupItems()}>Xem thêm thông báo</button> : null}
+                {!groupLoading && !groupError && activeItems.length === 0 ? (
                   <div className="tw-grid tw-place-items-center tw-gap-2 tw-px-4 tw-py-8 tw-text-center">
                     <span className={cn("tw-inline-flex tw-h-11 tw-w-11 tw-items-center tw-justify-center tw-rounded-full", activeGroupMeta.tone)}>
                       <i className={activeGroupMeta.icon} />

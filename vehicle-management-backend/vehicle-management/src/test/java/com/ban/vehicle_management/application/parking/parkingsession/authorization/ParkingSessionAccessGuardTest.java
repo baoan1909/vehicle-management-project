@@ -49,6 +49,30 @@ class ParkingSessionAccessGuardTest {
     }
 
     @Test
+    void checkInPermissionAloneDoesNotAllowPlateIdentityOverride() {
+        ParkingSessionAccessGuard accessGuard = accessGuard(currentAccount(
+                AdminProvisionableAccountRoleCode.EMPLOYEE.name(),
+                EmployeeStatus.ACTIVE,
+                Set.of(ParkingSessionAccessGuard.PARKING_SESSION_CHECK_IN_ALL)
+        ));
+
+        assertDoesNotThrow(accessGuard::ensureCanCheckIn);
+        assertThrows(AccessDeniedException.class, accessGuard::ensureCanOverridePlateIdentity);
+    }
+
+    @Test
+    void explicitlyGrantedPlateIdentityOverrideAllowsExceptionReview() {
+        ParkingSessionAccessGuard accessGuard = accessGuard(currentAccount(
+                "QA_GATE_OPERATOR",
+                EmployeeStatus.ACTIVE,
+                Set.of(ParkingSessionAccessGuard.PARKING_SESSION_CHECK_IN_ALL,
+                        ParkingSessionAccessGuard.PARKING_SESSION_PLATE_OVERRIDE_ALL)
+        ));
+
+        assertDoesNotThrow(accessGuard::ensureCanOverridePlateIdentity);
+    }
+
+    @Test
     void shouldAllowCustomRoleWhenExplicitlyGrantedCheckInPermission() {
         ParkingSessionAccessGuard accessGuard = accessGuard(currentAccount(
                 "GATE_OPERATOR",

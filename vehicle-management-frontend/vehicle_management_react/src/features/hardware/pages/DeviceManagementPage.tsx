@@ -854,12 +854,12 @@ export function DeviceManagementPage() {
             <h1 className="tw-m-0 tw-text-vm-page-title tw-text-vm-slate-900">
               Quản lý thiết bị
             </h1>
-          <ListExportButton source={{ dataset: "devices", pageKeys: paginatedDevices.map(row => row.deviceId), filters: [...exportSearch(["deviceCode", "name", "ipAddress"], keyword), ...exportEq("parkingLotId", parkingLotFilter), ...exportEq("laneId", laneFilter), ...exportEq("deviceType", typeFilter), ...exportEq("status", statusFilter)] }} />
             <p className="tw-mb-0 tw-mt-2 tw-text-[0.86rem] tw-font-semibold tw-text-vm-slate-500">
               Quản lý camera, kiosk, đầu đọc thẻ và thanh chắn theo dữ liệu vận hành thực tế
             </p>
           </div>
-          <div className="tw-flex tw-gap-2 max-[720px]:tw-w-full">
+          <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 max-[720px]:tw-w-full">
+            <ListExportButton source={{ dataset: "devices", pageKeys: paginatedDevices.map(row => row.deviceId), filters: [...exportSearch(["deviceCode", "name", "ipAddress"], keyword), ...exportEq("parkingLotId", parkingLotFilter), ...exportEq("laneId", laneFilter), ...exportEq("deviceType", typeFilter), ...exportEq("status", statusFilter)] }} />
             <Button
               className="max-[720px]:tw-flex-1"
               variant="secondary"

@@ -19,6 +19,9 @@ public class ParkingSpaceAllocation extends AuditableDomainModel {
     private UUID allocationId;
     private UUID parkingSpaceId;
     private UUID subscriptionId;
+    private UUID registrationRequestId;
+    private UUID registrationCustomerVehicleId;
+    private UUID registrationTicketTypeId;
     private LocalDate effectiveFrom;
     private LocalDate effectiveTo;
     private Instant holdExpiresAt;

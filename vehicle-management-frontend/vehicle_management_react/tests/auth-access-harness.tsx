@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { User } from "oidc-client-ts";
 import { AppProviders } from "@/app/providers/AppProviders";
 import {
@@ -93,6 +95,7 @@ function Probe() {
 
   return (
     <main>
+      <MemoryRouter><NotificationBell variant="customer" /></MemoryRouter>
       <output data-testid="status">{auth.accessStatus}</output>
       <output data-testid="error">{auth.accessError?.type ?? "none"}</output>
       <output data-testid="user">{auth.user?.username ?? "none"}</output>

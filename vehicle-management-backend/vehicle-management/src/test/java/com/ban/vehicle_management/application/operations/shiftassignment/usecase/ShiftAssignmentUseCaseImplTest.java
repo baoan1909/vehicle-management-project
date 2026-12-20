@@ -121,7 +121,46 @@ class ShiftAssignmentUseCaseImplTest {
                 .requirePermission("SHIFT_ASSIGNMENT_CREATE_ALL");
         assertNotNull(result.getShiftAssignmentId());
         assertEquals(shift.getShiftId(), result.getShiftId());
+        assertEquals(request.getEmployeeId(), result.getEmployeeId());
+        assertEquals(request.getGateId(), result.getGateId());
         assertEquals(ShiftAssignmentStatus.DRAFT, result.getStatus());
+    }
+
+    @Test
+    void shouldRejectSecondAssignmentOfTheSameEmployeeToTheSameShift() {
+        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
+        ShiftAssignment request = requestAssignment();
+        ShiftAssignment existing = activeAssignment(
+                shift.getShiftId(), request.getEmployeeId(), UUID.randomUUID());
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        stubEmployeeAndGate(request, shift, UUID.randomUUID());
+        when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId())).thenReturn(List.of(existing));
+
+        assertThrows(ConflictException.class, () -> useCase.createAssignment(shift.getShiftId(), request));
+
+        verify(assignmentPortOut, never()).save(any(ShiftAssignment.class));
+    }
+
+    @Test
+    void shouldRejectAssignmentWhenAnotherShiftOverlapsForTheSameEmployee() {
+        UUID parkingLotId = UUID.randomUUID();
+        LocalDate workDate = nextMonday();
+        Shift shift = futureShift(parkingLotId, workDate, ShiftStatus.DRAFT);
+        Shift overlapping = futureShift(parkingLotId, workDate, ShiftStatus.SCHEDULED);
+        ShiftAssignment request = requestAssignment();
+        ShiftAssignment existing = activeAssignment(
+                overlapping.getShiftId(), request.getEmployeeId(), UUID.randomUUID());
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        when(shiftPortOut.findById(overlapping.getShiftId())).thenReturn(Optional.of(overlapping));
+        stubEmployeeAndGate(request, shift, UUID.randomUUID());
+        when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId())).thenReturn(List.of());
+        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+                eq(request.getEmployeeId()), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of(existing));
+
+        assertThrows(ConflictException.class, () -> useCase.createAssignment(shift.getShiftId(), request));
+
+        verify(assignmentPortOut, never()).save(any(ShiftAssignment.class));
     }
 
     @Test

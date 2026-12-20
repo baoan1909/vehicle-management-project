@@ -60,6 +60,19 @@ export type CardTypeResponse = {
   name: string;
 };
 
+export type CardTypePayload = Pick<CardTypeResponse, "code" | "name" | "description" | "isReturnRequired">;
+
+export function saveCardType(payload: CardTypePayload, cardTypeId?: string) {
+  return apiClient<ApiResponse<CardTypeResponse>>(
+    `${apiEndpoints.catalog.cardTypes}${cardTypeId ? `/${cardTypeId}` : ""}`,
+    { method: cardTypeId ? "PUT" : "POST", body: payload },
+  );
+}
+
+export function deactivateCardType(cardTypeId: string) {
+  return apiClient<ApiResponse<void>>(`${apiEndpoints.catalog.cardTypes}/${cardTypeId}`, { method: "DELETE" });
+}
+
 export type CardFilters = {
   cardTypeId?: string;
   keyword?: string;

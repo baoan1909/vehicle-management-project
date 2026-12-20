@@ -1,8 +1,23 @@
 package com.ban.vehicle_management.application.iam.partnerregistration.mapper;
 
+import com.ban.vehicle_management.application.iam.partnerregistration.model.result.PartnerRegistrationResult;
+import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
+import org.mapstruct.Mapping;
+
 /** Generated field transfers; business decisions remain in the caller. */
 @org.mapstruct.Mapper(componentModel = "spring", unmappedTargetPolicy = org.mapstruct.ReportingPolicy.ERROR)
 public interface PartnerRegistrationTransferMapper {
+    @Mapping(target = "submittedAt", source = "approval.createdAt")
+    PartnerRegistrationResult toPartnerRegistrationResult(
+            ApprovalRequest approval,
+            String organizationCode,
+            String organizationName,
+            String organizationAddressDisplay,
+            String applicantFullName,
+            String applicantPhoneNumber,
+            String applicantEmail,
+            Long reviewRevision);
+
 
     @org.mapstruct.BeanMapping(ignoreByDefault = true, nullValueMappingStrategy = org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT)
     @org.mapstruct.Mapping(target = "fullName", source = "value0")

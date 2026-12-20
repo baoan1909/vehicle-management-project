@@ -485,6 +485,47 @@ class ShiftUseCaseImplTest {
     }
 
     @Test
+    void rejectsOpeningAnotherShiftAtTheSameParkingLot() {
+        Shift shift = scheduledCurrentShift(UUID.randomUUID());
+        stubOpeningScheduledShift(shift);
+        when(shiftPortOut.hasOpenShift(shift.getParkingLotId())).thenReturn(true);
+
+        ConflictException failure = assertThrows(ConflictException.class,
+                () -> useCase.openShift(shift.getShiftId(), BigDecimal.ZERO, null));
+
+        assertEquals("Parking lot already has an open shift", failure.getMessage());
+        assertEquals(ShiftStatus.SCHEDULED, shift.getStatus());
+        verify(shiftPortOut, never()).save(any());
+        verify(assignmentPortOut, never()).saveAll(anyList());
+    }
+
+    @Test
+    void rejectsOpeningScheduledShiftBeforeItsStart() {
+        Shift shift = scheduledCurrentShift(UUID.randomUUID());
+        Instant now = Instant.now();
+        shift.setStartTime(now.plusSeconds(600));
+        shift.setEndTime(now.plusSeconds(3600));
+        stubOpeningScheduledShift(shift);
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+
+        ConflictException failure = assertThrows(ConflictException.class,
+                () -> useCase.openShift(shift.getShiftId(), BigDecimal.ZERO, null));
+
+        assertEquals("Shift can only be opened between startTime and endTime", failure.getMessage());
+        assertEquals(ShiftStatus.SCHEDULED, shift.getStatus());
+        verify(shiftPortOut, never()).save(any());
+        verify(assignmentPortOut, never()).saveAll(anyList());
+    }
+
+    private void stubOpeningScheduledShift(Shift shift) {
+        when(currentAccountPortIn.hasPermission("SHIFT_UPDATE_ALL")).thenReturn(true);
+        when(shiftPortOut.findByIdForUpdate(shift.getShiftId())).thenReturn(Optional.of(shift));
+        when(parkingLotPortOut.findById(shift.getParkingLotId()))
+                .thenReturn(Optional.of(parkingLot(shift.getParkingLotId(), ParkingLotStatus.ACTIVE)));
+        when(assignmentPortOut.findByShiftId(shift.getShiftId(), ShiftAssignmentStatus.SCHEDULED)).thenReturn(List.of());
+    }
+
+    @Test
     void shouldCloseOpenShift() {
         UUID accountId = UUID.randomUUID();
         Shift shift = openShift(UUID.randomUUID());

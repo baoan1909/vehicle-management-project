@@ -12,7 +12,9 @@ import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPortOut;
 import com.ban.vehicle_management.application.accesscontrol.subscription.authorization.SubscriptionAccessGuard;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalQuote;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionVoucherQuote;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRegistrationSpaces;
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionPortOut;
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionRenewalPortOut;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalResult;
@@ -24,6 +26,7 @@ import com.ban.vehicle_management.application.catalog.pricerule.port.out.PriceRu
 import com.ban.vehicle_management.application.catalog.tickettype.port.out.TicketTypePortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.parking.allocation.SubscriptionParkingAllocationService;
+import com.ban.vehicle_management.application.parking.allocation.SubscriptionRegistrationHoldService;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
 import com.ban.vehicle_management.application.people.customer.port.out.CustomerPortOut;
@@ -113,6 +116,8 @@ class SubscriptionUseCaseImplTest {
 
     @Mock
     private SubscriptionParkingAllocationService parkingAllocationService;
+    @Mock
+    private SubscriptionRegistrationHoldService registrationHoldService;
 
     @InjectMocks
     private SubscriptionUseCaseImpl subscriptionUseCase;
@@ -138,6 +143,93 @@ class SubscriptionUseCaseImplTest {
         assertEquals(SubscriptionStatus.PENDING, createdSubscription.getStatus());
         assertEquals(request.getRequestedEffectiveFrom(), createdSubscription.getEffectiveFrom());
         assertEquals(request.getRequestedEffectiveFrom().plusDays(29), createdSubscription.getEffectiveTo());
+    }
+
+    @Test
+    void shouldResolvePriceRuleBeforePreviewingRegistrationSpacesWithoutPersisting() {
+        TestData data = validTestData();
+        Subscription request = createRequest(data.customerVehicleId(), data.ticketTypeId());
+        request.setPeriodQuantity(2);
+        request.setPhysicalCardRequested(false);
+        assertNull(request.getPriceRuleId());
+        when(subscriptionAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(data.customerId());
+        mockValidSubscriptionPreparation(data);
+        var availability = new SubscriptionRegistrationSpaces(true, List.of());
+        when(parkingAllocationService.previewRegistrationSpaces(any(), eq(data.vehicleTypeId())))
+                .thenReturn(availability);
+
+        assertEquals(availability, subscriptionUseCase.previewOwnRegistrationSpaces(request));
+        assertEquals(data.priceRuleId(), request.getPriceRuleId());
+        assertEquals(requestedEffectiveFrom(), request.getEffectiveFrom());
+        assertEquals(requestedEffectiveFrom().plusDays(59), request.getEffectiveTo());
+        verify(subscriptionAccessGuard).ensureCanCreateOwn();
+        verify(subscriptionPortOut, never()).save(any());
+        verify(parkingAllocationService, never()).holdForRegistration(any(), any(), any(), any());
+    }
+
+    @Test
+    void shouldHoldARegistrationSpaceUsingTheAuthenticatedCustomersValidatedData() {
+        TestData data = validTestData();
+        Subscription request = createRequest(data.customerVehicleId(), data.ticketTypeId());
+        UUID requestId = UUID.randomUUID();
+        when(subscriptionAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(data.customerId());
+        mockValidSubscriptionPreparation(data);
+        var result = new SubscriptionRegistrationSpaces(true, List.of());
+        when(registrationHoldService.hold(any(), eq(data.vehicleTypeId()), eq(requestId), eq(null), any())).thenReturn(result);
+        assertEquals(result, subscriptionUseCase.holdOwnRegistrationSpace(request, requestId, null));
+        assertEquals(data.customerId(), request.getCustomerId());
+        assertEquals(data.priceRuleId(), request.getPriceRuleId());
+        verify(subscriptionPortOut, never()).save(any());
+    }
+
+    @Test
+    void shouldConvertTheExistingFormHoldInsteadOfAllocatingASecondSpace() {
+        TestData data = validTestData();
+        Subscription request = createRequest(data.customerVehicleId(), data.ticketTypeId());
+        UUID holdId = UUID.randomUUID(), spaceId = UUID.randomUUID();
+        when(subscriptionAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(data.customerId());
+        mockValidSubscriptionPreparation(data);
+        when(subscriptionPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        Subscription result = subscriptionUseCase.createOwnSubscription(request, "held-form", spaceId, holdId);
+        verify(registrationHoldService).claim(eq(result), eq(holdId), eq(spaceId), any());
+        verify(parkingAllocationService, never()).holdForRegistration(any(), any(), any(), any());
+        assertNotNull(result.getSpaceSelectionConfirmedAt());
+        assertEquals(SubscriptionStatus.PENDING, result.getStatus());
+    }
+
+    @Test
+    void shouldReserveAndConfirmTheRequestedSpaceWhileCreatingAPendingSubscription() {
+        TestData data = validTestData();
+        Subscription request = createRequest(data.customerVehicleId(), data.ticketTypeId());
+        UUID spaceId = UUID.randomUUID();
+        when(subscriptionAccessGuard.resolveCurrentApprovedCustomerId()).thenReturn(data.customerId());
+        mockValidSubscriptionPreparation(data);
+        when(subscriptionPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(parkingAllocationService.holdForRegistration(any(), eq(data.vehicleTypeId()), eq(spaceId), any()))
+                .thenReturn(true);
+        Subscription result = subscriptionUseCase.createOwnSubscription(request, "registration-1", spaceId);
+        assertEquals(SubscriptionStatus.PENDING, result.getStatus());
+        assertEquals(true, result.getSpaceSelectionRequired());
+        assertNotNull(result.getSpaceSelectionConfirmedAt());
+        verify(parkingAllocationService).holdForRegistration(eq(result), eq(data.vehicleTypeId()), eq(spaceId),
+                eq(DateTimeUtils.startOfNextDayInVietnam(result.getRequestedEffectiveFrom())));
+    }
+
+    @Test
+    void shouldActivateAfterPaymentWithoutAskingAgainForTheRegistrationSpace() {
+        TestData data = validTestData();
+        Subscription subscription = approvedSubscription(data, SubscriptionStatus.PENDING_PAYMENT);
+        subscription.setSpaceSelectionRequired(true);
+        subscription.setSpaceSelectionConfirmedAt(Instant.now());
+        when(subscriptionPortOut.findByIdForUpdate(data.subscriptionId())).thenReturn(Optional.of(subscription));
+        Invoice invoice = paidInvoice(data, InvoicePurpose.SUBSCRIPTION_PURCHASE);
+        when(invoicePortOut.findById(invoice.getInvoiceId())).thenReturn(Optional.of(invoice));
+        when(subscriptionPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        Subscription result = subscriptionUseCase.markSubscriptionInvoicePaymentCompleted(data.subscriptionId(), invoice.getInvoiceId());
+        assertEquals(SubscriptionStatus.ACTIVE, result.getStatus());
+        assertNotNull(result.getSpaceSelectionConfirmedAt());
+        verify(parkingAllocationService).activate(result);
+        verify(parkingAllocationService, never()).extendSpaceHold(any(), any());
     }
 
     @Test
@@ -561,30 +653,33 @@ class SubscriptionUseCaseImplTest {
     }
 
     @Test
+    void shouldQuoteRenewalFromNextDayUsingPublishedPriceWithoutPersistingChanges() {
+        TestData data = validTestData();
+        Subscription current = approvedSubscription(data, SubscriptionStatus.ACTIVE);
+        LocalDate expiry = current.getEffectiveTo();
+        mockRenewalPricing(data, current);
+
+        SubscriptionRenewalQuote quote = subscriptionUseCase.quoteMySubscriptionRenewal(
+                data.subscriptionId(), data.ticketTypeId(), 2, null, false);
+
+        assertEquals(expiry.plusDays(1), quote.effectiveFrom());
+        assertEquals(expiry.plusDays(60), quote.effectiveTo());
+        assertEquals(new BigDecimal("280000"), quote.ticketAmount());
+        assertEquals(BigDecimal.ZERO, quote.physicalCardDeposit());
+        assertEquals(BigDecimal.ZERO, quote.discountAmount());
+        assertEquals(new BigDecimal("280000"), quote.finalAmount());
+        assertEquals(expiry, current.getEffectiveTo());
+        verify(subscriptionPortOut, never()).save(any(Subscription.class));
+        verify(subscriptionRenewalPortOut, never()).save(any(SubscriptionRenewal.class));
+        verify(invoicePortOut, never()).save(any(Invoice.class));
+    }
+
+    @Test
     void shouldCreateRenewalInvoiceWithoutCreatingAnotherSubscription() {
         TestData data = validTestData();
         Subscription current = approvedSubscription(data, SubscriptionStatus.ACTIVE);
         LocalDate renewalStart = current.getEffectiveTo().plusDays(1);
-        ParkingLot parkingLot = new ParkingLot();
-        parkingLot.setParkingLotId(LOT_ID);
-        parkingLot.setOrganizationId(ORGANIZATION_ID);
-        parkingLot.setStatus(ParkingLotStatus.ACTIVE);
-
-        when(subscriptionPortOut.findById(data.subscriptionId())).thenReturn(Optional.of(current));
-        when(catalogAvailabilityPortOut.isTicketTypeEnabled(LOT_ID, data.ticketTypeId())).thenReturn(true);
-        when(catalogAvailabilityPortOut.isVehicleTypeEnabled(LOT_ID, data.vehicleTypeId())).thenReturn(true);
-        when(parkingLotPortOut.findById(LOT_ID)).thenReturn(Optional.of(parkingLot));
-        when(customerPortOut.findById(data.customerId())).thenReturn(Optional.of(activeApprovedCustomer(data.customerId())));
-        when(customerVehiclePortOut.findById(data.customerVehicleId()))
-                .thenReturn(Optional.of(activeCustomerVehicle(data.customerVehicleId(), data.customerId(), data.vehicleTypeId())));
-        when(ticketTypePortOut.findById(data.ticketTypeId())).thenReturn(Optional.of(activeMonthlyTicketType(data.ticketTypeId())));
-        when(priceRulePortOut.findActiveSubscriptionRuleInParkingLot(
-                data.vehicleTypeId(), data.ticketTypeId(), ORGANIZATION_ID, LOT_ID, renewalStart))
-                .thenReturn(Optional.of(subscriptionPriceRule(data.priceRuleId(), data.vehicleTypeId(), data.ticketTypeId())));
-        when(voucherPortIn.quoteSubscriptionVoucher(
-                eq(null), eq(data.customerId()), eq(data.ticketTypeId()), eq(LOT_ID),
-                eq(new BigDecimal("280000")), any(Instant.class)))
-                .thenReturn(VoucherQuote.withoutVoucher(new BigDecimal("280000")));
+        mockRenewalPricing(data, current);
         when(voucherPortIn.reserveSubscriptionVoucher(
                 eq(null), eq(data.customerId()), eq(data.ticketTypeId()), eq(LOT_ID),
                 eq(new BigDecimal("280000")), eq(data.subscriptionId()), any(UUID.class), any(Instant.class)))
@@ -605,6 +700,29 @@ class SubscriptionUseCaseImplTest {
         assertEquals(data.subscriptionId(), result.invoice().getSubscriptionId());
         verify(subscriptionPortOut, never()).save(any(Subscription.class));
         verify(subscriptionAccessGuard).ensureCanUpdateOwn(current);
+    }
+
+    private void mockRenewalPricing(TestData data, Subscription current) {
+        ParkingLot parkingLot = new ParkingLot();
+        parkingLot.setParkingLotId(LOT_ID);
+        parkingLot.setOrganizationId(ORGANIZATION_ID);
+        parkingLot.setStatus(ParkingLotStatus.ACTIVE);
+
+        when(subscriptionPortOut.findById(data.subscriptionId())).thenReturn(Optional.of(current));
+        when(catalogAvailabilityPortOut.isTicketTypeEnabled(LOT_ID, data.ticketTypeId())).thenReturn(true);
+        when(catalogAvailabilityPortOut.isVehicleTypeEnabled(LOT_ID, data.vehicleTypeId())).thenReturn(true);
+        when(parkingLotPortOut.findById(LOT_ID)).thenReturn(Optional.of(parkingLot));
+        when(customerPortOut.findById(data.customerId())).thenReturn(Optional.of(activeApprovedCustomer(data.customerId())));
+        when(customerVehiclePortOut.findById(data.customerVehicleId()))
+                .thenReturn(Optional.of(activeCustomerVehicle(data.customerVehicleId(), data.customerId(), data.vehicleTypeId())));
+        when(ticketTypePortOut.findById(data.ticketTypeId())).thenReturn(Optional.of(activeMonthlyTicketType(data.ticketTypeId())));
+        when(priceRulePortOut.findActiveSubscriptionRuleInParkingLot(
+                data.vehicleTypeId(), data.ticketTypeId(), ORGANIZATION_ID, LOT_ID, current.getEffectiveTo().plusDays(1)))
+                .thenReturn(Optional.of(subscriptionPriceRule(data.priceRuleId(), data.vehicleTypeId(), data.ticketTypeId())));
+        when(voucherPortIn.quoteSubscriptionVoucher(
+                eq(null), eq(data.customerId()), eq(data.ticketTypeId()), eq(LOT_ID),
+                eq(new BigDecimal("280000")), any(Instant.class)))
+                .thenReturn(VoucherQuote.withoutVoucher(new BigDecimal("280000")));
     }
 
     @Test

@@ -54,7 +54,7 @@ class CardUseCaseImplTest {
         Card requestCard = new Card();
         requestCard.setCardTypeId(cardTypeId);
 
-        when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
+        when(cardTypePort.findByIdForUpdate(cardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
         when(cardPort.nextCardNumberSequence(CardNumberSeries.VISITOR)).thenReturn(1L);
         when(cardPort.existsByCardNumber("V001")).thenReturn(false);
         when(cardPort.existsByUid(org.mockito.ArgumentMatchers.anyString())).thenReturn(false);
@@ -75,7 +75,7 @@ class CardUseCaseImplTest {
         Card requestCard = new Card();
         requestCard.setCardTypeId(cardTypeId);
 
-        when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.empty());
+        when(cardTypePort.findByIdForUpdate(cardTypeId)).thenReturn(Optional.empty());
 
         assertThrows(BadRequestException.class, () -> cardUseCase.createCard(requestCard));
         verify(cardPort, never()).save(any(Card.class));
@@ -116,7 +116,7 @@ class CardUseCaseImplTest {
 
         when(cardPort.findByIdForUpdate(cardId)).thenReturn(Optional.of(existingCard));
         when(cardPort.hasOperationalHistory(cardId)).thenReturn(false);
-        when(cardTypePort.findById(targetCardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
+        when(cardTypePort.findByIdForUpdate(targetCardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
         when(cardPort.nextCardNumberSequence(CardNumberSeries.VISITOR)).thenReturn(7L);
         when(cardPort.existsByCardNumber("V007")).thenReturn(false);
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
@@ -240,7 +240,7 @@ class CardUseCaseImplTest {
     void shouldCreateBatchOfCardsWithConsecutiveNumbers() {
         UUID cardTypeId = UUID.randomUUID();
 
-        when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
+        when(cardTypePort.findByIdForUpdate(cardTypeId)).thenReturn(Optional.of(cardType("VISITOR")));
         when(cardPort.nextCardNumberSequence(CardNumberSeries.VISITOR)).thenReturn(1L, 2L, 3L);
         when(cardPort.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -266,7 +266,7 @@ class CardUseCaseImplTest {
         Card requestCard = new Card();
         requestCard.setCardTypeId(cardTypeId);
 
-        when(cardTypePort.findById(cardTypeId)).thenReturn(Optional.of(cardType("REGISTERED")));
+        when(cardTypePort.findByIdForUpdate(cardTypeId)).thenReturn(Optional.of(cardType("REGISTERED")));
         when(cardPort.nextCardNumberSequence(CardNumberSeries.REGISTERED)).thenReturn(1L);
         when(cardPort.existsByCardNumber("R001")).thenReturn(true);
 
@@ -274,6 +274,16 @@ class CardUseCaseImplTest {
 
         assertEquals("Mã thẻ đã tồn tại", exception.getMessage());
         verify(cardPort, never()).save(any(Card.class));
+    }
+
+    @Test
+    void deactivatedCardTypeCannotBeUsedToIssueNewCards() {
+        UUID id = UUID.randomUUID();
+        CardType inactive = cardType("VISITOR"); inactive.setIsActive(false);
+        when(cardTypePort.findByIdForUpdate(id)).thenReturn(Optional.of(inactive));
+        assertThrows(BadRequestException.class, () -> cardUseCase.createCards(id, 1));
+        verify(cardPort, never()).saveAll(anyList());
+        verify(cardPort, never()).nextCardNumberSequence(any());
     }
 
     private Card existingCard(UUID cardId, CardStatus status) {
@@ -299,6 +309,7 @@ class CardUseCaseImplTest {
     private CardType cardType(String code) {
         CardType cardType = new CardType();
         cardType.setCode(code);
+        cardType.setIsActive(true);
         return cardType;
     }
 }

@@ -10,6 +10,14 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public interface ParkingSpaceAllocationRepository extends JpaRepository<ParkingSpaceAllocationEntity, UUID> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from ParkingSpaceAllocationEntity a where a.allocationId=:id")
+    Optional<ParkingSpaceAllocationEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from ParkingSpaceAllocationEntity a where a.registrationRequestId=:requestId")
+    Optional<ParkingSpaceAllocationEntity> findByRegistrationRequestIdForUpdate(@Param("requestId") UUID requestId);
+
 
     @Query(value = """
         select count(*) from parking.parking_space_allocations

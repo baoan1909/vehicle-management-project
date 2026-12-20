@@ -1,6 +1,8 @@
 package com.ban.vehicle_management.application.accesscontrol.subscription.mapper;
 
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionVoucherQuote;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRegistrationSpaces;
+import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionRegistrationSpacesResponse;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalQuote;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRenewalResult;
 import com.ban.vehicle_management.application.billing.invoice.mapper.InvoiceApiMapper;
@@ -23,6 +25,8 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", uses = InvoiceApiMapper.class)
 public interface SubscriptionApiMapper {
+    SubscriptionRegistrationSpacesResponse toRegistrationSpacesResponse(SubscriptionRegistrationSpaces spaces);
+
 
     @Mapping(target = "subscriptionId", ignore = true)
     @Mapping(target = "customerId", ignore = true)

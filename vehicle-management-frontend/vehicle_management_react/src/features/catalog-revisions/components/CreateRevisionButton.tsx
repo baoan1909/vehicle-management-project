@@ -9,7 +9,7 @@ export function CreateRevisionButton({ kind, sourceId, parkingLotId, active = tr
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const permission = (code: string) => hasAnyPermission(user, [code]);
-  const scope = kind === "CARD_TYPE" || kind === "VOUCHER" || permission("PARKING_SCOPE_PARTNER") || ((kind === "PRICE_RULE" || kind === "VEHICLE_TYPE") && permission("PARKING_SCOPE_ASSIGNED"));
+  const scope = kind === "VOUCHER" || permission("PARKING_SCOPE_PARTNER") || ((kind === "PRICE_RULE" || kind === "VEHICLE_TYPE") && permission("PARKING_SCOPE_ASSIGNED"));
   if (!active || !scope || !["READ", "CREATE", "UPDATE"].every((action) => permission(`${kind}_${action}_ALL`))) return null;
   return <Button size="sm" variant="secondary" disabled={busy} className="tw-whitespace-nowrap" onClick={async (event) => {
     event.stopPropagation();

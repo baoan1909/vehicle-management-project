@@ -7,6 +7,8 @@ import com.ban.vehicle_management.application.parking.parkingspaceallocation.por
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionSpaceOption;
 import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionSpaceSelection;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRegistrationSpaces;
+import com.ban.vehicle_management.application.accesscontrol.subscription.model.result.SubscriptionRegistrationZone;
 import com.ban.vehicle_management.domain.accesscontrol.subscription.model.Subscription;
 import com.ban.vehicle_management.domain.parking.capacityallocation.model.SubscriptionCapacityAllocation;
 import com.ban.vehicle_management.domain.parking.parkingspace.model.ParkingSpace;
@@ -20,6 +22,7 @@ import com.ban.vehicle_management.shared.enumeration.parking.SubscriptionCapacit
 import com.ban.vehicle_management.shared.enumeration.parking.TrackingMode;
 import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
+import com.ban.vehicle_management.shared.exception.BadRequestException;
 import java.time.Instant;
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -58,8 +61,11 @@ public class SubscriptionParkingAllocationService {
         if (capacityAllocationPortOut.findLiveBySubscriptionId(subscription.getSubscriptionId()).isPresent()
                 || !spaceAllocationPortOut.findActiveAllocationsBySubscription(
                         subscription.getSubscriptionId()).isEmpty()) {
-            return capacityAllocationPortOut.findLiveBySubscriptionId(subscription.getSubscriptionId()).isPresent()
-                    ? TrackingMode.CAPACITY : TrackingMode.SPACE;
+            if (capacityAllocationPortOut.findLiveBySubscriptionId(subscription.getSubscriptionId()).isPresent()) {
+                return TrackingMode.CAPACITY;
+            }
+            extendSpaceHold(subscription.getSubscriptionId(), holdExpiresAt);
+            return TrackingMode.SPACE;
         }
         List<Zone> candidates = zonePortOut.findAll(subscription.getParkingLotId(), vehicleTypeId, null, null)
                 .stream()
@@ -84,6 +90,68 @@ public class SubscriptionParkingAllocationService {
             }
         }
         throw new ConflictException("No compatible subscription capacity or parking space is available");
+    }
+
+    @Transactional(readOnly = true)
+    public SubscriptionRegistrationSpaces previewRegistrationSpaces(Subscription subscription, UUID vehicleTypeId) {
+        return previewRegistrationSpaces(subscription, vehicleTypeId, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public SubscriptionRegistrationSpaces previewRegistrationSpaces(Subscription subscription, UUID vehicleTypeId,
+            UUID excludeAllocationId, UUID selectedSpaceId) {
+        List<SubscriptionRegistrationZone> zones = registrationZones(subscription, vehicleTypeId).stream()
+                .map(zone -> {
+                    List<SubscriptionSpaceOption> options = spacePortOut
+                            .findByZoneIdAndLifecycleStatus(zone.getZoneId(), "ACTIVE").stream()
+                            .filter(space -> space.getVehicleTypeId() == null || vehicleTypeId.equals(space.getVehicleTypeId()))
+                            .sorted(Comparator.comparing(ParkingSpace::getCode, Comparator.nullsLast(String::compareTo)))
+                            .map(space -> new SubscriptionSpaceOption(space.getParkingSpaceId(), space.getCode(), space.getStatus(),
+                                    space.getX(), space.getY(), space.getWidth(), space.getHeight(), space.getRotation(),
+                                    space.getParkingSpaceId().equals(selectedSpaceId),
+                                    !isUnavailableByStatus(space)
+                                            && !sessionPortOut.existsOpenByParkingSpaceId(space.getParkingSpaceId())
+                                            && !spaceAllocationPortOut.existsOverlappingAllocation(space.getParkingSpaceId(),
+                                                    subscription.getEffectiveFrom(), subscription.getEffectiveTo(), excludeAllocationId)))
+                            .toList();
+                    BigDecimal width = options.stream().map(option -> value(option.x()).add(value(option.width())))
+                            .max(BigDecimal::compareTo).orElse(BigDecimal.valueOf(1000)).max(BigDecimal.ONE);
+                    BigDecimal height = options.stream().map(option -> value(option.y()).add(value(option.height())))
+                            .max(BigDecimal::compareTo).orElse(BigDecimal.valueOf(700)).max(BigDecimal.ONE);
+                    return new SubscriptionRegistrationZone(zone.getZoneId(), zone.getCode(), width, height, options);
+                }).toList();
+        return new SubscriptionRegistrationSpaces(!zones.isEmpty(), zones);
+    }
+
+    @Transactional
+    public boolean holdForRegistration(Subscription subscription, UUID vehicleTypeId,
+            UUID requestedSpaceId, Instant holdExpiresAt) {
+        List<Zone> zones = registrationZones(subscription, vehicleTypeId);
+        if (zones.isEmpty() && requestedSpaceId != null) {
+            throw new BadRequestException("Parking space does not match the selected lot and vehicle type");
+        }
+        if (zones.isEmpty()) {
+            return false;
+        }
+        for (Zone candidate : zones) {
+            Zone zone = zonePortOut.findByIdForUpdate(candidate.getZoneId()).orElse(null);
+            if (zone != null && zone.getStatus() == ZoneStatus.ACTIVE && zone.getTrackingMode() == TrackingMode.SPACE
+                    && accepts(zone, vehicleTypeId)
+                    && tryHoldSpace(subscription, vehicleTypeId, holdExpiresAt, zone, requestedSpaceId)) {
+                return true;
+            }
+        }
+        throw new ConflictException(requestedSpaceId == null
+                ? "Không còn vị trí đỗ phù hợp trong thời hạn vé đã chọn."
+                : "Vị trí vừa được người khác giữ hoặc không còn phù hợp. Vui lòng chọn lại.");
+    }
+
+    List<Zone> registrationZones(Subscription subscription, UUID vehicleTypeId) {
+        return zonePortOut.findAll(subscription.getParkingLotId(), vehicleTypeId, null, null).stream()
+                .filter(zone -> zone.getStatus() == ZoneStatus.ACTIVE && zone.getTrackingMode() == TrackingMode.SPACE)
+                .filter(zone -> accepts(zone, vehicleTypeId))
+                .sorted(Comparator.comparing(Zone::getCode, Comparator.nullsLast(String::compareTo)))
+                .toList();
     }
 
     public SubscriptionSpaceSelection getSpaceSelection(Subscription subscription, UUID vehicleTypeId) {
@@ -301,15 +369,23 @@ public class SubscriptionParkingAllocationService {
 
     private boolean tryHoldSpace(Subscription subscription, UUID vehicleTypeId,
             Instant holdExpiresAt, Zone zone) {
+        return tryHoldSpace(subscription, vehicleTypeId, holdExpiresAt, zone, null);
+    }
+
+    private boolean tryHoldSpace(Subscription subscription, UUID vehicleTypeId,
+            Instant holdExpiresAt, Zone zone, UUID requestedSpaceId) {
         List<ParkingSpace> spaces = spacePortOut.findByZoneIdAndLifecycleStatus(zone.getZoneId(), "ACTIVE")
-                .stream().filter(space -> space.getVehicleTypeId() == null
+                .stream().filter(space -> requestedSpaceId == null || requestedSpaceId.equals(space.getParkingSpaceId()))
+                .filter(space -> space.getVehicleTypeId() == null
                         || space.getVehicleTypeId().equals(vehicleTypeId))
                 .filter(space -> !isUnavailableByStatus(space))
                 .sorted(Comparator.comparing(ParkingSpace::getCode, Comparator.nullsLast(String::compareTo)))
                 .toList();
         for (ParkingSpace candidate : spaces) {
             ParkingSpace space = spacePortOut.findByIdForUpdate(candidate.getParkingSpaceId()).orElse(null);
-            if (space == null || sessionPortOut.existsOpenByParkingSpaceId(space.getParkingSpaceId())
+            if (space == null || !"ACTIVE".equals(space.getLifecycleStatus()) || isUnavailableByStatus(space)
+                    || (space.getVehicleTypeId() != null && !vehicleTypeId.equals(space.getVehicleTypeId()))
+                    || sessionPortOut.existsOpenByParkingSpaceId(space.getParkingSpaceId())
                     || spaceAllocationPortOut.existsOverlappingAllocation(space.getParkingSpaceId(),
                             subscription.getEffectiveFrom(), subscription.getEffectiveTo(), null)) {
                 continue;
@@ -328,7 +404,8 @@ public class SubscriptionParkingAllocationService {
                 spacePortOut.save(space);
                 return true;
             } catch (DataIntegrityViolationException race) {
-                // The exclusion constraint is the final arbiter; inspect another candidate.
+                // A PostgreSQL constraint failure aborts the transaction; do not continue using it.
+                throw new ConflictException("Vị trí vừa được người khác giữ. Vui lòng thử đăng ký lại.");
             }
         }
         return false;
