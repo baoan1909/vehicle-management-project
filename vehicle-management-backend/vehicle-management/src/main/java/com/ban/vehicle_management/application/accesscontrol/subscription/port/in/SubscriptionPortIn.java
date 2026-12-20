@@ -59,6 +59,8 @@ public interface SubscriptionPortIn {
 
     Subscription markSubscriptionInvoicePaymentCompleted(UUID subscriptionId, UUID invoiceId);
 
+    void cancelRenewalForInvoice(UUID invoiceId);
+
     Invoice requestMyPhysicalCard(UUID subscriptionId);
 
     SubscriptionRenewalQuote quoteMySubscriptionRenewal(
