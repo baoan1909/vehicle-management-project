@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   createVnpayInvoicePayment,
+  createSepayInvoicePayment,
+  type SepayPaymentResponse,
   VNPAY_MINIMUM_AMOUNT,
 } from "@/features/billing/api/invoicePaymentsApi";
 import {
@@ -57,6 +59,7 @@ const paymentMethodOptions: Array<{ label: string; value: LostCardPaymentMethod 
   { label: "QR", value: "QR" },
   { label: "MoMo", value: "MOMO" },
   { label: "VNPay", value: "VNPAY" },
+  { label: "SePay", value: "SEPAY" },
 ];
 
 function getPaymentMethodLabel(value: string | null | undefined) {
@@ -123,11 +126,10 @@ function getReportStatusLabel(status: string | null | undefined) {
 function getPaymentStateFromDetail(
   report: LostCardReportDetailReportResponse,
   invoice: LostCardInvoiceDetailResponse | null,
-  paymentParam: string | null,
 ): DetailPaymentState {
   if (report.status === "RESOLVED") return "resolved";
   if (invoice?.status === "PAID") return "paid";
-  return paymentParam === "paid" || paymentParam === "resolved" ? paymentParam : "unpaid";
+  return "unpaid";
 }
 
 function getTotalAmount(report: LostCardReportDetailReportResponse, invoice: LostCardInvoiceDetailResponse | null) {
@@ -316,6 +318,7 @@ function CostPanel({
 
 function InvoicePaymentPanel({
   canConfirmPayment,
+  hasPendingSepay,
   invoice,
   isPaymentSubmitting,
   lostCardFee,
@@ -326,6 +329,7 @@ function InvoicePaymentPanel({
   totalAmount,
 }: {
   canConfirmPayment: boolean;
+  hasPendingSepay: boolean;
   invoice: LostCardInvoiceDetailResponse | null;
   isPaymentSubmitting: boolean;
   lostCardFee: number;
@@ -391,27 +395,36 @@ function InvoicePaymentPanel({
             : "Phiếu đã được tạo và hóa đơn đang chờ thanh toán. Nhân viên cần xác nhận khách đã thanh toán trước khi hoàn tất xử lý."}
         </div>
         {!isPaid ? (
-          <div className="tw-grid tw-grid-cols-2 tw-gap-2 max-sm:tw-grid-cols-1" {...userGuideAnchorProps("LOST_CARD.DETAIL.PAYMENT_METHOD")}>
-            <button
-              {...userGuideAnchorProps("LOST_CARD.DETAIL.PAY_CASH")}
-              className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-2 tw-rounded-vm-lg tw-border tw-border-solid tw-border-green-600 tw-bg-white tw-px-3 tw-text-[0.88rem] tw-font-extrabold tw-text-green-700 hover:tw-bg-green-50 disabled:tw-border-slate-200 disabled:tw-bg-slate-100 disabled:tw-text-vm-slate-500"
-              disabled={!invoice || !canConfirmPayment || isPaymentSubmitting}
-              type="button"
-              onClick={() => onStartPayment("CASH")}
-            >
-              <i className="fas fa-money-bill-wave" />
-              <span>Thu tiền mặt</span>
-            </button>
+          <div className="tw-grid tw-grid-cols-2 tw-gap-2" {...userGuideAnchorProps("LOST_CARD.DETAIL.PAYMENT_METHOD")}>
             <button
               {...userGuideAnchorProps("LOST_CARD.DETAIL.PAY_VNPAY")}
               className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-2 tw-rounded-vm-lg tw-bg-vm-primary tw-px-3 tw-text-[0.88rem] tw-font-extrabold tw-text-white tw-shadow-[0_12px_22px_rgba(37,99,235,0.18)] hover:tw-bg-brand-700 disabled:tw-bg-slate-200 disabled:tw-text-vm-slate-500"
-              disabled={!invoice || !canConfirmPayment || isPaymentSubmitting || totalAmount < VNPAY_MINIMUM_AMOUNT}
+              disabled={!invoice || !canConfirmPayment || isPaymentSubmitting || hasPendingSepay || totalAmount < VNPAY_MINIMUM_AMOUNT}
               title={totalAmount < VNPAY_MINIMUM_AMOUNT ? "VNPay áp dụng cho hóa đơn từ 10.000 đồng" : "Thanh toán qua VNPay"}
               type="button"
               onClick={() => onStartPayment("VNPAY")}
             >
-              <i className="fas fa-qrcode" />
+              <i className="fas fa-qrcode" aria-hidden="true" />
               <span>Thanh toán VNPay</span>
+            </button>
+            <button
+              className="tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-2 tw-rounded-vm-lg tw-bg-vm-primary tw-px-3 tw-text-[0.88rem] tw-font-extrabold tw-text-white disabled:tw-bg-slate-200 disabled:tw-text-vm-slate-500"
+              disabled={!invoice || !canConfirmPayment || isPaymentSubmitting || totalAmount <= 0}
+              type="button"
+              onClick={() => onStartPayment("SEPAY")}
+            >
+              <i className="fas fa-qrcode" aria-hidden="true" />
+              <span>{hasPendingSepay ? "Xem mã QR SePay" : "Thanh toán SePay"}</span>
+            </button>
+            <button
+              {...userGuideAnchorProps("LOST_CARD.DETAIL.PAY_CASH")}
+              className="tw-col-span-2 tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-gap-2 tw-rounded-vm-lg tw-border tw-border-solid tw-border-green-600 tw-bg-white tw-px-3 tw-text-[0.88rem] tw-font-extrabold tw-text-green-700 hover:tw-bg-green-50 disabled:tw-border-slate-200 disabled:tw-bg-slate-100 disabled:tw-text-vm-slate-500"
+              disabled={!invoice || !canConfirmPayment || isPaymentSubmitting || hasPendingSepay}
+              type="button"
+              onClick={() => onStartPayment("CASH")}
+            >
+              <i className="fas fa-money-bill-wave" aria-hidden="true" />
+              <span>Thu tiền mặt</span>
             </button>
           </div>
         ) : null}
@@ -741,9 +754,7 @@ function PaymentConfirmModal({
             {isSubmitting ? <i className="fas fa-spinner fa-spin" /> : null}
             {isSubmitting
               ? "Đang xử lý..."
-              : paymentMethod === "VNPAY"
-                ? "Thanh toán qua VNPay"
-                : "Xác nhận đã thanh toán"}
+              : "Xác nhận đã thanh toán"}
           </button>
         </div>
       }
@@ -770,13 +781,7 @@ function PaymentConfirmModal({
                   onChange={(selectedValue) => onPaymentMethodChange(selectedValue as LostCardPaymentMethod)}
                   options={[...paymentMethodOptions.map((option) => ({ label: option.label, value: option.value }))]} portal clearValue="" />
         </label>
-        {paymentMethod === "VNPAY" ? (
-          <div className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-blue-200 tw-bg-blue-50 tw-p-3 tw-text-[0.82rem] tw-font-bold tw-leading-relaxed tw-text-blue-700">
-            Hệ thống sẽ chuyển sang cổng VNPay. Hóa đơn chỉ được ghi nhận đã thanh toán khi VNPay trả về giao dịch thành công.
-            Số tiền tối thiểu là {formatCurrency(VNPAY_MINIMUM_AMOUNT)}.
-          </div>
-        ) : null}
-        {paymentMethod !== "CASH" && paymentMethod !== "VNPAY" ? (
+        {paymentMethod !== "CASH" ? (
           <label>
             <span className="tw-mb-1.5 tw-block tw-text-[0.82rem] tw-font-bold tw-text-vm-slate-700">Mã giao dịch</span>
             <input
@@ -806,6 +811,7 @@ export function LostCardCreatePage() {
   const navigate = useNavigate();
   const previewRequestIdRef = useRef(0);
   const [licensePlate, setLicensePlate] = useState("");
+  const [parkingLotId, setParkingLotId] = useState("");
   const [preview, setPreview] = useState<LostCardPreviewResponse | null>(null);
   const [parkingLots, setParkingLots] = useState<ParkingLotApiResponse[]>([]);
   const [timeOfLost, setTimeOfLost] = useState(() => toDateTimeLocalValue(new Date()) ?? "");
@@ -850,10 +856,23 @@ export function LostCardCreatePage() {
     setFieldErrors({});
   };
 
+  const handleParkingLotChange = (value: string) => {
+    previewRequestIdRef.current += 1;
+    setParkingLotId(value);
+    setPreview(null);
+    setIsPreviewLoading(false);
+    setFormError("");
+    setFieldErrors({});
+  };
+
   const handlePreview = async () => {
     const normalizedLicensePlate = licensePlate.trim();
     if (!normalizedLicensePlate) {
       setFormError("Vui lòng nhập biển số cần tra cứu.");
+      return;
+    }
+    if (!parkingLotId) {
+      setFormError("Vui lòng chọn bãi xe cần tra cứu.");
       return;
     }
 
@@ -864,7 +883,7 @@ export function LostCardCreatePage() {
     setPreview(null);
 
     try {
-      const response = await previewLostCardReport(normalizedLicensePlate);
+      const response = await previewLostCardReport(normalizedLicensePlate, parkingLotId);
       if (requestId !== previewRequestIdRef.current) return;
       setPreview(response.data);
       setReporterName((current) => current || response.data.customerName || "");
@@ -974,6 +993,16 @@ export function LostCardCreatePage() {
                     {formError}
                   </div>
                 ) : null}
+                <SelectMenu
+                  ariaLabel="Chọn bãi xe báo mất thẻ"
+                  label="Bãi xe"
+                  onChange={handleParkingLotChange}
+                  options={[{ label: "Chọn bãi xe", value: "" }, ...parkingLots.map((lot) => ({
+                    label: `${lot.code} — ${lot.name}`,
+                    value: lot.parkingLotId,
+                  }))]}
+                  value={parkingLotId}
+                />
                 <div className="tw-grid tw-grid-cols-[minmax(0,1fr)_150px] tw-gap-3 max-md:tw-grid-cols-1" {...userGuideAnchorProps("LOST_CARD.CREATE.PLATE_LOOKUP")}>
                   <label className="tw-flex tw-min-h-11 tw-items-center tw-gap-3 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3">
                     <span className="tw-text-[0.82rem] tw-font-bold tw-text-vm-slate-500">Biển số</span>
@@ -1000,10 +1029,10 @@ export function LostCardCreatePage() {
                   <InfoBox label="Khách hàng" value={preview?.customerName || (preview?.customerId ? "Khách hàng đã liên kết" : "Không liên kết")} />
                 </div>
                 <InfoBox
-                  label="Bãi xe báo mất (tự xác định từ phiên gửi xe hoặc thẻ)"
+                  label="Bãi xe báo mất"
                   value={preview?.parkingLotId
                     ? parkingLots.find((lot) => lot.parkingLotId === preview.parkingLotId)?.name ?? "Bãi xe đã liên kết"
-                    : "Tra cứu biển số để xác định bãi xe"}
+                    : "Chọn bãi xe và tra cứu biển số"}
                 />
 
                 <div className="tw-grid tw-grid-cols-3 tw-gap-3 max-md:tw-grid-cols-1" {...userGuideAnchorProps("LOST_CARD.CREATE.REVIEW")}>
@@ -1023,7 +1052,7 @@ export function LostCardCreatePage() {
                     alt="Ảnh xe khi vào bãi"
                     emptyText="Phiên gửi xe chưa có ảnh xe"
                     imagePath={preview?.checkInVehicleImagePath}
-                    label="Ảnh xe / phương tiện khi vào"
+                    label="Ảnh phương tiện khi vào"
                   />
                 </div>
 
@@ -1175,7 +1204,6 @@ export function LostCardDetailPage() {
   const userGuide = useUserGuide();
   const [searchParams, setSearchParams] = useSearchParams();
   const reportId = searchParams.get("reportId");
-  const paymentParam = searchParams.get("payment");
   const [detail, setDetail] = useState<LostCardReportDetailResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -1191,6 +1219,55 @@ export function LostCardDetailPage() {
   const [selectedNewCardId, setSelectedNewCardId] = useState("");
   const [isCardsLoading, setIsCardsLoading] = useState(false);
   const [isPaymentSubmitting, setIsPaymentSubmitting] = useState(false);
+  const paymentStartingRef = useRef(false);
+  const paymentRequestRef = useRef(0);
+  const [sepayPayment, setSepayPayment] = useState<SepayPaymentResponse | null>(null);
+  const [sepayQrOpen, setSepayQrOpen] = useState(false);
+  const [sepayExpired, setSepayExpired] = useState(false);
+  const [sepayPollingError, setSepayPollingError] = useState("");
+
+  useEffect(() => {
+    setSepayPayment(null);
+    setSepayQrOpen(false);
+    setSepayExpired(false);
+    setIsPaymentFormOpen(false);
+    return () => { paymentRequestRef.current += 1; };
+  }, [reportId]);
+
+  useEffect(() => {
+    if (!reportId || !sepayPayment || sepayExpired
+      || detail?.invoice?.invoiceId !== sepayPayment.invoiceId
+      || detail.invoice.status !== "UNPAID") return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const response = await getLostCardReportById(reportId!);
+        if (cancelled) return;
+        setDetail(response.data);
+        setSepayPollingError("");
+        if (response.data.invoice?.status === "PAID") {
+          setSepayQrOpen(false);
+          setActionMessage("Đã xác nhận thanh toán SePay. Bạn có thể tiếp tục hoàn tất phiếu.");
+          return;
+        }
+        if (response.data.invoice?.status !== "UNPAID" || response.data.lostCardReport.status !== "OPEN") {
+          setSepayQrOpen(false);
+          return;
+        }
+      } catch {
+        if (cancelled) return;
+        setSepayPollingError("Chưa kiểm tra được trạng thái hóa đơn. Hệ thống sẽ thử lại; vui lòng không chuyển tiền thêm.");
+      }
+      if (Date.now() >= Date.parse(sepayPayment!.expiresAt)) {
+        setSepayExpired(true);
+        return;
+      }
+      timer = setTimeout(() => void poll(), 3000);
+    }
+    void poll();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [reportId, sepayPayment, sepayExpired, detail?.invoice?.invoiceId, detail?.invoice?.status]);
   const [isCompleting, setIsCompleting] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
@@ -1238,11 +1315,16 @@ export function LostCardDetailPage() {
     if (!vnpayResult) return;
 
     if (vnpayResult === "success" && searchParams.get("paymentStatus") === "SUCCESS") {
-      setActionMessage("Thanh toán VNPay thành công. Bạn có thể tiếp tục hoàn tất phiếu.");
+      setActionMessage("Đang kiểm tra kết quả thanh toán VNPay...");
       setActionError("");
       if (reportId) {
         void getLostCardReportById(reportId)
-          .then((response) => setDetail(response.data))
+          .then((response) => {
+            setDetail(response.data);
+            setActionMessage(response.data.invoice?.status === "PAID"
+              ? "Thanh toán VNPay thành công. Bạn có thể tiếp tục hoàn tất phiếu."
+              : "Đang chờ VNPay xác nhận thanh toán hóa đơn.");
+          })
           .catch((error) => {
             setActionError(
               error instanceof Error
@@ -1263,7 +1345,7 @@ export function LostCardDetailPage() {
   }, [reportId, searchParams, setSearchParams]);
 
   const report = detail?.lostCardReport ?? null;
-  const paymentState: DetailPaymentState = detail && report ? getPaymentStateFromDetail(report, detail.invoice, paymentParam) : "unpaid";
+  const paymentState: DetailPaymentState = detail && report ? getPaymentStateFromDetail(report, detail.invoice) : "unpaid";
   const isPaid = paymentState === "paid" || paymentState === "resolved";
   const isResolved = report?.status === "RESOLVED";
   const isCancelled = report?.status === "CANCELLED";
@@ -1343,13 +1425,56 @@ export function LostCardDetailPage() {
 
   const canConfirmPayment = Boolean(detail?.invoice && detail.invoice.status === "UNPAID" && report?.status !== "CANCELLED");
 
-  const handleOpenPaymentForm = (method: LostCardPaymentMethod) => {
-    if (!canConfirmPayment) return;
+  const hasPendingSepay = Boolean(sepayPayment && sepayPayment.invoiceId === detail?.invoice?.invoiceId
+    && !sepayExpired && canConfirmPayment);
+
+  const handleOpenPaymentForm = async (method: LostCardPaymentMethod) => {
+    if (!canConfirmPayment || !detail?.invoice || !report || paymentStartingRef.current) return;
     setActionError("");
     setActionMessage("");
     setPaymentFormError("");
-    setPaymentMethod(method);
-    setIsPaymentFormOpen(true);
+    if (method === "SEPAY" && hasPendingSepay) {
+      setSepayQrOpen(true);
+      return;
+    }
+    if (hasPendingSepay) {
+      setActionError("Đang chờ thanh toán SePay. Vui lòng kiểm tra khoản chuyển trước khi đổi phương thức.");
+      return;
+    }
+    if (method !== "VNPAY" && method !== "SEPAY") {
+      setPaymentMethod(method);
+      setIsPaymentFormOpen(true);
+      return;
+    }
+    paymentStartingRef.current = true;
+    const requestId = ++paymentRequestRef.current;
+    setIsPaymentFormOpen(false);
+    setIsPaymentSubmitting(true);
+    try {
+      if (method === "VNPAY") {
+        if (Number(detail.invoice.finalAmount) < VNPAY_MINIMUM_AMOUNT) {
+          throw new Error("VNPay chỉ nhận hóa đơn từ 10.000 đồng. Vui lòng chọn phương thức khác.");
+        }
+        const response = await createVnpayInvoicePayment(
+          detail.invoice.invoiceId, `/admin/lost/detail?reportId=${report.lostCardReportId}`,
+        );
+        if (requestId === paymentRequestRef.current) window.location.assign(response.data.paymentUrl);
+      } else {
+        const response = await createSepayInvoicePayment(detail.invoice.invoiceId);
+        if (requestId !== paymentRequestRef.current) return;
+        setSepayPayment(response.data);
+        setSepayExpired(false);
+        setSepayPollingError("");
+        setSepayQrOpen(true);
+      }
+    } catch (error) {
+      if (requestId === paymentRequestRef.current) {
+        setActionError(error instanceof Error ? error.message : "Không khởi tạo được thanh toán online.");
+      }
+    } finally {
+      paymentStartingRef.current = false;
+      if (requestId === paymentRequestRef.current) setIsPaymentSubmitting(false);
+    }
   };
 
   const handleConfirmPayment = async () => {
@@ -1358,7 +1483,11 @@ export function LostCardDetailPage() {
       setPaymentFormError("Không thể xác nhận thanh toán cho phiếu đã hủy hoặc hóa đơn không còn chờ thanh toán.");
       return;
     }
-    if (paymentMethod !== "CASH" && paymentMethod !== "VNPAY" && !transactionRef.trim()) {
+    if (paymentMethod === "VNPAY" || paymentMethod === "SEPAY") {
+      await handleOpenPaymentForm(paymentMethod);
+      return;
+    }
+    if (paymentMethod !== "CASH" && !transactionRef.trim()) {
       setPaymentFormError("Vui lòng nhập mã giao dịch khi thanh toán không dùng tiền mặt.");
       return;
     }
@@ -1368,18 +1497,6 @@ export function LostCardDetailPage() {
     setActionMessage("");
 
     try {
-      if (paymentMethod === "VNPAY") {
-        if (Number(detail.invoice.finalAmount) < VNPAY_MINIMUM_AMOUNT) {
-          throw new Error("VNPay Sandbox chỉ nhận hóa đơn từ 10.000 đồng. Vui lòng chọn phương thức khác.");
-        }
-        const response = await createVnpayInvoicePayment(
-          detail.invoice.invoiceId,
-          `/admin/lost/detail?reportId=${report.lostCardReportId}`,
-        );
-        window.location.assign(response.data.paymentUrl);
-        return;
-      }
-
       await recordLostCardInvoicePayment(detail.invoice.invoiceId, {
         amount: Number(detail.invoice.finalAmount),
         note: paymentNote.trim(),
@@ -1533,7 +1650,7 @@ export function LostCardDetailPage() {
                       alt="Ảnh xe khi vào bãi"
                       emptyText="Phiên gửi xe chưa có ảnh xe"
                       imagePath={detail.checkInVehicleImagePath}
-                      label="Ảnh xe / phương tiện khi vào"
+                      label="Ảnh phương tiện khi vào"
                     />
                   </div>
                 </div>
@@ -1576,6 +1693,7 @@ export function LostCardDetailPage() {
               ) : null}
               <InvoicePaymentPanel
                 canConfirmPayment={canConfirmPayment}
+                hasPendingSepay={hasPendingSepay}
                 invoice={detail.invoice}
                 isPaymentSubmitting={isPaymentSubmitting}
                 lostCardFee={Number(report.lostCardFee ?? 0)}
@@ -1590,6 +1708,20 @@ export function LostCardDetailPage() {
                 isOpen={isInvoiceDetailOpen}
                 onClose={() => setIsInvoiceDetailOpen(false)}
               />
+              <Modal open={sepayQrOpen && Boolean(sepayPayment) && canConfirmPayment}
+                onClose={() => setSepayQrOpen(false)} title="Thanh toán SePay" width="md">
+                {sepayPayment ? <div className="tw-grid tw-justify-items-center tw-gap-3 tw-text-center">
+                  <strong className="tw-text-xl tw-text-red-500">{formatCurrency(Number(detail.invoice?.finalAmount ?? totalAmount))}</strong>
+                  {sepayExpired ? <p role="alert">Mã QR đã hết hạn. Hãy kiểm tra khoản chuyển trước khi tạo mã mới.</p>
+                    : <img className="tw-w-full tw-max-w-[280px]" src={sepayPayment.qrCodeUrl} alt="QR chuyển khoản SePay cho phiếu mất thẻ" />}
+                  <span>Ngân hàng: <strong>{sepayPayment.bankCode}</strong></span>
+                  <span>Số tài khoản: <strong>{sepayPayment.accountNumber}</strong></span>
+                  <span>Chủ tài khoản: <strong>{sepayPayment.accountHolder}</strong></span>
+                  <span>Nội dung chuyển khoản: <strong>{sepayPayment.transactionRef}</strong></span>
+                  <span>Hiệu lực đến {formatApplicationDateTime(sepayPayment.expiresAt)}</span>
+                  <p role="status">{sepayPollingError || "Hóa đơn chỉ được ghi nhận đã thanh toán sau khi SePay xác nhận. Hệ thống tự kiểm tra trạng thái thanh toán."}</p>
+                </div> : null}
+              </Modal>
               <PaymentConfirmModal
                 amount={Number(detail.invoice?.finalAmount ?? totalAmount)}
                 errorMessage={paymentFormError}
@@ -1602,7 +1734,7 @@ export function LostCardDetailPage() {
                 }}
                 onPaymentMethodChange={(value) => {
                   setPaymentFormError("");
-                  setPaymentMethod(value);
+                  void handleOpenPaymentForm(value);
                 }}
                 onSubmit={handleConfirmPayment}
                 onTransactionRefChange={(value) => {

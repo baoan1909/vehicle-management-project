@@ -116,11 +116,18 @@ public class SepayPaymentUseCaseImpl implements SepayPaymentPortIn {
 
     @Override
     @Transactional
-    public SepayPaymentResult createParkingCheckoutPayment(UUID invoiceId) {
+    public SepayPaymentResult createInvoicePayment(UUID invoiceId) {
         paymentAccessGuard.requireCanCreateAndGetAccountId();
         Invoice invoice = findInvoiceForUpdate(invoiceId);
         paymentAccessGuard.ensureCanRecordPayment(invoice);
-        return createPayment(invoice, InvoicePurpose.PARKING_SESSION);
+        InvoicePurpose purpose = invoice.getPurpose();
+        if (purpose != InvoicePurpose.PARKING_SESSION && purpose != InvoicePurpose.LOST_CARD) {
+            throw new ConflictException("SePay invoice payment supports parking checkout or lost-card invoices only");
+        }
+        if (purpose == InvoicePurpose.LOST_CARD && invoice.getLostCardReportId() == null) {
+            throw new ConflictException("Lost-card invoice must reference a lost-card report");
+        }
+        return createPayment(invoice, purpose);
     }
 
     @Override

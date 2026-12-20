@@ -2152,6 +2152,13 @@ export function PriceRuleListPage() {
   const selection = useListSelection(filteredRecords.filter((row) => !row.revision).map((row) => row.id), page.rows.filter((row) => !row.revision).map((row) => row.id), JSON.stringify([selectedParkingLotId, searchValue, statusValue, activeGroup, planValue, vehicleTypeValue, ticketTypeValue, approvalFilter]));
   const selectedRules = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
   const canEditSelectedRules = selectedRules.length > 0 && selectedRules.every(canEditRule);
+  const canApproveRule = (row: PriceRuleRecord) => canPublish && !row.revision
+    && row.status === "draft" && approvals[row.id]?.status === "PENDING"
+    && Boolean(approvals[row.id]?.approvalRequestId?.trim());
+  const canPublishRule = (row: PriceRuleRecord) => canPublish && !row.revision
+    && row.status === "draft" && approvals[row.id]?.status !== "PENDING";
+  const canApproveSelectedRules = selectedRules.length > 0 && selectedRules.every(canApproveRule);
+  const canPublishSelectedRules = selectedRules.length > 0 && selectedRules.every(canPublishRule);
   useEffect(() => {
     if (!canEditSelectedRules) setBulkEditOpen(false);
   }, [canEditSelectedRules]);
@@ -2305,12 +2312,22 @@ export function PriceRuleListPage() {
 
   async function processSelectedRules(kind: "submit" | "publish" | "approve") {
     if (kind === "submit" ? !canSubmitForApproval : !canPublish) return;
+    if (bulk.busy) return;
     const targets = filteredRecords.filter((row) => selection.selectedIds.has(row.id));
+    if (targets.length === 0) return;
+    if (kind === "approve" && !targets.every(canApproveRule)) {
+      toast.warning("Chỉ chọn quy tắc đang chờ duyệt có yêu cầu phê duyệt hợp lệ để duyệt và xuất bản.");
+      return;
+    }
+    if (kind === "publish" && !targets.every(canPublishRule)) {
+      toast.warning("Chỉ chọn quy tắc nháp không chờ duyệt để xuất bản trực tiếp.");
+      return;
+    }
     const label = kind === "submit" ? "Gửi duyệt" : kind === "approve" ? "Duyệt và xuất bản" : "Xuất bản";
     if (!await confirm({ title: `${label} quy tắc giá đã chọn`, message: `${label} ${targets.length} quy tắc tại bãi đang chọn? Mỗi mục sẽ được kiểm tra quyền và điều kiện riêng.` })) return;
     const results = await bulk.run(targets, (row) => row.ruleName, async (row) => {
       if (kind === "submit") await submitPriceRule(row.id);
-      else if (kind === "approve") await reviewPriceRule(row.id, true, "", approvals[row.id]?.approvalRequestId ?? "");
+      else if (kind === "approve") await reviewPriceRule(row.id, true, "", approvals[row.id].approvalRequestId);
       else await activatePriceRule(row.id);
     });
     selection.setSelectedIds(results.filter((result) => !result.success).map((result) => result.id));
@@ -2466,9 +2483,14 @@ export function PriceRuleListPage() {
           rows={page.rows}
           totalRecords={filteredRecords.length}
         />
+        {canPublish && selectedRules.length > 0 && !canApproveSelectedRules && !canPublishSelectedRules ? (
+          <p role="status" className="tw-mt-3 tw-text-sm tw-font-semibold tw-text-amber-700">
+            Chọn cùng nhóm trạng thái: nháp không chờ duyệt để xuất bản, hoặc đang chờ duyệt để duyệt và xuất bản.
+          </p>
+        ) : null}
         <BulkActionBar count={selection.selectedIds.size} busy={bulk.busy} onClear={selection.clear} actions={canPublish ? [
-          { label: "Duyệt và xuất bản đã chọn", onClick: () => void processSelectedRules("approve") },
-          { label: "Xuất bản đã chọn", onClick: () => void processSelectedRules("publish") },
+          ...(canApproveSelectedRules ? [{ label: "Duyệt và xuất bản đã chọn", onClick: () => void processSelectedRules("approve") }] : []),
+          ...(canPublishSelectedRules ? [{ label: "Xuất bản đã chọn", onClick: () => void processSelectedRules("publish") }] : []),
           ...(canEditSelectedRules ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : []),
         ] : canUpdate ? [...(canSubmitForApproval ? [{ label: "Gửi duyệt đã chọn", onClick: () => void processSelectedRules("submit") }] : []), ...(canEditSelectedRules ? [{ label: "Sửa đã chọn", onClick: () => setBulkEditOpen(true) }] : [])] : []} />
       </main>

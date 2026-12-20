@@ -8,7 +8,7 @@ public interface SepayPaymentPortIn {
 
     SepayPaymentResult createGuestReservationPayment(UUID reservationId, String accessToken);
 
-    SepayPaymentResult createParkingCheckoutPayment(UUID invoiceId);
+    SepayPaymentResult createInvoicePayment(UUID invoiceId);
 
     SepayPaymentResult createParkingSessionPrepaymentPayment(
             UUID prepaymentId,
