@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.iam.partnerregistration.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,14 +13,20 @@ import static org.mockito.Mockito.when;
 import com.ban.vehicle_management.application.catalog.seed.port.out.PartnerCatalogSeedPortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
 import com.ban.vehicle_management.application.iam.account.port.out.IdentityProviderAdminPortOut;
+import com.ban.vehicle_management.application.iam.partnerregistration.model.command.CompletePartnerProfileCommand;
 import com.ban.vehicle_management.application.iam.partnerregistration.model.command.ReviewPartnerRegistrationCommand;
 import com.ban.vehicle_management.application.iam.partnerregistration.port.in.PartnerRegistrationPortIn;
 import com.ban.vehicle_management.application.notification.notification.usecase.RequiresNewNotificationSender;
 import com.ban.vehicle_management.domain.iam.account.model.CurrentAccountAccess;
+import com.ban.vehicle_management.domain.shared.address.VietnamAddress;
 import com.ban.vehicle_management.infrastructure.mail.VehicleMailService;
 import com.ban.vehicle_management.infrastructure.persistence.adapter.iam.AccountAuthorizationPersistenceAdapter;
 import com.ban.vehicle_management.shared.enumeration.iam.AccountStatus;
+import com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus;
+import com.ban.vehicle_management.shared.exception.ConflictException;
+import com.ban.vehicle_management.shared.exception.ScopedAccessDeniedException;
 import com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -147,6 +154,84 @@ class PartnerRegistrationTransactionIT extends PostgresIntegrationTestSupport {
                 fixture.organizationCode()));
         assertFalse(authorizationAdapter.findByAccountId(fixture.accountId()).orElseThrow()
                 .canUseBusinessPermissions());
+    }
+
+    @Test
+    void eachApplicantReadsTheirOwnRegistrationStatusAndDecisionNote() {
+        Fixture rejected = createPendingRegistration();
+        Fixture pending = createPendingRegistration();
+        String note = "Bổ sung giấy tờ kinh doanh theo hồ sơ QA";
+        partnerRegistration.rejectRegistration(
+                rejected.approvalRequestId(), new ReviewPartnerRegistrationCommand(note));
+
+        when(currentAccount.getCurrentAccountIdOrThrow()).thenReturn(rejected.accountId());
+        var rejectedView = partnerRegistration.getMyLatestRegistration();
+        assertEquals(rejected.approvalRequestId(), rejectedView.approvalRequestId());
+        assertEquals(ApprovalRequestStatus.REJECTED, rejectedView.status());
+        assertEquals(note, rejectedView.note());
+
+        when(currentAccount.getCurrentAccountIdOrThrow()).thenReturn(pending.accountId());
+        var pendingView = partnerRegistration.getMyLatestRegistration();
+        assertEquals(pending.approvalRequestId(), pendingView.approvalRequestId());
+        assertEquals(ApprovalRequestStatus.PENDING, pendingView.status());
+        assertFalse(note.equals(pendingView.note()));
+    }
+
+    @Test
+    void disabledApplicantCannotReadRegistrationWithAnExistingIdentity() {
+        Fixture fixture = createPendingRegistration();
+        when(currentAccount.getCurrentAccountIdOrThrow()).thenReturn(fixture.accountId());
+        assertEquals(fixture.approvalRequestId(), partnerRegistration.getMyLatestRegistration().approvalRequestId());
+
+        jdbcTemplate.update("update iam.accounts set status = 'DISABLED' where account_id = ?", fixture.accountId());
+
+        assertThrows(ScopedAccessDeniedException.class, partnerRegistration::getMyLatestRegistration);
+    }
+
+    @Test
+    void approvalOfAnEarlierProfileRevisionCreatesNoOrganizationOrMembership() {
+        Fixture fixture = createPendingRegistration();
+        var reviewed = partnerRegistration.getPartnerRegistration(fixture.approvalRequestId());
+        long reviewedRevision = readProfileRevision(fixture.approvalRequestId());
+        assertEquals(reviewedRevision, reviewed.reviewRevision());
+        VietnamAddress address = VietnamAddress.ofCurrent("01", "00004", "2 Test Street");
+
+        when(currentAccount.getCurrentAccountIdOrThrow()).thenReturn(fixture.accountId());
+        partnerRegistration.completeMyProfile(new CompletePartnerProfileCommand(
+                "Updated QA Applicant", LocalDate.of(1990, 1, 1), "Nam", reviewed.applicantPhoneNumber(),
+                "123456789012", address, fixture.organizationCode(), "Updated QA Organization", address));
+        var revised = partnerRegistration.getMyLatestRegistration();
+        assertEquals(fixture.approvalRequestId(), revised.approvalRequestId());
+        assertEquals(reviewedRevision + 1, readProfileRevision(fixture.approvalRequestId()));
+        assertEquals(reviewedRevision + 1, revised.reviewRevision());
+
+        partnerRegistration.completeMyProfile(new CompletePartnerProfileCommand(
+                "Latest QA Applicant", LocalDate.of(1990, 1, 1), "Nam", reviewed.applicantPhoneNumber(),
+                "123456789012", address, fixture.organizationCode(), "Latest QA Organization", address));
+        assertEquals(reviewedRevision + 2, readProfileRevision(fixture.approvalRequestId()));
+
+        when(currentAccount.getCurrentAccountIdOrThrow()).thenReturn(reviewerId);
+        assertThrows(ConflictException.class, () -> partnerRegistration.approveRegistration(
+                fixture.approvalRequestId(), new ReviewPartnerRegistrationCommand("Old revision", reviewedRevision)));
+
+        var latest = partnerRegistration.getPartnerRegistration(fixture.approvalRequestId());
+        assertEquals(ApprovalRequestStatus.PENDING, latest.status());
+        assertEquals(reviewedRevision + 2, latest.reviewRevision());
+        assertEquals("Latest QA Organization", latest.organizationName());
+        assertNotNull(latest.updatedAt());
+        assertEquals(0L, count("select count(*) from iam.organizations where code = ?", fixture.organizationCode()));
+        assertEquals(0L, count("select count(*) from iam.organization_memberships where account_id = ?", fixture.accountId()));
+
+        partnerRegistration.approveRegistration(fixture.approvalRequestId(),
+                new ReviewPartnerRegistrationCommand("Latest revision", latest.reviewRevision()));
+        assertEquals(ApprovalRequestStatus.APPROVED,
+                partnerRegistration.getPartnerRegistration(fixture.approvalRequestId()).status());
+        assertEquals(1L, count("select count(*) from iam.organizations where code = ?", fixture.organizationCode()));
+    }
+
+    private long readProfileRevision(UUID approvalId) {
+        return scalar("select coalesce((request_data->>'onboardingProfileRevision')::bigint, 0) "
+                + "from operations.approval_requests where approval_request_id = ?", approvalId, Long.class);
     }
 
     @Test

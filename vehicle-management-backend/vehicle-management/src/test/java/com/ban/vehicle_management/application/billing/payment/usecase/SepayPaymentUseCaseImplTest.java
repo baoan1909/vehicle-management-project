@@ -118,7 +118,7 @@ class SepayPaymentUseCaseImplTest {
     }
 
     @Test
-    void completesPaymentFromAuthenticatedWebhook() {
+    void completesReservationPaymentOnlyOnceAfterVerifiedDeliveryAndReplay() {
         UUID invoiceId = UUID.randomUUID();
         Payment payment = pendingSepayPayment(invoiceId);
         Invoice invoice = unpaidReservationInvoice(invoiceId, "8000");
@@ -136,9 +136,12 @@ class SepayPaymentUseCaseImplTest {
         when(payments.save(payment)).thenReturn(payment);
 
         useCase.processWebhook(command);
+        useCase.processWebhook(command);
 
         assertEquals(PaymentStatus.SUCCESS, payment.getStatus());
         assertEquals(InvoiceStatus.PAID, invoice.getStatus());
+        assertEquals(paidAt, invoice.getPaidAt());
+        verify(payments).save(payment);
         verify(reservationPayments).onPaymentConfirmed(invoiceId, paidAt);
         verify(paymentCompletion).completePaymentTruth(payment.getPaymentId());
     }
@@ -146,6 +149,7 @@ class SepayPaymentUseCaseImplTest {
     @Test
     void rejectsWebhookWithWrongAmount() {
         Payment payment = pendingSepayPayment(UUID.randomUUID());
+        Invoice invoice = unpaidReservationInvoice(payment.getInvoiceId(), "8000");
         SepayWebhookCommand command = new SepayWebhookCommand(new byte[] {1}, "signature", "1");
         when(gateway.verifyWebhook(command)).thenReturn(new SepayWebhookData(
                 true, payment.getTransactionRef(), BigDecimal.ONE, "FT123", "MBBank",
@@ -153,12 +157,16 @@ class SepayPaymentUseCaseImplTest {
         when(payments.findInvoiceIdByTransactionRef(payment.getTransactionRef()))
                 .thenReturn(Optional.of(payment.getInvoiceId()));
         when(invoices.findByIdForUpdate(payment.getInvoiceId()))
-                .thenReturn(Optional.of(unpaidReservationInvoice(payment.getInvoiceId(), "8000")));
+                .thenReturn(Optional.of(invoice));
         when(payments.findByTransactionRefForUpdate(payment.getTransactionRef()))
                 .thenReturn(Optional.of(payment));
 
         assertThrows(BadRequestException.class, () -> useCase.processWebhook(command));
+        assertEquals(PaymentStatus.PENDING, payment.getStatus());
+        assertEquals(InvoiceStatus.UNPAID, invoice.getStatus());
         verify(invoices, never()).save(any());
+        verify(reservationPayments, never()).onPaymentConfirmed(any(), any());
+        verify(paymentCompletion, never()).completePaymentTruth(any());
     }
 
     @Test

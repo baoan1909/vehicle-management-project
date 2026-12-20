@@ -162,7 +162,7 @@ class PartnerRegistrationUseCaseImplTest {
         VietnamAddress organizationAddress = legacyAddress("01 Võ Văn Ngân");
 
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(applicantId);
-        when(partnerRegistrationPortOut.findLatestByApplicantAccountId(applicantId))
+        when(partnerRegistrationPortOut.findLatestByApplicantAccountIdForUpdate(applicantId))
                 .thenReturn(Optional.of(approval));
         when(partnerRegistrationPortOut.findByIdForUpdate(approval.getApprovalRequestId()))
                 .thenReturn(Optional.of(approval));
@@ -209,7 +209,7 @@ class PartnerRegistrationUseCaseImplTest {
         when(provisionedAccountPortOut.findProvisionedAccountById(applicantId))
                 .thenReturn(Optional.of(activeApplicant), Optional.of(pendingApplicant));
         when(identityProviderAdminPortOut.isEmailVerified("partner-keycloak-id")).thenReturn(true);
-        when(partnerRegistrationPortOut.findLatestByApplicantAccountId(applicantId))
+        when(partnerRegistrationPortOut.findLatestByApplicantAccountIdForUpdate(applicantId))
                 .thenReturn(Optional.empty());
         when(organizationPortOut.findActiveOrganizationIdsByAccountId(applicantId)).thenReturn(Set.of());
         when(userProfilePortOut.findById(userProfileId)).thenReturn(Optional.of(userProfile));

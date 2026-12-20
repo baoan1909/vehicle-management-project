@@ -13,6 +13,14 @@ import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionQrImagePortOut;
 import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePortOut;
+import com.ban.vehicle_management.application.billing.payment.authorization.PaymentAccessGuard;
+import com.ban.vehicle_management.application.billing.payment.model.command.SepayWebhookCommand;
+import com.ban.vehicle_management.application.billing.payment.model.result.SepayWebhookData;
+import com.ban.vehicle_management.application.billing.payment.port.in.PaymentCompletionPortIn;
+import com.ban.vehicle_management.application.billing.payment.port.out.PaymentPortOut;
+import com.ban.vehicle_management.application.billing.payment.port.out.SepayGatewayPortOut;
+import com.ban.vehicle_management.application.billing.payment.port.out.SepayQuotaPortOut;
+import com.ban.vehicle_management.application.billing.payment.usecase.SepayPaymentUseCaseImpl;
 import com.ban.vehicle_management.application.catalog.availability.port.out.ParkingLotCatalogAvailabilityPortOut;
 import com.ban.vehicle_management.application.catalog.pricerule.port.out.PriceRulePortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
@@ -22,10 +30,14 @@ import com.ban.vehicle_management.application.parking.customerreservation.servic
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
 import com.ban.vehicle_management.application.parking.parkinglevel.port.out.ParkingLevelPortOut;
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
+import com.ban.vehicle_management.application.parking.parkingsession.port.in.ParkingCheckoutCompletionPortIn;
 import com.ban.vehicle_management.application.parking.parkingspace.port.out.ParkingSpacePortOut;
 import com.ban.vehicle_management.application.parking.parkingspaceallocation.port.out.ParkingSpaceAllocationPortOut;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.customer.authorization.CustomerIdentityResolver;
+import com.ban.vehicle_management.domain.billing.invoice.model.Invoice;
+import com.ban.vehicle_management.domain.billing.payment.model.Payment;
+import com.ban.vehicle_management.domain.billing.payment.policy.PaymentPolicy;
 import com.ban.vehicle_management.domain.parking.customerreservation.model.CustomerReservation;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.domain.parking.parkinglevel.model.ParkingLevel;
@@ -35,9 +47,14 @@ import com.ban.vehicle_management.domain.parking.zone.model.Zone;
 import com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
+import com.ban.vehicle_management.shared.enumeration.billing.PaymentStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import java.time.Instant;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -259,6 +276,96 @@ class CustomerReservationUseCaseImplTest {
 
         assertThrows(NotFoundException.class, () -> useCase.cancelGuest(
                 reservation.getReservationId(), reservation.getQrToken()));
+    }
+
+    @Test
+    void paidReservationFromSimulatedSepayCanBeUsedForCheckIn() {
+        verifySimulatedSepayReservation(false);
+    }
+
+    @Test
+    void lateSimulatedSepayPaymentLeavesReservationInReview() {
+        verifySimulatedSepayReservation(true);
+    }
+
+    private void verifySimulatedSepayReservation(boolean late) {
+        CustomerReservation reservation = pending();
+        Instant paidAt = Instant.now().minusSeconds(1);
+        reservation.setPaymentHoldExpiresAt(paidAt.plusSeconds(late ? -60 : 300));
+        reservation.setParkingLotId(UUID.randomUUID());
+        reservation.setZoneId(UUID.randomUUID());
+        reservation.setVehicleTypeId(UUID.randomUUID());
+        reservation.setLicensePlate("59A123456");
+        when(reservations.findByInvoiceIdForUpdate(reservation.getInvoiceId())).thenReturn(Optional.of(reservation));
+
+        PaymentPortOut payments = mock(PaymentPortOut.class);
+        InvoicePortOut invoices = mock(InvoicePortOut.class);
+        SepayGatewayPortOut provider = mock(SepayGatewayPortOut.class);
+        when(provider.transactionPrefix()).thenReturn("QA");
+        PaymentCompletionPortIn settled = mock(PaymentCompletionPortIn.class);
+        var sepay = new SepayPaymentUseCaseImpl(payments, invoices, provider, mock(SepayQuotaPortOut.class),
+                useCase, useCase, settled, mock(PaymentAccessGuard.class),
+                mock(ParkingCheckoutCompletionPortIn.class), BigDecimal.valueOf(10_000));
+
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceId(reservation.getInvoiceId());
+        invoice.setInvoiceNo("QA-RES-001");
+        invoice.setPurpose(InvoicePurpose.RESERVATION_PREPAYMENT);
+        invoice.setStatus(InvoiceStatus.UNPAID);
+        invoice.setAmount(BigDecimal.valueOf(8_000));
+        invoice.setDiscountAmount(BigDecimal.ZERO);
+        invoice.setFinalAmount(invoice.getAmount());
+        invoice.setIssuedAt(paidAt.minusSeconds(600));
+        Payment payment = new Payment();
+        payment.setPaymentId(UUID.randomUUID());
+        new PaymentPolicy().initializePendingSepayPayment(payment, invoice.getInvoiceId(), invoice.getFinalAmount(),
+                "QATEST1", paidAt.minusSeconds(600), paidAt.plusSeconds(540));
+        var notification = new SepayWebhookCommand(new byte[]{1}, "mock-provider", "1");
+        when(provider.verifyWebhook(notification)).thenReturn(new SepayWebhookData(true,
+                payment.getTransactionRef(), payment.getAmount(), "QA-001", "Test Bank", "001", "in", paidAt));
+        when(payments.findInvoiceIdByTransactionRef(payment.getTransactionRef())).thenReturn(Optional.of(invoice.getInvoiceId()));
+        when(payments.findByTransactionRefForUpdate(payment.getTransactionRef())).thenReturn(Optional.of(payment));
+        when(invoices.findByIdForUpdate(invoice.getInvoiceId())).thenReturn(Optional.of(invoice));
+        when(payments.save(payment)).thenReturn(payment);
+
+        sepay.processWebhook(notification);
+        sepay.processWebhook(notification);
+
+        assertEquals(PaymentStatus.SUCCESS, payment.getStatus());
+        assertEquals(InvoiceStatus.PAID, invoice.getStatus());
+        assertEquals(paidAt, reservation.getPaidAt());
+        verify(settled).completePaymentTruth(payment.getPaymentId());
+        when(reservations.findHeldByPlateForUpdate(reservation.getParkingLotId(), reservation.getLicensePlate(), paidAt))
+                .thenReturn(List.of(reservation));
+        if (late) {
+            assertEquals(CustomerReservationStatus.PAYMENT_REVIEW, reservation.getStatus());
+            assertNull(reservation.getCheckInDeadline());
+            assertThrows(ConflictException.class, () -> useCase.resolveForCheckIn(reservation.getParkingLotId(),
+                    reservation.getZoneId(), reservation.getVehicleTypeId(), reservation.getLicensePlate(), null, paidAt));
+            assertNull(reservation.getParkingSessionId());
+            return;
+        }
+
+        assertEquals(CustomerReservationStatus.HELD, reservation.getStatus());
+        assertEquals(paidAt.plusSeconds(3600), reservation.getCheckInDeadline());
+        assertThrows(ConflictException.class, () -> useCase.resolveForCheckIn(reservation.getParkingLotId(),
+                UUID.randomUUID(), reservation.getVehicleTypeId(), reservation.getLicensePlate(), null, paidAt));
+        assertThrows(ConflictException.class, () -> useCase.resolveForCheckIn(reservation.getParkingLotId(),
+                reservation.getZoneId(), UUID.randomUUID(), reservation.getLicensePlate(), null, paidAt));
+        assertNull(useCase.resolveForCheckIn(UUID.randomUUID(), reservation.getZoneId(),
+                reservation.getVehicleTypeId(), reservation.getLicensePlate(), null, paidAt));
+        assertNull(useCase.resolveForCheckIn(reservation.getParkingLotId(), reservation.getZoneId(),
+                reservation.getVehicleTypeId(), "59A123457", null, paidAt));
+        assertNull(reservation.getParkingSessionId());
+        var matched = useCase.resolveForCheckIn(reservation.getParkingLotId(), reservation.getZoneId(),
+                reservation.getVehicleTypeId(), reservation.getLicensePlate(), null, paidAt);
+        when(reservations.findByIdForUpdate(reservation.getReservationId())).thenReturn(Optional.of(reservation));
+        UUID sessionId = UUID.randomUUID();
+        useCase.markCheckedIn(matched, sessionId, paidAt);
+
+        assertEquals(CustomerReservationStatus.CHECKED_IN, reservation.getStatus());
+        assertEquals(sessionId, reservation.getParkingSessionId());
+        assertEquals(paidAt, reservation.getCheckedInAt());
     }
 
     private CustomerReservation pending() {
