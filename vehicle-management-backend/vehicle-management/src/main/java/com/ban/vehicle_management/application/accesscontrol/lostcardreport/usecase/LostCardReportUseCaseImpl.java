@@ -18,6 +18,10 @@ import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccount
 import com.ban.vehicle_management.application.iam.organization.authorization.OrganizationAccessGuard;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
+import com.ban.vehicle_management.application.parking.parkingsession.service.ParkingSessionSpaceReleaseService;
+import com.ban.vehicle_management.application.parking.parkingspace.port.out.ParkingSpacePortOut;
+import com.ban.vehicle_management.application.parking.parkingspaceallocation.port.out.ParkingSpaceAllocationPortOut;
+import com.ban.vehicle_management.application.parking.realtime.port.out.ParkingRealtimePublisherPortOut;
 import com.ban.vehicle_management.application.parking.parkingevent.port.out.ParkingEventPortOut;
 import com.ban.vehicle_management.application.people.customer.port.out.CustomerPortOut;
 import com.ban.vehicle_management.application.people.customervehicle.port.out.CustomerVehiclePortOut;
@@ -104,6 +108,7 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
     private int parkingImageReadUrlExpirySeconds = 900;
     private final OrganizationAccessGuard organizationAccessGuard;
     private final ParkingLotPortOut parkingLotPortOut;
+    private final ParkingSessionSpaceReleaseService spaceReleaseService;
 
     private final LostCardReportPolicy lostCardReportPolicy = new LostCardReportPolicy();
     private final ParkingSessionPolicy parkingSessionPolicy = new ParkingSessionPolicy();
@@ -127,7 +132,10 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
             CustomerVehiclePortOut customerVehiclePortOut,
             FileAccessPort fileAccessPort,
             OrganizationAccessGuard organizationAccessGuard,
-            ParkingLotPortOut parkingLotPortOut
+            ParkingLotPortOut parkingLotPortOut,
+            ParkingSpacePortOut parkingSpacePortOut,
+            ParkingSpaceAllocationPortOut allocationPortOut,
+            ParkingRealtimePublisherPortOut parkingRealtimePublisher
     ) {
         this.currentAccountPortIn = currentAccountPortIn;
         this.lostCardReportAccessGuard = lostCardReportAccessGuard;
@@ -144,6 +152,8 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
         this.fileAccessPort = fileAccessPort;
         this.organizationAccessGuard = organizationAccessGuard;
         this.parkingLotPortOut = parkingLotPortOut;
+        this.spaceReleaseService = new ParkingSessionSpaceReleaseService(
+                parkingSpacePortOut, allocationPortOut, parkingRealtimePublisher);
     }
 
     @Autowired
@@ -153,18 +163,19 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
 
     @Override
     @Transactional(readOnly = true)
-    public LostCardPreviewResult previewByLicensePlate(String licensePlate) {
+    public LostCardPreviewResult previewByLicensePlate(String licensePlate, UUID parkingLotId) {
         lostCardReportAccessGuard.ensureCanRead();
+        requireField(parkingLotId, "parkingLotId");
+        resolveReportParkingLotScope(parkingLotId);
 
         String normalizedLicensePlate = licensePlatePolicy.normalizeRequired(licensePlate, "licensePlate");
         Instant now = Instant.now();
         LocalDate businessDate = DateTimeUtils.toVietnamLocalDate(now);
 
-        Set<UUID> accessibleLotIds = accessibleParkingLotIds();
         List<ParkingSession> openSessions = parkingSessionPortOut.findOpenByLicensePlateIn(normalizedLicensePlate)
                 .stream()
-                .filter(session -> canAccessParkingLot(session.getParkingLotId(), accessibleLotIds))
-                .filter(session -> accessibleLotIds == null || cardPortOut.findById(session.getCardId())
+                .filter(session -> parkingLotId.equals(session.getParkingLotId()))
+                .filter(session -> cardPortOut.findById(session.getCardId())
                         .map(card -> Objects.equals(card.getParkingLotId(), session.getParkingLotId()))
                         .orElse(false))
                 .toList();
@@ -212,9 +223,8 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
             );
         }
 
-        Subscription subscription = (accessibleLotIds == null
-                        ? subscriptionPortOut.findActiveByLicensePlate(normalizedLicensePlate, businessDate)
-                        : subscriptionPortOut.findActiveByLicensePlate(normalizedLicensePlate, businessDate, accessibleLotIds))
+        Subscription subscription = subscriptionPortOut.findActiveByLicensePlate(
+                        normalizedLicensePlate, businessDate, Set.of(parkingLotId))
                 .orElseThrow(() -> new NotFoundException("Open parking session or active subscription not found"));
 
         ParkingSession session = null;
@@ -365,7 +375,8 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
 
         ParkingSession session = report.getParkingSessionId() == null
                 ? null
-                : findParkingSession(report.getParkingSessionId());
+                : parkingSessionPortOut.findByIdForUpdate(report.getParkingSessionId())
+                        .orElseThrow(() -> new NotFoundException("Parking session not found"));
         Subscription subscription = report.getSubscriptionId() == null
                 ? null
                 : findSubscription(report.getSubscriptionId());
@@ -694,7 +705,9 @@ public class LostCardReportUseCaseImpl implements LostCardReportPortIn {
         if (session.getTotalPrice() == null) {
             session.setTotalPrice(BigDecimal.ZERO);
         }
-        return parkingSessionPortOut.save(session);
+        ParkingSession closedSession = parkingSessionPortOut.save(session);
+        spaceReleaseService.release(closedSession, "LOST_CARD_RESOLVED");
+        return closedSession;
     }
 
     private void restoreOldCard(Card oldCard, LostCardReportContext context) {

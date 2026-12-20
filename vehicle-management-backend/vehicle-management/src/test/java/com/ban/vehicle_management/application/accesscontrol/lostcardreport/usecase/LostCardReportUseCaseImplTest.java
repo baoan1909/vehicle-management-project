@@ -57,8 +57,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import com.ban.vehicle_management.application.parking.parkingspace.port.out.ParkingSpacePortOut;
+import com.ban.vehicle_management.application.parking.parkingspaceallocation.port.out.ParkingSpaceAllocationPortOut;
+import com.ban.vehicle_management.application.parking.realtime.port.out.ParkingRealtimePublisherPortOut;
+import com.ban.vehicle_management.domain.parking.parkingspace.model.ParkingSpace;
+import com.ban.vehicle_management.domain.parking.parkingspaceallocation.model.ParkingSpaceAllocation;
+import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatusSource;
+import com.ban.vehicle_management.shared.enumeration.parking.ManualOccupancyType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.security.access.AccessDeniedException;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -122,6 +133,10 @@ class LostCardReportUseCaseImplTest {
     @Mock
     private ParkingLotPortOut parkingLotPortOut;
 
+    @Mock private ParkingSpacePortOut parkingSpacePortOut;
+    @Mock private ParkingSpaceAllocationPortOut allocationPortOut;
+    @Mock private ParkingRealtimePublisherPortOut parkingRealtimePublisher;
+
     @InjectMocks
     private LostCardReportUseCaseImpl lostCardReportUseCase;
 
@@ -141,6 +156,7 @@ class LostCardReportUseCaseImplTest {
         stubVisitorPriceRules();
 
         when(parkingSessionPortOut.findOpenByLicensePlateIn("60K82301")).thenReturn(List.of(session));
+        when(cardPortOut.findById(CARD_ID)).thenReturn(Optional.of(card(CardStatus.IN_USE)));
         when(parkingEventPortOut.findLatestBySessionIdAndEventType(PARKING_SESSION_ID, ParkingEventType.CHECK_IN))
                 .thenReturn(Optional.of(checkInEvent));
         when(fileAccessPort.createReadUrl("parking/check-in/plate.jpg", 15 * 60))
@@ -148,7 +164,7 @@ class LostCardReportUseCaseImplTest {
         when(fileAccessPort.createReadUrl("parking/check-in/person.jpg", 15 * 60))
                 .thenReturn("https://minio.test/person.jpg");
 
-        LostCardPreviewResult result = lostCardReportUseCase.previewByLicensePlate(" 60K8-2301 ");
+        LostCardPreviewResult result = lostCardReportUseCase.previewByLicensePlate(" 60K8-2301 ", PARKING_LOT_ID);
 
         assertEquals(LostCardReportContext.VISITOR_IN_PARKING, result.context());
         assertEquals(PARKING_LOT_ID, result.parkingLotId());
@@ -159,6 +175,32 @@ class LostCardReportUseCaseImplTest {
         assertEquals("https://minio.test/plate.jpg", result.checkInLicensePlateImagePath());
         assertEquals("https://minio.test/person.jpg", result.checkInPersonImagePath());
         verify(lostCardReportAccessGuard).ensureCanRead();
+    }
+
+    @Test
+    void shouldPreviewOnlyTheSelectedParkingLotWhenPlateIsOpenInTwoLots() {
+        ParkingSession selected = visitorOpenSession();
+        ParkingSession other = visitorOpenSession();
+        other.setParkingLotId(UUID.randomUUID());
+        stubVisitorPriceRules();
+        when(parkingSessionPortOut.findOpenByLicensePlateIn("60K82301"))
+                .thenReturn(List.of(other, selected));
+        when(cardPortOut.findById(CARD_ID)).thenReturn(Optional.of(card(CardStatus.IN_USE)));
+
+        LostCardPreviewResult result = lostCardReportUseCase.previewByLicensePlate("60K8-2301", PARKING_LOT_ID);
+
+        assertEquals(PARKING_LOT_ID, result.parkingLotId());
+        assertEquals(selected, result.parkingSession());
+    }
+
+    @Test
+    void shouldRejectPreviewOutsideTheAccountsParkingLotScope() {
+        when(organizationAccessGuard.resolveAccessibleParkingLotIds(parkingLotPortOut))
+                .thenReturn(java.util.Set.of(UUID.randomUUID()));
+
+        assertThrows(AccessDeniedException.class,
+                () -> lostCardReportUseCase.previewByLicensePlate("60K8-2301", PARKING_LOT_ID));
+        verifyNoInteractions(parkingSessionPortOut);
     }
 
     @Test
@@ -231,11 +273,37 @@ class LostCardReportUseCaseImplTest {
         verify(lostCardReportPortOut, never()).save(any(LostCardReport.class));
     }
 
-    @Test
-    void shouldResolveVisitorLostCardReportAfterPaidInvoice() {
+    @ParameterizedTest
+    @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void shouldResolveInParkingReportAndReleaseSpace(boolean registered, boolean reserved) {
         LostCardReport report = openVisitorReport();
         ParkingSession session = visitorLostCardSession();
         Invoice invoice = paidLostCardInvoice();
+        if (registered) {
+            report.setContext(LostCardReportContext.REGISTERED_IN_PARKING);
+            report.setSubscriptionId(SUBSCRIPTION_ID);
+            Subscription subscription = activeSubscription();
+            Card replacement = card(CardStatus.AVAILABLE);
+            replacement.setCardId(NEW_CARD_ID);
+            when(subscriptionPortOut.findById(SUBSCRIPTION_ID)).thenReturn(Optional.of(subscription));
+            when(cardPortOut.findById(NEW_CARD_ID)).thenReturn(Optional.of(replacement));
+            when(cardPortOut.findById(CARD_ID)).thenReturn(Optional.of(card(CardStatus.LOST)));
+            when(subscriptionPortOut.save(subscription)).thenReturn(subscription);
+        }
+        UUID spaceId = UUID.randomUUID();
+        session.setParkingSpaceId(spaceId);
+        session.setZoneId(UUID.randomUUID());
+        ParkingSpace space = new ParkingSpace();
+        space.setParkingSpaceId(spaceId);
+        space.setCode("A-01");
+        space.setLifecycleStatus("ACTIVE");
+        space.setVersion(0L);
+        space.setZoneId(session.getZoneId());
+        space.setStatus(ParkingSpaceStatus.OCCUPIED);
+        space.setManualOccupancyType(ManualOccupancyType.VISITOR);
+        when(parkingSpacePortOut.findByIdForUpdate(spaceId)).thenReturn(Optional.of(space));
+        when(allocationPortOut.findActiveAllocationsForSpaceOnDate(eq(spaceId), any(LocalDate.class)))
+                .thenReturn(reserved ? List.of(new ParkingSpaceAllocation()) : List.of());
 
         when(lostCardReportPortOut.findById(REPORT_ID)).thenReturn(Optional.of(report));
         when(invoicePortOut.findAll(
@@ -248,17 +316,25 @@ class LostCardReportUseCaseImplTest {
                 isNull(),
                 isNull()
         )).thenReturn(List.of(invoice));
-        when(parkingSessionPortOut.findById(PARKING_SESSION_ID)).thenReturn(Optional.of(session));
+        when(parkingSessionPortOut.findByIdForUpdate(PARKING_SESSION_ID)).thenReturn(Optional.of(session));
         when(parkingSessionPortOut.save(any(ParkingSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(ACCOUNT_ID);
         when(lostCardReportPortOut.save(any(LostCardReport.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        LostCardReportWorkflowResult result = lostCardReportUseCase.resolveReport(REPORT_ID, null);
+        LostCardReportWorkflowResult result = lostCardReportUseCase.resolveReport(REPORT_ID, registered ? NEW_CARD_ID : null);
 
         assertEquals(LostCardReportStatus.RESOLVED, result.lostCardReport().getStatus());
         assertEquals(ACCOUNT_ID, result.lostCardReport().getResolvedBy());
         assertEquals(ParkingSessionStatus.CLOSED, result.parkingSession().getStatus());
         assertEquals("OPEN", result.barrierAction());
+        assertEquals(reserved ? ParkingSpaceStatus.RESERVED : ParkingSpaceStatus.AVAILABLE, space.getStatus());
+        assertEquals(ParkingSpaceStatusSource.AUTOMATIC, space.getStatusSource());
+        assertEquals(null, space.getManualOccupancyType());
+        verify(parkingSpacePortOut).save(space);
+        verify(parkingRealtimePublisher).publish(org.mockito.ArgumentMatchers.argThat(event ->
+                "PARKING_SPACE_STATUS_CHANGED".equals(event.eventType())
+                        && spaceId.equals(event.parkingSpaceId())
+                        && "LOST_CARD_RESOLVED".equals(event.summary().get("reason"))));
         verify(lostCardReportAccessGuard).ensureCanUpdate();
     }
 
@@ -348,6 +424,7 @@ class LostCardReportUseCaseImplTest {
         assertEquals(CardStatus.ASSIGNED, newCard.getStatus());
         assertEquals(NEW_CARD_ID, result.subscription().getCardId());
         assertEquals("NONE", result.barrierAction());
+        verifyNoInteractions(parkingSpacePortOut, allocationPortOut, parkingRealtimePublisher);
     }
 
     @Test

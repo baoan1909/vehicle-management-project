@@ -39,6 +39,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -208,7 +210,7 @@ class SepayPaymentUseCaseImplTest {
                 .thenReturn(new SepayPaymentInstruction("https://vietqr.app/example", "VCB", "0123", "TEST",
                         payment.getTransactionRef(), payment.getExpiresAt()));
 
-        var result = useCase.createParkingCheckoutPayment(invoiceId);
+        var result = useCase.createInvoicePayment(invoiceId);
 
         assertEquals(payment.getPaymentId(), result.paymentId());
         verify(paymentAccessGuard).requireCanCreateAndGetAccountId();
@@ -216,10 +218,13 @@ class SepayPaymentUseCaseImplTest {
         verify(quota, never()).tryAcquire(any(), any(Integer.class));
     }
 
-    @Test
-    void createsCheckoutQrWithoutCompletingParkingSession() {
+    @ParameterizedTest
+    @EnumSource(value = InvoicePurpose.class, names = {"PARKING_SESSION", "LOST_CARD"})
+    void createsInvoiceQrWithoutMarkingItPaid(InvoicePurpose purpose) {
         UUID invoiceId = UUID.randomUUID();
         var invoice = unpaidCheckoutInvoice(invoiceId, "8000");
+        invoice.setPurpose(purpose);
+        if (purpose == InvoicePurpose.LOST_CARD) invoice.setLostCardReportId(UUID.randomUUID());
         Instant expiresAt = Instant.now().plusSeconds(600);
         when(invoices.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
         when(payments.findFirstByInvoiceIdAndStatus(invoiceId, PaymentStatus.PENDING))
@@ -232,22 +237,26 @@ class SepayPaymentUseCaseImplTest {
                         invocation.getArgument(0), expiresAt));
         when(payments.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = useCase.createParkingCheckoutPayment(invoiceId);
+        var result = useCase.createInvoicePayment(invoiceId);
 
         assertEquals(invoiceId, result.invoiceId());
+        assertEquals(InvoiceStatus.UNPAID, invoice.getStatus());
+        verify(paymentAccessGuard).ensureCanRecordPayment(invoice);
         verify(parkingCheckoutCompletion, never()).completePaidCheckout(any());
         verify(paymentCompletion, never()).completePaymentTruth(any());
     }
 
-    @Test
-    void rejectsCheckoutPaymentOutsideTheOperatorsParkingLot() {
+    @ParameterizedTest
+    @EnumSource(value = InvoicePurpose.class, names = {"PARKING_SESSION", "LOST_CARD"})
+    void rejectsInvoicePaymentOutsideTheOperatorsParkingLot(InvoicePurpose purpose) {
         UUID invoiceId = UUID.randomUUID();
         var invoice = unpaidCheckoutInvoice(invoiceId, "8000");
+        invoice.setPurpose(purpose);
         when(invoices.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
         org.mockito.Mockito.doThrow(new AccessDeniedException("Outside parking lot scope"))
                 .when(paymentAccessGuard).ensureCanRecordPayment(invoice);
 
-        assertThrows(AccessDeniedException.class, () -> useCase.createParkingCheckoutPayment(invoiceId));
+        assertThrows(AccessDeniedException.class, () -> useCase.createInvoicePayment(invoiceId));
         verify(payments, never()).save(any());
     }
 
@@ -263,7 +272,7 @@ class SepayPaymentUseCaseImplTest {
         when(payments.findFirstByInvoiceIdAndStatus(invoiceId, PaymentStatus.PENDING))
                 .thenReturn(Optional.of(pendingVnpay));
 
-        assertThrows(ConflictException.class, () -> useCase.createParkingCheckoutPayment(invoiceId));
+        assertThrows(ConflictException.class, () -> useCase.createInvoicePayment(invoiceId));
         verify(payments, never()).save(any());
         verify(quota, never()).tryAcquire(any(), any(Integer.class));
     }
@@ -301,6 +310,68 @@ class SepayPaymentUseCaseImplTest {
         useCase.processWebhook(command);
 
         verify(payments, never()).findByTransactionRefForUpdate(any());
+    }
+
+    @Test
+    void lostCardWebhookPaysInvoiceOnceWithoutAutomaticallyResolvingTheParkingSession() {
+        UUID invoiceId = UUID.randomUUID();
+        Invoice invoice = unpaidReservationInvoice(invoiceId, "8000");
+        invoice.setPurpose(InvoicePurpose.LOST_CARD);
+        invoice.setLostCardReportId(UUID.randomUUID());
+        Payment payment = pendingSepayPayment(invoiceId);
+        Instant paidAt = Instant.now();
+        var command = new SepayWebhookCommand(new byte[] {1}, "signature", "1");
+        when(gateway.verifyWebhook(command)).thenReturn(new SepayWebhookData(
+                true, payment.getTransactionRef(), payment.getAmount(), "FT-LOST-CARD", "VCB", "0123", "in", paidAt));
+        when(payments.findInvoiceIdByTransactionRef(payment.getTransactionRef())).thenReturn(Optional.of(invoiceId));
+        when(invoices.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
+        when(payments.findByTransactionRefForUpdate(payment.getTransactionRef())).thenReturn(Optional.of(payment));
+        when(payments.save(payment)).thenReturn(payment);
+
+        useCase.processWebhook(command);
+        useCase.processWebhook(command);
+
+        assertEquals(InvoiceStatus.PAID, invoice.getStatus());
+        assertEquals(PaymentStatus.SUCCESS, payment.getStatus());
+        verify(paymentCompletion).completePaymentTruth(payment.getPaymentId());
+        verify(invoices).save(invoice);
+        verify(parkingCheckoutCompletion, never()).completePaidCheckout(any());
+        verify(reservationPayments, never()).onPaymentConfirmed(any(), any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = InvoiceStatus.class, names = {"PAID", "CANCELLED", "REFUNDED"})
+    void rejectsLostCardQrForNonPayableInvoice(InvoiceStatus status) {
+        UUID invoiceId = UUID.randomUUID();
+        Invoice invoice = unpaidReservationInvoice(invoiceId, "8000");
+        invoice.setPurpose(InvoicePurpose.LOST_CARD);
+        invoice.setLostCardReportId(UUID.randomUUID());
+        invoice.setStatus(status);
+        when(invoices.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
+
+        assertThrows(ConflictException.class, () -> useCase.createInvoicePayment(invoiceId));
+        verify(payments, never()).save(any());
+        verify(quota, never()).tryAcquire(any(), any(Integer.class));
+    }
+
+    @Test
+    void rejectsLostCardInvoiceWithoutReportReference() {
+        UUID invoiceId = UUID.randomUUID();
+        Invoice invoice = unpaidReservationInvoice(invoiceId, "8000");
+        invoice.setPurpose(InvoicePurpose.LOST_CARD);
+        when(invoices.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
+
+        assertThrows(ConflictException.class, () -> useCase.createInvoicePayment(invoiceId));
+        verify(payments, never()).save(any());
+    }
+
+    @Test
+    void rejectsUnsupportedInvoicePurposeFromStaffPaymentEndpoint() {
+        UUID invoiceId = UUID.randomUUID();
+        when(invoices.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(unpaidReservationInvoice(invoiceId, "8000")));
+
+        assertThrows(ConflictException.class, () -> useCase.createInvoicePayment(invoiceId));
+        verify(payments, never()).save(any());
     }
 
     private Invoice unpaidReservationInvoice(UUID invoiceId, String amount) {

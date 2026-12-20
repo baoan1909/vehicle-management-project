@@ -43,9 +43,10 @@ public class LostCardReportController {
 
     @GetMapping("/preview")
     public ResponseEntity<ApiResponse<LostCardPreviewResponse>> previewByLicensePlate(
-            @RequestParam String licensePlate
+            @RequestParam String licensePlate,
+            @RequestParam UUID parkingLotId
     ) {
-        LostCardPreviewResult result = lostCardReportPortIn.previewByLicensePlate(licensePlate);
+        LostCardPreviewResult result = lostCardReportPortIn.previewByLicensePlate(licensePlate, parkingLotId);
 
         return ResponseEntity.ok(ApiResponse.ok(
                 "Fetched lost card preview successfully",

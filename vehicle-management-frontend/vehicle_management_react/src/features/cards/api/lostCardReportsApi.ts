@@ -174,7 +174,7 @@ export type LostCardPaymentResponse = {
   note: string | null;
 };
 
-export type LostCardPaymentMethod = "CASH" | "QR" | "BANK_TRANSFER" | "MOMO" | "VNPAY";
+export type LostCardPaymentMethod = "CASH" | "QR" | "BANK_TRANSFER" | "MOMO" | "VNPAY" | "SEPAY";
 
 export type RecordLostCardInvoicePaymentRequest = {
   amount: number;
@@ -266,8 +266,8 @@ export async function getLostCardReportById(lostCardReportId: string) {
   );
 }
 
-export async function previewLostCardReport(licensePlate: string) {
-  const params = new URLSearchParams({ licensePlate });
+export async function previewLostCardReport(licensePlate: string, parkingLotId: string) {
+  const params = new URLSearchParams({ licensePlate, parkingLotId });
 
   return apiClient<ApiResponse<LostCardPreviewResponse>>(
     `${apiEndpoints.accessControl.lostCardReports}/preview?${params.toString()}`,
