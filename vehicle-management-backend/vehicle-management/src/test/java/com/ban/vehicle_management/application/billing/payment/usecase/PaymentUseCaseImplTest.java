@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.in.SubscriptionPortIn;
@@ -13,9 +15,11 @@ import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePo
 import com.ban.vehicle_management.application.billing.payment.authorization.PaymentAccessGuard;
 import com.ban.vehicle_management.application.billing.payment.port.in.PaymentCompletionPortIn;
 import com.ban.vehicle_management.application.billing.payment.port.out.PaymentPortOut;
+import com.ban.vehicle_management.application.parking.customerreservation.port.in.CustomerReservationPaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsession.port.in.ParkingCheckoutCompletionPortIn;
 import com.ban.vehicle_management.domain.billing.invoice.model.Invoice;
 import com.ban.vehicle_management.domain.billing.payment.model.Payment;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentMethod;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentStatus;
@@ -29,6 +33,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -50,6 +55,9 @@ class PaymentUseCaseImplTest {
 
     @Mock
     private ParkingCheckoutCompletionPortIn parkingCheckoutCompletionPortIn;
+
+    @Mock
+    private CustomerReservationPaymentPortIn reservationPaymentPortIn;
 
     @Mock
     private PaymentCompletionPortIn paymentCompletionPortIn;
@@ -88,6 +96,27 @@ class PaymentUseCaseImplTest {
         verify(subscriptionPortIn).markSubscriptionInvoicePaymentCompleted(subscriptionId, invoiceId);
         verify(paymentCompletionPortIn).completePaymentTruth(savedPayment.getPaymentId());
         verify(parkingCheckoutCompletionPortIn).completePaidCheckout(invoiceId);
+        verifyNoInteractions(reservationPaymentPortIn);
+    }
+
+    @Test
+    void shouldConfirmReservationUsingTheRecordedCashPaymentTime() {
+        UUID invoiceId = UUID.randomUUID();
+        Invoice invoice = unpaidInvoice(invoiceId);
+        invoice.setPurpose(InvoicePurpose.RESERVATION_PREPAYMENT);
+        Payment cash = validPayment(PaymentMethod.CASH);
+        cash.setTransactionRef(null);
+        when(paymentAccessGuard.requireCanCreateAndGetAccountId()).thenReturn(UUID.randomUUID());
+        when(invoicePortOut.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
+        when(paymentPortOut.save(cash)).thenReturn(cash);
+
+        Payment recorded = paymentUseCase.recordPayment(invoiceId, cash);
+
+        assertEquals(InvoiceStatus.PAID, invoice.getStatus());
+        assertNotNull(recorded.getPaidAt());
+        InOrder order = inOrder(invoicePortOut, reservationPaymentPortIn);
+        order.verify(invoicePortOut).save(invoice);
+        order.verify(reservationPaymentPortIn).onPaymentConfirmed(invoiceId, recorded.getPaidAt());
     }
 
     @Test

@@ -726,6 +726,23 @@ class SubscriptionUseCaseImplTest {
     }
 
     @Test
+    void shouldCancelPendingRenewalAndReleaseItsInvoiceVoucherOnce() {
+        UUID invoiceId = UUID.randomUUID();
+        SubscriptionRenewal renewal = new SubscriptionRenewal();
+        renewal.setInvoiceId(invoiceId);
+        renewal.setStatus(SubscriptionRenewalStatus.PENDING_PAYMENT);
+        when(subscriptionRenewalPortOut.findByInvoiceIdForUpdate(invoiceId)).thenReturn(Optional.of(renewal));
+
+        subscriptionUseCase.cancelRenewalForInvoice(invoiceId);
+        subscriptionUseCase.cancelRenewalForInvoice(invoiceId);
+
+        assertEquals(SubscriptionRenewalStatus.CANCELLED, renewal.getStatus());
+        verify(subscriptionRenewalPortOut).save(renewal);
+        verify(voucherPortIn).releaseSubscriptionVoucherByInvoice(
+                eq(invoiceId), eq("Renewal invoice was cancelled"), any(Instant.class));
+    }
+
+    @Test
     void shouldExtendExistingSubscriptionAndPreserveAccessIdentifiersAfterRenewalPayment() {
         TestData data = validTestData();
         UUID cardId = UUID.randomUUID();

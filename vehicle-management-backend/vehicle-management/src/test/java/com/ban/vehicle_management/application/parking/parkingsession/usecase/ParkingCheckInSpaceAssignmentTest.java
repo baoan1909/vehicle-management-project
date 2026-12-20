@@ -1,12 +1,16 @@
 package com.ban.vehicle_management.application.parking.parkingsession.usecase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPortOut;
@@ -14,6 +18,8 @@ import com.ban.vehicle_management.application.accesscontrol.subscription.port.ou
 import com.ban.vehicle_management.application.catalog.availability.port.out.ParkingLotCatalogAvailabilityPortOut;
 import com.ban.vehicle_management.application.catalog.cardtype.port.out.CardTypePortOut;
 import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccountPortIn;
+import com.ban.vehicle_management.application.parking.checkinspacehold.port.out.CheckInSpaceHoldPortOut;
+import com.ban.vehicle_management.application.parking.customerreservation.port.in.CustomerReservationAdmissionPortIn;
 import com.ban.vehicle_management.application.parking.gate.port.out.GatePortOut;
 import com.ban.vehicle_management.application.parking.lane.port.out.LanePortOut;
 import com.ban.vehicle_management.application.parking.parkingevent.port.out.ParkingEventPortOut;
@@ -21,6 +27,8 @@ import com.ban.vehicle_management.application.parking.parkinglot.port.out.Parkin
 import com.ban.vehicle_management.application.parking.parkingsession.authorization.ParkingSessionAccessGuard;
 import com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingCheckInMapper;
 import com.ban.vehicle_management.application.parking.parkingsession.model.command.CheckInCommand;
+import com.ban.vehicle_management.application.parking.parkingsession.model.command.CheckInPreviewCommand;
+import com.ban.vehicle_management.application.parking.parkingsession.model.result.CheckInPreviewResult;
 import com.ban.vehicle_management.application.parking.parkingsession.model.result.CheckInResult;
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
 import com.ban.vehicle_management.application.parking.parkingspace.port.out.ParkingSpacePortOut;
@@ -34,6 +42,7 @@ import com.ban.vehicle_management.application.storage.port.out.FileStoragePort;
 import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
 import com.ban.vehicle_management.domain.accesscontrol.subscription.model.Subscription;
 import com.ban.vehicle_management.domain.catalog.cardtype.model.CardType;
+import com.ban.vehicle_management.domain.parking.customerreservation.model.CustomerReservation;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
 import com.ban.vehicle_management.domain.parking.lane.model.Lane;
 import com.ban.vehicle_management.domain.parking.parkingevent.model.ParkingEvent;
@@ -94,6 +103,8 @@ class ParkingCheckInSpaceAssignmentTest {
     @Mock private FileStoragePort fileStoragePort;
     @Mock private ParkingSpacePortOut parkingSpacePortOut;
     @Mock private ParkingSpaceAllocationPortOut allocationPortOut;
+    @Mock private CheckInSpaceHoldPortOut spaceHolds;
+    @Mock private CustomerReservationAdmissionPortIn reservationAdmission;
 
     private ParkingCheckInUseCaseImpl useCase;
 
@@ -115,6 +126,93 @@ class ParkingCheckInSpaceAssignmentTest {
                 parkingSpacePortOut, allocationPortOut, null);
         lenient().when(catalogAvailabilityPortOut.isVehicleTypeEnabled(any(UUID.class), any(UUID.class)))
                 .thenReturn(true);
+    }
+
+    @Test
+    void shouldRecommendOnlyTheAvailableVisitorSpaceAfterFilteringHolds() {
+        mockSpaceTopology();
+        mockVisitorCardForPreview();
+        UUID heldId = UUID.randomUUID();
+        ParkingSpace occupied = availableSpace(UUID.randomUUID(), zoneId);
+        occupied.setStatus(ParkingSpaceStatus.OCCUPIED);
+        ParkingSpace allocated = availableSpace(UUID.randomUUID(), zoneId);
+        ParkingSpaceAllocation allocation = new ParkingSpaceAllocation();
+        allocation.setAllocationStatus(ParkingSpaceAllocationStatus.ACTIVE);
+        when(allocationPortOut.findByParkingSpaceId(allocated.getParkingSpaceId())).thenReturn(List.of(allocation));
+        when(parkingSpacePortOut.findByZoneIdAndLifecycleStatus(zoneId, "ACTIVE")).thenReturn(List.of(
+                occupied, allocated, availableSpace(heldId, zoneId), availableSpace(spaceId, zoneId)));
+        useCase.setCheckInSpaceHoldPortOut(spaceHolds);
+        when(spaceHolds.findHeldSpaceIdsByZone(eq(zoneId), any(Instant.class))).thenReturn(List.of(heldId));
+
+        CheckInPreviewResult preview = useCase.preview(visitorPreviewCommand());
+
+        assertEquals(spaceId, preview.recommendedParkingSpaceId());
+        assertEquals(List.of(spaceId), preview.eligibleSpaces().stream()
+                .map(CheckInPreviewResult.EligibleSpace::parkingSpaceId).toList());
+        assertFalse(preview.selectionRequired());
+        verify(parkingSessionPortOut, never()).save(any());
+        verifyNoInteractions(fileStoragePort);
+    }
+
+    @Test
+    void shouldRequestSelectionWhenSeveralVisitorSpacesAreEligible() {
+        mockSpaceTopology();
+        mockVisitorCardForPreview();
+        when(parkingSpacePortOut.findByZoneIdAndLifecycleStatus(zoneId, "ACTIVE")).thenReturn(List.of(
+                availableSpace(spaceId, zoneId), availableSpace(UUID.randomUUID(), zoneId)));
+
+        CheckInPreviewResult preview = useCase.preview(visitorPreviewCommand());
+
+        assertEquals(2, preview.eligibleSpaces().size());
+        assertTrue(preview.selectionRequired());
+        assertNull(preview.recommendedParkingSpaceId());
+    }
+
+    @Test
+    void shouldRejectPreviewWhenNoVisitorSpaceIsEligible() {
+        mockSpaceTopology();
+        mockVisitorCardForPreview();
+
+        ConflictException error = assertThrows(ConflictException.class, () -> useCase.preview(visitorPreviewCommand()));
+
+        assertEquals("No eligible visitor parking space is available", error.getMessage());
+        verify(parkingSessionPortOut, never()).save(any());
+    }
+
+    @Test
+    void shouldPreviewTheReservedSpaceForAVisitorWithAMatchingReservation() {
+        mockSpaceTopology();
+        mockVisitorCardForPreview();
+        UUID reservationId = UUID.randomUUID();
+        CustomerReservation reservation = new CustomerReservation();
+        reservation.setReservationId(reservationId);
+        reservation.setParkingSpaceId(spaceId);
+        ParkingSpace reserved = availableSpace(spaceId, zoneId);
+        reserved.setStatus(ParkingSpaceStatus.RESERVED);
+        useCase.setReservationAdmissionPortIn(reservationAdmission);
+        when(reservationAdmission.resolveForCheckIn(eq(lotId), eq(zoneId), eq(vehicleTypeId),
+                eq("51A12345"), eq("reservation-qr"), any(Instant.class))).thenReturn(reservation);
+        when(parkingSpacePortOut.findById(spaceId)).thenReturn(Optional.of(reserved));
+
+        CheckInPreviewResult preview = useCase.preview(new CheckInPreviewCommand(
+                "UID-001", laneId, vehicleTypeId, "51A-12345", null, "reservation-qr"));
+
+        assertEquals(reservationId, preview.customerReservationId());
+        assertEquals(spaceId, preview.recommendedParkingSpaceId());
+        assertEquals(ParkingSpaceStatus.RESERVED, preview.eligibleSpaces().getFirst().status());
+        verify(parkingSessionPortOut, never()).save(any());
+    }
+
+    @Test
+    void shouldRejectVisitorPreviewWhenTheCapacityZoneIsFull() {
+        mockSpaceTopology(TrackingMode.CAPACITY);
+        mockVisitorCardForPreview();
+        when(parkingSessionPortOut.countOpenByZoneId(zoneId)).thenReturn(100L);
+
+        ConflictException error = assertThrows(ConflictException.class, () -> useCase.preview(visitorPreviewCommand()));
+
+        assertEquals("No check-in capacity is available", error.getMessage());
+        verifyNoInteractions(parkingSpacePortOut);
     }
 
     @Test
@@ -305,6 +403,10 @@ class ParkingCheckInSpaceAssignmentTest {
     }
 
     private void mockSpaceTopology() {
+        mockSpaceTopology(TrackingMode.SPACE);
+    }
+
+    private void mockSpaceTopology(TrackingMode trackingMode) {
         Lane lane = new Lane();
         lane.setLaneId(laneId);
         lane.setGateId(gateId);
@@ -320,7 +422,7 @@ class ParkingCheckInSpaceAssignmentTest {
         zone.setVehicleTypeId(vehicleTypeId);
         zone.setCapacity(100);
         zone.setStatus(ZoneStatus.ACTIVE);
-        zone.setTrackingMode(TrackingMode.SPACE);
+        zone.setTrackingMode(trackingMode);
         ParkingLot lot = new ParkingLot();
         lot.setParkingLotId(lotId);
         lot.setStatus(ParkingLotStatus.ACTIVE);
@@ -328,10 +430,25 @@ class ParkingCheckInSpaceAssignmentTest {
         when(gatePortOut.findById(gateId)).thenReturn(Optional.of(gate));
         when(zonePortOut.findById(zoneId)).thenReturn(Optional.of(zone));
         when(parkingLotPortOut.findById(lotId)).thenReturn(Optional.of(lot));
-        lenient().when(parkingSessionPortOut.countOpenByZoneId(zoneId)).thenReturn(0L);
     }
 
     private void mockVisitorCard() {
+        Card card = visitorCard();
+        when(cardPortOut.findByUidForUpdate("UID-001")).thenReturn(Optional.of(card));
+        when(parkingSessionPortOut.existsOpenByCardId(cardId)).thenReturn(false);
+        lenient().when(cardPortOut.save(any(Card.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    }
+
+    private void mockVisitorCardForPreview() {
+        Card card = visitorCard();
+        when(cardPortOut.findByUid("UID-001")).thenReturn(Optional.of(card));
+    }
+
+    private CheckInPreviewCommand visitorPreviewCommand() {
+        return new CheckInPreviewCommand("UID-001", laneId, vehicleTypeId, "51A-12345");
+    }
+
+    private Card visitorCard() {
         Card card = new Card();
         card.setCardId(cardId);
         card.setCardNumber("C001");
@@ -343,10 +460,8 @@ class ParkingCheckInSpaceAssignmentTest {
         cardType.setCode("VISITOR");
         cardType.setName("VISITOR");
         cardType.setIsActive(Boolean.TRUE);
-        when(cardPortOut.findByUidForUpdate("UID-001")).thenReturn(Optional.of(card));
         when(cardTypePortOut.findById(card.getCardTypeId())).thenReturn(Optional.of(cardType));
-        when(parkingSessionPortOut.existsOpenByCardId(cardId)).thenReturn(false);
-        lenient().when(cardPortOut.save(any(Card.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        return card;
     }
 
     private CardType cardType(UUID id, String code) {

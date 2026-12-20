@@ -69,6 +69,7 @@ class CustomerReservationUseCaseImplTest {
     private ParkingSpacePortOut spaces;
     private ParkingSessionPortOut sessions;
     private ParkingLotCatalogAvailabilityPortOut catalogAvailability;
+    private InvoicePortOut invoices;
     private CustomerReservationUseCaseImpl useCase;
 
     @BeforeEach
@@ -81,13 +82,14 @@ class CustomerReservationUseCaseImplTest {
         spaces = mock(ParkingSpacePortOut.class);
         sessions = mock(ParkingSessionPortOut.class);
         catalogAvailability = mock(ParkingLotCatalogAvailabilityPortOut.class);
+        invoices = mock(InvoicePortOut.class);
         useCase = new CustomerReservationUseCaseImpl(reservations,
                 mock(CustomerIdentityResolver.class), mock(CurrentAccountPortIn.class),
                 lots, zones, levels,
                 spaces, mock(ParkingSpaceAllocationPortOut.class),
                 sessions, mock(ParkingAvailabilityQuery.class),
                 catalogAvailability, mock(PriceRulePortOut.class),
-                mock(InvoicePortOut.class), new ReservationQrService(),
+                invoices, new ReservationQrService(),
                 qrImages);
     }
 
@@ -131,6 +133,26 @@ class CustomerReservationUseCaseImplTest {
                 .thenReturn(Optional.of(reservation));
 
         useCase.onPaymentConfirmed(reservation.getInvoiceId(), paidAt);
+
+        assertEquals(CustomerReservationStatus.PAYMENT_REVIEW, reservation.getStatus());
+        assertEquals(paidAt, reservation.getPaidAt());
+        assertNull(reservation.getCheckInDeadline());
+        verify(reservations).save(reservation);
+    }
+
+    @Test
+    void expirySendsAnAlreadyPaidPendingReservationToReviewWithoutRestoringTheHold() {
+        CustomerReservation reservation = pending();
+        reservation.setPaymentHoldExpiresAt(Instant.now().minusSeconds(60));
+        Instant paidAt = Instant.now().minusSeconds(120);
+        Invoice invoice = new Invoice();
+        invoice.setStatus(InvoiceStatus.PAID);
+        invoice.setPaidAt(paidAt);
+        when(reservations.findExpired(any(Instant.class))).thenReturn(List.of(reservation));
+        when(reservations.findByIdForUpdate(reservation.getReservationId())).thenReturn(Optional.of(reservation));
+        when(invoices.findById(reservation.getInvoiceId())).thenReturn(Optional.of(invoice));
+
+        assertEquals(1, useCase.expireDue());
 
         assertEquals(CustomerReservationStatus.PAYMENT_REVIEW, reservation.getStatus());
         assertEquals(paidAt, reservation.getPaidAt());

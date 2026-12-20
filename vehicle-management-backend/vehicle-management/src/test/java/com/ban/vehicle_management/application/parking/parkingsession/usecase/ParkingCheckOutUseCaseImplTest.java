@@ -26,8 +26,10 @@ import com.ban.vehicle_management.application.parking.parkinglot.port.out.Parkin
 import com.ban.vehicle_management.application.parking.parkingsession.authorization.ParkingSessionAccessGuard;
 import com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingCheckOutMapper;
 import com.ban.vehicle_management.application.parking.parkingsession.model.command.CheckOutCommand;
+import com.ban.vehicle_management.application.parking.parkingsession.model.result.CheckOutPreviewResult;
 import com.ban.vehicle_management.application.parking.parkingsession.model.result.CheckOutResult;
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
+import com.ban.vehicle_management.application.parking.parkingsession.service.ParkingSessionChargeService;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.storage.model.StoreFileCommand;
 import com.ban.vehicle_management.application.storage.model.StoredFile;
@@ -117,6 +119,9 @@ class ParkingCheckOutUseCaseImplTest {
     @Mock
     private BarrierCommandPortIn barrierCommands;
 
+    @Mock
+    private ParkingSessionChargeService parkingSessionChargeService;
+
     private ParkingCheckOutUseCaseImpl parkingCheckOutUseCase;
 
     @BeforeEach
@@ -144,6 +149,122 @@ class ParkingCheckOutUseCaseImplTest {
                 new SubscriptionQrTokenService()
         );
         parkingCheckOutUseCase.setBarrierCommands(barrierCommands);
+    }
+
+    @Test
+    void shouldClosePaidVisitorCheckoutOnlyOnceAndIncludeThePrepaymentInTotalPrice() {
+        TestData data = validTestData();
+        Instant paidAt = Instant.parse("2026-11-20T06:00:00Z");
+        ParkingSession session = visitorOpenSession(data, paidAt.minusSeconds(3600));
+        Invoice invoice = checkoutInvoice(data, InvoiceStatus.PAID);
+        invoice.setPaidAt(paidAt);
+        Card card = card(data.cardId(), data.vehicleTypeId(), CardStatus.IN_USE);
+        ParkingEvent pending = pendingCheckoutEvent(data);
+        parkingCheckOutUseCase.setParkingSessionChargeService(parkingSessionChargeService);
+        when(invoicePortOut.findById(invoice.getInvoiceId())).thenReturn(Optional.of(invoice));
+        when(parkingSessionPortOut.findByIdForUpdate(data.parkingSessionId())).thenReturn(Optional.of(session));
+        when(parkingEventPortOut.findLatestBySessionIdAndEventType(data.parkingSessionId(), ParkingEventType.CHECK_OUT_PENDING))
+                .thenReturn(Optional.of(pending));
+        when(cardPortOut.findByIdForUpdate(data.cardId())).thenReturn(Optional.of(card));
+        when(parkingSessionChargeService.successfulPrepaidAmount(session)).thenReturn(new BigDecimal("10000"));
+
+        parkingCheckOutUseCase.completePaidCheckout(invoice.getInvoiceId());
+        parkingCheckOutUseCase.completePaidCheckout(invoice.getInvoiceId());
+
+        assertEquals(ParkingSessionStatus.CLOSED, session.getStatus());
+        assertEquals(new BigDecimal("30000"), session.getTotalPrice());
+        assertEquals(CardStatus.AVAILABLE, card.getStatus());
+        assertEquals(ParkingEventType.CHECK_OUT, pending.getEventType());
+        assertEquals(paidAt, pending.getEventTime());
+        verify(parkingSessionPortOut).save(session);
+        verify(cardPortOut).save(card);
+        verify(parkingEventPortOut).save(pending);
+        verify(barrierCommands).scheduleAfterCommit(card.getUid(), data.laneId(), LaneDirection.OUT,
+                pending.getParkingEventId());
+    }
+
+    @Test
+    void shouldReuseExistingVisitorCheckoutInvoiceWithoutStoringTheEvidenceAgain() {
+        TestData data = validTestData();
+        ParkingSession session = visitorOpenSession(data, Instant.now().minusSeconds(3600));
+        Card card = card(data.cardId(), data.vehicleTypeId(), CardStatus.IN_USE);
+        Invoice invoice = checkoutInvoice(data, InvoiceStatus.UNPAID);
+        ParkingEvent pending = pendingCheckoutEvent(data);
+        mockOperationalTopology(data);
+        when(cardPortOut.findByUidForUpdate(card.getUid())).thenReturn(Optional.of(card));
+        when(parkingSessionPortOut.findOpenByCardIdForUpdate(card.getCardId())).thenReturn(Optional.of(session));
+        when(invoicePortOut.findFirstByParkingSessionIdAndPurposeAndStatusIn(
+                eq(data.parkingSessionId()), eq(InvoicePurpose.PARKING_SESSION), anyCollection()))
+                .thenReturn(Optional.of(invoice));
+        when(parkingEventPortOut.findLatestBySessionIdAndEventType(data.parkingSessionId(), ParkingEventType.CHECK_OUT_PENDING))
+                .thenReturn(Optional.of(pending));
+
+        CheckOutResult result = parkingCheckOutUseCase.prepareVisitorCheckOut(command(data.laneId(), "51A-12345"));
+
+        assertEquals(invoice.getInvoiceId(), result.invoice().getInvoiceId());
+        assertEquals(pending.getParkingEventId(), result.parkingEvent().getParkingEventId());
+        assertEquals("WAIT_PAYMENT", result.barrierAction());
+        verify(invoicePortOut, never()).save(any());
+        verify(fileStoragePort, never()).store(any());
+    }
+
+    @Test
+    void shouldRejectUnpaidCheckoutWithoutChangingTheSession() {
+        Invoice invoice = checkoutInvoice(validTestData(), InvoiceStatus.UNPAID);
+        when(invoicePortOut.findById(invoice.getInvoiceId())).thenReturn(Optional.of(invoice));
+
+        assertThrows(ConflictException.class, () -> parkingCheckOutUseCase.completePaidCheckout(invoice.getInvoiceId()));
+
+        verify(parkingSessionPortOut, never()).findByIdForUpdate(any());
+        verify(barrierCommands, never()).scheduleAfterCommit(any(), any(), any(), any());
+    }
+
+    @Test
+    void shouldReturnPendingCheckoutWithEvidenceAndWaitForPayment() {
+        TestData data = validTestData();
+        ParkingSession session = visitorOpenSession(data, Instant.parse("2026-11-20T06:00:00Z"));
+        Invoice invoice = checkoutInvoice(data, InvoiceStatus.UNPAID);
+        ParkingEvent pending = pendingCheckoutEvent(data);
+        pending.setLicensePlateImagePath("parking/plate.jpg");
+        when(invoicePortOut.findById(invoice.getInvoiceId())).thenReturn(Optional.of(invoice));
+        when(parkingSessionPortOut.findById(data.parkingSessionId())).thenReturn(Optional.of(session));
+        when(parkingLotPortOut.findById(data.parkingLotId()))
+                .thenReturn(Optional.of(parkingLot(data.parkingLotId(), ParkingLotStatus.ACTIVE)));
+        when(parkingEventPortOut.findLatestBySessionIdAndEventType(data.parkingSessionId(), ParkingEventType.CHECK_OUT_PENDING))
+                .thenReturn(Optional.of(pending));
+        when(fileAccessPort.createReadUrl("parking/plate.jpg", 900)).thenReturn("https://files.test/plate");
+
+        CheckOutResult result = parkingCheckOutUseCase.getCheckOutByInvoice(invoice.getInvoiceId());
+
+        assertEquals("WAIT_PAYMENT", result.barrierAction());
+        assertEquals("https://files.test/plate", result.parkingEvent().getLicensePlateImagePath());
+        assertEquals(InvoiceStatus.UNPAID, result.invoice().getStatus());
+        verify(parkingSessionPortOut, never()).save(any());
+    }
+
+    @Test
+    void shouldPreviewVisitorCheckoutWithAnEstimateAndCheckInEvidence() {
+        TestData data = validTestData();
+        ParkingSession session = visitorOpenSession(data, Instant.now().minusSeconds(3600));
+        ParkingEvent arrival = new ParkingEvent();
+        arrival.setVehicleImagePath("parking/arrival.jpg");
+        when(cardPortOut.findByUid("UID-001"))
+                .thenReturn(Optional.of(card(data.cardId(), data.vehicleTypeId(), CardStatus.IN_USE)));
+        when(parkingSessionPortOut.findOpenByCardId(data.cardId())).thenReturn(Optional.of(session));
+        when(parkingLotPortOut.findById(data.parkingLotId()))
+                .thenReturn(Optional.of(parkingLot(data.parkingLotId(), ParkingLotStatus.ACTIVE)));
+        when(parkingEventPortOut.findLatestBySessionIdAndEventType(data.parkingSessionId(), ParkingEventType.CHECK_IN))
+                .thenReturn(Optional.of(arrival));
+        when(fileAccessPort.createReadUrl("parking/arrival.jpg", 900)).thenReturn("https://files.test/arrival");
+        parkingCheckOutUseCase.setParkingSessionChargeService(parkingSessionChargeService);
+        when(parkingSessionChargeService.amountDue(eq(session), any(Instant.class))).thenReturn(new BigDecimal("20000"));
+
+        CheckOutPreviewResult preview = parkingCheckOutUseCase.previewCheckOutByCardUid("UID-001");
+
+        assertEquals(new BigDecimal("20000"), preview.estimatedTotalPrice());
+        assertEquals("https://files.test/arrival", preview.checkInEvent().getVehicleImagePath());
+        assertEquals("VISITOR", preview.customerType());
+        verify(invoicePortOut, never()).save(any());
     }
 
     @Test
@@ -491,6 +612,26 @@ class ParkingCheckOutUseCaseImplTest {
         parkingSession.setCustomerId(null);
         parkingSession.setCustomerVehicleId(null);
         return parkingSession;
+    }
+
+    private Invoice checkoutInvoice(TestData data, InvoiceStatus status) {
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceId(UUID.randomUUID());
+        invoice.setParkingSessionId(data.parkingSessionId());
+        invoice.setPurpose(InvoicePurpose.PARKING_SESSION);
+        invoice.setStatus(status);
+        invoice.setFinalAmount(new BigDecimal("20000"));
+        return invoice;
+    }
+
+    private ParkingEvent pendingCheckoutEvent(TestData data) {
+        ParkingEvent event = new ParkingEvent();
+        event.setParkingEventId(UUID.randomUUID());
+        event.setParkingSessionId(data.parkingSessionId());
+        event.setLaneId(data.laneId());
+        event.setEventType(ParkingEventType.CHECK_OUT_PENDING);
+        event.setLicensePlateDetected("51A-12345");
+        return event;
     }
 
     private ParkingSession subscriptionOpenSession(TestData data) {
