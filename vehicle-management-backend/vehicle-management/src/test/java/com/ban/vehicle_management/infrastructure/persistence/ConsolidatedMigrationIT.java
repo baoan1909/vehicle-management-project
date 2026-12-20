@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.core.env.Environment;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.annotation.DirtiesContext;
@@ -25,6 +27,8 @@ import org.testcontainers.utility.DockerImageName;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Isolated("Migration contracts require pristine seed data, independent of committed fixtures in other integration tests")
 class ConsolidatedMigrationIT {
+    private static final int CURRENT_MIGRATION_COUNT = 45;
+    private static final String CURRENT_MIGRATION_VERSION = "20261219130000";
     // This suite asserts exact installation contents; the shared application-test
     // container can legitimately contain committed concurrency-test fixtures.
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
@@ -53,8 +57,8 @@ class ConsolidatedMigrationIT {
     @Test
     void installsAndUpgradesBaselineConfirmationAndShiftMigrations() {
         flyway.validate();
-        assertEquals(42, flyway.info().applied().length);
-        assertEquals("20261218130000", flyway.info().current().getVersion().toString());
+        assertEquals(CURRENT_MIGRATION_COUNT, flyway.info().applied().length);
+        assertEquals(CURRENT_MIGRATION_VERSION, flyway.info().current().getVersion().toString());
         assertEquals(0, flyway.info().pending().length);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         assertEquals("Asia/Ho_Chi_Minh", jdbc.queryForObject("SHOW timezone", String.class));
@@ -88,47 +92,73 @@ class ConsolidatedMigrationIT {
         verifyUpgradeFromExistingBaseline();
     }
     private void verifyUpgradeFromExistingBaseline() {
-        // Separate database inside the disposable test container; never the local application DB.
-        String database = "upgrade_" + java.util.UUID.randomUUID().toString().replace("-", "");
-        jdbc.execute("CREATE DATABASE " + database);
-        try {
-            String url = environment.getRequiredProperty("spring.datasource.url")
-                    .replaceFirst("/[^/?]+(?=\\?|$)", "/" + database);
-            String username = environment.getRequiredProperty("spring.datasource.username");
-            String password = environment.getRequiredProperty("spring.datasource.password");
-            Flyway baseline = Flyway.configure().dataSource(url, username, password)
-                    .locations("classpath:db/migration").target("20261206110000").load();
+        withIsolatedDatabase((url, baselineJdbc) -> {
+            Flyway baseline = migrationsFor(url, "20261206110000");
             assertEquals(29, baseline.migrate().migrationsExecuted);
             Map<String, Integer> checksums = java.util.Arrays.stream(baseline.info().applied())
                     .collect(java.util.stream.Collectors.toMap(
                             info -> info.getVersion().toString(), info -> info.getChecksum()));
-            Flyway upgrade = Flyway.configure().dataSource(url, username, password)
-                    .locations("classpath:db/migration").load();
-            assertEquals(13, upgrade.migrate().migrationsExecuted);
+            Flyway upgrade = migrationsFor(url, null);
+            assertEquals(CURRENT_MIGRATION_COUNT - 29, upgrade.migrate().migrationsExecuted);
             upgrade.validate();
-            assertEquals(42, upgrade.info().applied().length);
+            assertEquals(CURRENT_MIGRATION_COUNT, upgrade.info().applied().length);
+            assertEquals(CURRENT_MIGRATION_VERSION, upgrade.info().current().getVersion().toString());
             assertEquals(0, upgrade.info().pending().length);
             assertEquals(0, upgrade.migrate().migrationsExecuted);
             java.util.Arrays.stream(upgrade.info().applied())
                     .filter(info -> checksums.containsKey(info.getVersion().toString()))
                     .forEach(info -> assertEquals(checksums.get(info.getVersion().toString()), info.getChecksum()));
-        } finally {
-            jdbc.execute("DROP DATABASE " + database + " WITH (FORCE)");
-        }
+        });
     }
 
     @Test
     void preservesTheHistoricalAuthorizationMatrixWhileFixingDisplayNames() {
-        // Fingerprint captured from a clean replay of all 169 pre-consolidation migrations.
-        assertEquals("d952dab077b14522f8b710c4fbce980f", jdbc.queryForObject("""
-                SELECT md5(string_agg(r.code || ':' || p.permission_code || ':' || rp.is_active::text,
-                    E'\n' ORDER BY r.code, p.permission_code))
-                FROM iam.role_permissions rp
-                JOIN iam.roles r USING(role_id)
-                JOIN iam.permissions p USING(permission_id)
-                """, String.class));
+        withIsolatedDatabase((url, historicalJdbc) -> {
+            // Freeze the historical matrix before the explicit card-type scope change.
+            Flyway historical = migrationsFor(url, "20261218130000");
+            assertEquals(42, historical.migrate().migrationsExecuted);
+            // Fingerprint captured from a clean replay of all 169 pre-consolidation migrations.
+            assertEquals("d952dab077b14522f8b710c4fbce980f", historicalJdbc.queryForObject("""
+                    SELECT md5(string_agg(r.code || ':' || p.permission_code || ':' || rp.is_active::text,
+                        E'\n' ORDER BY r.code, p.permission_code))
+                    FROM iam.role_permissions rp
+                    JOIN iam.roles r USING(role_id)
+                    JOIN iam.permissions p USING(permission_id)
+                    """, String.class));
+            assertEquals(252, historicalJdbc.queryForObject("SELECT count(*) FROM iam.permissions", Integer.class));
+            assertEquals(514, historicalJdbc.queryForObject("SELECT count(*) FROM iam.role_permissions", Integer.class));
+            List<String> unrelatedGrants = nonCardTypeGrants(historicalJdbc);
+            var permissionNames = historicalJdbc.queryForList(
+                    "SELECT permission_code, name FROM iam.permissions ORDER BY permission_code");
+
+            Flyway upgrade = migrationsFor(url, null);
+            assertEquals(CURRENT_MIGRATION_COUNT - 42, upgrade.migrate().migrationsExecuted);
+            upgrade.validate();
+            assertEquals(unrelatedGrants, nonCardTypeGrants(historicalJdbc));
+            assertEquals(permissionNames, historicalJdbc.queryForList(
+                    "SELECT permission_code, name FROM iam.permissions ORDER BY permission_code"));
+            assertEquals(List.of(
+                    "EMPLOYEE:CARD_TYPE_READ_ALL:true",
+                    "PARKING_MANAGER:CARD_TYPE_CREATE_ALL:false",
+                    "PARKING_MANAGER:CARD_TYPE_DELETE_ALL:false",
+                    "PARKING_MANAGER:CARD_TYPE_READ_ALL:true",
+                    "PARKING_MANAGER:CARD_TYPE_UPDATE_ALL:false",
+                    "PARTNER_ADMIN:CARD_TYPE_CREATE_ALL:true",
+                    "PARTNER_ADMIN:CARD_TYPE_DELETE_ALL:true",
+                    "PARTNER_ADMIN:CARD_TYPE_READ_ALL:true",
+                    "PARTNER_ADMIN:CARD_TYPE_UPDATE_ALL:true",
+                    "SYSTEM_ADMIN:CARD_TYPE_READ_ALL:false"
+            ), historicalJdbc.queryForList("""
+                    SELECT r.code || ':' || p.permission_code || ':' || rp.is_active::text
+                    FROM iam.role_permissions rp
+                    JOIN iam.roles r USING(role_id)
+                    JOIN iam.permissions p USING(permission_id)
+                    WHERE left(p.permission_code, 10) = 'CARD_TYPE_'
+                    ORDER BY r.code, p.permission_code
+                    """, String.class));
+        });
         assertEquals(252, count("iam.permissions"));
-        assertEquals(514, count("iam.role_permissions"));
+        assertEquals(517, count("iam.role_permissions"));
         assertEquals(23, jdbc.queryForObject("""
                 SELECT count(*) FROM iam.permissions
                 WHERE left(permission_code, 7) = 'WALLET_'
@@ -200,6 +230,44 @@ class ConsolidatedMigrationIT {
                 SELECT EXISTS(SELECT 1 FROM information_schema.tables
                 WHERE table_schema='ai' AND table_name='runtime_mode')
                 """, Boolean.class));
+    }
+
+    private List<String> nonCardTypeGrants(JdbcTemplate database) {
+        return database.queryForList("""
+                SELECT r.code || ':' || p.permission_code || ':' || rp.is_active::text
+                FROM iam.role_permissions rp
+                JOIN iam.roles r USING(role_id)
+                JOIN iam.permissions p USING(permission_id)
+                WHERE left(p.permission_code, 10) <> 'CARD_TYPE_'
+                ORDER BY r.code, p.permission_code
+                """, String.class);
+    }
+
+    private Flyway migrationsFor(String url, String target) {
+        var configuration = Flyway.configure().dataSource(url,
+                        environment.getRequiredProperty("spring.datasource.username"),
+                        environment.getRequiredProperty("spring.datasource.password"))
+                .locations("classpath:db/migration");
+        if (target != null) {
+            configuration.target(target);
+        }
+        return configuration.load();
+    }
+
+    private void withIsolatedDatabase(BiConsumer<String, JdbcTemplate> assertions) {
+        // Separate database inside the disposable test container; never the local application DB.
+        String database = "upgrade_" + java.util.UUID.randomUUID().toString().replace("-", "");
+        jdbc.execute("CREATE DATABASE " + database);
+        try {
+            String url = environment.getRequiredProperty("spring.datasource.url")
+                    .replaceFirst("/[^/?]+(?=\\?|$)", "/" + database);
+            JdbcTemplate isolatedJdbc = new JdbcTemplate(new DriverManagerDataSource(url,
+                    environment.getRequiredProperty("spring.datasource.username"),
+                    environment.getRequiredProperty("spring.datasource.password")));
+            assertions.accept(url, isolatedJdbc);
+        } finally {
+            jdbc.execute("DROP DATABASE " + database + " WITH (FORCE)");
+        }
     }
 
     private int count(String table) {
