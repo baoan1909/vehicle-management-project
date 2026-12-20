@@ -27,7 +27,7 @@ public class SepayPaymentController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<SepayPaymentResponse>> createPayment(@PathVariable UUID invoiceId) {
-        var result = sepay.createParkingCheckoutPayment(invoiceId);
+        var result = sepay.createInvoicePayment(invoiceId);
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
                 .body(ApiResponse.ok("SePay payment created successfully", mapper.toResponse(result)));
     }

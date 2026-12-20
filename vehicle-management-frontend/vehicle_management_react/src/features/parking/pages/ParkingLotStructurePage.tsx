@@ -1634,15 +1634,17 @@ export function ParkingLotStructurePage() {
               </span>
             ) : null}
           </div>
-          <div className="tw-mt-3 tw-flex tw-flex-wrap tw-items-end tw-gap-2.5">
-            <div className="tw-min-w-[220px] tw-flex-1">
-              <SearchInput disabled={!hasActiveLot} value={keyword} onChange={setKeyword} placeholder="Tìm theo mã hoặc tên" aria-label="Tìm theo mã hoặc tên" />
-            </div>
-            <div className="tw-w-[190px]">
-              <SelectMenu ariaLabel="Trạng thái" label="Trạng thái" disabled={!hasActiveLot} value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTERS} />
+          <div className="tw-mt-3 tw-grid tw-gap-2.5">
+            <div className="tw-grid tw-grid-cols-[minmax(0,1fr)_190px] tw-items-end tw-gap-2.5 max-sm:tw-grid-cols-1">
+              <div className="tw-min-w-0">
+                <SearchInput disabled={!hasActiveLot} value={keyword} onChange={setKeyword} placeholder="Tìm theo mã hoặc tên" aria-label="Tìm theo mã hoặc tên" />
+              </div>
+              <div className="tw-min-w-0">
+                <SelectMenu ariaLabel="Trạng thái" label="Trạng thái" disabled={!hasActiveLot} value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTERS} />
+              </div>
             </div>
             {canConfigureTopology ? (
-              <>
+              <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2.5">
                 <Button {...userGuideAnchorProps("PARKING_SETUP.STRUCTURE.LEVEL")} size="sm" disabled={!hasActiveLot} className="tw-h-10 tw-rounded-[8px] tw-px-3.5 tw-text-[0.84rem] tw-font-bold" onClick={openLevelModal}>
                   <i className="fas fa-plus tw-text-[0.75rem]" aria-hidden="true" /> Thêm tầng
                 </Button>
@@ -1657,7 +1659,7 @@ export function ParkingLotStructurePage() {
                     <i className="fas fa-plus tw-text-[0.75rem]" aria-hidden="true" /> Thêm làn
                   </Button>
                 </div>
-              </>
+              </div>
             ) : null}
           </div>
 

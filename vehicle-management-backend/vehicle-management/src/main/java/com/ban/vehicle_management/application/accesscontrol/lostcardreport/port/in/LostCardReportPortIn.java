@@ -15,7 +15,7 @@ import java.util.UUID;
 
 public interface LostCardReportPortIn {
 
-    LostCardPreviewResult previewByLicensePlate(String licensePlate);
+    LostCardPreviewResult previewByLicensePlate(String licensePlate, UUID parkingLotId);
 
     LostCardReportWorkflowResult createReport(LostCardReport report);
 

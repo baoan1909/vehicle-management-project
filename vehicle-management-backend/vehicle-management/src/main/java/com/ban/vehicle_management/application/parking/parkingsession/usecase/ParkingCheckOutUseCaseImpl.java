@@ -1,5 +1,7 @@
 package com.ban.vehicle_management.application.parking.parkingsession.usecase;
 
+import com.ban.vehicle_management.application.parking.parkingsession.service.ParkingSessionSpaceReleaseService;
+
 import com.ban.vehicle_management.application.parking.customerreservation.port.out.CustomerReservationPortOut;
 import com.ban.vehicle_management.domain.parking.customerreservation.model.CustomerReservation;
 
@@ -48,8 +50,6 @@ import com.ban.vehicle_management.domain.parking.lane.model.Lane;
 import com.ban.vehicle_management.domain.parking.parkingevent.model.ParkingEvent;
 import com.ban.vehicle_management.domain.parking.parkingevent.policy.ParkingEventPolicy;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
-import com.ban.vehicle_management.domain.parking.parkingspace.model.ParkingSpace;
-import com.ban.vehicle_management.domain.parking.parkingspace.policy.ParkingSpacePolicy;
 import com.ban.vehicle_management.domain.parking.parkingsession.model.ParkingSession;
 import com.ban.vehicle_management.domain.parking.parkingsession.policy.ParkingCheckOutPolicy;
 import com.ban.vehicle_management.domain.parking.parkingsession.policy.ParkingCheckoutPricePolicy;
@@ -61,7 +61,6 @@ import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingEventType;
 import com.ban.vehicle_management.shared.enumeration.parking.LaneDirection;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSessionStatus;
-import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
 import com.ban.vehicle_management.shared.enumeration.storage.StorageBucket;
 import com.ban.vehicle_management.shared.enumeration.storage.StorageFolder;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
@@ -78,7 +77,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import io.micrometer.core.instrument.Metrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -121,11 +119,9 @@ public class ParkingCheckOutUseCaseImpl implements ParkingCheckoutCompletionPort
     private final ParkingCheckOutMapper parkingCheckOutMapper;
     private final FileStoragePort fileStoragePort;
     private final FileAccessPort fileAccessPort;
-    private final ParkingSpacePortOut parkingSpacePortOut;
-    private final ParkingSpaceAllocationPortOut allocationPortOut;
+    private final ParkingSessionSpaceReleaseService spaceReleaseService;
     private final ParkingRealtimePublisherPortOut parkingRealtimePublisher;
     private final ParkingAvailabilityQuery availabilityQuery;
-    private final ParkingSpacePolicy parkingSpacePolicy = new ParkingSpacePolicy();
     private int parkingImageReadUrlExpirySeconds = 900;
     private final CardPolicy cardPolicy = new CardPolicy();
     private final SubscriptionQrPolicy subscriptionQrPolicy = new SubscriptionQrPolicy();
@@ -216,8 +212,8 @@ public class ParkingCheckOutUseCaseImpl implements ParkingCheckoutCompletionPort
         this.parkingCheckOutMapper = parkingCheckOutMapper;
         this.fileStoragePort = fileStoragePort;
         this.fileAccessPort = fileAccessPort;
-        this.parkingSpacePortOut = parkingSpacePortOut;
-        this.allocationPortOut = allocationPortOut;
+        this.spaceReleaseService = new ParkingSessionSpaceReleaseService(
+                parkingSpacePortOut, allocationPortOut, parkingRealtimePublisher);
         this.parkingRealtimePublisher = parkingRealtimePublisher;
         this.availabilityQuery = availabilityQuery;
     }
@@ -510,35 +506,7 @@ public class ParkingCheckOutUseCaseImpl implements ParkingCheckoutCompletionPort
     }
 
     private void releaseSpaceForCheckOut(ParkingSession session) {
-        if (session.getParkingSpaceId() == null || parkingSpacePortOut == null) {
-            return;
-        }
-        ParkingSpace space = parkingSpacePortOut.findByIdForUpdate(session.getParkingSpaceId())
-                .or(() -> parkingSpacePortOut.findById(session.getParkingSpaceId())).orElse(null);
-        if (space == null || space.getStatus() != ParkingSpaceStatus.OCCUPIED) {
-            return;
-        }
-        boolean stillAllocated = false;
-        if (allocationPortOut != null) {
-            stillAllocated = !allocationPortOut.findActiveAllocationsForSpaceOnDate(
-                    space.getParkingSpaceId(), DateTimeUtils.toAppLocalDate(Instant.now())).isEmpty();
-        }
-        ParkingSpaceStatus target = stillAllocated ? ParkingSpaceStatus.RESERVED : ParkingSpaceStatus.AVAILABLE;
-        parkingSpacePolicy.setAutomaticStatus(space, target, null);
-        parkingSpacePortOut.save(space);
-        Metrics.counter("parking.space.checkout.released").increment();
-        LOGGER.info("check-out released space session={} space={} status={}",
-                session.getParkingSessionId(), space.getParkingSpaceId(), target);
-        ParkingRealtimeAfterCommit.publishAfterCommit(parkingRealtimePublisher,
-                new ParkingRealtimeEvent(
-                        "PARKING_SPACE_STATUS_CHANGED",
-                        session.getParkingLotId(),
-                        null,
-                        session.getZoneId(),
-                        space.getParkingSpaceId(),
-                        target.name(),
-                        null,
-                        Map.of("reason", "CHECK_OUT")));
+        spaceReleaseService.release(session, "CHECK_OUT");
     }
 
     @Transactional(readOnly = true)

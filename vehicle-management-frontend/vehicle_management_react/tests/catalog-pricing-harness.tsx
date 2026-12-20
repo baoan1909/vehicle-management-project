@@ -1,3 +1,4 @@
+import { LostCardDetailPage } from "@/features/cards/pages/LostCardWorkflowPages";
 import { CardTypeListPage } from "@/features/catalog/pages/CardTypeListPage";
 import type { ContextType } from "react";
 import { createRoot } from "react-dom/client";
@@ -54,7 +55,7 @@ const auth: NonNullable<ContextType<typeof AuthContext>> = {
 };
 const page = query.get("page");
 const content = page === "probe" ? <main><output data-testid="profile">{getProfileRoute(user)}</output><output data-testid="landing">{resolvePostLoginPath(user)}</output><output data-testid="customer-notice">{String(isCustomerPreOnboarding(user))}</output><output data-testid="card-route">{String(canAccessAdminRoute(user, "/admin/card-types"))}</output><output data-testid="menu">{JSON.stringify(getVisibleAdminNavigation(user))}</output></main>
-  : page === "guides" ? <UserGuideManagementPage /> : page === "devices" ? <DeviceManagementPage /> : page === "reviews" ? <ParkingLotReviewManagementPage /> : page === "support-categories" ? <SupportCategoryWorkflowPage /> : page === "ai" ? <AiModelManagementPage /> : page === "swipe" ? <SwipeListPage /> : page === "subscriptions" ? <SubscriptionApprovalPage /> : page === "avatars" ? <AvatarApprovalManagementPage />
+  : page === "lost-card-detail" ? <LostCardDetailPage /> : page === "guides" ? <UserGuideManagementPage /> : page === "devices" ? <DeviceManagementPage /> : page === "reviews" ? <ParkingLotReviewManagementPage /> : page === "support-categories" ? <SupportCategoryWorkflowPage /> : page === "ai" ? <AiModelManagementPage /> : page === "swipe" ? <SwipeListPage /> : page === "subscriptions" ? <SubscriptionApprovalPage /> : page === "avatars" ? <AvatarApprovalManagementPage />
   : page === "card-types" ? <CardTypeListPage /> : page === "vouchers" ? <VoucherManagementPage /> : page === "fees" ? <PlatformFeeConfigurationProvider><PlatformFeeListSection onCreate={() => {}} onOpenDetail={() => {}} onPreview={() => {}} /></PlatformFeeConfigurationProvider> : page === "rules" ? <PriceRuleListPage /> : page === "plans" ? <PricePlanListPage />
   : page === "tickets" ? <TicketListPage /> : page === "overview" ? <ParkingLotOverviewPage />
     : page === "customer" ? <main><p data-testid="landing">{resolvePostLoginPath(user)}</p><p data-testid="profile">{getProfileRoute(user)}</p><p data-testid="business-grants">{user.permissionCodes?.length}</p></main>
