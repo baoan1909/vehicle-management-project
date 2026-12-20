@@ -222,6 +222,13 @@ public interface ApprovalRequestRepository extends JpaRepository<ApprovalRequest
             ApprovalRequestStatus status
     );
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ApprovalRequestEntity> findFirstByRequestedByAndRequestTypeAndTargetSchemaAndTargetTableInOrderByCreatedAtDescTargetTableAsc(
+            UUID requestedBy,
+            String requestType,
+            String targetSchema,
+            Collection<String> targetTables);
+
     Optional<ApprovalRequestEntity> findTopByRequestedByAndRequestTypeAndTargetSchemaAndTargetTableOrderByCreatedAtDesc(
             UUID requestedBy,
             String requestType,

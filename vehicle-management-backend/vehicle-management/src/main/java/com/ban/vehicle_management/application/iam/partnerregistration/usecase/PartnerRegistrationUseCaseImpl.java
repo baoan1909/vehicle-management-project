@@ -49,6 +49,7 @@ import com.ban.vehicle_management.shared.enumeration.people.UserProfileStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
+import com.ban.vehicle_management.shared.exception.ScopedAccessDeniedException;
 import com.ban.vehicle_management.shared.transaction.TransactionalEvents;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.time.Instant;
@@ -308,6 +309,11 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
         ApprovalRequest approvalRequest = partnerRegistrationPortOut.findLatestByApplicantAccountId(accountId)
                 .filter(approval -> accountId.equals(approval.getRequestedBy()))
                 .orElseThrow(() -> new NotFoundException("Partner registration not found"));
+        AccountStatus status = getApplicantAccount(accountId).account().accountStatus();
+        if (status == AccountStatus.DISABLED || status == AccountStatus.LOCKED || status == AccountStatus.DELETED) {
+            throw new ScopedAccessDeniedException("PARTNER_APPLICANT_ACCESS_DISABLED",
+                    "Tài khoản hiện không được phép xem hồ sơ đăng ký đối tác.");
+        }
         return toResult(approvalRequest);
     }
 
@@ -586,7 +592,7 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
             throw new ConflictException("Partner email must be verified before completing the profile");
         }
 
-        ApprovalRequest approval = partnerRegistrationPortOut.findLatestByApplicantAccountId(accountId)
+        ApprovalRequest approval = partnerRegistrationPortOut.findLatestByApplicantAccountIdForUpdate(accountId)
                 .orElseGet(() -> createProvisionedPartnerApplication(accountId, initialApplicant, normalized));
         if (!accountId.equals(approval.getRequestedBy())) {
             throw new NotFoundException("Partner registration not found");
@@ -651,6 +657,7 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
             requestData.put("organizationAddressDisplay", orgAddr.getAddressDisplay());
         }
         approval.setRequestData(Map.copyOf(requestData));
+        OnboardingProfileReviewPolicy.recordUpdate(approval, Instant.now());
         partnerRegistrationPortOut.save(approval);
 
         // Try auto-approval if profile is complete
@@ -941,17 +948,15 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
                 LOGGER.warn("Could not resolve applicant info for approval {}", approvalRequest.getApprovalRequestId(), lookupFailure);
             }
         }
-        return new PartnerRegistrationResult(
-                approvalRequest.getApprovalRequestId(),
+        return GENERATED_TRANSFERS.toPartnerRegistrationResult(
+                approvalRequest,
                 data.get("organizationCode"),
                 data.get("organizationName"),
                 data.get("organizationAddressDisplay"),
                 applicantFullName,
                 applicantPhoneNumber,
                 applicantEmail,
-                approvalRequest.getCreatedAt(),
-                approvalRequest.getStatus(),
-                approvalRequest.getNote()
+                OnboardingProfileReviewPolicy.revision(data)
         );
     }
 

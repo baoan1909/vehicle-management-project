@@ -91,6 +91,18 @@ public class PartnerRegistrationPersistenceAdapter implements PartnerRegistratio
         );
     }
 
+    @Override
+    public Optional<ApprovalRequest> findLatestByApplicantAccountIdForUpdate(UUID accountId) {
+        return approvalRequestRepository
+                .findFirstByRequestedByAndRequestTypeAndTargetSchemaAndTargetTableInOrderByCreatedAtDescTargetTableAsc(
+                        accountId,
+                        PartnerRegistrationUseCaseImpl.REQUEST_TYPE,
+                        PartnerRegistrationUseCaseImpl.TARGET_SCHEMA,
+                        List.of(PartnerRegistrationUseCaseImpl.TARGET_TABLE,
+                                PartnerRegistrationUseCaseImpl.LEGACY_TARGET_TABLE))
+                .map(approvalRequestPersistenceMapper::toDomain);
+    }
+
     @Override public Optional<ApprovalRequest> findLatestByApplicantAccountId(UUID accountId) {
         Optional<ApprovalRequestEntity> current = approvalRequestRepository
                 .findTopByRequestedByAndRequestTypeAndTargetSchemaAndTargetTableOrderByCreatedAtDesc(
