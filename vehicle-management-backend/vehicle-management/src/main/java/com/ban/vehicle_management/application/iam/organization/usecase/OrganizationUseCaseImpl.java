@@ -178,6 +178,7 @@ public class OrganizationUseCaseImpl implements OrganizationPortIn {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public com.ban.vehicle_management.application.iam.organization.model.result.ParkingManagerScopeResult
             getAssignedParkingManagerScope(UUID organizationId, UUID parkingLotId) {
         return new com.ban.vehicle_management.application.iam.organization.model.result.ParkingManagerScopeResult(

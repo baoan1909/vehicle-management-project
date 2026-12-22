@@ -91,6 +91,7 @@ public class RoleUseCaseImpl implements RolePortIn {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Role> getActiveRolesOrderedByCode() {
         return getRoles(true, null, null).stream()
                 .sorted(java.util.Comparator.comparing(Role::getCode))

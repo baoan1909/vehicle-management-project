@@ -39,8 +39,10 @@ class EmbeddingRetryPolicyTest {
                 Duration.ofSeconds(10),
                 true
         );
-        long delay = policy.nextDelayMillis(2, null);
-        assertTrue(delay >= 0, "Delay must be non-negative");
-        assertTrue(delay <= 10000L, "Delay must not exceed max");
+        for (int sample = 0; sample < 100; sample++) {
+            long delay = policy.nextDelayMillis(2, null);
+            assertTrue(delay >= 2000L, "Jitter must not fall below half the capped delay");
+            assertTrue(delay < 4000L, "Jitter must remain below the capped delay");
+        }
     }
 }
