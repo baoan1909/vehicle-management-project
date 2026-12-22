@@ -84,6 +84,7 @@ public class CardUseCaseImpl implements CardPortIn, CardLifecyclePortIn, CardBat
     }
 
     /** Maintains compatibility for internal callers while the API moves to explicit parking-lot ownership. */
+    @Transactional
     public List<Card> createCards(UUID cardTypeId, Integer quantity) {
         return createCards(cardTypeId, quantity, null);
     }

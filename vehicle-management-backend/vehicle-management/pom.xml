@@ -32,7 +32,7 @@
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<lombok.version>1.18.38</lombok.version>
 		<!-- Security fixes within the current Spring Boot 4.0.x release line. -->
-		<tomcat.version>11.0.25</tomcat.version>
+		<tomcat.version>11.0.30</tomcat.version>
 		<jackson-bom.version>3.1.7</jackson-bom.version>
 	</properties>
 	<!--

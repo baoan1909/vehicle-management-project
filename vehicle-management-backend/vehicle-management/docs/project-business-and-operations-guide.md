@@ -60,9 +60,15 @@ Sửa/publish catalog có organization lock sau authorization để kiểm soát
 
 Partner phân công/điều chuyển manager/employee giữa bãi cùng đơn vị. Manager quản lý employee đã nằm trong các bãi thuộc phạm vi và xếp ca; không tự gán employee vào một bãi mới chỉ vì có quyền tạo account. Đã duyệt nhưng chưa có phân công có thể trả `ORGANIZATION_ACCESS_REQUIRED`.
 
-`SHIFT_OPEN_OWN` cho mở ca bản thân theo use case: đúng employee, phân công bãi hiệu lực, bãi vận hành, ca SCHEDULED, trong khoảng thời gian hợp lệ, không có ca khác đang mở. Phân công ca không tự cấp permission check-in/thanh toán. Actor có scope shift cần ca hợp lệ khi thực hiện nghiệp vụ, không chỉ lúc login.
+Mỗi bãi có các mẫu ca độc lập theo tên và khung giờ, hỗ trợ qua đêm. Mẫu đang hoạt động và ca thực tế trong cùng bãi không được chồng giờ; hai ca tiếp giáp được phép. Kiểm tra theo thời điểm thực tế, gồm ranh giới ngày/tuần. Bãi khác có lịch riêng.
 
-Đóng ca/bàn giao, thống kê và doanh thu phải dựa record/payment truth trong scope và thời gian chính xác. Không tự gán mọi khoản tiền trong bãi cho người vừa mở ca. Quy tắc override ca hoặc vận hành ngoài giờ phải đi qua use case được cấp quyền; UI hướng dẫn không được bypass.
+Sinh lịch tuần chỉ tạo ca DRAFT còn thiếu từ mẫu đang hoạt động, không tự phân công hoặc sửa/gỡ phân công đã có. Thay đổi mẫu áp dụng cho ca sinh mới; chạy lại không cập nhật thời gian ca đã tồn tại. Quy tắc roster cũ không còn được dùng; endpoint tự xếp người và CRUD roster đã được gỡ, dữ liệu lịch sử vẫn được giữ.
+
+Người có quyền chọn nhân viên thủ công cho từng ca. Danh sách khả dụng do backend lọc: nhân viên hoạt động có vai trò vận hành, được phân công vào bãi trong toàn bộ thời gian ca, chưa có trong ca và không trùng ca khác của bãi. Kiểm tra lại khi lưu dưới khóa ca. Phân công mới không có cổng trực. Nhân sự tối thiểu mỗi ca là tổng `ceil(số làn hoạt động / 2)` tại từng cổng thuộc khu/cổng hoạt động; cho thêm người vượt mức này. Thiếu người là cảnh báo có thể xác nhận khi duyệt, không phải yêu cầu tự tạo người hoặc tự lấp chỗ.
+
+Ca DRAFT phải được duyệt thành SCHEDULED trước khi mở. `SHIFT_OPEN_OWN` cho nhân viên được phân công mở và đóng ca của mình; người có `SHIFT_UPDATE_ALL` được thao tác trong phạm vi bãi được phép. Mở ca chỉ trong khung giờ và khi không có ca khác OPEN tại bãi. Ca trước phải được đóng rõ ràng; không tự đóng khi hết giờ. Biểu mẫu mở/đóng ghi tiền đầu/cuối ca không âm, ghi chú, người và thời điểm thực hiện. Ca CLOSED không tiếp tục cấp phạm vi vận hành theo ca dù phân công lịch sử vẫn được lưu.
+
+Phân công ca không tự cấp permission check-in/thanh toán. Actor có scope shift cần ca hợp lệ khi thực hiện nghiệp vụ, không chỉ lúc login. Thống kê và doanh thu phải dựa record/payment truth trong scope và thời gian chính xác, không tự gán mọi khoản tiền trong bãi cho người vừa mở ca.
 
 <a id="catalog"></a>
 ## 4. Catalog và access-control

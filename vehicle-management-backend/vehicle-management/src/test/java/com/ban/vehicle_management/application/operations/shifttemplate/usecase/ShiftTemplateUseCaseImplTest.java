@@ -47,6 +47,10 @@ class ShiftTemplateUseCaseImplTest {
 
     @BeforeEach
     void stubParkingLotForScopeChecks() {
+        lenient().when(shiftTemplatePortOut.findParkingLotId(any(UUID.class)))
+                .thenAnswer(invocation -> shiftTemplatePortOut.findById(invocation.getArgument(0)).map(ShiftTemplate::getParkingLotId));
+        lenient().when(parkingLotPortOut.findByIdForUpdate(any(UUID.class)))
+                .thenAnswer(invocation -> parkingLotPortOut.findById(invocation.getArgument(0)));
         lenient().when(parkingLotPortOut.findById(any(UUID.class))).thenAnswer(invocation -> {
             ParkingLot lot = parkingLot(ParkingLotStatus.ACTIVE);
             lot.setParkingLotId(invocation.getArgument(0));
@@ -119,17 +123,30 @@ class ShiftTemplateUseCaseImplTest {
     }
 
     @Test
-    void shouldAllowMultipleActiveTemplatesWithOverlappingHours() {
-        UUID parkingLotId = UUID.randomUUID();
-        ShiftTemplate request = morningTemplate(parkingLotId);
+    void rejectsOverlappingActiveTemplatesIncludingOvernight() {
+        UUID lotId = UUID.randomUUID();
+        ShiftTemplate existing = morningTemplate(lotId);
+        existing.setShiftTemplateId(UUID.randomUUID());
+        existing.setStartLocalTime(LocalTime.of(22, 0));
+        existing.setEndLocalTime(LocalTime.of(6, 0));
+        ShiftTemplate request = morningTemplate(lotId);
+        request.setStartLocalTime(LocalTime.of(5, 0));
+        when(shiftTemplatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(existing));
+        assertThrows(ConflictException.class, () -> useCase.createShiftTemplate(request));
+        verify(shiftTemplatePortOut, never()).save(any());
+    }
 
-        when(parkingLotPortOut.findById(parkingLotId))
-                .thenReturn(Optional.of(parkingLot(ParkingLotStatus.ACTIVE)));
-        when(shiftTemplatePortOut.save(any(ShiftTemplate.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        assertNotNull(useCase.createShiftTemplate(request).getShiftTemplateId());
-        verify(shiftTemplatePortOut).save(request);
+    @Test
+    void allowsAdjacentTemplates() {
+        UUID lotId = UUID.randomUUID();
+        ShiftTemplate request = morningTemplate(lotId);
+        ShiftTemplate existing = morningTemplate(lotId);
+        existing.setShiftTemplateId(UUID.randomUUID());
+        existing.setStartLocalTime(request.getEndLocalTime());
+        existing.setEndLocalTime(LocalTime.of(22, 0));
+        when(shiftTemplatePortOut.findActiveByParkingLotId(lotId)).thenReturn(List.of(existing));
+        when(shiftTemplatePortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        assertNotNull(useCase.createShiftTemplate(request));
     }
 
     @Test

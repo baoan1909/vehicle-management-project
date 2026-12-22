@@ -34,6 +34,11 @@ public class ShiftTemplatePersistenceAdapter implements ShiftTemplatePortOut {
     }
 
     @Override
+    public Optional<UUID> findParkingLotId(UUID shiftTemplateId) {
+        return repository.findParkingLotId(shiftTemplateId);
+    }
+
+    @Override
     public Optional<ShiftTemplate> findById(UUID shiftTemplateId) {
         return repository.findById(shiftTemplateId)
                 .map(mapper::toDomain);

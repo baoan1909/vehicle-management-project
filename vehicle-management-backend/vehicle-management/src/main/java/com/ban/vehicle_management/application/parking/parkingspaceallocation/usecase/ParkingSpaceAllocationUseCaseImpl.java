@@ -135,6 +135,7 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ParkingSpaceAllocation> findAllocationsForSpace(UUID parkingSpaceId, LocalDate activeOn) {
         return activeOn == null
                 ? getAllocationsByParkingSpaceId(parkingSpaceId)
@@ -238,6 +239,7 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ParkingSpaceAllocation> findAllocationsForSubscription(
             UUID subscriptionId, boolean activeOnly) {
         return activeOnly

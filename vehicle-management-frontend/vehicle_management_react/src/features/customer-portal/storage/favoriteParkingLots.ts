@@ -26,7 +26,7 @@ export function writeFavoriteParkingLotIds(ownerId: string, parkingLotIds: Set<s
   if (typeof window === "undefined") return;
 
   try {
-    window.localStorage.setItem(storageKey(ownerId), JSON.stringify([...parkingLotIds].sort()));
+    window.localStorage.setItem(storageKey(ownerId), JSON.stringify([...parkingLotIds].sort((first, second) => first.localeCompare(second))));
   } catch {
     // Browsers may disable storage in strict privacy mode. The in-memory state
     // remains usable for the current page even when persistence is unavailable.

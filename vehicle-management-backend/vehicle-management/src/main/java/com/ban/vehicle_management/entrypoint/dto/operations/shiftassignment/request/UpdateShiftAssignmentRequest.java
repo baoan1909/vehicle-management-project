@@ -3,7 +3,6 @@ package com.ban.vehicle_management.entrypoint.dto.operations.shiftassignment.req
 import java.util.UUID;
 
 public record UpdateShiftAssignmentRequest(
-        UUID employeeId,
-        UUID gateId
+        UUID employeeId
 ) {
 }

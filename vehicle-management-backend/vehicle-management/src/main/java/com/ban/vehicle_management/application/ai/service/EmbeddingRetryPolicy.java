@@ -1,7 +1,7 @@
 package com.ban.vehicle_management.application.ai.service;
 
 import java.time.Duration;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Pure retry delay policy: delay = min(maxDelay, initialDelay * 2^attempt) with optional
@@ -29,8 +29,7 @@ public final class EmbeddingRetryPolicy {
         if (!jitterEnabled || capped <= 0) {
             return capped;
         }
-        Random random = new Random();
         long jitterRange = Math.max(1L, capped / 2);
-        return Math.min(capped / 2 + random.nextLong(jitterRange), maxDelay.toMillis());
+        return Math.min(capped / 2 + ThreadLocalRandom.current().nextLong(jitterRange), maxDelay.toMillis());
     }
 }

@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.operations.shiftassignment.port.in;
 
 import com.ban.vehicle_management.domain.operations.shiftassignment.model.EmployeeShiftSchedule;
+import com.ban.vehicle_management.domain.people.employee.model.Employee;
 
 import com.ban.vehicle_management.domain.operations.shiftassignment.model.ShiftAssignment;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftAssignmentStatus;
@@ -10,6 +11,8 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ShiftAssignmentPortIn {
+    List<Employee> getAvailableEmployees(UUID shiftId);
+
     List<EmployeeShiftSchedule> getMySchedule(
             LocalDate fromDate, LocalDate toDate, ShiftAssignmentStatus status);
 
