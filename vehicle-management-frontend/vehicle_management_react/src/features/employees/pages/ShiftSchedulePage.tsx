@@ -10,60 +10,47 @@ import { Badge, Button, Card, EntityAvatar, Modal, SelectMenu, useToast } from "
 import { ParkingLotManagersPanel } from "@/features/employees/components/ParkingLotManagersPanel";
 import { ShiftConfigurationPanel } from "@/features/employees/components/ShiftConfigurationPanel";
 import { getEmployees, type EmployeeApiResponse } from "@/features/employees/api/employeesApi";
-import { getGates as getTopologyGates, getZones } from "@/features/parking/api/parkingTopologyApi";
 import {
   assignEmployeeToParkingLot,
-  autoAssignWorkScheduleWeek,
   approveShiftDraft,
   approveWorkScheduleWeek,
   createShiftDraft,
   createShiftAssignment,
   deleteShiftAssignment,
   generateDraftWorkScheduleWeek,
-  getEmployeeRosterRules,
   getEmployeeParkingLotAssignments,
   getParkingLots,
   getMyShiftAssignments,
   openShift,
+  closeShift,
+  cancelShift,
+  getAvailableShiftEmployees,
+  type AvailableShiftEmployee,
   type EmployeeShiftScheduleResponse,
   getShiftAssignments,
   getShiftTemplates,
   getShifts,
-  replaceShiftAssignment,
-  swapShiftAssignments,
   transferEmployeeToParkingLot,
   type EmployeeParkingLotAssignmentApiResponse,
-  type EmployeeRosterRuleApiResponse,
   type EmployeeParkingLotAssignmentTypeApi,
-  type GateApiResponse,
   type ParkingLotApiResponse,
   type ShiftApiResponse,
   type ShiftAssignmentApiResponse,
   type ShiftStatusApi,
   type ShiftTemplateApiResponse,
   type ShiftTypeApi,
-  type WeeklyAutoAssignmentResult,
 } from "@/features/employees/api/shiftsApi";
 import { cn } from "@/lib/cn";
 import { todayApplicationIsoDate } from "@/shared/time/applicationTime";
 import { useAuth } from "@/core/auth/useAuth";
 import { hasAnyPermission } from "@/shared/auth/permissions";
 
-type DrawerPhase = "opening" | "open" | "closing";
-type ShiftWorkspace = "schedule" | "parkingAssignments" | "templates" | "rules";
-
-const dayOffLabels: Record<string, string> = {
-  MONDAY: "thứ hai", TUESDAY: "thứ ba", WEDNESDAY: "thứ tư",
-  THURSDAY: "thứ năm", FRIDAY: "thứ sáu", SATURDAY: "thứ bảy", SUNDAY: "chủ nhật",
-};
+type ShiftWorkspace = "schedule" | "parkingAssignments" | "templates";
 
 type ShiftAssignmentView = {
   assignmentId: string;
   employeeId: string;
   employeeName: string;
-  gateId?: string | null;
-  gateName: string;
-  gateOperational: boolean;
   initials: string;
   role: string;
   status: string;
@@ -72,7 +59,6 @@ type ShiftAssignmentView = {
 type ShiftCell = {
   assigned: number;
   assignments: ShiftAssignmentView[];
-  inactiveGateAssignments: number;
   capacity: number;
   code: string;
   name: string;
@@ -89,10 +75,6 @@ type ShiftCell = {
   status: ShiftStatusApi;
   type: ShiftTypeApi;
 };
-
-type ScopedGate = GateApiResponse & { parkingLotId: string; zoneStatus: string };
-
-const DRAWER_ANIMATION_MS = 280;
 
 const statusOptions = [
   { label: "Tất cả", value: "all" },
@@ -226,19 +208,14 @@ function statusClassName(status: ShiftStatusApi) {
 function toAssignmentView(
   assignment: ShiftAssignmentApiResponse,
   employeeMap: Map<string, EmployeeApiResponse>,
-  gateMap: Map<string, ScopedGate>,
 ): ShiftAssignmentView {
   const employee = employeeMap.get(assignment.employeeId);
   const name = getEmployeeName(employee);
-  const gate = assignment.gateId ? gateMap.get(assignment.gateId) : undefined;
 
   return {
     assignmentId: assignment.shiftAssignmentId,
     employeeId: assignment.employeeId,
     employeeName: name,
-    gateId: assignment.gateId,
-    gateName: gate?.name ?? gate?.code ?? shortCode("Cổng", assignment.gateId),
-    gateOperational: !gate || (gate.status === "ACTIVE" && gate.zoneStatus === "ACTIVE"),
     initials: getInitials(name),
     role: employee?.jobTitle ?? "Nhân viên ca trực",
     status: assignment.status,
@@ -248,26 +225,23 @@ function toAssignmentView(
 function buildShiftCells({
   assignments,
   employees,
-  gates,
   parkingLots,
   shifts,
   weekStartDate,
 }: {
   assignments: ShiftAssignmentApiResponse[];
   employees: EmployeeApiResponse[];
-  gates: ScopedGate[];
   parkingLots: ParkingLotApiResponse[];
   shifts: ShiftApiResponse[];
   weekStartDate: string;
 }) {
   const employeeMap = buildMap(employees, "employeeId");
-  const gateMap = buildMap(gates, "gateId");
   const lotMap = buildMap(parkingLots, "parkingLotId");
   const assignmentsByShift = new Map<string, ShiftAssignmentView[]>();
 
   assignments.forEach((assignment) => {
     const next = assignmentsByShift.get(assignment.shiftId) ?? [];
-    next.push(toAssignmentView(assignment, employeeMap, gateMap));
+    next.push(toAssignmentView(assignment, employeeMap));
     assignmentsByShift.set(assignment.shiftId, next);
   });
 
@@ -278,12 +252,9 @@ function buildShiftCells({
   return shifts.map((shift) => {
     const shiftAssignments = assignmentsByShift.get(shift.shiftId) ?? [];
     const currentAssignments = shiftAssignments.filter((assignment) => assignment.status !== "REMOVED");
-    const checkCurrentGate = shift.status !== "CLOSED" && shift.status !== "CANCELLED";
     return {
-      assigned: currentAssignments.filter((assignment) => !checkCurrentGate || assignment.gateOperational).length,
+      assigned: currentAssignments.length,
       assignments: shiftAssignments,
-      inactiveGateAssignments: checkCurrentGate
-        ? currentAssignments.filter((assignment) => !assignment.gateOperational).length : 0,
       capacity: shift.targetStaffCount,
       closingCash: formatMoney(shift.closingCash),
       code: shift.shiftCode,
@@ -336,15 +307,19 @@ function ShiftMetricCard({
   );
 }
 
+function requiresStaffing(status: ShiftStatusApi) {
+  return status === "DRAFT" || status === "SCHEDULED" || status === "OPEN";
+}
+
 function ShiftCard({ shift, selected, onSelect }: { shift: ShiftCell; selected: boolean; onSelect: () => void }) {
-  const isMissing = !shift.isPlaceholder && shift.assigned < shift.capacity;
+  const staffingRequired = requiresStaffing(shift.status);
+  const isMissing = !shift.isPlaceholder && staffingRequired && shift.assigned < shift.capacity;
   const missingCount = Math.max(shift.capacity - shift.assigned, 0);
   const currentAssignments = shift.assignments.filter((assignment) => assignment.status !== "REMOVED");
-  const assignedGateNames = [...new Set(currentAssignments.map((assignment) => assignment.gateName))];
   const assignmentLabel = shift.isPlaceholder
     ? "Chưa tạo"
-    : shift.inactiveGateAssignments > 0
-      ? `Có ${shift.inactiveGateAssignments} phân công tại cổng ngưng hoạt động`
+    : !staffingRequired
+      ? shift.status === "CANCELLED" ? "Không yêu cầu phân công" : "Ca đã kết thúc"
     : shift.assigned === 0
       ? `Chưa phân công (thiếu ${missingCount})`
     : isMissing
@@ -366,7 +341,7 @@ function ShiftCard({ shift, selected, onSelect }: { shift: ShiftCell; selected: 
       </Badge>
       <span className="tw-mt-2 tw-text-[0.75rem] tw-font-bold tw-text-vm-slate-700">{formatShiftClock(shift.startTime)} – {formatShiftClock(shift.endTime)}</span>
       <div className="tw-mt-3 tw-rounded-vm-md tw-bg-vm-slate-25 tw-px-2.5 tw-py-2">
-        <strong className={cn("tw-block tw-text-[0.82rem] tw-font-extrabold", shift.inactiveGateAssignments > 0 ? "tw-text-red-600" : isMissing ? "tw-text-orange-600" : "tw-text-emerald-700")}>
+        <strong className={cn("tw-block tw-text-[0.82rem] tw-font-extrabold", !staffingRequired ? "tw-text-vm-slate-500" : isMissing ? "tw-text-orange-600" : "tw-text-emerald-700")}>
           {assignmentLabel}
         </strong>
         <span className="tw-mt-1 tw-block tw-text-[0.74rem] tw-font-bold tw-text-vm-slate-700">{shift.name}</span>
@@ -376,12 +351,12 @@ function ShiftCard({ shift, selected, onSelect }: { shift: ShiftCell; selected: 
       </div>
       <div className="tw-mt-3 tw-flex tw-items-center tw-gap-2 tw-rounded-vm-sm tw-bg-brand-50 tw-px-2 tw-py-1.5 tw-text-[0.7rem] tw-font-extrabold tw-text-vm-primary">
         <i className="far fa-calendar-check" />
-        {assignedGateNames.length ? `Cổng: ${assignedGateNames.join(", ")}` : "Chưa phân công nhân viên/cổng"}
+        {currentAssignments.length ? currentAssignments.map((item) => item.employeeName).join(", ") : !staffingRequired ? "Thông tin phân công lưu trữ" : "Chưa phân công nhân viên"}
       </div>
       <div className="tw-mt-auto tw-flex tw-items-center tw-gap-2 tw-text-[0.78rem] tw-font-extrabold">
         <i className="far fa-user tw-text-vm-slate-500" />
         <span className={isMissing ? "tw-text-red-500" : "tw-text-vm-slate-900"}>{shift.assigned}</span>
-        <span className="tw-text-vm-slate-500">/ {shift.capacity}</span>
+        <span className="tw-text-vm-slate-500">{staffingRequired ? `/ ${shift.capacity}` : "nhân viên"}</span>
       </div>
     </button>
   );
@@ -457,10 +432,13 @@ function WeeklyScheduleBoard({
 
 function WeekSummaryPanel({ shifts }: { shifts: ShiftCell[] }) {
   const realShifts = shifts.filter((shift) => !shift.isPlaceholder);
-  const totalCapacity = realShifts.reduce((total, shift) => total + shift.capacity, 0);
-  const totalAssigned = realShifts.reduce((total, shift) => total + shift.assigned, 0);
-  const assignmentPercent = totalCapacity ? Math.round((totalAssigned / totalCapacity) * 100) : 0;
-  const missingShifts = realShifts.filter((shift) => shift.assigned < shift.capacity).length;
+  const countedShifts = realShifts.filter((shift) => shift.status !== "CANCELLED");
+  const understaffedShifts = realShifts.filter((shift) => requiresStaffing(shift.status) && shift.assigned < shift.capacity);
+  const totalCapacity = countedShifts.reduce((total, shift) => total + shift.capacity, 0);
+  const totalAssigned = countedShifts.reduce((total, shift) => total + shift.assigned, 0);
+  const coveredPositions = countedShifts.reduce((total, shift) => total + Math.min(shift.assigned, shift.capacity), 0);
+  const assignmentPercent = totalCapacity ? Math.round((coveredPositions / totalCapacity) * 100) : 0;
+  const missingShifts = understaffedShifts.length;
 
   return (
     <aside className="tw-mt-4 tw-grid tw-grid-cols-[0.85fr_1.2fr] tw-gap-4 max-[1024px]:tw-grid-cols-1">
@@ -496,7 +474,7 @@ function WeekSummaryPanel({ shifts }: { shifts: ShiftCell[] }) {
         <h3 className="tw-m-0 tw-text-[1.02rem] tw-font-extrabold tw-text-vm-slate-900">Cảnh báo</h3>
         <div className="tw-mt-4 tw-grid tw-gap-3">
           {missingShifts ? (
-            realShifts.filter((shift) => shift.assigned < shift.capacity).slice(0, 4).map((shift) => (
+            understaffedShifts.slice(0, 4).map((shift) => (
               <div className="tw-flex tw-gap-3" key={shift.id}>
                 <i className="fas fa-exclamation-triangle tw-mt-0.5 tw-text-orange-500" />
                 <p className="tw-m-0 tw-text-[0.76rem] tw-font-semibold tw-leading-5 tw-text-vm-slate-700">
@@ -516,364 +494,145 @@ function WeekSummaryPanel({ shifts }: { shifts: ShiftCell[] }) {
   );
 }
 
-function ShiftDetailDrawer({
-  allShifts,
-  employees,
-  gates,
-  gateLoadError,
-  isOpen,
-  onChanged,
-  onClose,
-  shift,
-}: {
-  allShifts: ShiftCell[];
-  employees: EmployeeApiResponse[];
-  gates: ScopedGate[];
-  gateLoadError: string;
+function ShiftDetailDrawer({ isOpen, onChanged, onClose, shift }: {
   isOpen: boolean;
   onChanged: () => Promise<void> | void;
   onClose: () => void;
   shift: ShiftCell | null;
 }) {
   const { user } = useAuth();
-  const canCreateAssignment = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_CREATE_ALL"]);
-  const canUpdateAssignment = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_UPDATE_ALL"]);
-  const canDeleteAssignment = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_DELETE_ALL"]);
   const toast = useToast();
-  const [isRendered, setIsRendered] = useState(isOpen);
-  const [phase, setPhase] = useState<DrawerPhase>(isOpen ? "open" : "closing");
-  const [assignmentAction, setAssignmentAction] = useState<"add" | "replace" | "swap">(canCreateAssignment ? "add" : "replace");
-  useEffect(() => {
-    if (assignmentAction === "add" && !canCreateAssignment && canUpdateAssignment) setAssignmentAction("replace");
-    if (assignmentAction !== "add" && !canUpdateAssignment && canCreateAssignment) setAssignmentAction("add");
-  }, [assignmentAction, canCreateAssignment, canUpdateAssignment]);
-  const [selectedAssignmentId, setSelectedAssignmentId] = useState("");
+  const canCreate = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_CREATE_ALL"]);
+  const canDelete = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_DELETE_ALL"]);
+  const canManage = hasAnyPermission(user, ["SHIFT_UPDATE_ALL"]);
+  const [available, setAvailable] = useState<AvailableShiftEmployee[]>([]);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
-  const [selectedGateId, setSelectedGateId] = useState("");
-  const [secondAssignmentId, setSecondAssignmentId] = useState("");
-  const [actionReason, setActionReason] = useState("");
-  const [actionError, setActionError] = useState("");
-  const [savingAction, setSavingAction] = useState(false);
-
-  const employeeOptions = useMemo(
-    () => employees.map((employee) => ({ label: getEmployeeName(employee), value: employee.employeeId })),
-    [employees],
-  );
-  const gateOptions = useMemo(
-    () => gates.filter((gate) => gate.parkingLotId === shift?.parkingLotId && gate.status === "ACTIVE" && gate.zoneStatus === "ACTIVE")
-      .map((gate) => ({ label: `${gate.code} - ${gate.name}`, value: gate.gateId })),
-    [gates, shift?.parkingLotId],
-  );
-  const activeAssignments = useMemo(
-    () => shift?.assignments.filter((assignment) => assignment.status !== "REMOVED") ?? [],
-    [shift],
-  );
-  const currentAssignmentOptions = useMemo(
-    () => activeAssignments.map((assignment) => ({ label: `${assignment.employeeName} - ${assignment.gateName}`, value: assignment.assignmentId })),
-    [activeAssignments],
-  );
-  const allAssignmentOptions = useMemo(
-    () => allShifts
-      .filter((item) => !item.isPlaceholder)
-      .flatMap((item) => item.assignments.filter((assignment) => assignment.status !== "REMOVED").map((assignment) => ({
-        label: `${item.code} - ${assignment.employeeName}`,
-        value: assignment.assignmentId,
-      }))),
-    [allShifts],
-  );
+  const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [cashAction, setCashAction] = useState<"open" | "close" | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cash, setCash] = useState("0");
+  const [note, setNote] = useState("");
+  const editable = !!shift && ["DRAFT", "SCHEDULED"].includes(shift.status)
+    && Date.now() < new Date(shift.startTime).getTime();
 
   useEffect(() => {
-    if (isOpen) {
-      setIsRendered(true);
-      setPhase("opening");
-      const openTimer = window.setTimeout(() => setPhase("open"), DRAWER_ANIMATION_MS);
-      return () => window.clearTimeout(openTimer);
-    }
-
-    if (!isRendered) return undefined;
-
-    setPhase("closing");
-    const closeTimer = window.setTimeout(() => setIsRendered(false), DRAWER_ANIMATION_MS);
-    return () => window.clearTimeout(closeTimer);
-  }, [isOpen, isRendered]);
-
-  useEffect(() => {
-    if (!isRendered) return undefined;
-
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isRendered, onClose]);
-
-  useEffect(() => {
-    setActionError("");
-    setSelectedAssignmentId(activeAssignments[0]?.assignmentId ?? "");
-    setSelectedEmployeeId(employeeOptions[0]?.value ?? "");
-    setSelectedGateId(gateOptions[0]?.value ?? "");
-    setSecondAssignmentId(allAssignmentOptions.find((option) => option.value !== activeAssignments[0]?.assignmentId)?.value ?? "");
-    setActionReason("");
-  }, [activeAssignments, allAssignmentOptions, employeeOptions, gateOptions, shift]);
-
-  async function handleAssignmentSubmit(event: FormEvent) {
-    event.preventDefault();
-
-    if (assignmentAction === "add" ? !canCreateAssignment : !canUpdateAssignment) return;
-    if (!shift || shift.isPlaceholder) {
-      setActionError("Chưa có ca trực để thao tác phân công.");
+    let cancelled = false;
+    setSelectedEmployeeId("");
+    setAvailable([]);
+    setError("");
+    if (!isOpen || !shift || !editable || !canCreate) {
+      setLoadingEmployees(false);
       return;
     }
+    setLoadingEmployees(true);
+    getAvailableShiftEmployees(shift.id).then((response) => {
+      if (!cancelled) setAvailable(response.data);
+    }).catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : "Không tải được nhân viên khả dụng.");
+    }).finally(() => { if (!cancelled) setLoadingEmployees(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, shift, editable, canCreate]);
 
-    setActionError("");
-    setSavingAction(true);
+  useEffect(() => { setCashAction(null); setCancelling(false); setCancelReason(""); setCash("0"); setNote(""); }, [shift?.id, isOpen]);
 
+  async function saveAssignment(event: FormEvent) {
+    event.preventDefault();
+    if (!shift || !selectedEmployeeId || !canCreate || !editable) return;
+    setSaving(true); setError("");
     try {
-      if (assignmentAction === "add") {
-        if (!selectedEmployeeId || !selectedGateId) {
-          throw new Error("Vui lòng chọn nhân viên và cổng.");
-        }
-
-        await createShiftAssignment(shift.id, {
-          employeeId: selectedEmployeeId,
-          gateId: selectedGateId,
-        });
-        toast.success("Đã thêm phân công ca trực.");
-      }
-
-      if (assignmentAction === "replace") {
-        if (!selectedAssignmentId || !selectedEmployeeId) {
-          throw new Error("Vui lòng chọn phân công và nhân viên thay thế.");
-        }
-
-        await replaceShiftAssignment(selectedAssignmentId, {
-          reason: actionReason || null,
-          replacementEmployeeId: selectedEmployeeId,
-        });
-        toast.success("Đã thay nhân viên trong ca.");
-      }
-
-      if (assignmentAction === "swap") {
-        if (!selectedAssignmentId || !secondAssignmentId || selectedAssignmentId === secondAssignmentId) {
-          throw new Error("Vui lòng chọn hai phân công khác nhau để đổi ca.");
-        }
-
-        await swapShiftAssignments({
-          firstAssignmentId: selectedAssignmentId,
-          reason: actionReason || null,
-          secondAssignmentId,
-        });
-        toast.success("Đã đổi ca trực.");
-      }
-
+      await createShiftAssignment(shift.id, { employeeId: selectedEmployeeId });
+      toast.success("Đã thêm nhân viên vào ca.");
       await onChanged();
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : "Không thể thực hiện thao tác phân công.");
-    } finally {
-      setSavingAction(false);
-    }
+    } catch (err) { setError(err instanceof Error ? err.message : "Không thể thêm nhân viên."); }
+    finally { setSaving(false); }
   }
 
-  async function handleDeleteAssignment(assignmentId: string) {
-    if (!canDeleteAssignment) return;
-    setActionError("");
-    setSavingAction(true);
-
-    try {
-      await deleteShiftAssignment(assignmentId);
-      toast.success("Đã xóa phân công.");
-      await onChanged();
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : "Không thể xóa phân công.");
-    } finally {
-      setSavingAction(false);
-    }
+  async function removeAssignment(id: string) {
+    if (!canDelete || !editable) return;
+    setSaving(true); setError("");
+    try { await deleteShiftAssignment(id); await onChanged(); }
+    catch (err) { setError(err instanceof Error ? err.message : "Không thể gỡ phân công."); }
+    finally { setSaving(false); }
   }
 
-  if (!isRendered || !shift) return null;
+  async function submitCash(event: FormEvent) {
+    event.preventDefault();
+    if (!shift || !cashAction || !canManage) return;
+    const amount = Number(cash);
+    if (!cash.trim() || !Number.isFinite(amount) || amount < 0) { setError("Số tiền phải là số không âm."); return; }
+    setSaving(true); setError("");
+    try {
+      if (cashAction === "close") await closeShift(shift.id, amount, note);
+      else await openShift(shift.id, amount, note);
+      toast.success(cashAction === "close" ? "Đã đóng ca trực." : "Đã mở ca trực.");
+      setCashAction(null); await onChanged();
+    } catch (err) { setError(err instanceof Error ? err.message : "Không thể cập nhật ca."); }
+    finally { setSaving(false); }
+  }
 
-  return (
-    <div className="tw-fixed tw-inset-0 tw-z-[2200] tw-isolate tw-flex tw-justify-end" role="dialog" aria-modal="true" aria-labelledby="shift-detail-drawer-title">
-      <button
-        type="button"
-        aria-label="Đóng chi tiết ca trực"
-        className={cn("tw-absolute tw-inset-0 tw-border-0 tw-bg-transparent tw-p-0 tw-will-change-opacity", phase === "opening" ? "tw-animate-vm-drawer-backdrop-in" : "", phase === "closing" ? "tw-animate-vm-drawer-backdrop-out" : "")}
-        onClick={onClose}
-      />
+  async function submitCancellation(event: FormEvent) {
+    event.preventDefault();
+    if (!shift || !canManage || !cancelReason.trim()) return;
+    setSaving(true); setError("");
+    try {
+      await cancelShift(shift.id, cancelReason.trim());
+      setCancelling(false); toast.success("Đã hủy ca trực."); await onChanged();
+    } catch (err) { setError(err instanceof Error ? err.message : "Không thể hủy ca."); }
+    finally { setSaving(false); }
+  }
 
-      <aside
-        className={cn(
-          "tw-relative tw-z-[1] tw-flex tw-h-full tw-w-[min(100%,520px)] tw-transform-gpu tw-flex-col tw-border-0 tw-border-l tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-vm-drawer tw-will-change-transform [backface-visibility:hidden] max-[768px]:tw-w-full",
-          phase === "opening" ? "tw-animate-vm-drawer-panel-in" : "",
-          phase === "closing" ? "tw-animate-vm-drawer-panel-out" : "",
-        )}
-      >
-        <header className="tw-flex tw-items-start tw-justify-between tw-gap-4 tw-px-6 tw-py-5">
-          <h2 id="shift-detail-drawer-title" className="tw-m-0 tw-text-[1.28rem] tw-font-extrabold tw-text-vm-slate-900">Chi tiết ca trực</h2>
-          <button className="tw-inline-flex tw-h-9 tw-w-9 tw-flex-shrink-0 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-transparent tw-text-vm-slate-600 tw-transition hover:tw-bg-vm-slate-100 hover:tw-text-vm-slate-900 focus-visible:tw-outline-none focus-visible:tw-shadow-vm-focus" type="button" aria-label="Đóng" onClick={onClose}>
-            <i className="fas fa-times" />
-          </button>
-        </header>
-
-        <div className="tw-min-h-0 tw-flex-1 tw-overflow-y-auto tw-px-6 tw-pb-5 tw-pt-0 tw-[scrollbar-width:none] tw-[-ms-overflow-style:none] [&::-webkit-scrollbar]:tw-hidden">
-          <section className="tw-flex tw-items-center tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4">
-            <span className="tw-inline-flex tw-h-12 tw-w-12 tw-flex-shrink-0 tw-items-center tw-justify-center tw-rounded-vm-md tw-bg-brand-50 tw-text-[1.1rem] tw-text-vm-primary">
-              <i className="far fa-calendar-alt" />
-            </span>
-            <div className="tw-min-w-0 tw-flex-1">
-              <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
-                <strong className="tw-text-[1rem] tw-font-extrabold tw-text-vm-slate-900">{shift.name}</strong>
-                <Badge tone={statusTone(shift.status)} className="tw-rounded-full tw-px-3">{statusLabels[shift.status]}</Badge>
-              </div>
-              <p className="tw-m-0 tw-mt-1 tw-text-[0.82rem] tw-font-semibold tw-text-vm-slate-500">{shift.code} · {formatFullDate(shift.shiftDate)}</p>
-            </div>
-          </section>
-
-          <section className="tw-mt-5">
-            <h3 className="tw-m-0 tw-text-[0.98rem] tw-font-extrabold tw-text-vm-slate-900">Thông tin ca</h3>
-            <dl className="tw-m-0 tw-mt-4 tw-grid tw-grid-cols-2 tw-gap-x-10 tw-gap-y-4">
-              {[
-                ["Bãi xe", shift.lotName],
-                ["Trạng thái", statusLabels[shift.status]],
-                ["Thời gian", `${shift.startTime} - ${shift.endTime}`],
-                ["Tiền đầu ca", shift.openingCash],
-                ["Tiền cuối ca", shift.closingCash],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="tw-text-[0.76rem] tw-font-extrabold tw-text-vm-slate-500">{label}</dt>
-                  <dd className="tw-m-0 tw-mt-1 tw-text-[0.86rem] tw-font-bold tw-text-vm-slate-900">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className="tw-mt-6">
-            <h3 className="tw-m-0 tw-text-[0.98rem] tw-font-extrabold tw-text-vm-slate-900">Nhân sự hợp lệ ({shift.assigned}/{shift.capacity}){shift.inactiveGateAssignments ? ` · ${shift.inactiveGateAssignments} phân công ở cổng ngưng hoạt động` : ""}</h3>
-            <div className="tw-mt-4 tw-grid tw-gap-3">
-              {activeAssignments.length ? activeAssignments.map((employee) => (
-                <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-3" key={employee.assignmentId}>
-                  <EntityAvatar initials={employee.initials} size="md" tone="blue" />
-                  <div className="tw-min-w-0 tw-flex-1">
-                    <strong className="tw-block tw-text-[0.86rem] tw-font-extrabold tw-text-vm-slate-900">{employee.employeeName}</strong>
-                    <small className="tw-text-[0.72rem] tw-font-semibold tw-text-vm-slate-500">{getRoleLabel(employee.role, employee.role)} · {employee.gateName}</small>
-                  </div>
-                  <Badge tone={employee.gateOperational || shift.status === "CLOSED" || shift.status === "CANCELLED" ? "success" : "danger"} className="tw-rounded-full tw-px-3">{employee.gateOperational || shift.status === "CLOSED" || shift.status === "CANCELLED" ? getEnumLabel("shiftAssignmentStatus", employee.status) : "Cổng/khu ngưng hoạt động"}</Badge>
-                  {canDeleteAssignment ? <Button size="sm" variant="danger" disabled={savingAction} onClick={() => void handleDeleteAssignment(employee.assignmentId)}>
-                    Xóa
-                  </Button> : null}
-                </div>
-              )) : (
-                <div className="tw-rounded-vm-md tw-border tw-border-dashed tw-border-vm-slate-200 tw-bg-vm-slate-25 tw-p-4 tw-text-center tw-text-[0.82rem] tw-font-bold tw-text-vm-slate-500">
-                  Chưa có nhân sự phân công cho ca này.
-                </div>
-              )}
-            </div>
-          </section>
-
-          {canCreateAssignment || canUpdateAssignment ? <section className="tw-mt-6">
-            <h3 className="tw-m-0 tw-text-[0.98rem] tw-font-extrabold tw-text-vm-slate-900">Thao tác nhanh</h3>
-            <form className="tw-mt-4 tw-grid tw-gap-3" onSubmit={(event) => void handleAssignmentSubmit(event)}>
-              <div className="tw-grid tw-grid-cols-3 tw-gap-2">
-                {[
-                  ["add", "Thêm"],
-                  ["replace", "Thay"],
-                  ["swap", "Đổi ca"],
-                ].filter(([value]) => value === "add" ? canCreateAssignment : canUpdateAssignment).map(([value, label]) => (
-                  <button
-                    className={cn(
-                      "tw-h-9 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-text-[0.78rem] tw-font-extrabold tw-text-vm-slate-700",
-                      assignmentAction === value ? "tw-border-vm-primary tw-bg-brand-50 tw-text-vm-primary" : "",
-                    )}
-                    key={value}
-                    type="button"
-                    onClick={() => setAssignmentAction(value as "add" | "replace" | "swap")}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {assignmentAction !== "add" ? (
-                <SelectMenu
-                  ariaLabel="Phân công hiện tại"
-                  label="Phân công hiện tại"
-                  disabled={!currentAssignmentOptions.length}
-                  options={currentAssignmentOptions.length ? currentAssignmentOptions : [{ label: "Chưa có phân công", value: "" }]}
-                  value={selectedAssignmentId}
-                  onChange={setSelectedAssignmentId}
-                />
-              ) : null}
-
-              {assignmentAction === "swap" ? (
-                <SelectMenu
-                  ariaLabel="Phân công đổi ca"
-                  label="Phân công đổi ca"
-                  disabled={!allAssignmentOptions.length}
-                  options={allAssignmentOptions}
-                  value={secondAssignmentId}
-                  onChange={setSecondAssignmentId}
-                />
-              ) : (
-                <SelectMenu
-                  ariaLabel="Nhân viên"
-                  label="Nhân viên"
-                  disabled={!employeeOptions.length}
-                  options={employeeOptions.length ? employeeOptions : [{ label: "Chưa có nhân viên", value: "" }]}
-                  value={selectedEmployeeId}
-                  onChange={setSelectedEmployeeId}
-                />
-              )}
-
-              {assignmentAction === "add" ? (
-                <>
-                  <SelectMenu
-                    ariaLabel="Cổng"
-                    label="Cổng"
-                    disabled={!gateOptions.length}
-                    options={gateOptions.length ? gateOptions : [{ label: "Chưa có cổng hoạt động", value: "" }]}
-                    value={selectedGateId}
-                    onChange={setSelectedGateId}
-                  />
-                  {!gateOptions.length ? <p className="tw-m-0 tw-text-xs tw-text-amber-700">{gateLoadError || "Bãi của ca chưa có cổng đang hoạt động. Kiểm tra khu vực và cổng trong Bãi xe & thiết bị."}</p> : null}
-                </>
-              ) : null}
-
-              {assignmentAction !== "add" ? (
-                <textarea
-                  className="tw-min-h-[76px] tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-3 tw-text-[0.86rem] tw-font-semibold tw-text-vm-slate-900 tw-outline-none focus:tw-border-brand-200 focus:tw-shadow-[0_0_0_3px_rgba(37,99,235,0.08)]"
-                  placeholder="Lý do thay đổi"
-                  value={actionReason}
-                  onChange={(event) => setActionReason(event.target.value)}
-                />
-              ) : null}
-
-              {actionError ? (
-                <div className="tw-rounded-vm-md tw-border tw-border-solid tw-border-red-100 tw-bg-red-50 tw-p-3 tw-text-[0.78rem] tw-font-bold tw-text-red-600">{actionError}</div>
-              ) : null}
-
-              <Button disabled={shift.isPlaceholder || (assignmentAction === "add" ? !canCreateAssignment : !canUpdateAssignment)} loading={savingAction} type="submit">
-                {savingAction ? "Đang lưu..." : assignmentAction === "add" ? "Thêm phân công" : assignmentAction === "replace" ? "Thay nhân viên" : "Đổi ca trực"}
-              </Button>
-            </form>
-            <div className="tw-mt-4 tw-hidden tw-rounded-vm-md tw-border tw-border-solid tw-border-orange-100 tw-bg-orange-50 tw-p-3 tw-text-[0.8rem] tw-font-bold tw-text-orange-700">
-              Mở ca, đóng ca, đổi nhân viên và swap ca cần form nhập liệu riêng theo payload backend. Màn này hiện đã gắn dữ liệu đọc, sinh lịch tuần và duyệt lịch tuần.
-            </div>
-          </section> : null}
-        </div>
-
-        <footer className="tw-grid tw-grid-cols-1 tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-6 tw-py-4">
-          <Button variant="secondary" onClick={onClose}>Đóng</Button>
-        </footer>
-      </aside>
+  if (!shift) return null;
+  const assigned = shift.assignments.filter((item) => item.status !== "REMOVED");
+  const shortage = Math.max(0, shift.capacity - shift.assigned);
+  return <Modal open={isOpen} onClose={() => { if (!saving) onClose(); }} title="Chi tiết ca trực">
+    <div className="tw-grid tw-gap-4">
+      <div><strong>{shift.name}</strong> · <Badge tone={statusTone(shift.status)}>{statusLabels[shift.status]}</Badge>
+        <p>{shift.lotName} · {formatFullDate(shift.shiftDate)}</p>
+        <p>{formatDateTime(shift.startTime)} – {formatDateTime(shift.endTime)}</p>
+        <p>Tiền đầu ca: {shift.openingCash} · Tiền cuối ca: {shift.closingCash}</p>
+      </div>
+      {requiresStaffing(shift.status) ? <div role="status" className={cn("tw-rounded-vm-md tw-p-3", shortage ? "tw-bg-amber-50 tw-text-amber-900" : "tw-bg-emerald-50 tw-text-emerald-800")}>
+        Đã phân công {shift.assigned}/{shift.capacity} người tối thiểu.
+        {shortage ? ` Còn thiếu ${shortage} người; có thể duyệt sau khi xác nhận cảnh báo.` : " Có thể bổ sung thêm người khi cần."}
+      </div> : <p role="status" className="tw-rounded-vm-md tw-bg-vm-slate-25 tw-p-3 tw-text-vm-slate-600">
+        {shift.status === "CANCELLED" ? "Ca đã hủy, không yêu cầu phân công nhân viên." : "Ca đã đóng. Thông tin nhân viên được lưu để tra cứu lịch sử."}
+      </p>}
+      <h3 className="tw-m-0 tw-text-base">Nhân viên đã phân công</h3>
+      {assigned.length ? assigned.map((item) => <div key={item.assignmentId} className="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-p-3">
+        <span><strong>{item.employeeName}</strong><small className="tw-block">{shift.status === "CLOSED" ? "Đã kết thúc ca" : getEnumLabel("shiftAssignmentStatus", item.status)}</small></span>
+        {canDelete && editable ? <Button variant="danger" size="sm" disabled={saving} onClick={() => void removeAssignment(item.assignmentId)}>Gỡ {item.employeeName}</Button> : null}
+      </div>) : <p>Chưa có nhân viên trong ca.</p>}
+      {canCreate && editable ? <form className="tw-grid tw-gap-3" onSubmit={(event) => void saveAssignment(event)}>
+        <SelectMenu ariaLabel="Nhân viên khả dụng" label="Nhân viên khả dụng" value={selectedEmployeeId} onChange={setSelectedEmployeeId}
+          disabled={loadingEmployees || saving}
+          options={[{ label: loadingEmployees ? "Đang tải nhân viên..." : "Chọn nhân viên", value: "" }, ...available.map((item) => ({ label: item.fullName || item.employeeCode, value: item.employeeId }))]} />
+        {!loadingEmployees && !available.length ? <p>Không còn nhân viên khả dụng cho ca này.</p> : null}
+        <Button type="submit" disabled={saving || loadingEmployees || !selectedEmployeeId}>Thêm nhân viên</Button>
+      </form> : null}
+      {canManage && (shift.status === "OPEN" || shift.status === "SCHEDULED") && !cashAction ?
+        <Button onClick={() => { setCashAction(shift.status === "OPEN" ? "close" : "open"); setCash("0"); setNote(""); }}
+          disabled={shift.status === "SCHEDULED" && (Date.now() < new Date(shift.startTime).getTime() || Date.now() >= new Date(shift.endTime).getTime())}>
+          {shift.status === "OPEN" ? "Đóng ca trực" : "Mở ca trực"}
+        </Button> : null}
+      {cashAction ? <form className="tw-grid tw-gap-3" onSubmit={(event) => void submitCash(event)}>
+        {cashAction === "close" ? <p>Đóng ca áp dụng cho toàn bộ nhân viên được phân công trong ca này.</p> : null}
+        <label>{cashAction === "close" ? "Tiền cuối ca (đồng)" : "Tiền đầu ca (đồng)"}<input aria-label="Số tiền ca trực" className="form-control" type="number" min="0" required value={cash} onChange={(event) => setCash(event.target.value)} /></label>
+        <label>Ghi chú<textarea className="form-control" value={note} onChange={(event) => setNote(event.target.value)} /></label>
+        <Button type="submit" loading={saving}>{cashAction === "close" ? "Xác nhận đóng ca" : "Xác nhận mở ca"}</Button>
+        <Button variant="secondary" disabled={saving} onClick={() => setCashAction(null)}>Hủy thao tác</Button>
+      </form> : null}
+      {canManage && ["DRAFT", "SCHEDULED"].includes(shift.status) ? cancelling ?
+        <form className="tw-grid tw-gap-3" onSubmit={(event) => void submitCancellation(event)}>
+          <label>Lý do hủy ca<textarea aria-label="Lý do hủy ca" className="form-control" required maxLength={255} value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} /></label>
+          <Button type="submit" variant="danger" disabled={saving || !cancelReason.trim()}>Xác nhận hủy ca</Button>
+          <Button variant="secondary" disabled={saving} onClick={() => setCancelling(false)}>Giữ ca</Button>
+        </form> : <Button variant="danger" disabled={saving} onClick={() => setCancelling(true)}>Hủy ca trực</Button> : null}
+      {error ? <p role="alert" className="tw-text-red-600">{error}</p> : null}
     </div>
-  );
+  </Modal>;
 }
 
 const employeeParkingLotAssignmentTypeOptions: Array<{
@@ -1368,8 +1127,8 @@ function EmployeeParkingLotAssignmentsPanel({
       </Card>
 
       <TransferEmployeeParkingLotModal
-        assignment={transferAssignment}
         employees={employees}
+        assignment={transferAssignment}
         onClose={() => setTransferAssignment(null)}
         onTransferred={onChanged}
         parkingLots={parkingLots}
@@ -1386,11 +1145,9 @@ export function ShiftSchedulePage() {
   const requestedShiftId = searchParams.get("shiftId")?.trim() ?? "";
   const { user } = useAuth();
   const canCreateShifts = hasAnyPermission(user, ["SHIFT_CREATE_ALL"]);
-  const canAutoAssignShifts = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_CREATE_ALL"]);
   const canUpdateShifts = hasAnyPermission(user, ["SHIFT_UPDATE_ALL"]);
   const canOpenOwnShift = hasAnyPermission(user, ["SHIFT_OPEN_OWN"]);
   const canReadTemplates = hasAnyPermission(user, ["SHIFT_READ_ALL"]);
-  const canReadRosterRules = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_READ_ALL"]);
   const canReadAllAssignments = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_READ_ALL"]);
   const canReadOwnAssignments = hasAnyPermission(user, ["SHIFT_ASSIGNMENT_READ_OWN"]);
   const canReadEmployeeParkingLotAssignments = hasAnyPermission(user, ["EMPLOYEE_READ_ALL"])
@@ -1403,19 +1160,17 @@ export function ShiftSchedulePage() {
   const toast = useToast();
   const [ownSchedule, setOwnSchedule] = useState<EmployeeShiftScheduleResponse[]>([]);
   const [openingShift, setOpeningShift] = useState<EmployeeShiftScheduleResponse | null>(null);
+  const [ownCashAction, setOwnCashAction] = useState<"open" | "close">("open");
   const [openingCash, setOpeningCash] = useState("0");
   const [openingNote, setOpeningNote] = useState("");
   const [parkingLots, setParkingLots] = useState<ParkingLotApiResponse[]>([]);
-  const [gates, setGates] = useState<ScopedGate[]>([]);
-  const [gateLoadError, setGateLoadError] = useState("");
   const [employees, setEmployees] = useState<EmployeeApiResponse[]>([]);
   const [shifts, setShifts] = useState<ShiftApiResponse[]>([]);
   const [assignments, setAssignments] = useState<ShiftAssignmentApiResponse[]>([]);
   const [shiftTemplates, setShiftTemplates] = useState<ShiftTemplateApiResponse[]>([]);
-  const [rosterRules, setRosterRules] = useState<EmployeeRosterRuleApiResponse[]>([]);
   const [employeeParkingLotAssignments, setEmployeeParkingLotAssignments] = useState<EmployeeParkingLotAssignmentApiResponse[]>([]);
   const [workspace, setWorkspace] = useState<ShiftWorkspace>(() => (
-    requestedWorkspace === "parkingAssignments" || requestedWorkspace === "templates" || requestedWorkspace === "rules"
+    requestedWorkspace === "parkingAssignments" || requestedWorkspace === "templates"
       ? requestedWorkspace
       : "schedule"
   ));
@@ -1435,33 +1190,7 @@ export function ShiftSchedulePage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState("");
-  const [autoAssignmentResult, setAutoAssignmentResult] = useState<WeeklyAutoAssignmentResult | null>(null);
-  const [autoAssignmentScope, setAutoAssignmentScope] = useState("");
-  const [autoWarningDismissed, setAutoWarningDismissed] = useState(false);
-  const [dismissedDayOffKey, setDismissedDayOffKey] = useState("");
-
   const weekEndDate = useMemo(() => toIsoDate(addDays(parseIsoDate(weekStartDate), 6)), [weekStartDate]);
-  const dayOffConflict = useMemo(() => {
-    if (selectedLot === "all") return { key: "", messages: [] as string[] };
-    const activeIds = new Set(employeeParkingLotAssignments
-      .filter((item) => item.parkingLotId === selectedLot && item.status === "ACTIVE")
-      .map((item) => item.employeeId));
-    if (activeIds.size > 7) return { key: "", messages: [] as string[] };
-    const effectiveRules = rosterRules.filter((rule) => rule.parkingLotId === selectedLot
-      && rule.status === "ACTIVE" && activeIds.has(rule.employeeId)
-      && rule.effectiveFrom <= weekEndDate
-      && (!rule.effectiveTo || rule.effectiveTo >= weekStartDate));
-    const groups = new Map<string, string[]>();
-    for (const rule of effectiveRules) {
-      const ids = groups.get(rule.weeklyDayOff) ?? [];
-      ids.push(rule.employeeId);
-      groups.set(rule.weeklyDayOff, ids);
-    }
-    const messages = [...groups.entries()].filter(([, ids]) => ids.length > 1).map(([day, ids]) =>
-      `${ids.length} nhân viên cùng nghỉ ${dayOffLabels[day] ?? day}. Bạn có muốn cập nhật ngày nghỉ để phân công đều hơn không?`);
-    const key = `${selectedLot}:${[...activeIds].sort().join(",")}:${effectiveRules.map((rule) => `${rule.rosterRuleId}:${rule.weeklyDayOff}`).sort().join(",")}`;
-    return { key, messages };
-  }, [employeeParkingLotAssignments, rosterRules, selectedLot, weekEndDate, weekStartDate]);
   const days = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const date = toIsoDate(addDays(parseIsoDate(weekStartDate), index));
     return {
@@ -1472,7 +1201,7 @@ export function ShiftSchedulePage() {
 
   const lotOptions = useMemo(() => [
     { label: "Tất cả", value: "all" },
-    ...parkingLots.map((lot) => ({ label: `${lot.code} - ${lot.name}`, value: lot.parkingLotId })),
+    ...parkingLots.map((lot) => ({ label: lot.name, value: lot.parkingLotId })),
   ], [parkingLots]);
   const workspaceTabs = useMemo<Array<{ label: string; value: ShiftWorkspace }>>(() => [
     { label: "Lịch tuần", value: "schedule" },
@@ -1480,8 +1209,7 @@ export function ShiftSchedulePage() {
       ? [{ label: "Phân công bãi xe", value: "parkingAssignments" as const }]
       : []),
     ...(canReadTemplates ? [{ label: "Mẫu ca", value: "templates" as const }] : []),
-    ...(canReadRosterRules ? [{ label: "Quy tắc phân công", value: "rules" as const }] : []),
-  ], [canReadEmployeeParkingLotAssignments, canReadTemplates, canReadRosterRules]);
+  ], [canReadEmployeeParkingLotAssignments, canReadTemplates]);
 
   useEffect(() => {
     if (!workspaceTabs.some((tab) => tab.value === workspace)) setWorkspace("schedule");
@@ -1508,10 +1236,7 @@ export function ShiftSchedulePage() {
         setShifts([]);
         setEmployees([]);
         setParkingLots([]);
-        setGates([]);
-        setGateLoadError("");
         setShiftTemplates([]);
-        setRosterRules([]);
         setEmployeeParkingLotAssignments([]);
         return;
       }
@@ -1536,37 +1261,15 @@ export function ShiftSchedulePage() {
         canReadTemplates ? getShiftTemplates({
           parkingLotId: selectedLot === "all" ? undefined : selectedLot,
         }) : Promise.resolve({ data: [] }),
-        canReadRosterRules ? getEmployeeRosterRules({
-          parkingLotId: selectedLot === "all" ? undefined : selectedLot,
-        }) : Promise.resolve({ data: [] }),
       ]);
-      const [shiftResult, assignmentResult, employeeResult, lotResult, templateResult, rosterRuleResult] = results;
+      const [shiftResult, assignmentResult, employeeResult, lotResult, templateResult] = results;
       const loadedShifts = shiftResult.status === "fulfilled" ? shiftResult.value.data ?? [] : [];
       setShifts(loadedShifts);
       setAssignments(assignmentResult.status === "fulfilled" ? assignmentResult.value.data ?? [] : []);
       setEmployees(employeeResult.status === "fulfilled" ? employeeResult.value.data ?? [] : []);
       const nextParkingLots = lotResult.status === "fulfilled" ? lotResult.value.data ?? [] : [];
       setParkingLots(nextParkingLots);
-      if (hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"])) {
-        const lotIds = [...new Set([
-          ...nextParkingLots.map((lot) => lot.parkingLotId),
-          ...loadedShifts.map((shift) => shift.parkingLotId),
-        ])];
-        const zoneResults = await Promise.allSettled(lotIds.map((parkingLotId) => getZones({ parkingLotId })));
-        const zones = zoneResults.flatMap((result) => result.status === "fulfilled" ? result.value.data ?? [] : []);
-        const gateResults = await Promise.allSettled(zones.map((zone) => getTopologyGates({ zoneId: zone.zoneId })));
-        setGates(gateResults.flatMap((result, index) => result.status === "fulfilled"
-          ? (result.value.data ?? []).map((gate) => ({ ...gate, parkingLotId: zones[index].parkingLotId, zoneStatus: zones[index].status }))
-          : []));
-        setGateLoadError(zoneResults.some((result) => result.status === "rejected") || gateResults.some((result) => result.status === "rejected")
-          ? "Không tải được đầy đủ cổng của bãi. Vui lòng thử làm mới trang."
-          : "");
-      } else {
-        setGates([]);
-        setGateLoadError("Tài khoản thiếu quyền xem khu vực và cổng của bãi.");
-      }
       setShiftTemplates(templateResult.status === "fulfilled" ? templateResult.value.data ?? [] : []);
-      setRosterRules(rosterRuleResult.status === "fulfilled" ? rosterRuleResult.value.data ?? [] : []);
       if (shiftResult.status === "rejected" || assignmentResult.status === "rejected") {
         throw new Error("Không thể tải dữ liệu lịch ca bắt buộc.");
       }
@@ -1585,7 +1288,7 @@ export function ShiftSchedulePage() {
     } finally {
       setLoading(false);
     }
-  }, [user, canReadAllAssignments, canReadTemplates, canReadRosterRules, canReadEmployeeParkingLotAssignments, ownShiftView, searchValue, selectedLot, selectedShiftType, selectedStatus, weekEndDate, weekStartDate]);
+  }, [user, canReadAllAssignments, canReadTemplates, canReadEmployeeParkingLotAssignments, ownShiftView, searchValue, selectedLot, selectedShiftType, selectedStatus, weekEndDate, weekStartDate]);
 
   useEffect(() => {
     void loadData();
@@ -1594,16 +1297,15 @@ export function ShiftSchedulePage() {
   const shiftCells = useMemo(() => buildShiftCells({
     assignments,
     employees,
-    gates,
-    parkingLots,
+      parkingLots,
     shifts,
     weekStartDate,
-  }), [assignments, employees, gates, parkingLots, shifts, weekStartDate]);
+  }), [assignments, employees, parkingLots, shifts, weekStartDate]);
 
   const selectedShift = useMemo(() => shiftCells.find((shift) => shift.id === selectedShiftId) ?? null, [selectedShiftId, shiftCells]);
   const realShifts = shiftCells.filter((shift) => !shift.isPlaceholder);
-  const assignedCount = realShifts.reduce((total, shift) => total + shift.assigned, 0);
-  const needsAttention = realShifts.filter((shift) => shift.assigned < shift.capacity || shift.status === "DRAFT").length;
+  const assignedCount = realShifts.filter((shift) => shift.status !== "CANCELLED").reduce((total, shift) => total + shift.assigned, 0);
+  const needsAttention = realShifts.filter((shift) => requiresStaffing(shift.status) && (shift.assigned < shift.capacity || shift.status === "DRAFT")).length;
   const draftShifts = shifts.filter((shift) => shift.status === "DRAFT");
   const weekListIsUnfiltered = selectedStatus === "all" && selectedShiftType === "all" && !searchValue.trim();
 
@@ -1625,26 +1327,10 @@ export function ShiftSchedulePage() {
     try {
       const response = await generateDraftWorkScheduleWeek(selectedLot, weekStartDate);
       draftsGenerated = true;
-      const previousShifts = new Map(shifts.map((shift) => [shift.shiftId, shift]));
-      const assignedShiftIds = new Set(assignments.filter((assignment) => assignment.status !== "REMOVED")
-        .map((assignment) => assignment.shiftId));
-      const rescheduledShifts = response.data.filter((shift) => {
-        const previous = previousShifts.get(shift.shiftId);
-        return previous?.status === "DRAFT" && assignedShiftIds.has(shift.shiftId)
-          && (previous.startTime !== shift.startTime || previous.endTime !== shift.endTime);
-      }).length;
-      if (canAutoAssignShifts) {
-        const assignmentResponse = await autoAssignWorkScheduleWeek(selectedLot, weekStartDate);
-        setAutoAssignmentResult(assignmentResponse.data);
-        setAutoAssignmentScope(`${selectedLot}:${weekStartDate}`);
-        setAutoWarningDismissed(false);
-        toast.success(`Đã tạo/cập nhật ${response.data.length} ca nháp, phân công thêm ${assignmentResponse.data.assignedNow} vị trí${assignmentResponse.data.removedInactiveGateAssignments ? `, gỡ ${assignmentResponse.data.removedInactiveGateAssignments} phân công ở cổng ngưng hoạt động` : ""}.${rescheduledShifts ? ` Đã xếp lại nhân sự cho ${rescheduledShifts} ca đổi giờ.` : ""}`);
-      } else {
-        toast.success(`Đã tạo/cập nhật ${response.data.length} ca nháp.${rescheduledShifts ? ` Phân công cũ của ${rescheduledShifts} ca đổi giờ đã được gỡ; cần phân công lại.` : ""}`);
-      }
+      toast.success(`Đã tạo ${response.data.length} ca nháp mới. Lịch và phân công đã có được giữ nguyên. Chọn từng ca để phân công nhân viên.`);
     } catch (generateError) {
       const message = generateError instanceof Error ? generateError.message : "Không thể sinh ca nháp.";
-      setError(draftsGenerated ? `Ca nháp đã cập nhật nhưng phân công tự động thất bại: ${message}` : message);
+      setError(draftsGenerated ? `Ca nháp đã cập nhật: ${message}` : message);
     } finally {
       if (draftsGenerated) await loadData();
       setActionLoading(false);
@@ -1730,17 +1416,18 @@ export function ShiftSchedulePage() {
     if (!canOpenOwnShift || !openingShift) return;
     const cash = Number(openingCash);
     if (!openingCash.trim() || !Number.isFinite(cash) || cash < 0) {
-      setError("Tiền đầu ca phải là số không âm.");
+      setError("Số tiền ca trực phải là số không âm.");
       return;
     }
     setActionLoading(true);
     try {
-      await openShift(openingShift.shiftId, cash, openingNote);
+      if (ownCashAction === "close") await closeShift(openingShift.shiftId, cash, openingNote);
+      else await openShift(openingShift.shiftId, cash, openingNote);
       setOpeningShift(null);
-      toast.success("Đã mở ca trực.");
+      toast.success(ownCashAction === "close" ? "Đã đóng ca trực." : "Đã mở ca trực.");
       await loadData();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Không thể mở ca trực.");
+      setError(requestError instanceof Error ? requestError.message : "Không thể cập nhật trạng thái ca trực.");
     } finally {
       setActionLoading(false);
     }
@@ -1765,23 +1452,26 @@ export function ShiftSchedulePage() {
                   <span className="tw-mt-1 tw-block tw-text-xs tw-text-vm-slate-500">{formatDateTime(assignment.startTime)} – {formatDateTime(assignment.endTime)}</span>
                 </div>
                 <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3">
-                  <Badge tone={assignment.status === "ACTIVE" ? "success" : "neutral"}>{getEnumLabel("shiftAssignmentStatus", assignment.status)}</Badge>
+                  <Badge tone={assignment.shiftStatus === "OPEN" ? "success" : "neutral"}>{assignment.shiftStatus === "CLOSED" || assignment.shiftStatus === "CANCELLED" ? statusLabels[assignment.shiftStatus] : getEnumLabel("shiftAssignmentStatus", assignment.status)}</Badge>
                   {canOpenOwnShift && assignment.status === "SCHEDULED" && assignment.shiftStatus === "SCHEDULED" ? (
                     <Button disabled={actionLoading || Date.now() < new Date(assignment.startTime).getTime() || Date.now() >= new Date(assignment.endTime).getTime()}
-                      onClick={() => { setOpeningShift(assignment); setOpeningCash("0"); setOpeningNote(""); setError(""); }}>Mở ca</Button>
+                      onClick={() => { setOwnCashAction("open"); setOpeningShift(assignment); setOpeningCash("0"); setOpeningNote(""); setError(""); }}>Mở ca</Button>
                   ) : null}
+                  {canOpenOwnShift && assignment.status === "ACTIVE" && assignment.shiftStatus === "OPEN" ?
+                    <Button disabled={actionLoading} onClick={() => { setOwnCashAction("close"); setOpeningShift(assignment); setOpeningCash("0"); setOpeningNote(""); setError(""); }}>Đóng ca trực</Button> : null}
                 </div>
               </Card>
             ))}
           </div>
         </section>
-        <Modal open={canOpenOwnShift && openingShift !== null} onClose={() => { if (!actionLoading) setOpeningShift(null); }} title="Mở ca trực">
+        <Modal open={canOpenOwnShift && openingShift !== null} onClose={() => { if (!actionLoading) setOpeningShift(null); }} title={ownCashAction === "close" ? "Đóng ca trực" : "Mở ca trực"}>
           <form className="tw-grid tw-gap-4" onSubmit={(event) => void handleOpenOwnShift(event)}>
             <p>{openingShift?.shiftCode} · {openingShift?.parkingLotName}</p>
-            <label className="tw-grid tw-gap-2">Tiền đầu ca (đồng)<input aria-label="Tiền đầu ca (đồng)" type="number" min="0" step="1" required value={openingCash} onChange={(event) => setOpeningCash(event.target.value)} className="form-control" /></label>
+            {ownCashAction === "close" ? <p>Đóng ca áp dụng cho toàn bộ nhân viên được phân công trong ca này.</p> : null}
+            <label className="tw-grid tw-gap-2">{ownCashAction === "close" ? "Tiền cuối ca (đồng)" : "Tiền đầu ca (đồng)"}<input aria-label="Số tiền ca trực" type="number" min="0" step="1" required value={openingCash} onChange={(event) => setOpeningCash(event.target.value)} className="form-control" /></label>
             <label className="tw-grid tw-gap-2">Ghi chú<textarea aria-label="Ghi chú mở ca" value={openingNote} onChange={(event) => setOpeningNote(event.target.value)} className="form-control" /></label>
             {error ? <p role="alert" className="tw-text-red-700">{error}</p> : null}
-            <Button type="submit" loading={actionLoading}>Xác nhận mở ca</Button>
+            <Button type="submit" loading={actionLoading}>{ownCashAction === "close" ? "Xác nhận đóng ca" : "Xác nhận mở ca"}</Button>
           </form>
         </Modal>
       </main>
@@ -1795,7 +1485,7 @@ export function ShiftSchedulePage() {
           <div className="tw-mb-5 tw-flex tw-items-center tw-justify-between tw-gap-4 max-[1024px]:tw-flex-col max-[1024px]:tw-items-stretch">
             <div className="tw-flex tw-min-w-0 tw-items-center tw-gap-4">
               <h1 className="tw-m-0 tw-text-vm-page-title tw-tracking-normal tw-text-vm-slate-900">Ca trực & Phân công</h1>
-<ListExportButton sources={[{ dataset: workspace === "templates" ? "shift-templates" : workspace === "rules" ? "roster-rules" : workspace === "parkingAssignments" ? "parking-assignments" : "shifts", pageKeys: workspace === "templates" ? shiftTemplates.map(row => row.shiftTemplateId) : workspace === "rules" ? rosterRules.map(row => row.rosterRuleId) : workspace === "parkingAssignments" ? employeeParkingLotAssignments.map(row => row.assignmentId) : shifts.map(row => row.shiftId), params: { organizationId: parkingLots.find(lot => lot.parkingLotId === selectedLot)?.organizationId ?? parkingLots[0]?.organizationId }, query: workspace === "schedule" ? { fromDate: weekStartDate, toDate: weekEndDate, parkingLotId: selectedLot === "all" ? undefined : selectedLot, status: selectedStatus === "all" ? undefined : selectedStatus, shiftType: selectedShiftType === "all" ? undefined : selectedShiftType, keyword: searchValue } : {}, filters: workspace === "templates" || workspace === "rules" ? [...exportEq("parkingLotId", selectedLot)] : [] }, ...(workspace === "schedule" && canReadAllAssignments ? [{ dataset: "shift-assignments", pageKeys: assignments.map(row => row.shiftAssignmentId), query: { fromDate: weekStartDate, toDate: weekEndDate } }] : [])]} />
+<ListExportButton sources={[{ dataset: workspace === "templates" ? "shift-templates" : workspace === "parkingAssignments" ? "parking-assignments" : "shifts", pageKeys: workspace === "templates" ? shiftTemplates.map(row => row.shiftTemplateId) : workspace === "parkingAssignments" ? employeeParkingLotAssignments.map(row => row.assignmentId) : shifts.map(row => row.shiftId), params: { organizationId: parkingLots.find(lot => lot.parkingLotId === selectedLot)?.organizationId ?? parkingLots[0]?.organizationId }, query: workspace === "schedule" ? { fromDate: weekStartDate, toDate: weekEndDate, parkingLotId: selectedLot === "all" ? undefined : selectedLot, status: selectedStatus === "all" ? undefined : selectedStatus, shiftType: selectedShiftType === "all" ? undefined : selectedShiftType, keyword: searchValue } : {}, filters: workspace === "templates" ? [...exportEq("parkingLotId", selectedLot)] : [] }, ...(workspace === "schedule" && canReadAllAssignments ? [{ dataset: "shift-assignments", pageKeys: assignments.map(row => row.shiftAssignmentId), query: { fromDate: weekStartDate, toDate: weekEndDate } }] : [])]} />
             </div>
             <div className="tw-flex tw-flex-shrink-0 tw-items-center tw-gap-3 max-[720px]:tw-grid max-[720px]:tw-grid-cols-1">
               {canAssignEmployeeToParkingLot ? (
@@ -1817,7 +1507,7 @@ export function ShiftSchedulePage() {
           </div>
 
           <nav
-            className="tw-mb-4 tw-flex tw-h-[52px] tw-items-end tw-gap-4 tw-overflow-x-auto tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100"
+            className="tw-mb-4 tw-flex tw-min-h-[52px] tw-flex-wrap tw-items-end tw-gap-x-4 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100"
             role="tablist"
             aria-label="Quản lý ca trực"
           >
@@ -1834,34 +1524,13 @@ export function ShiftSchedulePage() {
                 onClick={() => setWorkspace(value)}
               >
                 {label}
-                {workspace === value ? <span className="tw-absolute tw-inset-x-0 tw-bottom-[-1px] tw-h-0.5 tw-bg-vm-primary" /> : null}
+                {workspace === value ? <span className="tw-absolute tw-inset-x-0 tw-bottom-0 tw-h-0.5 tw-bg-vm-primary" /> : null}
               </button>
             ))}
           </nav>
 
           {workspace === "schedule" ? (
             <>
-          {dayOffConflict.messages.length > 0 && dismissedDayOffKey !== dayOffConflict.key ? <Card className="tw-mb-4 tw-bg-amber-50 tw-p-4">
-            {dayOffConflict.messages.map((message) => <p className="tw-m-0 tw-text-sm tw-font-semibold tw-text-amber-900" key={message}>{message}</p>)}
-            <div className="tw-mt-2 tw-flex tw-gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setWorkspace("rules")}>Cập nhật quy tắc</Button>
-              <Button size="sm" variant="ghost" onClick={() => setDismissedDayOffKey(dayOffConflict.key)}>Giữ nguyên</Button>
-            </div>
-          </Card> : null}
-          {autoAssignmentResult && autoAssignmentScope === `${selectedLot}:${weekStartDate}` ? <Card className="tw-mb-4 tw-p-4">
-            <p className="tw-m-0 tw-font-bold tw-text-vm-slate-900">Đã bố trí {autoAssignmentResult.filledSlots}/{autoAssignmentResult.totalSlots} vị trí trong các ca nháp; còn thiếu {autoAssignmentResult.totalSlots - autoAssignmentResult.filledSlots}.</p>
-            <p className="tw-m-0 tw-mt-1 tw-text-sm tw-text-vm-slate-600">{autoAssignmentResult.availableCandidates} nhân viên khả dụng cho chỗ trống; mỗi ca cần {autoAssignmentResult.requiredPerShift} người theo số làn đang hoạt động.</p>
-            {autoAssignmentResult.shortages.length ? <ul className="tw-mb-0 tw-mt-2 tw-grid tw-grid-cols-2 tw-gap-x-6 tw-pl-6 tw-text-sm tw-text-orange-700 max-[720px]:tw-grid-cols-1">
-              {autoAssignmentResult.shortages.map((shortage) => <li key={`${shortage.shiftId}-${shortage.gateId}`}>{shortage.date}: {gates.find((gate) => gate.gateId === shortage.gateId)?.name ?? shortage.gateId} thiếu {shortage.missing} nhân viên</li>)}
-            </ul> : null}
-            {!autoWarningDismissed && autoAssignmentResult.warnings.some((warning) => !canReadEmployeeParkingLotAssignments || !warning.includes("nhân viên cùng nghỉ")) ? <div className="tw-mt-3 tw-rounded-vm-md tw-bg-amber-50 tw-p-3">
-              {autoAssignmentResult.warnings.filter((warning) => !canReadEmployeeParkingLotAssignments || !warning.includes("nhân viên cùng nghỉ")).map((warning) => <p className="tw-m-0 tw-text-sm tw-text-amber-900" key={warning}>{warning}</p>)}
-              <div className="tw-mt-2 tw-flex tw-gap-2">
-                <Button size="sm" variant="secondary" onClick={() => setWorkspace("rules")}>Cập nhật quy tắc</Button>
-                <Button size="sm" variant="ghost" onClick={() => setAutoWarningDismissed(true)}>Giữ nguyên</Button>
-              </div>
-            </div> : null}
-          </Card> : null}
           <div className="tw-grid tw-grid-cols-4 tw-gap-4 max-[1180px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
             <ShiftMetricCard icon="far fa-calendar-alt" label="Ca tuần này" tone="blue" value={`${realShifts.length}`} />
             <ShiftMetricCard icon="fas fa-users" label="Đã phân công" tone="green" value={`${assignedCount}`} />
@@ -1872,25 +1541,34 @@ export function ShiftSchedulePage() {
           <WeekSummaryPanel shifts={shiftCells} />
 
           <Card className="tw-mt-4 tw-overflow-visible tw-p-3">
-            <div
-              className="tw-grid tw-grid-cols-[minmax(220px,270px)_44px_minmax(190px,1fr)_44px_minmax(140px,150px)_minmax(150px,160px)_minmax(180px,1fr)] tw-items-end tw-gap-3 max-[1450px]:tw-grid-cols-3 max-[720px]:tw-grid-cols-1"
-            >
-              <SelectMenu className="tw-self-start" ariaLabel="Bãi xe" label="Bãi xe" options={lotOptions} value={selectedLot} clearValue="all" onChange={setSelectedLot} />
-              <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần trước" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), -1)))}>
-                <i className="fas fa-chevron-left" />
-              </Button>
-              <Button className="tw-h-[42px] tw-justify-between" variant="secondary">
-                <span>Tuần {formatDate(weekStartDate)} - {formatDate(weekEndDate)}</span>
-                <i className="far fa-calendar-alt" />
-              </Button>
-              <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần sau" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), 1)))}>
-                <i className="fas fa-chevron-right" />
-              </Button>
-              <SelectMenu className="tw-self-start" ariaLabel="Loại ca" label="Loại ca" options={shiftTypeOptions} value={selectedShiftType} onChange={setSelectedShiftType} />
-              <SelectMenu className="tw-self-start" ariaLabel="Trạng thái" label="Trạng thái" options={statusOptions} value={selectedStatus} onChange={setSelectedStatus} />
-              <label className="tw-m-0 tw-box-border tw-flex tw-h-[42px] tw-self-start tw-items-center tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3.5 tw-shadow-[0_4px_10px_rgba(15,23,42,0.025)] focus-within:tw-border-brand-200 focus-within:tw-shadow-[0_0_0_4px_rgba(37,99,235,0.08)]">
-                <i className="fas fa-search tw-flex-shrink-0 tw-text-[0.92rem] tw-leading-none tw-text-vm-slate-500" />
-                <input className="tw-m-0 tw-h-full tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.88rem] tw-font-semibold tw-leading-[42px] tw-text-vm-slate-900 tw-outline-none placeholder:tw-text-vm-slate-500" placeholder="Tìm nhân viên, cổng, ca..." value={searchValue} onChange={(event) => setSearchValue(event.target.value)} />
+            <div className="tw-grid tw-grid-cols-[minmax(0,1.2fr)_minmax(0,1.35fr)_minmax(0,0.75fr)_minmax(0,0.8fr)_minmax(0,1.1fr)] tw-items-end tw-gap-3 max-[1280px]:tw-grid-cols-2 max-[720px]:tw-grid-cols-1">
+              <SelectMenu ariaLabel="Bãi xe" label="Bãi xe" options={lotOptions} value={selectedLot} clearValue="all" onChange={setSelectedLot}
+                truncateTriggerLabel triggerClassName="!tw-min-h-[42px] !tw-max-h-[42px] !tw-py-0" />
+              <div className="tw-min-w-0">
+                <span className="tw-mb-[0.35rem] tw-block tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500">Tuần làm việc</span>
+                <div className="tw-grid tw-grid-cols-[42px_minmax(0,1fr)_42px] tw-gap-2">
+                  <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần trước" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), -1)))}>
+                    <i className="fas fa-chevron-left" aria-hidden="true" />
+                  </Button>
+                  <div title={`Tuần ${formatDate(weekStartDate)} - ${formatDate(weekEndDate)}`} className="tw-flex tw-h-[42px] tw-min-w-0 tw-items-center tw-justify-between tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-text-sm tw-font-semibold tw-text-vm-slate-700">
+                    <span className="tw-min-w-0 tw-truncate">{formatDate(weekStartDate)} - {formatDate(weekEndDate)}</span>
+                    <i className="far fa-calendar-alt tw-shrink-0" aria-hidden="true" />
+                  </div>
+                  <Button className="tw-h-[42px] tw-px-0" variant="secondary" aria-label="Tuần sau" onClick={() => setWeekStartDate(toIsoDate(addWeeks(parseIsoDate(weekStartDate), 1)))}>
+                    <i className="fas fa-chevron-right" aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+              <SelectMenu ariaLabel="Loại ca" label="Loại ca" options={shiftTypeOptions} value={selectedShiftType} onChange={setSelectedShiftType}
+                truncateTriggerLabel triggerClassName="!tw-min-h-[42px] !tw-max-h-[42px] !tw-py-0" />
+              <SelectMenu ariaLabel="Trạng thái" label="Trạng thái" options={statusOptions} value={selectedStatus} onChange={setSelectedStatus}
+                truncateTriggerLabel triggerClassName="!tw-min-h-[42px] !tw-max-h-[42px] !tw-py-0" />
+              <label className="tw-m-0 tw-min-w-0 max-[1280px]:tw-col-span-2 max-[720px]:tw-col-span-1">
+                <span className="tw-mb-[0.35rem] tw-block tw-text-[0.78rem] tw-font-bold tw-text-vm-slate-500">Tìm kiếm</span>
+                <span className="tw-box-border tw-flex tw-h-[42px] tw-items-center tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3.5 tw-shadow-[0_4px_10px_rgba(15,23,42,0.025)] focus-within:tw-border-brand-200 focus-within:tw-shadow-[0_0_0_4px_rgba(37,99,235,0.08)]">
+                  <i className="fas fa-search tw-flex-shrink-0 tw-text-[0.92rem] tw-leading-none tw-text-vm-slate-500" aria-hidden="true" />
+                  <input className="tw-m-0 tw-h-full tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.88rem] tw-font-semibold tw-leading-[42px] tw-text-vm-slate-900 tw-outline-none placeholder:tw-text-vm-slate-500" placeholder="Tìm tên hoặc mã ca..." value={searchValue} onChange={(event) => setSearchValue(event.target.value)} />
+                </span>
               </label>
             </div>
           </Card>
@@ -1922,7 +1600,7 @@ export function ShiftSchedulePage() {
                 const assigned = assignments.filter((item) => item.shiftId === shift.shiftId && item.status !== "REMOVED").length;
                 return <div key={shift.shiftId} className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-p-3">
                   <div><strong>{shift.name || shift.shiftCode}</strong><div className="tw-text-xs tw-text-vm-slate-500">{shift.shiftCode}</div><div className="tw-text-sm">{shift.startTime ? formatDateTime(shift.startTime) : ""} – {shift.endTime ? formatDateTime(shift.endTime) : ""}</div>
-                    <div className={assigned < shift.targetStaffCount ? "tw-text-sm tw-font-bold tw-text-amber-700" : "tw-text-sm"}>{assigned}/{shift.targetStaffCount} người · {statusLabels[shift.status]}</div></div>
+                    <div className={requiresStaffing(shift.status) && assigned < shift.targetStaffCount ? "tw-text-sm tw-font-bold tw-text-amber-700" : "tw-text-sm"}>{shift.status === "CANCELLED" ? "Không yêu cầu phân công" : requiresStaffing(shift.status) ? `${assigned}/${shift.targetStaffCount} người` : `${assigned} người`} · {statusLabels[shift.status]}</div></div>
                   {canUpdateShifts && shift.status === "DRAFT" ? <Button disabled={actionLoading} onClick={() => void handleApproveSingleShift(shift)}>Duyệt ca</Button> : null}
                 </div>;
               })}
@@ -1931,12 +1609,12 @@ export function ShiftSchedulePage() {
             </>
           ) : workspace === "parkingAssignments" ? (
             <EmployeeParkingLotAssignmentsPanel
+        employees={employees}
               assignments={employeeParkingLotAssignments}
               canReadManagers={hasAnyPermission(user, ["ORGANIZATION_READ_ALL"])}
               canManageManagers={hasAnyPermission(user, ["ORGANIZATION_MEMBERSHIP_MANAGE_ALL"])
                 && hasAnyPermission(user, ["ACCOUNT_READ_ALL"])}
               canTransfer={canTransferEmployeeParkingLot}
-              employees={employees}
               loading={loading}
               onChanged={loadData}
               onSelectedLotChange={setSelectedLot}
@@ -1944,14 +1622,9 @@ export function ShiftSchedulePage() {
               selectedLot={selectedLot}
             />
           ) : (
-            <ShiftConfigurationPanel
-              employees={employees}
-              assignmentScopeLoaded={canReadEmployeeParkingLotAssignments}
-              employeeParkingLotAssignments={employeeParkingLotAssignments}
-              mode={workspace}
+            <ShiftConfigurationPanel key={selectedLot}
               onChanged={loadData}
               parkingLots={parkingLots}
-              rosterRules={rosterRules}
               selectedLot={selectedLot}
               shiftTemplates={shiftTemplates}
             />
@@ -1960,12 +1633,8 @@ export function ShiftSchedulePage() {
       </div>
 
       <ShiftDetailDrawer
-        allShifts={shiftCells}
-        employees={employees}
-        gates={gates}
-        gateLoadError={gateLoadError}
         isOpen={drawerOpen}
-        onChanged={() => { setAutoAssignmentResult(null); return loadData(); }}
+        onChanged={loadData}
         onClose={() => setDrawerOpen(false)}
         shift={selectedShift}
       />

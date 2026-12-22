@@ -53,14 +53,14 @@ class ShiftAssignmentPolicyTest {
     }
 
     @Test
-    void shouldRejectMissingGateId() {
+    void allowsAssignmentWithoutGate() {
         ShiftAssignment assignment = validAssignment();
         assignment.setGateId(null);
-
-        assertThrows(
-                BadRequestException.class,
-                () -> policy.initializeNew(assignment)
-        );
+        policy.initializeNew(assignment);
+        assertEquals(ShiftAssignmentStatus.DRAFT, assignment.getStatus());
+        policy.schedule(assignment);
+        policy.activate(assignment);
+        assertEquals(ShiftAssignmentStatus.ACTIVE, assignment.getStatus());
     }
 
     @Test

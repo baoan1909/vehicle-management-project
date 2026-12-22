@@ -12,6 +12,9 @@ public interface ShiftTemplateRepository
         extends JpaRepository<ShiftTemplateEntity, UUID>,
         JpaSpecificationExecutor<ShiftTemplateEntity> {
 
+    @org.springframework.data.jpa.repository.Query("SELECT t.parkingLotId FROM ShiftTemplateEntity t WHERE t.shiftTemplateId = :templateId")
+    java.util.Optional<UUID> findParkingLotId(@org.springframework.data.repository.query.Param("templateId") UUID templateId);
+
     List<ShiftTemplateEntity> findAllByParkingLotIdAndStatus(
             UUID parkingLotId,
             ShiftTemplateStatus status

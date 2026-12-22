@@ -41,6 +41,19 @@ public interface ShiftRepository
     List<AccountDeletionResourceScopeProjection> findOrganizationDeletionBlockers(
             @Param("organizationIds") Collection<UUID> organizationIds);
 
+    @Query("""
+            SELECT s FROM ShiftEntity s
+            WHERE s.parkingLotId = :lotId
+              AND s.status <> com.ban.vehicle_management.shared.enumeration.operations.ShiftStatus.CANCELLED
+              AND s.startTime < :end AND s.endTime > :start
+            ORDER BY s.startTime
+            """)
+    List<ShiftEntity> findOverlapping(@Param("lotId") UUID lotId,
+            @Param("start") java.time.Instant start, @Param("end") java.time.Instant end);
+
+    @Query("SELECT s.parkingLotId FROM ShiftEntity s WHERE s.shiftId = :shiftId")
+    Optional<UUID> findParkingLotId(@Param("shiftId") UUID shiftId);
+
     boolean existsByShiftCode(String shiftCode);
 
     boolean existsByParkingLotIdAndShiftDateBetween(

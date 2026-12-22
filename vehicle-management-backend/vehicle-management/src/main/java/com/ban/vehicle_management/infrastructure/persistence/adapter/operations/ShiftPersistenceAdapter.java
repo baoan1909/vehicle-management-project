@@ -28,6 +28,11 @@ public class ShiftPersistenceAdapter implements ShiftPortOut {
     }
 
     @Override
+    public List<Shift> findOverlapping(UUID parkingLotId, java.time.Instant start, java.time.Instant end) {
+        return repository.findOverlapping(parkingLotId, start, end).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
     public Shift save(Shift shift) {
         return mapper.toDomain(
                 repository.saveAndFlush(mapper.toEntity(shift))
@@ -44,6 +49,11 @@ public class ShiftPersistenceAdapter implements ShiftPortOut {
                 .stream()
                 .map(mapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Optional<UUID> findParkingLotId(UUID shiftId) {
+        return repository.findParkingLotId(shiftId);
     }
 
     @Override

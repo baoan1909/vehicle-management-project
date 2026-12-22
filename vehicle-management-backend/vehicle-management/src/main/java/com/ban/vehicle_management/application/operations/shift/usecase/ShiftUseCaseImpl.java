@@ -21,6 +21,7 @@ import com.ban.vehicle_management.domain.operations.shift.policy.ShiftPolicy;
 import com.ban.vehicle_management.domain.operations.shiftassignment.model.ShiftAssignment;
 import com.ban.vehicle_management.domain.operations.shiftassignment.policy.ShiftAssignmentPolicy;
 import com.ban.vehicle_management.domain.operations.shifttemplate.model.ShiftTemplate;
+import com.ban.vehicle_management.domain.operations.shifttemplate.policy.ShiftTemplatePolicy;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.domain.parking.zone.model.Zone;
@@ -58,7 +59,6 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
     private static final String CREATE_PERMISSION = "SHIFT_CREATE_ALL";
     private static final String READ_PERMISSION = "SHIFT_READ_ALL";
     private static final String UPDATE_PERMISSION = "SHIFT_UPDATE_ALL";
-    private static final String ASSIGNMENT_DELETE_PERMISSION = "SHIFT_ASSIGNMENT_DELETE_ALL";
     private static final String OPEN_OWN_PERMISSION = "SHIFT_OPEN_OWN";
 
     private final CurrentAccountPortIn currentAccountPortIn;
@@ -119,7 +119,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         if (!startTime.isAfter(Instant.now())) {
             throw new ConflictException("Cannot create a shift that has already started");
         }
-        ParkingLot lot = findParkingLot(parkingLotId);
+        ParkingLot lot = lockParkingLot(parkingLotId);
         organizationAccessGuard.ensureCanOperateParkingLot(lot);
         if (lot.getStatus() == ParkingLotStatus.CLOSED) {
             throw new ConflictException("Cannot create a shift for a closed parking lot");
@@ -142,6 +142,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         shift.setEndTime(endTime);
         shift.setNote(note);
         shiftPolicy.initializeDraft(shift);
+        validateNoOverlap(List.of(shift));
         return shiftPortOut.save(shift);
     }
 
@@ -149,8 +150,8 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
     @Transactional
     public Shift approveShift(UUID shiftId, boolean acknowledgeStaffShortage) {
         currentAccountPortIn.requirePermission(UPDATE_PERMISSION);
+        organizationAccessGuard.ensureCanOperateParkingLot(lockShiftParkingLot(shiftId));
         Shift shift = findShiftForUpdate(shiftId);
-        organizationAccessGuard.ensureCanOperateParkingLot(findParkingLot(shift.getParkingLotId()));
         if (shift.getStatus() != ShiftStatus.DRAFT) {
             throw new ConflictException("Shift must be DRAFT");
         }
@@ -169,8 +170,10 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                 throw new ConflictException("Shift assignments must use distinct employees");
             }
             ensureOperationalEmployee(assignment.getEmployeeId(), shift.getParkingLotId());
-            ensureGateValid(assignment.getGateId(), shift.getParkingLotId(), true);
+            employeeOrganizationAccessGuard.requireAssignmentCovering(assignment.getEmployeeId(),
+                    shift.getParkingLotId(), shift.getStartTime(), shift.getEndTime());
         }
+        validateNoOverlap(List.of(shift));
         Instant now = Instant.now();
         shiftPolicy.approve(shift, currentAccountPortIn.getCurrentAccountIdOrThrow(), now);
         assignments.forEach(assignmentPolicy::schedule);
@@ -187,7 +190,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
     public List<Shift> generateDraftWeek(UUID parkingLotId, LocalDate weekStartDate) {
         currentAccountPortIn.requirePermission(CREATE_PERMISSION);
         validateWeekRequest(parkingLotId, weekStartDate);
-        ParkingLot lot = findParkingLot(parkingLotId);
+        ParkingLot lot = lockParkingLot(parkingLotId);
         organizationAccessGuard.ensureCanOperateParkingLot(lot);
         if (lot.getStatus() == ParkingLotStatus.CLOSED) {
             throw new ConflictException("Cannot generate shifts for a closed parking lot");
@@ -195,6 +198,14 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         List<ShiftTemplate> templates = templatePortOut.findActiveByParkingLotId(parkingLotId);
         if (templates.isEmpty()) {
             throw new ConflictException("Create at least one active shift template first");
+        }
+        for (int i = 0; i < templates.size(); i++) {
+            for (int j = i + 1; j < templates.size(); j++) {
+                if (new ShiftTemplatePolicy()
+                        .overlaps(templates.get(i), templates.get(j))) {
+                    throw new ConflictException("Các mẫu ca trong bãi đang chồng giờ; hãy sửa mẫu trước khi sinh lịch");
+                }
+            }
         }
         int targetStaffCount = requiredStaffCount(parkingLotId);
         LocalDate weekEnd = weekStartDate.plusDays(6);
@@ -212,14 +223,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
             LocalDate date = weekStartDate.plusDays(day);
             for (ShiftTemplate template : templates) {
                 Shift savedShift = existing.get(date + ":" + template.getShiftTemplateId());
-                if (savedShift != null) {
-                    if (savedShift.getStatus() == ShiftStatus.DRAFT
-                            && savedShift.getStartTime().isAfter(now)
-                            && synchronizeDraftWithTemplate(savedShift, template, targetStaffCount)) {
-                        drafts.add(savedShift);
-                    }
-                    continue;
-                }
+                if (savedShift != null) continue;
                 Shift shift = createDraftShift(lot, date, template);
                 shift.setTargetStaffCount(targetStaffCount);
                 if (shift.getStartTime().isAfter(now)) {
@@ -227,39 +231,8 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                 }
             }
         }
+        validateNoOverlap(drafts);
         return drafts.isEmpty() ? List.of() : shiftPortOut.saveAll(drafts);
-    }
-
-    private boolean synchronizeDraftWithTemplate(Shift shift, ShiftTemplate template, int targetStaffCount) {
-        boolean changed = !Objects.equals(shift.getTargetStaffCount(), targetStaffCount);
-        shift.setTargetStaffCount(targetStaffCount);
-        if (!Objects.equals(shift.getName(), template.getName())) {
-            shift.setName(template.getName());
-            changed = true;
-        }
-        ZonedDateTime start = shift.getShiftDate().atTime(template.getStartLocalTime())
-                .atZone(DateTimeUtils.VIETNAM_ZONE);
-        LocalDate endDate = endsNextDay(template) ? shift.getShiftDate().plusDays(1) : shift.getShiftDate();
-        ZonedDateTime end = endDate.atTime(template.getEndLocalTime())
-                .atZone(DateTimeUtils.VIETNAM_ZONE);
-        ShiftType type = displayTypeForStart(template.getStartLocalTime());
-        boolean timeChanged = !shift.getStartTime().equals(start.toInstant())
-                || !shift.getEndTime().equals(end.toInstant());
-        if ((timeChanged || shift.getShiftType() != type) && start.toInstant().isAfter(Instant.now())) {
-            if (timeChanged) {
-                List<ShiftAssignment> assignments = assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId());
-                if (!assignments.isEmpty()) {
-                    currentAccountPortIn.requirePermission(ASSIGNMENT_DELETE_PERMISSION);
-                    assignments.forEach(assignmentPolicy::remove);
-                    assignmentPortOut.saveAll(assignments);
-                }
-            }
-            shift.setStartTime(start.toInstant());
-            shift.setEndTime(end.toInstant());
-            shift.setShiftType(type);
-            changed = true;
-        }
-        return changed;
     }
 
     @Override
@@ -280,7 +253,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         currentAccountPortIn.requirePermission(UPDATE_PERMISSION);
         validateWeekRequest(parkingLotId, weekStartDate);
 
-        ParkingLot parkingLot = findParkingLot(parkingLotId);
+        ParkingLot parkingLot = lockParkingLot(parkingLotId);
         organizationAccessGuard.ensureCanOperateParkingLot(parkingLot);
 
         if (parkingLot.getStatus() == ParkingLotStatus.CLOSED) {
@@ -375,10 +348,8 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
     ) {
         requireOpenPermission();
 
+        ParkingLot parkingLot = lockShiftParkingLot(shiftId);
         Shift shift = findShiftForUpdate(shiftId);
-
-        ParkingLot parkingLot =
-                findParkingLot(shift.getParkingLotId());
 
         // Opening a shift still requires an effective lot assignment, even for SHIFT_OPEN_OWN.
         organizationAccessGuard.ensureCanOperateParkingLot(parkingLot);
@@ -395,7 +366,8 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                         ShiftAssignmentStatus.SCHEDULED
                 );
 
-        validateAssignedStaff(shift, assignments, true);
+        validateAssignedStaff(shift, assignments);
+        validateNoOverlap(List.of(shift));
 
         ensureEmployeeCallerAssigned(assignments);
 
@@ -403,7 +375,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
                 shift.getParkingLotId()
         )) {
             throw new ConflictException(
-                    "Parking lot already has an open shift"
+                    "Ca trước của bãi chưa đóng. Vui lòng đóng ca trước khi mở ca mới"
             );
         }
 
@@ -433,11 +405,10 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
             BigDecimal closingCash,
             String note
     ) {
-        currentAccountPortIn.requirePermission(UPDATE_PERMISSION);
-
+        requireOpenPermission();
+        organizationAccessGuard.ensureCanOperateParkingLot(lockShiftParkingLot(shiftId));
         Shift shift = findShiftForUpdate(shiftId);
-
-        organizationAccessGuard.ensureCanOperateParkingLot(findParkingLot(shift.getParkingLotId()));
+        ensureEmployeeCallerAssigned(assignmentPortOut.findByShiftId(shiftId, ShiftAssignmentStatus.ACTIVE));
 
         shiftPolicy.close(
                 shift,
@@ -566,8 +537,7 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
 
     private void validateAssignedStaff(
             Shift shift,
-            List<ShiftAssignment> assignments,
-            boolean requireActiveGate
+            List<ShiftAssignment> assignments
     ) {
         if (assignments.stream().map(ShiftAssignment::getEmployeeId).distinct().count()
                 != assignments.size()) {
@@ -575,14 +545,16 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         }
         for (ShiftAssignment assignment : assignments) {
             ensureOperationalEmployee(assignment.getEmployeeId(), shift.getParkingLotId());
-            ensureGateValid(assignment.getGateId(), shift.getParkingLotId(), requireActiveGate);
+            employeeOrganizationAccessGuard.requireAssignmentCovering(assignment.getEmployeeId(),
+                    shift.getParkingLotId(), shift.getStartTime(), shift.getEndTime());
         }
     }
 
     private void ensureEmployeeCallerAssigned(
             List<ShiftAssignment> assignments
     ) {
-        if (!currentAccountPortIn.hasPermission(OPEN_OWN_PERMISSION)) {
+        if (currentAccountPortIn.hasPermission(UPDATE_PERMISSION)
+                || !currentAccountPortIn.hasPermission(OPEN_OWN_PERMISSION)) {
             return;
         }
 
@@ -646,45 +618,6 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
         }
     }
 
-    private void ensureGateValid(
-            UUID gateId,
-            UUID parkingLotId,
-            boolean requireActive
-    ) {
-        Gate gate = gatePortOut.findById(gateId)
-                .orElseThrow(() ->
-                        new NotFoundException("Gate not found")
-                );
-
-        if (requireActive
-                ? gate.getStatus() != GateStatus.ACTIVE
-                : gate.getStatus() == GateStatus.CLOSED) {
-            throw new ConflictException(
-                    requireActive
-                            ? "Gate must be active"
-                            : "Gate must not be closed"
-            );
-        }
-
-        Zone zone = zonePortOut.findById(gate.getZoneId())
-                .orElseThrow(() ->
-                        new NotFoundException("Gate zone not found")
-                );
-
-        if (requireActive && zone.getStatus() != ZoneStatus.ACTIVE) {
-            throw new ConflictException("Gate zone must be active");
-        }
-
-        if (!Objects.equals(
-                zone.getParkingLotId(),
-                parkingLotId
-        )) {
-            throw new ConflictException(
-                    "Gate does not belong to parking lot"
-            );
-        }
-    }
-
     private boolean endsNextDay(ShiftTemplate template) {
         LocalTime start = template.getStartLocalTime();
         LocalTime end = template.getEndLocalTime();
@@ -724,6 +657,36 @@ public class ShiftUseCaseImpl implements ShiftPortIn {
             throw new BadRequestException(
                     "fromDate must not be after toDate"
             );
+        }
+    }
+
+    private ParkingLot lockShiftParkingLot(UUID shiftId) {
+        // Resolve only the scalar ID before locking the lot. Loading the entity here would
+        // cache stale lifecycle state while another open/close transaction holds the lot lock.
+        UUID lotId = shiftPortOut.findParkingLotId(shiftId)
+                .orElseThrow(() -> new NotFoundException("Shift not found"));
+        return lockParkingLot(lotId);
+    }
+
+    private ParkingLot lockParkingLot(UUID parkingLotId) {
+        return parkingLotPortOut.findByIdForUpdate(parkingLotId)
+                .orElseThrow(() -> new NotFoundException("Parking lot not found"));
+    }
+
+    private void validateNoOverlap(List<Shift> candidates) {
+        if (candidates.isEmpty()) return;
+        Set<UUID> ids = candidates.stream().map(Shift::getShiftId).collect(Collectors.toSet());
+        Instant start = candidates.stream().map(Shift::getStartTime).min(Comparator.naturalOrder()).orElseThrow();
+        Instant end = candidates.stream().map(Shift::getEndTime).max(Comparator.naturalOrder()).orElseThrow();
+        List<Shift> existing = shiftPortOut.findOverlapping(candidates.get(0).getParkingLotId(), start, end)
+                .stream().filter(item -> !ids.contains(item.getShiftId())).toList();
+        List<Shift> checked = new ArrayList<>(existing);
+        for (Shift candidate : candidates) {
+            if (checked.stream().anyMatch(item -> candidate.getStartTime().isBefore(item.getEndTime())
+                    && item.getStartTime().isBefore(candidate.getEndTime()))) {
+                throw new ConflictException("Ca trực chồng thời gian với ca khác trong cùng bãi");
+            }
+            checked.add(candidate);
         }
     }
 
