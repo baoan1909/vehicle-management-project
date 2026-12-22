@@ -494,7 +494,7 @@ If there is conflict:
 
 ## 20. Phiên bản và nguồn chuẩn hiện tại
 
-[pom.xml](../pom.xml): Java 21, Spring Boot 4.0.8, MapStruct 1.6.3, Lombok 1.18.38, MinIO SDK 8.6.0; overrides Tomcat 11.0.25/Jackson BOM 3.1.7. Đây là phiên bản repository, không phải yêu cầu tự nâng mọi dependency. Upgrade cần task và kiểm chứng riêng.
+[pom.xml](../pom.xml): Java 21, Spring Boot 4.0.8, MapStruct 1.6.3, Lombok 1.18.38, MinIO SDK 8.6.0; overrides Tomcat 11.0.30/Jackson BOM 3.1.7. Đây là phiên bản repository, không phải yêu cầu tự nâng mọi dependency. Upgrade cần task và kiểm chứng riêng.
 
 Schema chuẩn tại [các Flyway migrations hiện hành](../src/main/resources/db/migration). Bổ sung organization/membership, billing wallets/ledger, reference và AI theo [package guide](package-structure.md). Không sinh code từ dump SQL hoặc tên migration cũ đã gộp. Mọi đề xuất thay đổi DB phải đáp ứng [quy tắc cần thiết và hợp lý](#111-database-changes-require-a-demonstrated-need), không tự tạo migration cho mỗi lần chỉnh chức năng.
 
