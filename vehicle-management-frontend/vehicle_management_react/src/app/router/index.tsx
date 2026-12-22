@@ -11,6 +11,7 @@ import {
   isCustomerProtectedRoute,
 } from "@/app/routePermissions";
 import { routes } from "@/app/routes";
+import { NotFoundPage, RouteErrorPage } from "./RouteStatusPages";
 import { AccessErrorScreen, NoAccessScreen } from "@/core/auth/AccessStatusScreens";
 import { isResolvedAccessStatus, type AccessError } from "@/core/auth/accessState";
 import { resolvePostLoginPath } from "@/core/auth/landing";
@@ -397,36 +398,41 @@ const fullscreenRoutes = routes
 
 const router = createBrowserRouter([
   {
-    path: "/admin",
-    element: <AdminShell />,
+    errorElement: <RouteErrorPage />,
     children: [
-      { index: true, element: <AdminIndexRedirect /> },
-      ...adminRoutes,
+      {
+        path: "/admin",
+        element: <AdminShell />,
+        children: [
+          { index: true, element: <AdminIndexRedirect /> },
+          ...adminRoutes,
+        ],
+      },
+      {
+        path: "/api",
+        element: <AdminShell />,
+        children: apiAdminRoutes,
+      },
+      {
+        path: "/",
+        element: <ClientShell />,
+        children: clientRoutes,
+      },
+      {
+        path: "/",
+        element: <AuthShell />,
+        children: authRoutes,
+      },
+      {
+        path: "/",
+        element: <FullscreenShell />,
+        children: fullscreenRoutes,
+      },
+      {
+        path: "*",
+        element: <NotFoundPage />,
+      },
     ],
-  },
-  {
-    path: "/api",
-    element: <AdminShell />,
-    children: apiAdminRoutes,
-  },
-  {
-    path: "/",
-    element: <ClientShell />,
-    children: clientRoutes,
-  },
-  {
-    path: "/",
-    element: <AuthShell />,
-    children: authRoutes,
-  },
-  {
-    path: "/",
-    element: <FullscreenShell />,
-    children: fullscreenRoutes,
-  },
-  {
-    path: "*",
-    element: <Navigate to="/" replace />,
   },
 ]);
 

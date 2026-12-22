@@ -22,6 +22,8 @@
     "test:platform-fee-create": "node scripts/check-platform-fee-create-wizard.mjs",
     "test:dashboard-scope": "node scripts/check-dashboard-scope.mjs",
     "test:auth-access:e2e": "playwright test tests/auth-access.behavior.spec.ts",
+    "test:page-errors:e2e": "playwright test tests/page-errors.behavior.spec.ts",
+    "test:critical-states:e2e": "playwright test tests/critical-flow-states.behavior.spec.ts",
     "test:guest-support:e2e": "playwright test tests/guest-support.behavior.spec.ts",
     "test:nearby-parking:e2e": "playwright test tests/nearby-parking.behavior.spec.ts",
     "test:list-export:e2e": "playwright test tests/list-export.behavior.spec.ts"

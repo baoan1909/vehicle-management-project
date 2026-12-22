@@ -5,13 +5,18 @@ import {
   getMyWallet,
   getMyWalletTopups,
   getMyWalletTransactions,
-  type WalletResponse,
   type WalletTopupResponse,
   type WalletTransactionResponse,
 } from "@/features/billing/api/walletApi";
 import { CustomerPortalLayout } from "@/features/customer-portal/pages/PortalShared";
 import { useAuth } from "@/core/auth/useAuth";
 import { hasAnyPermission } from "@/shared/auth/permissions";
+import { useApiResource } from "@/hooks/useApiResource";
+import { ApiErrorState, DataState } from "@/shared/components/ui/DataState";
+
+const loadWallet = (signal: AbortSignal) => getMyWallet({ signal }).then((response) => response.data);
+const loadTransactions = (signal: AbortSignal) => getMyWalletTransactions(0, 100, { signal }).then((response) => response.data ?? []);
+const loadTopups = (signal: AbortSignal) => getMyWalletTopups(0, 100, { signal }).then((response) => response.data ?? []);
 
 const PAGE_SIZE = 6;
 type TransactionFilter = "ALL" | "TOPUP" | "PAYMENT" | "REFUND";
@@ -46,7 +51,7 @@ function isCurrentMonth(value?: string | null) {
 }
 
 function compactWalletId(walletId?: string | null) {
-  if (!walletId) return "Đang khởi tạo";
+  if (!walletId) return "—";
   const value = walletId.replaceAll("-", "").toUpperCase();
   return `WAL-CUS-${value.slice(0, 4)}-${value.slice(-4)}`;
 }
@@ -58,7 +63,7 @@ function walletStatusLabel(status?: string | null) {
     DEBIT_BLOCKED: "Tạm ngưng chi",
     LOCKED: "Đã khóa",
   };
-  return status ? labels[status] ?? "Chưa xác định" : "Đang khởi tạo";
+  return status ? labels[status] ?? "Chưa xác định" : "Chưa xác định";
 }
 
 function transactionKind(type: string): Exclude<TransactionFilter, "ALL"> | "OTHER" {
@@ -139,43 +144,18 @@ function WalletPagination({ currentPage, onPageChange, totalPages, totalRecords 
 
 export function CustomerWalletPage() {
   const { user } = useAuth();
+  const canReadWallet = hasAnyPermission(user, ["WALLET_READ_OWN"]);
   const canTopUp = hasAnyPermission(user, ["WALLET_TOP_UP_OWN"]);
-  const [wallet, setWallet] = useState<WalletResponse | null>(null);
-  const [transactions, setTransactions] = useState<WalletTransactionResponse[]>([]);
-  const [topups, setTopups] = useState<WalletTopupResponse[]>([]);
+  const scopeKey = user?.id ?? "signed-out";
+  const walletResource = useApiResource(loadWallet, scopeKey, canReadWallet);
+  const wallet = walletResource.data;
+  const transactionsResource = useApiResource(loadTransactions, scopeKey, canReadWallet && Boolean(wallet));
+  const topupsResource = useApiResource(loadTopups, scopeKey, canReadWallet && canTopUp && Boolean(wallet));
+  const transactions = useMemo(() => transactionsResource.data ?? [], [transactionsResource.data]);
+  const topups = useMemo(() => topupsResource.data ?? [], [topupsResource.data]);
   const [filter, setFilter] = useState<TransactionFilter>("ALL");
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    getMyWallet()
-      .then(async (walletResult) => {
-        if (!mounted) return;
-        setWallet(walletResult.data);
-        const transactionResult = await getMyWalletTransactions(0, 100);
-        if (!mounted) return;
-        setTransactions(transactionResult.data ?? []);
-        if (canTopUp) {
-          try {
-            const topupResult = await getMyWalletTopups(0, 100);
-            if (mounted) setTopups(topupResult.data ?? []);
-          } catch {
-            if (mounted) setTopups([]);
-          }
-        }
-        setError(null);
-      })
-      .catch((requestError) => {
-        if (mounted) setError(requestError instanceof Error ? requestError.message : "Không tải được dữ liệu ví.");
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-    return () => { mounted = false; };
-  }, [canTopUp]);
 
   const topupById = useMemo(() => new Map(topups.map((item) => [item.topupOrderId, item])), [topups]);
   const completedTopups = useMemo(
@@ -228,18 +208,18 @@ export function CustomerWalletPage() {
           <p className="tw-m-0 tw-mt-1 tw-text-[0.82rem] tw-font-normal tw-text-[#71809b]">Quản lý số dư, nạp tiền và theo dõi giao dịch của bạn</p>
         </header>
 
-        {error ? (
-          <div className="tw-mb-4 tw-flex tw-items-center tw-gap-3 tw-rounded-lg tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-px-4 tw-py-3 tw-text-sm tw-font-medium tw-text-red-700">
-            <i className="fas fa-exclamation-circle" />{error}
-          </div>
-        ) : null}
+        {walletResource.loading ? <DataState kind="loading" title="Đang tải dữ liệu ví" className="tw-mb-4" /> : null}
+        <ApiErrorState error={walletResource.error} fallback="Không tải được dữ liệu ví. Vui lòng thử lại sau." onRetry={walletResource.retry} className="tw-mb-4" />
+        {walletResource.ready && !wallet ? <DataState kind="empty" title="Ví chưa được khởi tạo" description="Vui lòng liên hệ hỗ trợ để kiểm tra ví của bạn." className="tw-mb-4" /> : null}
+        {topupsResource.loading ? <DataState kind="loading" title="Đang tải thống kê nạp tiền" className="tw-mb-4" /> : null}
+        <ApiErrorState error={topupsResource.error} fallback="Chưa tải được thống kê nạp tiền. Số dư và các giao dịch đã tải vẫn được hiển thị." onRetry={topupsResource.retry} className="tw-mb-4" />
 
         <section className="tw-relative tw-overflow-hidden tw-rounded-[10px] tw-bg-[linear-gradient(115deg,#075cf3_0%,#0879f6_56%,#39b8f5_100%)] tw-px-7 tw-py-6 tw-text-white tw-shadow-[0_14px_28px_rgba(5,99,232,0.18)] max-[640px]:tw-px-5">
           <div aria-hidden="true" className="tw-pointer-events-none tw-absolute -tw-right-20 -tw-top-24 tw-h-64 tw-w-64 tw-rounded-full tw-bg-white/10 tw-blur-2xl" />
           <div className="tw-relative tw-flex tw-items-start tw-justify-between tw-gap-5">
             <div>
               <p className="tw-m-0 tw-flex tw-items-center tw-gap-3 tw-text-[0.92rem] tw-font-medium"><span>Số dư khả dụng</span><i className="far fa-eye tw-text-[0.92rem]" /></p>
-              <strong className="tw-mt-2 tw-block tw-text-[2.65rem] tw-font-bold tw-leading-none tw-tracking-[-0.035em] max-[640px]:tw-text-[2rem]">{loading ? "—" : formatCurrency(wallet?.availableBalance)}</strong>
+              <strong className="tw-mt-2 tw-block tw-text-[2.65rem] tw-font-bold tw-leading-none tw-tracking-[-0.035em] max-[640px]:tw-text-[2rem]">{formatCurrency(wallet?.availableBalance)}</strong>
               <button className="tw-mt-3 tw-flex tw-items-center tw-gap-2 tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.82rem] tw-font-medium tw-text-white" type="button" onClick={() => void copyWalletId()}>
                 <span>Mã ví: {compactWalletId(wallet?.walletId)}</span><i className={copied ? "fas fa-check" : "far fa-copy"} /><span className="tw-sr-only">{copied ? "Đã sao chép" : "Sao chép mã ví"}</span>
               </button>
@@ -255,9 +235,9 @@ export function CustomerWalletPage() {
         </section>
 
         <section className="tw-mt-4 tw-grid tw-grid-cols-3 tw-gap-4 max-[760px]:tw-grid-cols-1">
-          <WalletStatCard icon="fas fa-wallet" iconStyle="tw-bg-emerald-50 tw-text-emerald-600" label="Đã nạp tháng này" value={formatCurrency(deposited)} note={`${completedTopups.length} giao dịch thành công`} noteStyle="tw-text-emerald-600" />
-          <WalletStatCard icon="fas fa-receipt" iconStyle="tw-bg-rose-50 tw-text-rose-500" label="Đã chi tháng này" value={paymentsThisMonth === 0 ? formatCurrency(0) : "—"} note={`${paymentsThisMonth} giao dịch thanh toán`} noteStyle="tw-text-rose-500 [&>i]:tw-rotate-180" />
-          <WalletStatCard icon="fas fa-undo-alt" iconStyle="tw-bg-amber-50 tw-text-amber-500" label="Hoàn tiền" value={refundsThisMonth === 0 ? formatCurrency(0) : "—"} note={`${refundsThisMonth} giao dịch hoàn tiền`} noteStyle="tw-text-emerald-600" />
+          <WalletStatCard icon="fas fa-wallet" iconStyle="tw-bg-emerald-50 tw-text-emerald-600" label="Đã nạp tháng này" value={topupsResource.ready ? formatCurrency(deposited) : "—"} note={topupsResource.ready ? `${completedTopups.length} giao dịch thành công` : "Chưa có dữ liệu thống kê"} noteStyle="tw-text-emerald-600" />
+          <WalletStatCard icon="fas fa-receipt" iconStyle="tw-bg-rose-50 tw-text-rose-500" label="Đã chi tháng này" value={transactionsResource.ready && paymentsThisMonth === 0 ? formatCurrency(0) : "—"} note={transactionsResource.ready ? `${paymentsThisMonth} giao dịch thanh toán` : "Chưa có dữ liệu thống kê"} noteStyle="tw-text-rose-500 [&>i]:tw-rotate-180" />
+          <WalletStatCard icon="fas fa-undo-alt" iconStyle="tw-bg-amber-50 tw-text-amber-500" label="Hoàn tiền" value={transactionsResource.ready && refundsThisMonth === 0 ? formatCurrency(0) : "—"} note={transactionsResource.ready ? `${refundsThisMonth} giao dịch hoàn tiền` : "Chưa có dữ liệu thống kê"} noteStyle="tw-text-emerald-600" />
         </section>
 
         <section className="tw-mt-4 tw-overflow-hidden tw-rounded-[10px] tw-border tw-border-solid tw-border-[#dfe7f2] tw-bg-white tw-shadow-[0_4px_16px_rgba(15,55,100,0.035)]">
@@ -268,13 +248,20 @@ export function CustomerWalletPage() {
                 const active = filter === item.key;
                 return (
                   <button aria-selected={active} className={`tw-min-h-9 tw-rounded-full tw-border tw-border-solid tw-px-4 tw-text-[0.74rem] tw-font-medium tw-transition ${active ? "tw-border-[#0868ee] tw-bg-[#0868ee] tw-text-white tw-shadow-[0_5px_12px_rgba(8,104,238,0.2)]" : "tw-border-[#dce5f1] tw-bg-[#f8fafd] tw-text-[#344766] hover:tw-border-blue-300"}`} key={item.key} role="tab" type="button" onClick={() => setFilter(item.key)}>
-                    {item.label} ({counts[item.key]})
+                    {item.label} ({transactionsResource.ready ? counts[item.key] : "—"})
                   </button>
                 );
               })}
             </div>
           </div>
 
+          <div className="tw-mx-5 tw-mt-3">
+            {transactionsResource.loading ? <DataState kind="loading" title="Đang tải lịch sử giao dịch" /> : null}
+            <ApiErrorState error={transactionsResource.error} fallback="Không tải được lịch sử giao dịch. Số dư ví đã tải vẫn được hiển thị." onRetry={transactionsResource.retry} />
+            {transactionsResource.ready && filtered.length === 0 ? <DataState kind="empty"
+              title={transactions.length === 0 ? "Chưa có giao dịch" : "Không có giao dịch phù hợp"}
+              description={transactions.length === 0 ? "Các giao dịch sẽ xuất hiện tại đây sau khi được ghi nhận." : "Hãy chọn bộ lọc khác để xem giao dịch."} /> : null}
+          </div>
           <div className="vm-wallet-desktop-table tw-mx-5 tw-mt-3 tw-overflow-x-auto tw-rounded-t-md tw-border tw-border-solid tw-border-[#e2e9f2]">
             <table className="tw-w-full tw-min-w-[790px] tw-border-collapse tw-text-left">
               <thead className="tw-bg-[#f6f8fb] tw-text-[0.7rem] tw-font-semibold tw-text-[#405170]">
@@ -308,8 +295,6 @@ export function CustomerWalletPage() {
                     </tr>
                   );
                 })}
-                {!loading && visibleTransactions.length === 0 ? <tr><td className="tw-px-4 tw-py-12 tw-text-center tw-text-sm tw-text-slate-500" colSpan={5}><i className="far fa-folder-open tw-mb-2 tw-block tw-text-2xl tw-text-slate-300" />Chưa có giao dịch phù hợp.</td></tr> : null}
-                {loading ? <tr><td className="tw-px-4 tw-py-12 tw-text-center tw-text-sm tw-text-slate-500" colSpan={5}><i className="fas fa-spinner fa-spin tw-mr-2 tw-text-blue-600" />Đang tải lịch sử giao dịch...</td></tr> : null}
               </tbody>
             </table>
           </div>
@@ -332,10 +317,8 @@ export function CustomerWalletPage() {
                 </li>
               );
             })}
-            {!loading && visibleTransactions.length === 0 ? <li className="vm-support-mobile-card">Chưa có giao dịch phù hợp.</li> : null}
-            {loading ? <li className="vm-support-mobile-card">Đang tải lịch sử giao dịch...</li> : null}
           </ul>
-          <WalletPagination currentPage={safePage} totalPages={totalPages} totalRecords={filtered.length} onPageChange={setPage} />
+          {transactionsResource.ready ? <WalletPagination currentPage={safePage} totalPages={totalPages} totalRecords={filtered.length} onPageChange={setPage} /> : null}
         </section>
       </section>
     </CustomerPortalLayout>

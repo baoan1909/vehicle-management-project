@@ -1,0 +1,9 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Parking entry and exit,com.ban.vehicle_management.application.parking.parkingsession.usecase,ParkingCheckOutUseCaseImpl,494,1725,85,107,81,431,102,69,28,47
+Parking entry and exit,com.ban.vehicle_management.application.parking.parkingsession.usecase,ParkingCheckInUseCaseImpl,1233,1729,224,163,224,416,195,87,40,45
+Parking entry and exit,com.ban.vehicle_management.application.parking.parkingsession.usecase,ParkingCheckOutUseCaseImpl.CheckOutAccessContext,0,9,0,0,0,1,0,1,0,1
+Parking entry and exit,com.ban.vehicle_management.application.parking.parkingsession.usecase,ParkingCheckInUseCaseImpl.CheckInCustomerContext,0,15,0,0,0,1,0,1,0,1
+Parking entry and exit,com.ban.vehicle_management.domain.parking.parkingsession.policy,ParkingCheckOutPolicy,21,85,4,10,4,24,4,8,0,5
+Parking entry and exit,com.ban.vehicle_management.domain.parking.parkingsession.policy,ParkingLicensePlatePolicy,0,32,0,0,0,6,0,5,0,5
+Parking entry and exit,com.ban.vehicle_management.domain.parking.parkingsession.policy,ParkingCheckInPolicy,63,290,17,37,13,75,17,24,0,14
+Parking entry and exit,com.ban.vehicle_management.domain.parking.parkingsession.policy,ParkingSessionPolicy,57,250,15,20,15,67,13,18,1,11

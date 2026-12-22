@@ -63,6 +63,10 @@ dist/
 !/docs/project-control/**
 !/docs/ci-cd/
 !/docs/ci-cd/**
+!/docs/testing-evidence/
+/docs/testing-evidence/*
+!/docs/testing-evidence/20261220/
+!/docs/testing-evidence/20261220/**
 
 # Local task output, interpreter caches and generated test/build files.
 /.tmp/

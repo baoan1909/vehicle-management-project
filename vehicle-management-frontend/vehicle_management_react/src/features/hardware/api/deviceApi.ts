@@ -77,6 +77,7 @@ function buildQuery(filter: DeviceFilter) {
 export function getDevices(filter: DeviceFilter = {}) {
   return apiClient<ApiResponse<DeviceApiResponse[]>>(
     `${apiEndpoints.hardware.devices}${buildQuery(filter)}`,
+    { timeoutMs: 15_000 },
   );
 }
 

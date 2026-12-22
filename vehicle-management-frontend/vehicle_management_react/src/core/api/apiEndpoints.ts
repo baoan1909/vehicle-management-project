@@ -215,6 +215,7 @@ iam: {
     chat: "/operations/chat",
     supportTicketCategories: "/operations/support-ticket-categories",
     supportTickets: "/operations/support-tickets",
+    guestSupportRequests: "/operations/guest-support-requests",
     supportAssistantConversation: "/operations/support-tickets/assistant-conversation",
     supportTicketRequesterConversation: (ticketId: string) => `/operations/support-tickets/${ticketId}/requester-conversation`,
     supportTicketEscalations: "/operations/support-ticket-escalations",

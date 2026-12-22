@@ -12,6 +12,7 @@ type RequestOptions = Omit<RequestInit, "body"> & {
 };
 
 export type ApiDownload = { blob: Blob; filename: string; rowCount: number };
+export type ApiReadOptions = Pick<RequestOptions, "signal" | "timeoutMs">;
 
 export async function apiClient<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { skipAuth, timeoutMs, responseType, signal: externalSignal, ...requestOptions } = options;

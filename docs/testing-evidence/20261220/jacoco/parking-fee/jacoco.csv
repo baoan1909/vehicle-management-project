@@ -1,0 +1,5 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Parking fee calculation,com.ban.vehicle_management.application.parking.parkingsession.service,ParkingSessionChargeService,5,155,0,8,0,40,1,11,1,7
+Parking fee calculation,com.ban.vehicle_management.domain.catalog.priceplan.policy,PricePlanPolicy,5,103,3,11,1,27,3,10,0,6
+Parking fee calculation,com.ban.vehicle_management.domain.catalog.pricerule.policy,PriceRulePolicy,0,152,2,26,0,40,2,18,0,6
+Parking fee calculation,com.ban.vehicle_management.domain.parking.parkingsession.policy,ParkingCheckoutPricePolicy,19,142,5,15,4,32,5,12,0,7
