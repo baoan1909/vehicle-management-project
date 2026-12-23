@@ -27,8 +27,9 @@ import org.testcontainers.utility.DockerImageName;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Isolated("Migration contracts require pristine seed data, independent of committed fixtures in other integration tests")
 class ConsolidatedMigrationIT {
-    private static final int CURRENT_MIGRATION_COUNT = 45;
-    private static final String CURRENT_MIGRATION_VERSION = "20261219130000";
+    // Keep the current head in sync with intentional migrations; historical checkpoints below stay fixed.
+    private static final int CURRENT_MIGRATION_COUNT = 47;
+    private static final String CURRENT_MIGRATION_VERSION = "20261222143000";
     // This suite asserts exact installation contents; the shared application-test
     // container can legitimately contain committed concurrency-test fixtures.
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(

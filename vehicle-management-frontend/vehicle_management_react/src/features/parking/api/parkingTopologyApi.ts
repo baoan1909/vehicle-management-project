@@ -133,6 +133,7 @@ export function getZones(filter: ZoneFilter = {}) {
 export function getGates(filter: GateFilter = {}) {
   return apiClient<ApiResponse<GateApiResponse[]>>(
     `${apiEndpoints.parking.gates}${buildQuery(filter)}`,
+    { timeoutMs: 15_000 },
   );
 }
 

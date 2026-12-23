@@ -509,6 +509,19 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         return savedSubscription;
     }
 
+    @Override
+    @Transactional
+    public void cancelRenewalForInvoice(UUID invoiceId) {
+        subscriptionRenewalPortOut.findByInvoiceIdForUpdate(invoiceId)
+                .filter(renewal -> renewal.getStatus() == SubscriptionRenewalStatus.PENDING_PAYMENT)
+                .ifPresent(renewal -> {
+                    renewal.setStatus(SubscriptionRenewalStatus.CANCELLED);
+                    subscriptionRenewalPortOut.save(renewal);
+                    voucherPortIn.releaseSubscriptionVoucherByInvoice(
+                            invoiceId, "Renewal invoice was cancelled", Instant.now());
+                });
+    }
+
     private Subscription completeRenewalPayment(Subscription subscription, Invoice invoice) {
         SubscriptionRenewal renewal = subscriptionRenewalPortOut.findByInvoiceIdForUpdate(invoice.getInvoiceId())
                 .orElseThrow(() -> new ConflictException("Subscription renewal not found for paid invoice"));

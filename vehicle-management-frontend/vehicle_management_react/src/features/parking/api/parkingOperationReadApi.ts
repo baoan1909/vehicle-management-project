@@ -10,11 +10,11 @@ const id = encodeURIComponent;
 const spaceView = (space: OperationSpace): ParkingSpaceApi => ({ ...space, statusReason: null, updatedAt: null });
 
 export const getOperationLevels = (lotId: string) =>
-  apiClient<Response<ParkingLevelApi[]>>(`${base}/lots/${id(lotId)}/levels`);
+  apiClient<Response<ParkingLevelApi[]>>(`${base}/lots/${id(lotId)}/levels`, { timeoutMs: 15_000 });
 export const getOperationZones = ({ parkingLotId, status }: { parkingLotId: string; status?: string }) =>
-  apiClient<Response<ZoneApiResponse[]>>(`${base}/lots/${id(parkingLotId)}/zones${status ? `?status=${id(status)}` : ""}`);
+  apiClient<Response<ZoneApiResponse[]>>(`${base}/lots/${id(parkingLotId)}/zones${status ? `?status=${id(status)}` : ""}`, { timeoutMs: 15_000 });
 export async function getOperationLanes(direction: LaneDirection, lotId: string) {
-  return (await apiClient<Response<LaneResponse[]>>(`${base}/lots/${id(lotId)}/lanes?direction=${id(direction)}`)).data;
+  return (await apiClient<Response<LaneResponse[]>>(`${base}/lots/${id(lotId)}/lanes?direction=${id(direction)}`, { timeoutMs: 15_000 })).data;
 }
 export const getOperationSummary = (lotId: string) =>
   apiClient<Response<SpaceSummaryApi>>(`${base}/lots/${id(lotId)}/summary`);

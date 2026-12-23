@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { QUICK_TOPUP_AMOUNTS, createWalletTopup, getMyWallet } from "@/features/billing/api/walletApi";
 import { CustomerPortalLayout } from "@/features/customer-portal/pages/PortalShared";
+import { useAuth } from "@/core/auth/useAuth";
+import { isUncertainApiResult } from "@/core/api/apiFailure";
+import { hasAnyPermission } from "@/shared/auth/permissions";
+import { useApiResource } from "@/hooks/useApiResource";
+import { ApiErrorState, DataState } from "@/shared/components/ui/DataState";
+
+const loadBalance = (signal: AbortSignal) => getMyWallet({ signal }).then((response) => response.data?.availableBalance ?? null);
 
 const MINIMUM_TOPUP_AMOUNT = 10_000;
 
@@ -12,34 +19,35 @@ function formatCurrency(value: number | null) {
 }
 
 export function WalletTopUpPage() {
+  const { user } = useAuth();
+  const canTopUp = hasAnyPermission(user, ["WALLET_TOP_UP_OWN"]);
+  const balanceResource = useApiResource(loadBalance, user?.id ?? "signed-out", hasAnyPermission(user, ["WALLET_READ_OWN"]));
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [amount, setAmount] = useState<number>(100_000);
   const [customAmount, setCustomAmount] = useState("");
-  const [balance, setBalance] = useState<number | null>(null);
-  const [balanceLoading, setBalanceLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<unknown>(null);
+  const [uncertain, setUncertain] = useState(false);
   const [loading, setLoading] = useState(false);
+  const requestRef = useRef<{ scope: string; amount: number; key: string } | null>(null);
+  const inFlightRef = useRef(false);
+  const scopeGenerationRef = useRef(0);
+  useLayoutEffect(() => {
+    scopeGenerationRef.current += 1;
+    inFlightRef.current = false;
+    requestRef.current = null;
+    setLoading(false);
+    setRequestError(null);
+    setUncertain(false);
+    setError(null);
+    return () => { scopeGenerationRef.current += 1; };
+  }, [user?.id]);
   const invoiceId = searchParams.get("invoiceId");
   const finalAmount = useMemo(
     () => customAmount ? Number(customAmount) : amount,
     [amount, customAmount],
   );
-
-  useEffect(() => {
-    let active = true;
-    getMyWallet()
-      .then((res) => {
-        if (active) setBalance(res.data?.availableBalance ?? null);
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (active) setBalanceLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   function selectQuickAmount(value: number) {
     setAmount(value);
@@ -55,14 +63,25 @@ export function WalletTopUpPage() {
 
   async function handleTopup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlightRef.current || !canTopUp || !user) return;
     setError(null);
+    setRequestError(null);
+    setUncertain(false);
     if (!Number.isFinite(finalAmount) || finalAmount < MINIMUM_TOPUP_AMOUNT) {
       setError("Số tiền nạp tối thiểu là 10.000 ₫");
       return;
     }
+    inFlightRef.current = true;
+    const requestGeneration = scopeGenerationRef.current;
     setLoading(true);
+    let redirecting = false;
     try {
-      const res = await createWalletTopup(Math.round(finalAmount));
+      const roundedAmount = Math.round(finalAmount);
+      if (requestRef.current?.scope !== user.id || requestRef.current.amount !== roundedAmount) {
+        requestRef.current = { scope: user.id, amount: roundedAmount, key: crypto.randomUUID() };
+      }
+      const res = await createWalletTopup(roundedAmount, requestRef.current.key);
+      if (scopeGenerationRef.current !== requestGeneration) return;
       const paymentUrl = res.data?.paymentUrl;
       if (paymentUrl) {
         sessionStorage.setItem("wallet-topup-pending-order", res.data.topupOrderId);
@@ -71,14 +90,20 @@ export function WalletTopUpPage() {
         } else {
           sessionStorage.removeItem("wallet-topup-pending-invoice");
         }
+        redirecting = true;
         window.location.href = paymentUrl;
       } else {
-        setError("Không tạo được đơn nạp tiền");
+        setUncertain(true);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Nạp tiền thất bại");
+      if (scopeGenerationRef.current !== requestGeneration) return;
+      setRequestError(err);
+      setUncertain(isUncertainApiResult(err));
     } finally {
-      setLoading(false);
+      if (!redirecting && scopeGenerationRef.current === requestGeneration) {
+        inFlightRef.current = false;
+        setLoading(false);
+      }
     }
   }
 
@@ -97,11 +122,13 @@ export function WalletTopUpPage() {
             <span className="tw-grid tw-h-10 tw-w-10 tw-place-items-center tw-rounded-lg tw-bg-blue-50 tw-text-[#0868ee]"><i className="fas fa-wallet" /></span>
             <span>
               <small className="tw-block tw-text-[0.68rem] tw-font-medium tw-text-[#71819a]">Số dư hiện tại</small>
-              <strong className="tw-mt-0.5 tw-block tw-text-[0.95rem] tw-font-bold tw-text-[#071738]">{balanceLoading ? "Đang tải..." : formatCurrency(balance)}</strong>
+              <strong className="tw-mt-0.5 tw-block tw-text-[0.95rem] tw-font-bold tw-text-[#071738]">{balanceResource.loading ? "Đang tải..." : formatCurrency(balanceResource.data)}</strong>
             </span>
           </div>
         </div>
 
+        {balanceResource.loading ? <DataState kind="loading" title="Đang tải số dư ví" className="tw-mb-4" /> : null}
+        <ApiErrorState error={balanceResource.error} fallback="Không tải được số dư ví. Bạn có thể kiểm tra lại trước khi nạp tiền." onRetry={balanceResource.retry} className="tw-mb-4" />
         {invoiceId ? (
           <div className="tw-mb-4 tw-flex tw-items-start tw-gap-3 tw-rounded-xl tw-border tw-border-solid tw-border-blue-200 tw-bg-blue-50 tw-px-4 tw-py-3 tw-text-[0.78rem] tw-text-[#24517f]">
             <i className="fas fa-info-circle tw-mt-0.5 tw-text-[#0868ee]" />
@@ -129,6 +156,7 @@ export function WalletTopUpPage() {
                     key={value}
                     onClick={() => selectQuickAmount(value)}
                     role="radio"
+                    disabled={loading}
                     type="button"
                   >
                     {formatCurrency(value)}
@@ -146,6 +174,7 @@ export function WalletTopUpPage() {
                   aria-describedby="custom-amount-help"
                   className="tw-h-full tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-px-4 tw-text-[0.9rem] tw-font-semibold tw-text-[#102442] tw-outline-none placeholder:tw-font-normal placeholder:tw-text-[#9aa7ba]"
                   inputMode="numeric"
+                  disabled={loading}
                   onChange={(event) => changeCustomAmount(event.target.value)}
                   placeholder="Nhập số tiền"
                   value={customAmount ? new Intl.NumberFormat("vi-VN").format(Number(customAmount)) : ""}
@@ -155,11 +184,10 @@ export function WalletTopUpPage() {
               <small className="tw-mt-2 tw-block tw-text-[0.67rem] tw-text-[#8391a6]" id="custom-amount-help">Chỉ nhập số nguyên, không bao gồm dấu chấm hoặc ký tự đặc biệt.</small>
             </label>
 
-            {error ? (
-              <div className="tw-mt-4 tw-flex tw-items-start tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-px-3 tw-py-2.5 tw-text-[0.75rem] tw-font-medium tw-text-red-700" role="alert">
-                <i className="fas fa-exclamation-circle tw-mt-0.5" /><span>{error}</span>
-              </div>
-            ) : null}
+            {loading ? <DataState kind="loading" title="Đang tạo giao dịch nạp tiền" description="Vui lòng chờ kết quả trước khi thực hiện giao dịch khác." className="tw-mt-4" /> : null}
+            {error ? <DataState kind="error" title="Kiểm tra số tiền nạp" description={error} className="tw-mt-4" /> : null}
+            {uncertain ? <DataState kind="info" title="Chưa xác nhận đơn nạp tiền" description="Chưa nhận được kết quả tạo đơn. Hãy kiểm tra lịch sử ví trước khi tạo giao dịch khác." className="tw-mt-4" />
+              : <ApiErrorState error={requestError} fallback="Không thể tạo đơn nạp tiền. Vui lòng kiểm tra lại sau." className="tw-mt-4" />}
           </div>
 
           <aside className="tw-flex tw-flex-col tw-border-0 tw-border-l tw-border-solid tw-border-[#e2e9f2] tw-bg-[#f8faff] tw-p-7 max-[860px]:tw-border-l-0 max-[860px]:tw-border-t max-[640px]:tw-p-5">
@@ -191,7 +219,8 @@ export function WalletTopUpPage() {
             <div className="tw-mt-auto tw-pt-6">
               <button
                 className="tw-flex tw-min-h-[48px] tw-w-full tw-items-center tw-justify-center tw-gap-2 tw-rounded-xl tw-border-0 tw-bg-[linear-gradient(100deg,#075de6,#087cf3)] tw-px-5 tw-text-[0.84rem] tw-font-bold tw-text-white tw-shadow-[0_9px_20px_rgba(8,104,238,0.24)] tw-transition hover:tw-brightness-105 disabled:tw-cursor-not-allowed disabled:tw-opacity-60"
-                disabled={loading}
+                disabled={loading || !canTopUp}
+                aria-busy={loading || undefined}
                 type="submit"
               >
                 {loading ? <><i className="fas fa-spinner fa-spin" /> Đang tạo giao dịch...</> : <>Tiếp tục với VNPay <i className="fas fa-arrow-right tw-text-[0.7rem]" /></>}

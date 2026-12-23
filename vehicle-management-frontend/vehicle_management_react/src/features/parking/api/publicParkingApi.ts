@@ -59,10 +59,10 @@ export type PublicParkingLotDirectoryItem = {
   vehicleTypes: PublicParkingLotVehicleAvailability[];
 };
 
-export function getPublicParkingLotDirectory() {
+export function getPublicParkingLotDirectory(options: { signal?: AbortSignal; timeoutMs?: number } = {}) {
   return apiClient<ApiResponse<PublicParkingLotDirectoryItem[]>>(
     apiEndpoints.public.parkingLotDirectory,
-    { skipAuth: true },
+    { timeoutMs: 15_000, ...options, skipAuth: true },
   );
 }
 

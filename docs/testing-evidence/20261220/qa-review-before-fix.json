@@ -1,0 +1,82 @@
+{
+  "severityBasis": {
+    "Critical": "A supported core workflow is persistently blocked for affected records and no valid in-flow recovery is demonstrated.",
+    "Major": "A meaningful state consistency defect exists in a limited path while the supported customer workflow passes the control.",
+    "Blocker": "No ability to proceed with the tested product or the relevant release verification."
+  },
+  "criticalOpen": 1,
+  "blockerOpen": 0,
+  "severityAssessmentScope": "Manual QA assessment in this local retest; not a repository-wide severity audit.",
+  "phase": "before-fix",
+  "openProductDefects": [
+    {
+      "reports": [
+        "BUG_UC16_API_011",
+        "BUG_UC16_API_013"
+      ],
+      "severity": "Critical",
+      "status": "Open",
+      "finding": "Cancelling the renewal invoice leaves the renewal in PENDING_PAYMENT and the ACTIVE subscription cannot start another renewal."
+    },
+    {
+      "reports": [
+        "BUG_UC17_API_013"
+      ],
+      "severity": "Major",
+      "status": "Open",
+      "finding": "The partner manual CASH recording succeeds and marks a reservation prepayment invoice PAID, but reservation remains PENDING_PAYMENT."
+    }
+  ],
+  "notReproduced": [
+    {
+      "report": "BUG_UC07_UI_004",
+      "finding": "Editing and publishing the parking layout passed."
+    },
+    {
+      "report": "BUG_UC17_UI_005",
+      "finding": "The reservation UI passed on the configured local URL after the prior hardcoded port check was relaxed."
+    },
+    {
+      "report": "BUG_UC23_API_016",
+      "finding": "Reusing a pending SePay transaction and cleanup passed in this run; the previous cleanup HTTP 400 was not observed."
+    }
+  ],
+  "nativeRetest": {
+    "counts": {
+      "FAILED": 3,
+      "PASSED": 3
+    },
+    "cases": [
+      {
+        "originalBugReport": "BUG_UC07_UI_004",
+        "testCase": "TC_UC07_UI_004_SuaVaCongBoSoDoQa",
+        "localVerdict": "PASSED"
+      },
+      {
+        "originalBugReport": "BUG_UC16_API_011",
+        "testCase": "TC_UC16_API_011_ChiGiaHanSauThanhToan",
+        "localVerdict": "FAILED"
+      },
+      {
+        "originalBugReport": "BUG_UC16_API_013",
+        "testCase": "TC_UC16_API_013_GiaHanLapMotHoaDon",
+        "localVerdict": "FAILED"
+      },
+      {
+        "originalBugReport": "BUG_UC17_API_013",
+        "testCase": "TC_UC17_API_013_DatChoKhachHangThanhToanVaHuy",
+        "localVerdict": "FAILED"
+      },
+      {
+        "originalBugReport": "BUG_UC17_UI_005",
+        "testCase": "TC_UC17_UI_005_HienChoThanhToanVaHanGiuTam",
+        "localVerdict": "PASSED"
+      },
+      {
+        "originalBugReport": "BUG_UC23_API_016",
+        "testCase": "TC_UC23_API_016_DungLaiGiaoDichChoSepayQa",
+        "localVerdict": "PASSED"
+      }
+    ]
+  }
+}

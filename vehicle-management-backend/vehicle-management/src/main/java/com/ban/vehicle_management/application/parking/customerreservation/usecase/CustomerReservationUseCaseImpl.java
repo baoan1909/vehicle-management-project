@@ -32,6 +32,8 @@ import com.ban.vehicle_management.domain.parking.parkingspace.model.ParkingSpace
 import com.ban.vehicle_management.domain.parking.parkingspace.policy.ParkingSpacePolicy;
 import com.ban.vehicle_management.domain.parking.zone.model.Zone;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
@@ -395,7 +397,17 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
             boolean paidDue = reservation.getStatus() == CustomerReservationStatus.HELD
                     && !reservation.getCheckInDeadline().isAfter(now);
             if (pendingDue || paidDue) {
-                reservation.setStatus(CustomerReservationStatus.EXPIRED);
+                Instant recordedPayment = pendingDue
+                        ? invoices.findById(reservation.getInvoiceId())
+                                .filter(invoice -> invoice.getStatus() == InvoiceStatus.PAID)
+                                .map(Invoice::getPaidAt)
+                                .orElse(null)
+                        : null;
+                reservation.setStatus(recordedPayment == null
+                        ? CustomerReservationStatus.EXPIRED : CustomerReservationStatus.PAYMENT_REVIEW);
+                if (recordedPayment != null) {
+                    reservation.setPaidAt(recordedPayment);
+                }
                 reservation.setClosedAt(now);
                 reservations.save(reservation);
                 releaseSpace(reservation);
