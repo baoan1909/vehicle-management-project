@@ -34,7 +34,6 @@ public class ShiftAssignmentPolicy {
         );
         requireField(assignment.getShiftId(), "shiftId");
         requireField(assignment.getEmployeeId(), "employeeId");
-        requireField(assignment.getGateId(), "gateId");
         requireField(assignment.getStatus(), "status");
     }
 

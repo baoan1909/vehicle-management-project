@@ -11,6 +11,8 @@ public interface ShiftTemplatePortOut {
 
     ShiftTemplate save(ShiftTemplate shiftTemplate);
 
+    Optional<UUID> findParkingLotId(UUID shiftTemplateId);
+
     Optional<ShiftTemplate> findById(UUID shiftTemplateId);
 
     List<ShiftTemplate> findAll(

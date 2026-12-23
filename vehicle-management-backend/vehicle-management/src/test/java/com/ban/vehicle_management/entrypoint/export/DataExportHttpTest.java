@@ -86,6 +86,20 @@ class DataExportHttpTest {
         });
     }
 
+    @Test void shiftScheduleExportsMatchCurrentWorkspacesAndRejectRetiredDataset() throws Exception {
+        var catalog = new DataExportCatalogAdapter(JsonMapper.builder().findAndAddModules().build(), matrix());
+        var scheduleDatasets = catalog.datasets().stream()
+                .filter(dataset -> dataset.screens().contains("/admin/shifts"))
+                .map(ExportDataset::id)
+                .collect(java.util.stream.Collectors.toSet());
+        assertEquals(java.util.Set.of("shifts", "shift-assignments", "own-shift-assignments",
+                "shift-templates", "parking-assignments"), scheduleDatasets);
+
+        var useCase = new DataExportUseCaseImpl(account, catalog, new DataExportWriterAdapter(),
+                (id, rows, context) -> rows);
+        assertThrows(IllegalArgumentException.class, () -> useCase.requireDataset("roster-rules"));
+    }
+
     @Test void everyExportDefinitionTargetsAnExistingReadEndpoint() throws Exception {
         var scanner = new org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter(new org.springframework.core.type.filter.AnnotationTypeFilter(RestController.class));

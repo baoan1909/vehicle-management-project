@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.entrypoint.controller.operations;
 
 import com.ban.vehicle_management.entrypoint.dto.operations.shiftassignment.response.EmployeeShiftScheduleResponse;
+import com.ban.vehicle_management.entrypoint.dto.operations.shiftassignment.response.AvailableShiftEmployeeResponse;
 
 import com.ban.vehicle_management.application.operations.shiftassignment.mapper.ShiftAssignmentApiMapper;
 import com.ban.vehicle_management.application.operations.shiftassignment.port.in.ShiftAssignmentPortIn;
@@ -34,6 +35,14 @@ public class ShiftAssignmentController {
     ) {
         this.assignmentPortIn = assignmentPortIn;
         this.apiMapper = apiMapper;
+    }
+
+    @GetMapping("/shifts/{shiftId}/available-employees")
+    @PreAuthorize("@permissionAuthorizer.hasPermission('SHIFT_ASSIGNMENT_CREATE_ALL')")
+    public ResponseEntity<ApiResponse<List<AvailableShiftEmployeeResponse>>> availableEmployees(
+            @PathVariable UUID shiftId) {
+        return ResponseEntity.ok(ApiResponse.ok("Available shift employees retrieved",
+                apiMapper.toAvailableResponses(assignmentPortIn.getAvailableEmployees(shiftId))));
     }
 
     @PostMapping("/shifts/{shiftId}/assignments")

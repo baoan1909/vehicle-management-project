@@ -194,10 +194,10 @@ function Field({
   value: string;
 }) {
   return (
-    <label className="tw-grid tw-gap-2">
+    <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
       <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">{label}</span>
       <Input
-        className="tw-h-[42px] tw-text-[0.95rem]"
+        className="tw-h-[42px] tw-w-full tw-min-w-0 tw-max-w-full tw-text-[0.95rem]"
         name={name}
         onChange={(event) => onChange(name, event.target.value)}
         placeholder={placeholder}
@@ -238,7 +238,7 @@ function IdentityCard({
     : getStatusMeta(approvalStatus);
 
   return (
-    <Card className="tw-grid tw-min-w-0 tw-justify-items-center tw-rounded-vm-lg tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-[1.05rem] tw-text-center tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
+    <Card className="tw-grid tw-w-full tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-justify-items-center tw-rounded-vm-lg [overflow-wrap:anywhere] tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-[1.05rem] tw-text-center tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
       <div className="tw-relative tw-h-28 tw-w-28">
         <img
           src={avatarUrl}
@@ -265,15 +265,15 @@ function IdentityCard({
         />
       </div>
 
-      <h3 className="tw-mb-1 tw-mt-3.5 tw-text-[1.14rem] tw-font-black tw-leading-tight tw-text-vm-slate-900">{displayName}</h3>
-      <p className="tw-mb-[0.7rem] tw-text-[0.9rem] tw-font-bold tw-text-vm-slate-500">{profile.account?.email ?? "Chưa có email"}</p>
+      <h3 className="tw-mb-1 tw-mt-3.5 tw-w-full tw-min-w-0 tw-max-w-full [overflow-wrap:anywhere] tw-text-[1.14rem] tw-font-black tw-leading-tight tw-text-vm-slate-900">{displayName}</h3>
+      <p className="tw-mb-[0.7rem] tw-w-full tw-min-w-0 tw-max-w-full [overflow-wrap:anywhere] tw-text-[0.9rem] tw-font-bold tw-text-vm-slate-500">{profile.account?.email ?? "Chưa có email"}</p>
       <div className="tw-flex tw-flex-wrap tw-justify-center tw-gap-2">
         <StatusPill tone={getStatusMeta(profile.account?.accountStatus).tone}>{statusLabel(profile.account?.accountStatus)}</StatusPill>
         <StatusPill tone={approvalMeta.tone}>{approvalMeta.label}</StatusPill>
       </div>
 
-      <div className="tw-mt-4 tw-grid tw-w-full">
-        <Button variant="danger" type="button" onClick={onAvatarDelete}>
+      <div className="tw-mt-4 tw-grid tw-w-full tw-min-w-0 tw-grid-cols-[minmax(0,1fr)]">
+        <Button className="tw-w-full tw-min-w-0 tw-max-w-full" variant="danger" type="button" onClick={onAvatarDelete}>
           <i className="far fa-trash-alt" />
           <span>Xóa</span>
         </Button>
@@ -281,18 +281,18 @@ function IdentityCard({
 
       <AvatarModerationStatusCard status={avatarModeration} />
 
-      <dl className="tw-mt-4 tw-grid tw-w-full tw-gap-[0.7rem]">
+      <dl className="tw-mt-4 tw-grid tw-w-full tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-[0.7rem]">
         <div className="tw-grid tw-grid-cols-[minmax(86px,0.72fr)_minmax(0,1fr)] tw-items-start tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-pt-3 tw-text-left">
           <dt className="tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-500">Mã nhân viên</dt>
-          <dd className="tw-m-0 tw-break-words tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.employee?.employeeCode ?? "-"}</dd>
+          <dd className="tw-m-0 tw-min-w-0 [overflow-wrap:anywhere] tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.employee?.employeeCode ?? "-"}</dd>
         </div>
         <div className="tw-grid tw-grid-cols-[minmax(86px,0.72fr)_minmax(0,1fr)] tw-items-start tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-pt-3 tw-text-left">
           <dt className="tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-500">Chức danh</dt>
-          <dd className="tw-m-0 tw-break-words tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.employee?.jobTitle ?? getRoleLabel()}</dd>
+          <dd className="tw-m-0 tw-min-w-0 [overflow-wrap:anywhere] tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.employee?.jobTitle ?? getRoleLabel()}</dd>
         </div>
         <div className="tw-grid tw-grid-cols-[minmax(86px,0.72fr)_minmax(0,1fr)] tw-items-start tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-pt-3 tw-text-left">
           <dt className="tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-500">Ngày vào làm</dt>
-          <dd className="tw-m-0 tw-break-words tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.employee?.hiredAt ?? "-"}</dd>
+          <dd className="tw-m-0 tw-min-w-0 [overflow-wrap:anywhere] tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.employee?.hiredAt ?? "-"}</dd>
         </div>
       </dl>
     </Card>
@@ -353,7 +353,7 @@ function ChangePasswordModal({
       }
     >
       <div className="tw-grid tw-gap-3.5">
-        <label className="tw-grid tw-gap-2">
+        <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
           <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Mật khẩu hiện tại</span>
           <span className="tw-relative tw-block tw-h-[42px]">
             <Input
@@ -372,7 +372,7 @@ function ChangePasswordModal({
             </button>
           </span>
         </label>
-        <label className="tw-grid tw-gap-2">
+        <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
           <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Mật khẩu mới</span>
           <span className="tw-relative tw-block tw-h-[42px]">
             <Input className="tw-h-[42px] tw-pr-11" type={visible.newPassword ? "text" : "password"} value={form.newPassword} onChange={(event) => update("newPassword", event.target.value)} />
@@ -386,7 +386,7 @@ function ChangePasswordModal({
             </button>
           </span>
         </label>
-        <label className="tw-grid tw-gap-2">
+        <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
           <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Nhập lại mật khẩu mới</span>
           <span className="tw-relative tw-block tw-h-[42px]">
             <Input
@@ -477,7 +477,7 @@ function StatusPanel({ latestApproval, onChangePassword, profile }: { latestAppr
   const approvalLabel = profile.onboardingRequired && !latestApproval ? "Chưa gửi hồ sơ" : statusLabel(approvalStatus);
 
   return (
-    <Card className="tw-min-w-0 tw-rounded-vm-lg tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
+    <Card className="tw-w-full tw-min-w-0 tw-rounded-vm-lg [overflow-wrap:anywhere] tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
       <h3 className="tw-m-0 tw-text-vm-section-title tw-font-black tw-text-vm-slate-900">Trạng thái hệ thống</h3>
 
       <div className="tw-mt-4 tw-grid tw-grid-cols-1 tw-gap-3">
@@ -512,21 +512,21 @@ function StatusPanel({ latestApproval, onChangePassword, profile }: { latestAppr
       </div>
 
       <div className="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-pt-4">
-        <div className="tw-flex tw-items-center tw-justify-between tw-gap-3">
+        <div className="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
           <h4 className="tw-m-0 tw-text-[1rem] tw-font-black tw-text-vm-slate-900">Bảo mật đăng nhập</h4>
           <Button className="tw-h-9 tw-flex-shrink-0 tw-whitespace-nowrap tw-px-3.5 tw-text-[0.84rem]" variant="secondary" type="button" onClick={onChangePassword}>
             <i className="fas fa-key" />
             <span>Đổi mật khẩu</span>
           </Button>
         </div>
-        <dl className="tw-mt-4 tw-grid tw-w-full tw-gap-3">
+        <dl className="tw-mt-4 tw-grid tw-w-full tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-3">
           <div className="tw-grid tw-grid-cols-[minmax(86px,0.72fr)_minmax(0,1fr)] tw-items-start tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-pt-3">
             <dt className="tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-500">Username</dt>
-            <dd className="tw-m-0 tw-break-words tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.account?.username ?? "-"}</dd>
+            <dd className="tw-m-0 tw-min-w-0 [overflow-wrap:anywhere] tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.account?.username ?? "-"}</dd>
           </div>
           <div className="tw-grid tw-grid-cols-[minmax(86px,0.72fr)_minmax(0,1fr)] tw-items-start tw-gap-3 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-pt-3">
             <dt className="tw-text-[0.8rem] tw-font-extrabold tw-text-vm-slate-500">Keycloak ID</dt>
-            <dd className="tw-m-0 tw-break-words tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.account?.keycloakUserId ?? "-"}</dd>
+            <dd className="tw-m-0 tw-min-w-0 [overflow-wrap:anywhere] tw-text-[0.88rem] tw-font-extrabold tw-text-vm-slate-900">{profile.account?.keycloakUserId ?? "-"}</dd>
           </div>
         </dl>
       </div>
@@ -847,7 +847,7 @@ export function InternalProfilePage() {
               <span>Bạn chưa được phân công vào bãi xe. Vui lòng chờ quản trị viên phân công để sử dụng các chức năng.</span>
             </div>
           ) : null}
-          <div className="tw-grid tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">
+          <div className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-4 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4 tw-shadow-[0_16px_34px_rgba(15,23,42,0.04)]">
             <header className="tw-flex tw-items-center tw-justify-between tw-gap-4 tw-px-1 tw-pb-[0.65rem] tw-pt-[0.3rem] max-[900px]:tw-flex-col max-[900px]:tw-items-stretch">
               <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3">
                 <h2 className="tw-m-0 tw-text-vm-page-title tw-font-extrabold tw-leading-none tw-text-[#111827]">Thông tin tài khoản</h2>
@@ -917,7 +917,7 @@ export function InternalProfilePage() {
               </div>
 
               <div className="tw-grid tw-min-w-0 tw-gap-[0.9rem]">
-              <Card className="tw-min-w-0 tw-rounded-vm-lg tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
+              <Card className="tw-w-full tw-min-w-0 tw-rounded-vm-lg [overflow-wrap:anywhere] tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
                 <div className="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-4 max-[900px]:tw-flex-col max-[900px]:tw-items-stretch">
                   <div>
                     <h3 className="tw-m-0 tw-text-vm-section-title tw-font-black tw-text-[#111827]">Hồ sơ cá nhân</h3>
@@ -929,7 +929,7 @@ export function InternalProfilePage() {
                 <div className="tw-grid tw-grid-cols-2 tw-gap-3.5 max-[900px]:tw-grid-cols-1">
                   <Field label="Họ và tên" name="fullName" value={form.fullName} placeholder="Nhập họ tên" onChange={updateField} />
                   <Field label="Số điện thoại" name="phoneNumber" value={form.phoneNumber} placeholder="Nhập số điện thoại" onChange={updateField} />
-                  <label className="tw-grid tw-gap-2">
+                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
                     <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Ngày sinh</span>
                     <DatePicker
                       ariaLabel="Chọn ngày sinh"
@@ -938,7 +938,7 @@ export function InternalProfilePage() {
                       onChange={(value) => updateField("dateOfBirth", value)}
                     />
                   </label>
-                  <label className="tw-grid tw-gap-2">
+                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
                     <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Giới tính</span>
                     <SelectMenu
                       ariaLabel="Giới tính"
@@ -952,7 +952,7 @@ export function InternalProfilePage() {
                     />
                   </label>
                   <Field label="CCCD/CMND" name="identifyCard" value={form.identifyCard} placeholder="Nhập mã định danh" onChange={updateField} />
-                  <label className="tw-grid tw-gap-2">
+                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
                     <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Email đăng nhập</span>
                     <Input className="tw-h-[42px] tw-bg-vm-slate-25 tw-text-[0.95rem] tw-text-vm-slate-500" readOnly value={profile.account?.email ?? ""} />
                   </label>
@@ -973,7 +973,7 @@ export function InternalProfilePage() {
               </Card>
 
               {isPartner && profile.organization ? (
-              <Card className="tw-min-w-0 tw-rounded-vm-lg tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
+              <Card className="tw-w-full tw-min-w-0 tw-rounded-vm-lg [overflow-wrap:anywhere] tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
                 <div className="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-4 max-[900px]:tw-flex-col max-[900px]:tw-items-stretch">
                   <div>
                     <h3 className="tw-m-0 tw-text-vm-section-title tw-font-black tw-text-[#111827]">Thông tin doanh nghiệp</h3>
@@ -994,10 +994,10 @@ export function InternalProfilePage() {
                 ) : null}
 
                 <div className="tw-grid tw-grid-cols-2 tw-gap-3.5 max-[900px]:tw-grid-cols-1">
-                  <label className="tw-grid tw-gap-2">
+                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
                     <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Mã đơn vị</span>
                     <Input
-                      className="tw-h-[42px] tw-text-[0.95rem]"
+                      className="tw-h-[42px] tw-w-full tw-min-w-0 tw-max-w-full tw-text-[0.95rem]"
                       value={orgForm.organizationCode}
                       placeholder="Nhập mã đơn vị"
                       readOnly={!!profile.organization?.organizationCode}
@@ -1007,10 +1007,10 @@ export function InternalProfilePage() {
                       }}
                     />
                   </label>
-                  <label className="tw-grid tw-gap-2">
+                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
                     <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Tên đơn vị</span>
                     <Input
-                      className="tw-h-[42px] tw-text-[0.95rem]"
+                      className="tw-h-[42px] tw-w-full tw-min-w-0 tw-max-w-full tw-text-[0.95rem]"
                       value={orgForm.organizationName}
                       placeholder="Nhập tên đơn vị"
                       onChange={(event) => {

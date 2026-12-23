@@ -122,7 +122,7 @@ class ShiftAssignmentUseCaseImplTest {
         assertNotNull(result.getShiftAssignmentId());
         assertEquals(shift.getShiftId(), result.getShiftId());
         assertEquals(request.getEmployeeId(), result.getEmployeeId());
-        assertEquals(request.getGateId(), result.getGateId());
+        org.junit.jupiter.api.Assertions.assertNull(result.getGateId());
         assertEquals(ShiftAssignmentStatus.DRAFT, result.getStatus());
     }
 
@@ -154,31 +154,12 @@ class ShiftAssignmentUseCaseImplTest {
         when(shiftPortOut.findById(overlapping.getShiftId())).thenReturn(Optional.of(overlapping));
         stubEmployeeAndGate(request, shift, UUID.randomUUID());
         when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId())).thenReturn(List.of());
-        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+        lenient().when(assignmentPortOut.findNotRemovedEmployeeSchedule(
                 eq(request.getEmployeeId()), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(existing));
 
         assertThrows(ConflictException.class, () -> useCase.createAssignment(shift.getShiftId(), request));
 
-        verify(assignmentPortOut, never()).save(any(ShiftAssignment.class));
-    }
-
-    @Test
-    void shouldRejectAssigningEmployeeToMaintenanceGate() {
-        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
-        ShiftAssignment request = requestAssignment();
-        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
-        when(employeeOrganizationAccessGuard.requireAssignmentCovering(
-                request.getEmployeeId(), shift.getParkingLotId(), shift.getStartTime(), shift.getEndTime()))
-                .thenReturn(UUID.randomUUID());
-        when(employeePortOut.findById(request.getEmployeeId()))
-                .thenReturn(Optional.of(employee(request.getEmployeeId(), EmployeeStatus.ACTIVE)));
-        when(employeePortOut.hasAccountRole(request.getEmployeeId(), "EMPLOYEE")).thenReturn(true);
-        Gate gate = gate(request.getGateId(), UUID.randomUUID());
-        gate.setStatus(GateStatus.MAINTENANCE);
-        when(gatePortOut.findById(request.getGateId())).thenReturn(Optional.of(gate));
-
-        assertThrows(ConflictException.class, () -> useCase.createAssignment(shift.getShiftId(), request));
         verify(assignmentPortOut, never()).save(any(ShiftAssignment.class));
     }
 
@@ -252,7 +233,7 @@ class ShiftAssignmentUseCaseImplTest {
         stubEmployeeAndGate(request, shift, zoneId);
         when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()))
                 .thenReturn(List.of(existing));
-        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+        lenient().when(assignmentPortOut.findNotRemovedEmployeeSchedule(
                 eq(request.getEmployeeId()), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of());
         when(assignmentPortOut.save(any(ShiftAssignment.class)))
@@ -260,64 +241,8 @@ class ShiftAssignmentUseCaseImplTest {
 
         ShiftAssignment saved = useCase.createAssignment(shift.getShiftId(), request);
 
-        assertEquals(request.getGateId(), saved.getGateId());
+        org.junit.jupiter.api.Assertions.assertNull(saved.getGateId());
         verify(assignmentPortOut).save(any(ShiftAssignment.class));
-    }
-
-    @Test
-    void shouldRejectEmployeeExceedingConfiguredWeeklyHours() {
-        UUID parkingLotId = UUID.randomUUID();
-        UUID zoneId = UUID.randomUUID();
-        LocalDate monday = nextMonday();
-        Shift candidate = futureShift(
-                parkingLotId,
-                monday.plusDays(6),
-                ShiftStatus.DRAFT
-        );
-        ShiftAssignment request = requestAssignment();
-        List<ShiftAssignment> existingAssignments = new ArrayList<>();
-
-        when(shiftPortOut.findById(candidate.getShiftId()))
-                .thenReturn(Optional.of(candidate));
-        stubEmployeeAndGate(request, candidate, zoneId);
-        when(assignmentPortOut.findNotRemovedByShiftId(candidate.getShiftId()))
-                .thenReturn(List.of());
-
-        for (int index = 0; index < 6; index++) {
-            Shift existingShift = futureShift(
-                    parkingLotId,
-                    monday.plusDays(index),
-                    ShiftStatus.SCHEDULED
-            );
-            ShiftAssignment existingAssignment = activeAssignment(
-                    existingShift.getShiftId(),
-                    request.getEmployeeId(),
-                    UUID.randomUUID()
-            );
-            existingAssignments.add(existingAssignment);
-            when(shiftPortOut.findById(existingShift.getShiftId()))
-                    .thenReturn(Optional.of(existingShift));
-        }
-
-        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
-                eq(request.getEmployeeId()),
-                any(LocalDate.class),
-                any(LocalDate.class)
-        )).thenReturn(existingAssignments);
-        EmployeeRosterRule rule = new EmployeeRosterRule();
-        rule.setEmployeeId(request.getEmployeeId());
-        rule.setEffectiveFrom(monday);
-        rule.setMaxMinutesPerWeek(2880);
-        rule.setMaxMinutesPer24Hours(960);
-        when(rosterRulePortOut.findActiveByParkingLotId(parkingLotId)).thenReturn(List.of(rule));
-
-        assertThrows(
-                ConflictException.class,
-                () -> useCase.createAssignment(
-                        candidate.getShiftId(),
-                        request
-                )
-        );
     }
 
     @Test
@@ -467,7 +392,7 @@ class ShiftAssignmentUseCaseImplTest {
 
         assertEquals(assignmentId, result.getShiftAssignmentId());
         assertEquals(request.getEmployeeId(), result.getEmployeeId());
-        assertEquals(request.getGateId(), result.getGateId());
+        org.junit.jupiter.api.Assertions.assertNull(result.getGateId());
     }
 
     @Test
@@ -500,7 +425,7 @@ class ShiftAssignmentUseCaseImplTest {
         );
         when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()))
                 .thenReturn(List.of(existing));
-        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+        lenient().when(assignmentPortOut.findNotRemovedEmployeeSchedule(
                 eq(replacementEmployeeId),
                 any(LocalDate.class),
                 any(LocalDate.class)
@@ -595,12 +520,12 @@ class ShiftAssignmentUseCaseImplTest {
                 any(UUID.class),
                 eq("EMPLOYEE")
         )).thenReturn(true);
-        when(gatePortOut.findById(any(UUID.class)))
+        lenient().when(gatePortOut.findById(any(UUID.class)))
                 .thenAnswer(invocation -> Optional.of(gate(
                         invocation.getArgument(0),
                         zoneId
                 )));
-        when(zonePortOut.findById(zoneId))
+        lenient().when(zonePortOut.findById(zoneId))
                 .thenReturn(Optional.of(zone(zoneId, parkingLotId)));
         when(assignmentPortOut.findNotRemovedByShiftId(
                 any(UUID.class)
@@ -610,7 +535,7 @@ class ShiftAssignmentUseCaseImplTest {
                     ? List.of(first)
                     : List.of(second);
         });
-        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+        lenient().when(assignmentPortOut.findNotRemovedEmployeeSchedule(
                 any(UUID.class),
                 any(LocalDate.class),
                 any(LocalDate.class)
@@ -704,6 +629,48 @@ class ShiftAssignmentUseCaseImplTest {
         );
     }
 
+    @Test
+    void availableEmployeesExcludesAssignedInactiveAndOutOfScopePeople() {
+        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
+        UUID availableId = UUID.randomUUID(), assignedId = UUID.randomUUID();
+        UUID inactiveId = UUID.randomUUID(), outsideId = UUID.randomUUID();
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        when(employeePortOut.findEmployeeIdsLinkedToParkingLot(shift.getParkingLotId()))
+                .thenReturn(java.util.Set.of(availableId, assignedId, inactiveId, outsideId));
+        for (UUID id : List.of(availableId, assignedId, inactiveId, outsideId)) {
+            Employee employee = employee(id, id.equals(inactiveId) ? EmployeeStatus.INACTIVE : EmployeeStatus.ACTIVE);
+            employee.setEmployeeCode(id.toString());
+            when(employeePortOut.findById(id)).thenReturn(Optional.of(employee));
+            if (!id.equals(inactiveId)) when(employeePortOut.hasAccountRole(id, "EMPLOYEE")).thenReturn(true);
+        }
+        when(employeeOrganizationAccessGuard.requireAssignmentCovering(any(UUID.class),
+                eq(shift.getParkingLotId()), eq(shift.getStartTime()), eq(shift.getEndTime())))
+                .thenAnswer(invocation -> {
+                    if (outsideId.equals(invocation.getArgument(0))) throw new AccessDeniedException("wrong lot");
+                    return UUID.randomUUID();
+                });
+        when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()))
+                .thenReturn(List.of(activeAssignment(shift.getShiftId(), assignedId, null)));
+        assertEquals(List.of(availableId), useCase.getAvailableEmployees(shift.getShiftId()).stream().map(Employee::getEmployeeId).toList());
+    }
+
+    @Test
+    void acceptsExtraEmployeesWithoutGateOrRosterRule() {
+        Shift shift = futureShift(UUID.randomUUID(), nextMonday(), ShiftStatus.DRAFT);
+        shift.setTargetStaffCount(1);
+        ShiftAssignment request = requestAssignment(); request.setGateId(null);
+        when(shiftPortOut.findById(shift.getShiftId())).thenReturn(Optional.of(shift));
+        stubEmployeeAndGate(request, shift, UUID.randomUUID());
+        when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId())).thenReturn(List.of(
+                activeAssignment(shift.getShiftId(), UUID.randomUUID(), null),
+                activeAssignment(shift.getShiftId(), UUID.randomUUID(), null)));
+        when(assignmentPortOut.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        ShiftAssignment saved = useCase.createAssignment(shift.getShiftId(), request);
+        org.junit.jupiter.api.Assertions.assertNull(saved.getGateId());
+        assertEquals(request.getEmployeeId(), saved.getEmployeeId());
+        org.mockito.Mockito.verifyNoInteractions(rosterRulePortOut);
+    }
+
     private void stubValidCandidate(
             ShiftAssignment candidate,
             Shift shift,
@@ -712,7 +679,7 @@ class ShiftAssignmentUseCaseImplTest {
         stubEmployeeAndGate(candidate, shift, zoneId);
         when(assignmentPortOut.findNotRemovedByShiftId(shift.getShiftId()))
                 .thenReturn(List.of());
-        when(assignmentPortOut.findNotRemovedEmployeeSchedule(
+        lenient().when(assignmentPortOut.findNotRemovedEmployeeSchedule(
                 eq(candidate.getEmployeeId()),
                 any(LocalDate.class),
                 any(LocalDate.class)
@@ -745,9 +712,9 @@ class ShiftAssignmentUseCaseImplTest {
                 )));
         when(employeePortOut.hasAccountRole(employeeId, "EMPLOYEE"))
                 .thenReturn(true);
-        when(gatePortOut.findById(gateId))
+        lenient().when(gatePortOut.findById(gateId))
                 .thenReturn(Optional.of(gate(gateId, zoneId)));
-        when(zonePortOut.findById(zoneId))
+        lenient().when(zonePortOut.findById(zoneId))
                 .thenReturn(Optional.of(zone(
                         zoneId,
                         shift.getParkingLotId()

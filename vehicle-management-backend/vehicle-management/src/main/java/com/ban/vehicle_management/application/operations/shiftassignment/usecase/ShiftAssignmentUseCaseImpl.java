@@ -6,29 +6,21 @@ import com.ban.vehicle_management.application.iam.account.port.in.CurrentAccount
 import com.ban.vehicle_management.application.iam.organization.authorization.OrganizationAccessGuard;
 import com.ban.vehicle_management.application.iam.organization.model.result.ParkingLotAccessScope;
 import com.ban.vehicle_management.application.operations.shift.port.out.ShiftPortOut;
-import com.ban.vehicle_management.application.operations.employeerosterrule.port.out.EmployeeRosterRulePortOut;
 import com.ban.vehicle_management.application.operations.shiftassignment.port.in.ShiftAssignmentPortIn;
 import com.ban.vehicle_management.application.operations.shiftassignment.port.out.ShiftAssignmentPortOut;
 import com.ban.vehicle_management.application.notification.notification.model.SendNotificationCommand;
 import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
-import com.ban.vehicle_management.application.parking.gate.port.out.GatePortOut;
 import com.ban.vehicle_management.application.parking.parkinglot.port.out.ParkingLotPortOut;
-import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
 import com.ban.vehicle_management.application.people.employee.port.out.EmployeePortOut;
 import com.ban.vehicle_management.application.people.employee.authorization.EmployeeOrganizationAccessGuard;
 import com.ban.vehicle_management.domain.operations.shift.model.Shift;
 import com.ban.vehicle_management.domain.operations.shiftassignment.model.ShiftAssignment;
 import com.ban.vehicle_management.domain.operations.shiftassignment.policy.ShiftAssignmentPolicy;
-import com.ban.vehicle_management.domain.operations.shiftassignment.policy.ShiftScheduleEligibilityPolicy;
-import com.ban.vehicle_management.domain.parking.gate.model.Gate;
 import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
-import com.ban.vehicle_management.domain.parking.zone.model.Zone;
 import com.ban.vehicle_management.domain.people.employee.model.Employee;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftAssignmentStatus;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftStatus;
 import com.ban.vehicle_management.shared.enumeration.operations.ShiftType;
-import com.ban.vehicle_management.shared.enumeration.parking.GateStatus;
-import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import com.ban.vehicle_management.shared.enumeration.people.EmployeeStatus;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
@@ -37,7 +29,6 @@ import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -78,14 +69,9 @@ public class ShiftAssignmentUseCaseImpl
     private final ShiftPortOut shiftPortOut;
     private final EmployeePortOut employeePortOut;
     private final EmployeeOrganizationAccessGuard employeeOrganizationAccessGuard;
-    private final GatePortOut gatePortOut;
-    private final ZonePortOut zonePortOut;
     private final NotificationPortIn notificationPortIn;
-    private final EmployeeRosterRulePortOut rosterRulePortOut;
     private final ShiftAssignmentPolicy policy =
             new ShiftAssignmentPolicy();
-    private final ShiftScheduleEligibilityPolicy eligibilityPolicy =
-            new ShiftScheduleEligibilityPolicy();
 
     public ShiftAssignmentUseCaseImpl(
             CurrentAccountPortIn currentAccountPortIn,
@@ -95,10 +81,7 @@ public class ShiftAssignmentUseCaseImpl
             ShiftPortOut shiftPortOut,
             EmployeePortOut employeePortOut,
             EmployeeOrganizationAccessGuard employeeOrganizationAccessGuard,
-            GatePortOut gatePortOut,
-            ZonePortOut zonePortOut,
-            NotificationPortIn notificationPortIn,
-            EmployeeRosterRulePortOut rosterRulePortOut
+            NotificationPortIn notificationPortIn
     ) {
         this.currentAccountPortIn = currentAccountPortIn;
         this.organizationAccessGuard = organizationAccessGuard;
@@ -107,10 +90,39 @@ public class ShiftAssignmentUseCaseImpl
         this.shiftPortOut = shiftPortOut;
         this.employeePortOut = employeePortOut;
         this.employeeOrganizationAccessGuard = employeeOrganizationAccessGuard;
-        this.gatePortOut = gatePortOut;
-        this.zonePortOut = zonePortOut;
         this.notificationPortIn = notificationPortIn;
-        this.rosterRulePortOut = rosterRulePortOut;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Employee> getAvailableEmployees(UUID shiftId) {
+        currentAccountPortIn.requirePermission(CREATE_PERMISSION);
+        Shift shift = findShift(shiftId);
+        requireLotScope(shift, true);
+        ensureReplaceableShift(shift);
+        return employeePortOut.findEmployeeIdsLinkedToParkingLot(shift.getParkingLotId()).stream()
+                .map(employeePortOut::findById).flatMap(java.util.Optional::stream)
+                .filter(employee -> {
+                    try {
+                        ensureOperationalEmployee(employee.getEmployeeId());
+                        employeeOrganizationAccessGuard.requireAssignmentCovering(employee.getEmployeeId(),
+                                shift.getParkingLotId(), shift.getStartTime(), shift.getEndTime());
+                        ensureUniqueWithinShift(candidateFor(shift, employee.getEmployeeId()), Set.of());
+                        ensureValidEmployeeSchedule(employee.getEmployeeId(), shift, Set.of());
+                        return true;
+                    } catch (AccessDeniedException | ConflictException ex) {
+                        return false;
+                    }
+                })
+                .sorted(Comparator.comparing(Employee::getEmployeeCode, Comparator.nullsLast(String::compareTo)))
+                .toList();
+    }
+
+    private ShiftAssignment candidateFor(Shift shift, UUID employeeId) {
+        ShiftAssignment candidate = new ShiftAssignment();
+        candidate.setShiftId(shift.getShiftId());
+        candidate.setEmployeeId(employeeId);
+        return candidate;
     }
 
     @Override
@@ -271,7 +283,7 @@ public class ShiftAssignmentUseCaseImpl
         ensureDraftAndNotStarted(shift);
 
         existing.setEmployeeId(request.getEmployeeId());
-        existing.setGateId(request.getGateId());
+        existing.setGateId(null);
         policy.validateState(existing);
 
         validateCandidate(existing, shift, Set.of(assignmentId));
@@ -318,7 +330,7 @@ public class ShiftAssignmentUseCaseImpl
         replacement.setShiftAssignmentId(UUID.randomUUID());
         replacement.setShiftId(existing.getShiftId());
         replacement.setEmployeeId(replacementEmployeeId);
-        replacement.setGateId(existing.getGateId());
+        replacement.setGateId(null);
         initializeAssignmentForShift(replacement, shift);
 
         validateCandidate(
@@ -421,15 +433,13 @@ public class ShiftAssignmentUseCaseImpl
         ShiftAssignment employeeFromFirst =
                 createNewAssignment(
                         secondShift,
-                        first.getEmployeeId(),
-                        second.getGateId()
+                        first.getEmployeeId()
                 );
 
         ShiftAssignment employeeFromSecond =
                 createNewAssignment(
                         firstShift,
-                        second.getEmployeeId(),
-                        first.getGateId()
+                        second.getEmployeeId()
                 );
 
         validateCandidate(
@@ -505,7 +515,7 @@ public class ShiftAssignmentUseCaseImpl
         );
         candidate.setEmployeeParkingLotAssignmentId(employeeLotAssignmentId);
         ensureOperationalEmployee(candidate.getEmployeeId());
-        ensureGateValid(candidate.getGateId(), shift);
+        candidate.setGateId(null);
         ensureUniqueWithinShift(
                 candidate,
                 excludedAssignmentIds
@@ -550,36 +560,20 @@ public class ShiftAssignmentUseCaseImpl
             Shift candidateShift,
             Set<UUID> excludedIds
     ) {
-        LocalDate weekStart = candidateShift.getShiftDate()
-                .with(TemporalAdjusters.previousOrSame(
-                        java.time.DayOfWeek.MONDAY
-                ));
-        LocalDate weekEnd = weekStart.plusDays(6);
-
-        List<ShiftAssignment> existingAssignments =
-                assignmentPortOut.findNotRemovedEmployeeSchedule(
-                                employeeId,
-                                weekStart.minusDays(1),
-                                weekEnd.plusDays(7)
-                        )
-                        .stream()
-                        .filter(item -> !excludedIds.contains(
-                                item.getShiftAssignmentId()
-                        ))
-                        .toList();
-
-        List<Shift> existingShifts = existingAssignments.stream()
-                .map(item -> findShift(item.getShiftId()))
-                .sorted(Comparator.comparing(Shift::getStartTime))
-                .toList();
-        var rule = rosterRulePortOut.findActiveByParkingLotId(candidateShift.getParkingLotId())
-                .stream()
-                .filter(item -> item.getEmployeeId().equals(employeeId))
-                .filter(item -> !candidateShift.getShiftDate().isBefore(item.getEffectiveFrom()))
-                .filter(item -> item.getEffectiveTo() == null
-                        || !candidateShift.getShiftDate().isAfter(item.getEffectiveTo()))
-                .findFirst().orElse(null);
-        eligibilityPolicy.validate(candidateShift, existingShifts, rule);
+        List<ShiftAssignment> assignments = assignmentPortOut.findNotRemovedEmployeeSchedule(
+                employeeId, candidateShift.getShiftDate().minusDays(1),
+                com.ban.vehicle_management.shared.utils.DateTimeUtils.toVietnamLocalDate(candidateShift.getEndTime()));
+        for (ShiftAssignment item : assignments) {
+            if (excludedIds.contains(item.getShiftAssignmentId())) continue;
+            Shift existing = findShift(item.getShiftId());
+            if (!Objects.equals(existing.getParkingLotId(), candidateShift.getParkingLotId())
+                    || existing.getStatus() == ShiftStatus.CANCELLED) continue;
+            if (existing.getShiftId().equals(candidateShift.getShiftId())
+                    || existing.getStartTime().isBefore(candidateShift.getEndTime())
+                    && candidateShift.getStartTime().isBefore(existing.getEndTime())) {
+                throw new ConflictException("Nhân viên đã được phân vào ca này hoặc ca trùng thời gian trong bãi");
+            }
+        }
     }
 
     private void ensureOperationalEmployee(UUID employeeId) {
@@ -604,47 +598,15 @@ public class ShiftAssignmentUseCaseImpl
         }
     }
 
-    private void ensureGateValid(UUID gateId, Shift shift) {
-        Gate gate = gatePortOut.findById(gateId)
-                .orElseThrow(() ->
-                        new NotFoundException("Gate not found")
-                );
-
-        if (gate.getStatus() != GateStatus.ACTIVE) {
-            throw new ConflictException(
-                    "Gate must be active for shift assignment"
-            );
-        }
-
-        Zone zone = zonePortOut.findById(gate.getZoneId())
-                .orElseThrow(() ->
-                        new NotFoundException("Gate zone not found")
-                );
-
-        if (zone.getStatus() != ZoneStatus.ACTIVE) {
-            throw new ConflictException("Gate zone must be active for shift assignment");
-        }
-
-        if (!Objects.equals(
-                zone.getParkingLotId(),
-                shift.getParkingLotId()
-        )) {
-            throw new ConflictException(
-                    "Gate does not belong to the shift parking lot"
-            );
-        }
-    }
-
     private ShiftAssignment createNewAssignment(
             Shift shift,
-            UUID employeeId,
-            UUID gateId
+            UUID employeeId
     ) {
         ShiftAssignment assignment = new ShiftAssignment();
         assignment.setShiftAssignmentId(UUID.randomUUID());
         assignment.setShiftId(shift.getShiftId());
         assignment.setEmployeeId(employeeId);
-        assignment.setGateId(gateId);
+        assignment.setGateId(null);
         initializeAssignmentForShift(assignment, shift);
         return assignment;
     }

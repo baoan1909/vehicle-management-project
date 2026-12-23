@@ -388,7 +388,7 @@ export function SelectMenu({
           setOpen((current) => !current);
         }}
       >
-        <span className={cn(
+        <span title={truncateTriggerLabel ? (triggerLabel ?? selected?.label) : undefined} className={cn(
           "tw-min-w-0 tw-flex-1 tw-leading-5",
           truncateTriggerLabel ? "tw-truncate" : "tw-whitespace-normal tw-break-words",
         )}>{triggerLabel ?? selected?.label}</span>

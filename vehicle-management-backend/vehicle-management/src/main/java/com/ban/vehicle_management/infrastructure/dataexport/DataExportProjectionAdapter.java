@@ -87,7 +87,7 @@ public class DataExportProjectionAdapter implements DataExportProjectionPortOut 
             lookup(rows, "customerVehicleId", "licensePlate", references::findLicensePlateByCustomerVehicleIds);
         }
         if ("devices".equals(datasetId)) lookup(rows, "laneId", "laneName", references::findLaneNameByLaneIds);
-        if (Set.of("shift-assignments", "own-shift-assignments", "roster-rules", "parking-assignments").contains(datasetId)) {
+        if (Set.of("shift-assignments", "own-shift-assignments", "parking-assignments").contains(datasetId)) {
             lookup(rows, "employeeId", "employeeName", references::findEmployeeNameByEmployeeIds);
             lookup(rows, "shiftId", "shiftCode", references::findShiftCodeByShiftIds);
             lookup(rows, "gateId", "gateName", references::findGateNameByGateIds);

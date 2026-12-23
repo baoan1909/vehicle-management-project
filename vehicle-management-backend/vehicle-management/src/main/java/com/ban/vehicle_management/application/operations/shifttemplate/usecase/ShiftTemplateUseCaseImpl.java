@@ -62,6 +62,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
 
         ensureParkingLotAvailable(shiftTemplate.getParkingLotId());
 
+        ensureNoOverlap(shiftTemplate);
         shiftTemplate.setShiftTemplateId(UUID.randomUUID());
         return shiftTemplatePortOut.save(shiftTemplate);
     }
@@ -109,8 +110,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         currentAccountPortIn.requirePermission(SHIFT_UPDATE_ALL);
 
         ShiftTemplate existing =
-                findExistingShiftTemplate(shiftTemplateId);
-        requireLotScope(existing.getParkingLotId(), true);
+                findWritableShiftTemplate(shiftTemplateId);
 
         existing.setName(request.getName());
         existing.setStartLocalTime(request.getStartLocalTime());
@@ -122,6 +122,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
             ensureParkingLotAvailable(existing.getParkingLotId());
         }
 
+        ensureNoOverlap(existing);
         return shiftTemplatePortOut.save(existing);
     }
 
@@ -131,8 +132,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         currentAccountPortIn.requirePermission(SHIFT_UPDATE_ALL);
 
         ShiftTemplate existing =
-                findExistingShiftTemplate(shiftTemplateId);
-        requireLotScope(existing.getParkingLotId(), true);
+                findWritableShiftTemplate(shiftTemplateId);
 
         ensureParkingLotAvailable(existing.getParkingLotId());
 
@@ -142,6 +142,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
 
         shiftTemplatePolicy.activate(existing);
 
+        ensureNoOverlap(existing);
         return shiftTemplatePortOut.save(existing);
     }
 
@@ -151,8 +152,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
         currentAccountPortIn.requirePermission(SHIFT_DELETE_ALL);
 
         ShiftTemplate existing =
-                findExistingShiftTemplate(shiftTemplateId);
-        requireLotScope(existing.getParkingLotId(), true);
+                findWritableShiftTemplate(shiftTemplateId);
 
         if (existing.getStatus() == ShiftTemplateStatus.INACTIVE) {
             return;
@@ -160,6 +160,13 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
 
         shiftTemplatePolicy.deactivate(existing);
         shiftTemplatePortOut.save(existing);
+    }
+
+    private ShiftTemplate findWritableShiftTemplate(UUID shiftTemplateId) {
+        UUID lotId = shiftTemplatePortOut.findParkingLotId(shiftTemplateId)
+                .orElseThrow(() -> new NotFoundException("Shift template not found"));
+        requireLotScope(lotId, true);
+        return findExistingShiftTemplate(shiftTemplateId);
     }
 
     private ShiftTemplate findExistingShiftTemplate(UUID shiftTemplateId) {
@@ -170,7 +177,7 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
     }
 
     private void ensureParkingLotAvailable(UUID parkingLotId) {
-        ParkingLot parkingLot = parkingLotPortOut.findById(parkingLotId)
+        ParkingLot parkingLot = parkingLotPortOut.findByIdForUpdate(parkingLotId)
                 .orElseThrow(() ->
                         new NotFoundException("Parking lot not found")
                 );
@@ -185,13 +192,22 @@ public class ShiftTemplateUseCaseImpl implements ShiftTemplatePortIn {
     }
 
     private void requireLotScope(UUID parkingLotId, boolean write) {
-        ParkingLot parkingLot = parkingLotPortOut.findById(parkingLotId)
+        ParkingLot parkingLot = (write ? parkingLotPortOut.findByIdForUpdate(parkingLotId)
+                : parkingLotPortOut.findById(parkingLotId))
                 .orElseThrow(() -> new NotFoundException("Parking lot not found"));
         if (write) {
             organizationAccessGuard.ensureCanOperateParkingLot(parkingLot);
         } else {
             organizationAccessGuard.ensureCanAccessParkingLot(parkingLot);
         }
+    }
+
+    private void ensureNoOverlap(ShiftTemplate candidate) {
+        if (candidate.getStatus() != ShiftTemplateStatus.ACTIVE) return;
+        boolean overlaps = shiftTemplatePortOut.findActiveByParkingLotId(candidate.getParkingLotId()).stream()
+                .filter(item -> !java.util.Objects.equals(item.getShiftTemplateId(), candidate.getShiftTemplateId()))
+                .anyMatch(item -> shiftTemplatePolicy.overlaps(candidate, item));
+        if (overlaps) throw new ConflictException("Mẫu ca trùng thời gian với mẫu ca đang hoạt động trong bãi");
     }
 
     private String normalizeKeyword(String keyword) {
