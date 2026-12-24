@@ -151,11 +151,11 @@ public class PublicAuthUseCaseImpl implements PublicAuthPortIn {
 
     private void ensureRegisterNoConflict(RegisterAccountCommand command) {
         if (accountRegistrationPortOut.existsByUsername(command.username())) {
-            throw new ConflictException("Tên đăng nhập đã tồn tại.");
+            throw new ConflictException("Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.", "USERNAME_ALREADY_EXISTS", "username");
         }
 
         if (accountRegistrationPortOut.existsByEmail(command.email())) {
-            throw new ConflictException("Email đã tồn tại.");
+            throw new ConflictException("Email này đã được sử dụng. Vui lòng dùng email khác hoặc đăng nhập.", "EMAIL_ALREADY_EXISTS", "email");
         }
     }
 

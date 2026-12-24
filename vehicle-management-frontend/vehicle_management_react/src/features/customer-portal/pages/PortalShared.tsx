@@ -1,10 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
-import { canAccessCustomerRoute } from "@/app/routePermissions";
-import { useAuth } from "@/core/auth/useAuth";
 import { cn } from "@/lib/cn";
-import { CustomerMobileNav } from "@/features/customer-portal/components/CustomerMobileNav";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
 
 export const publicContactItems = [
@@ -12,16 +9,6 @@ export const publicContactItems = [
   { icon: "far fa-envelope", title: "Email", value: "support@coparking.vn", note: "Thời gian phản hồi tùy mức độ yêu cầu" },
   { icon: "fas fa-map-marker-alt", title: "Địa chỉ", value: "10/5 Đường Tỉnh Lộ 19, Phường An Phú Đông, Thành phố Hồ Chí Minh", note: "Trụ sở CoParking" },
   { icon: "far fa-clock", title: "Giờ hỗ trợ", value: "24/7", note: "Giờ mở cửa từng bãi cần kiểm tra riêng" },
-];
-
-const customerNavItems = [
-  { label: "Tổng quan", to: "/customer/dashboard", icon: "fas fa-home" },
-  { label: "Hồ sơ", to: "/customer/profile", icon: "far fa-user" },
-  { label: "Xe của tôi", to: "/customer/vehicles", icon: "fas fa-motorcycle" },
-  { label: "Vé tháng", to: "/customer/subscriptions", icon: "far fa-calendar-check" },
-  { label: "Ví của tôi", to: "/customer/wallet", icon: "fas fa-wallet" },
-  { label: "Lịch sử gửi xe", to: "/customer/parking-history", icon: "far fa-clock" },
-  { label: "Hỗ trợ", to: "/customer/support", icon: "far fa-question-circle" },
 ];
 
 function scrollToPageTop() {
@@ -151,26 +138,10 @@ export function StatusPill({ children, tone = "green" }: { children: ReactNode; 
 
 export function CustomerPortalLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const { user } = useAuth();
-  const visibleNavItems = customerNavItems.filter((item) => canAccessCustomerRoute(user, item.to));
 
   return (
     <div data-customer-route={location.pathname} className="vm-customer-shell [&_h1]:!tw-font-[Cambria,Georgia,serif] [&_input]:tw-min-w-0 [&_select]:tw-min-w-0 [&_label]:tw-mb-0 [&_button]:tw-cursor-pointer [&_button:disabled]:tw-cursor-not-allowed">
-      <div className="vm-customer-body !tw-grid-cols-[212px_minmax(0,1fr)] max-[1100px]:!tw-grid-cols-[184px_minmax(0,1fr)] max-[760px]:!tw-grid-cols-1">
-        <aside className="vm-customer-sidebar !tw-px-3 !tw-py-5 max-[760px]:!tw-min-h-0 max-[760px]:tw-flex max-[760px]:tw-overflow-x-auto max-[760px]:!tw-py-2">
-          {visibleNavItems.map((item) => {
-            const active = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
-            return (
-              <Link aria-current={active ? "page" : undefined} className={`vm-customer-nav-item !tw-min-h-[52px] !tw-gap-3 !tw-text-[0.9rem] !tw-font-medium hover:tw-bg-blue-50 hover:tw-no-underline max-[760px]:tw-shrink-0 max-[760px]:!tw-mb-0 [&>i]:!tw-text-xl ${active ? "active" : ""}`} to={item.to} key={item.to}>
-                <i className={item.icon} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </aside>
-        <main className="vm-customer-content !tw-overflow-x-visible !tw-p-5 max-[1100px]:!tw-p-4 max-[760px]:!tw-p-3">{children}</main>
-      </div>
-      <CustomerMobileNav />
+      <main className="vm-customer-content !tw-overflow-x-visible !tw-p-5 max-[1100px]:!tw-p-4 max-[760px]:!tw-p-3">{children}</main>
     </div>
   );
 }

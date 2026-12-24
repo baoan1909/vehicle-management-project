@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.ban.vehicle_management.shared.exception.ConflictException;
+import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.FeatureDisabledException;
 import com.ban.vehicle_management.shared.exception.MapRequestLimitException;
 import com.ban.vehicle_management.shared.exception.PublicSupportRateLimitException;
@@ -27,6 +28,27 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 class GlobalExceptionHandlerTest {
 
     private final GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
+
+    @Test
+    void shouldPreserveRegistrationConflictCodeAndField() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/public/auth/register");
+        var response = globalExceptionHandler.handleConflictException(new ConflictException(
+                "Email này đã được sử dụng.", "EMAIL_ALREADY_EXISTS", "email"), request);
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("Email này đã được sử dụng.", response.getBody().getMessage());
+        assertEquals("EMAIL_ALREADY_EXISTS", response.getBody().getData().get("code"));
+        assertEquals("email", response.getBody().getData().get("field"));
+    }
+
+    @Test
+    void shouldPreserveRegistrationValidationCodeAndField() {
+        var response = globalExceptionHandler.handleBadRequestException(new BadRequestException(
+                "Địa chỉ email không hợp lệ.", "AUTH_INVALID_INPUT", "email"), new MockHttpServletRequest());
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("AUTH_INVALID_INPUT", response.getBody().getData().get("code"));
+        assertEquals("email", response.getBody().getData().get("field"));
+    }
 
     @Test
     void shouldReturnStructuredServiceUnavailableForDisabledFeature() {
@@ -56,6 +78,8 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertFalse(response.getBody().isSuccess());
         assertEquals("Role code already exists", response.getBody().getMessage());
+        assertFalse(response.getBody().getData().containsKey("code"));
+        assertFalse(response.getBody().getData().containsKey("field"));
     }
 
     @Test

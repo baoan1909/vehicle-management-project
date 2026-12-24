@@ -100,6 +100,7 @@ export function AuthPasswordInput({ className, error, id, label, onChange, place
 export function AuthInlineNotice({ children, className, tone = "info" }: AuthInlineNoticeProps) {
   return (
     <div
+      role={tone === "error" ? "alert" : "status"}
       className={cn(
         "tw-flex tw-items-center tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-px-3 tw-py-2 tw-text-[0.8rem] tw-font-semibold tw-leading-5",
         tone === "info" ? "tw-border-[#bfdbfe] tw-bg-[#eff6ff] tw-text-vm-slate-700" : "",

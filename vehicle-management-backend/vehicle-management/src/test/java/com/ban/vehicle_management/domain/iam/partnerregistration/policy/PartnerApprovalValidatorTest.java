@@ -1,6 +1,8 @@
 package com.ban.vehicle_management.domain.iam.partnerregistration.policy;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.ban.vehicle_management.domain.iam.account.model.Account;
 import com.ban.vehicle_management.domain.iam.organization.model.Organization;
@@ -15,10 +17,38 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import com.ban.vehicle_management.shared.exception.BadRequestException;
 
 class PartnerApprovalValidatorTest {
 
     private final PartnerApprovalValidator validator = new PartnerApprovalValidator();
+
+    @ParameterizedTest
+    @ValueSource(strings = {"fullName", "phoneNumber", "dateOfBirth", "gender", "identifyCard", "structuredAddress", "organizationCode", "organizationName", "organizationAddress"})
+    void submissionAndApprovalRejectTheSameMissingRequiredField(String field) {
+        Fixture fixture = completeFixture();
+        switch (field) {
+            case "fullName" -> fixture.profile().setFullName(" ");
+            case "phoneNumber" -> fixture.profile().setPhoneNumber(null);
+            case "dateOfBirth" -> fixture.profile().setDateOfBirth(null);
+            case "gender" -> fixture.profile().setGender(null);
+            case "identifyCard" -> fixture.profile().setIdentifyCard(null);
+            case "structuredAddress" -> fixture.profile().setStructuredAddress(null);
+            default -> { }
+        }
+        String code = "organizationCode".equals(field) ? "" : "PARTNER_ABC";
+        String name = "organizationName".equals(field) ? "" : "Đối tác ABC";
+        Organization.OrganizationAddress address = "organizationAddress".equals(field) ? null : fixture.organizationAddress();
+        BadRequestException submission = assertThrows(BadRequestException.class, () -> PartnerApprovalValidator.validateRequiredProfile(
+                fixture.profile(), code, name, address != null));
+        BadRequestException approval = assertThrows(BadRequestException.class, () -> validator.validateBeforeApproval(
+                fixture.approval(), fixture.account(), fixture.profile(), List.of(), code, name, address));
+        assertEquals("PARTNER_PROFILE_INCOMPLETE", submission.code());
+        assertEquals(field, submission.field());
+        assertEquals(submission.getMessage(), approval.getMessage());
+    }
 
     @Test
     void shouldAcceptCurrentActiveAvatarAndCompleteProfile() {

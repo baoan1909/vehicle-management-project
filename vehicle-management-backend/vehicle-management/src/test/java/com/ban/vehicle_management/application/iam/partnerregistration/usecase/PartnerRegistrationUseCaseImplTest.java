@@ -504,6 +504,8 @@ class PartnerRegistrationUseCaseImplTest {
         ApprovalRequest rejected = pendingApproval(applicantId, userProfileId);
         rejected.setStatus(ApprovalRequestStatus.REJECTED);
         rejected.setNote("Please update the organization address");
+        rejected.setRequestData(Map.of("organizationCode", "PARTNER_ABC", "organizationName", "Bãi xe ABC",
+                "organizationProvinceCode", "79", "organizationWardCode", "26734", "organizationAddressDetail", "01 Võ Văn Ngân"));
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(applicantId);
         when(partnerRegistrationPortOut.findLatestByApplicantAccountId(applicantId))
                 .thenReturn(Optional.of(rejected));
@@ -615,6 +617,7 @@ class PartnerRegistrationUseCaseImplTest {
         userProfile.setPhoneNumber("0901234567");
         userProfile.setIdentifyCard("123456789012");
         userProfile.setAddressDetail("123 Đường ABC");
+        userProfile.setProvinceCode("79");
         userProfile.setWardCode("ward-001");
         userProfile.setDistrictCode("district-001");
         userProfile.setAddressDisplay("123 Đường ABC, Phường ABC, Quận ABC, Thành phố ABC");

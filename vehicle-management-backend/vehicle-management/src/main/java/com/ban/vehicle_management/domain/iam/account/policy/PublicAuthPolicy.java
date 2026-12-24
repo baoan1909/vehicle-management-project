@@ -37,19 +37,20 @@ public class PublicAuthPolicy {
         String normalizedUsername = normalizeRequiredAuthText(
                 username,
                 "Tên đăng nhập",
+                "username",
                 USERNAME_MAX_LENGTH,
                 "Vui lòng nhập tên đăng nhập."
         );
         if (normalizedUsername.length() < USERNAME_MIN_LENGTH) {
-            throw new BadRequestException("Tên đăng nhập phải có từ 4 đến 50 ký tự.");
+            throw invalidInput("Tên đăng nhập phải có từ 4 đến 50 ký tự.", "username");
         }
         if (!USERNAME_PATTERN.matcher(normalizedUsername).matches()) {
-            throw new BadRequestException(
-                    "Tên đăng nhập phải bắt đầu bằng chữ cái và chỉ gồm chữ cái không dấu, chữ số, dấu chấm hoặc dấu gạch dưới."
+            throw invalidInput(
+                    "Tên đăng nhập phải bắt đầu bằng chữ cái và chỉ gồm chữ cái không dấu, chữ số, dấu chấm hoặc dấu gạch dưới.", "username"
             );
         }
         if (normalizedUsername.toLowerCase(Locale.ROOT).startsWith("_deleted_")) {
-            throw new BadRequestException("Tên đăng nhập sử dụng namespace dành riêng cho hệ thống.");
+            throw invalidInput("Tên đăng nhập sử dụng namespace dành riêng cho hệ thống.", "username");
         }
         return normalizedUsername;
     }
@@ -58,27 +59,28 @@ public class PublicAuthPolicy {
         String normalizedEmail = normalizeRequiredAuthText(
                 email,
                 "Email",
+                "email",
                 EMAIL_MAX_LENGTH,
                 "Vui lòng nhập email."
         ).toLowerCase(Locale.ROOT);
         if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
-            throw new BadRequestException("Địa chỉ email không hợp lệ.");
+            throw invalidInput("Địa chỉ email không hợp lệ.", "email");
         }
         if (normalizedEmail.endsWith("@deleted.invalid")) {
-            throw new BadRequestException("Tên miền email này được dành riêng cho hệ thống.");
+            throw invalidInput("Tên miền email này được dành riêng cho hệ thống.", "email");
         }
         return normalizedEmail;
     }
 
     private String normalizePassword(String password) {
         if (password == null || password.isEmpty()) {
-            throw new BadRequestException("Vui lòng nhập mật khẩu.");
+            throw invalidInput("Vui lòng nhập mật khẩu.", "password");
         }
         if (password.length() < PASSWORD_MIN_LENGTH || password.length() > PASSWORD_MAX_LENGTH) {
-            throw new BadRequestException("Mật khẩu phải có từ 8 đến 64 ký tự.");
+            throw invalidInput("Mật khẩu phải có từ 8 đến 64 ký tự.", "password");
         }
         if (password.chars().anyMatch(Character::isWhitespace)) {
-            throw new BadRequestException("Mật khẩu không được chứa khoảng trắng.");
+            throw invalidInput("Mật khẩu không được chứa khoảng trắng.", "password");
         }
 
         boolean hasUppercase = false;
@@ -88,7 +90,7 @@ public class PublicAuthPolicy {
         for (int index = 0; index < password.length(); index++) {
             char character = password.charAt(index);
             if (Character.isISOControl(character)) {
-                throw new BadRequestException("Mật khẩu chứa ký tự không được hỗ trợ.");
+                throw invalidInput("Mật khẩu chứa ký tự không được hỗ trợ.", "password");
             }
             hasUppercase |= Character.isUpperCase(character);
             hasLowercase |= Character.isLowerCase(character);
@@ -97,8 +99,8 @@ public class PublicAuthPolicy {
         }
 
         if (!hasUppercase || !hasLowercase || !hasDigit || !hasSpecialCharacter) {
-            throw new BadRequestException(
-                    "Mật khẩu phải có chữ hoa, chữ thường, chữ số và ký tự đặc biệt."
+            throw invalidInput(
+                    "Mật khẩu phải có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.", "password"
             );
         }
         return password;
@@ -108,15 +110,16 @@ public class PublicAuthPolicy {
         String normalizedFullName = normalizeRequiredAuthText(
                 fullName,
                 "Họ và tên",
+                "fullName",
                 FULL_NAME_MAX_LENGTH,
                 "Vui lòng nhập họ và tên."
         );
         if (normalizedFullName.length() < FULL_NAME_MIN_LENGTH) {
-            throw new BadRequestException("Họ và tên phải có từ 2 đến 150 ký tự.");
+            throw invalidInput("Họ và tên phải có từ 2 đến 150 ký tự.", "fullName");
         }
         if (!FULL_NAME_PATTERN.matcher(normalizedFullName).matches()) {
-            throw new BadRequestException(
-                    "Họ và tên chỉ được gồm chữ cái, khoảng trắng, dấu nháy đơn hoặc dấu gạch nối."
+            throw invalidInput(
+                    "Họ và tên chỉ được gồm chữ cái, khoảng trắng, dấu nháy đơn hoặc dấu gạch nối.", "fullName"
             );
         }
         return normalizedFullName;
@@ -125,29 +128,34 @@ public class PublicAuthPolicy {
     private String normalizeRequiredAuthText(
             String value,
             String fieldLabel,
+            String field,
             int maxLength,
             String blankMessage
     ) {
         if (value == null) {
-            throw new BadRequestException(blankMessage);
+            throw invalidInput(blankMessage, field);
         }
 
         String normalizedValue = value.trim();
         if (normalizedValue.isEmpty()) {
-            throw new BadRequestException(blankMessage);
+            throw invalidInput(blankMessage, field);
         }
 
         if (normalizedValue.length() > maxLength) {
-            throw new BadRequestException(fieldLabel + " không được vượt quá " + maxLength + " ký tự.");
+            throw invalidInput(fieldLabel + " không được vượt quá " + maxLength + " ký tự.", field);
         }
 
         for (int index = 0; index < normalizedValue.length(); index++) {
             char character = normalizedValue.charAt(index);
             if (Character.isISOControl(character) || character == '<' || character == '>') {
-                throw new BadRequestException(fieldLabel + " chứa ký tự không được hỗ trợ.");
+                throw invalidInput(fieldLabel + " chứa ký tự không được hỗ trợ.", field);
             }
         }
 
         return normalizedValue;
+    }
+
+    private BadRequestException invalidInput(String message, String field) {
+        return new BadRequestException(message, "AUTH_INVALID_INPUT", field);
     }
 }

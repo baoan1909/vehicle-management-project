@@ -345,6 +345,9 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
         }
 
         ApprovalRequest resubmitted = buildResubmittedApprovalRequest(locked, accountId);
+        PartnerApprovalValidator.validateRequiredProfile(getApplicantUserProfile(accountId),
+                organizationCode, locked.getRequestData().get("organizationName"),
+                PartnerApprovalValidator.hasCompleteAddress(toOrganizationAddress(locked.getRequestData())));
         partnerRegistrationPortOut.save(resubmitted);
         schedulePartnerSubmissionNotifications(resubmitted, accountId);
         return toResult(resubmitted);
@@ -634,6 +637,8 @@ public class PartnerRegistrationUseCaseImpl implements PartnerRegistrationPortIn
             GENERATED_TRANSFERS.applyUserProfileTransfer7(java.util.Objects.requireNonNull(normalized), userProfile);
         }
         userProfilePolicy.validateState(userProfile);
+        PartnerApprovalValidator.validateRequiredProfile(userProfile, normalized.organizationCode(),
+                normalized.organizationName(), PartnerApprovalValidator.hasCompleteAddress(normalized.organizationAddress()));
         userProfilePortOut.save(userProfile);
 
         Organization organizationDraft = new Organization();

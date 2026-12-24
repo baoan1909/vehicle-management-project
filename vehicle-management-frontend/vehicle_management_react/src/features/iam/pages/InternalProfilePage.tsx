@@ -113,7 +113,9 @@ function partnerRegistrationAsOnboardingApproval(registration: PartnerRegistrati
 }
 
 function normalizeGender(value?: string) {
-  return value === "Nữ" ? "Nữ" : "Nam";
+  if (value === "Nữ" || value === "FEMALE") return "Nữ";
+  if (value === "Nam" || value === "MALE") return "Nam";
+  return "";
 }
 
 function normalizeProfile(profile: AccountProfileStatusResponse): ProfileFormState {
@@ -182,6 +184,7 @@ function Field({
   onChange,
   placeholder,
   readOnly = false,
+  required = false,
   type = "text",
   value
 }: {
@@ -190,23 +193,30 @@ function Field({
   onChange: (name: keyof ProfileFormState, value: string) => void;
   placeholder?: string;
   readOnly?: boolean;
+  required?: boolean;
   type?: string;
   value: string;
 }) {
   return (
-    <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
-      <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">{label}</span>
+    <label data-profile-field={name} className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
+      <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">{label}{required ? <RequiredMark /> : null}</span>
       <Input
         className="tw-h-[42px] tw-w-full tw-min-w-0 tw-max-w-full tw-text-[0.95rem]"
+        aria-label={label}
         name={name}
         onChange={(event) => onChange(name, event.target.value)}
         placeholder={placeholder}
         readOnly={readOnly}
+        required={required}
         type={type}
         value={value}
       />
     </label>
   );
+}
+
+function RequiredMark() {
+  return <span className="tw-ml-1 tw-text-red-600" aria-hidden="true">*</span>;
 }
 
 function StatusPill({ tone = "green", children }: { children: string; tone?: StatusTone }) {
@@ -565,26 +575,27 @@ export function InternalProfilePage() {
   // Keep API validation failures visible where the onboarding form is submitted.
   // A failed request must never be presented as an optimistic profile update.
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const profileFormRef = useRef<HTMLDivElement>(null);
   const missingPartnerFields = useMemo(() => {
     if (!isPartner) return [];
     const missing: string[] = [];
-    if (!form.fullName.trim() || !form.dateOfBirth || !form.gender || !form.phoneNumber.trim() || !form.identifyCard.trim()) {
-      missing.push("Thông tin cá nhân (họ tên, ngày sinh, giới tính, số điện thoại, CCCD)");
-    }
-    if (!profile.profile?.avatarUrl) {
-      missing.push("Ảnh đại diện");
-    }
+    if (!form.fullName.trim()) missing.push("Họ và tên");
+    if (!form.phoneNumber.trim()) missing.push("Số điện thoại");
+    if (!form.dateOfBirth) missing.push("Ngày sinh");
+    if (!form.gender) missing.push("Giới tính");
+    if (!form.identifyCard.trim()) missing.push("CCCD/CMND");
     if (!form.structuredAddress.provinceCode || !form.structuredAddress.wardCode || !form.structuredAddress.addressDetail.trim()) {
       missing.push("Địa chỉ liên hệ cá nhân");
     }
     if (!orgForm.organizationName.trim()) {
       missing.push("Thông tin đơn vị (tên đơn vị)");
     }
+    if (!orgForm.organizationCode.trim()) missing.push("Mã đơn vị");
     if (!orgForm.organizationAddress.provinceCode || !orgForm.organizationAddress.wardCode || !orgForm.organizationAddress.addressDetail.trim()) {
       missing.push("Địa chỉ đơn vị");
     }
     return missing;
-  }, [isPartner, form, orgForm, profile.profile?.avatarUrl]);
+  }, [isPartner, form, orgForm]);
 
   async function handleResendVerificationEmail() {
     const email = profile.account?.email;
@@ -730,6 +741,7 @@ export function InternalProfilePage() {
 
   const handleSave = async () => {
     if (saving || resubmitting || avatarInFlight.current || (pendingReview && !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId))) return;
+    if (!validateProfileSubmission()) return;
     setSaving(true);
     setNotice(null);
     setSubmissionError(null);
@@ -750,6 +762,7 @@ export function InternalProfilePage() {
   };
 
   const handleResubmitApproval = async () => {
+    if (saving || resubmitting || avatarInFlight.current || !validateProfileSubmission()) return;
     const kind = resolveMyOnboardingKind(profile);
     if (!kind) {
       setNotice("Tài khoản hiện tại chưa có luồng duyệt lại phù hợp.");
@@ -785,6 +798,25 @@ export function InternalProfilePage() {
       setResubmitting(false);
     }
   };
+
+  function validateProfileSubmission() {
+    const missing = isPartner ? missingPartnerFields : [
+      ...(!form.fullName.trim() ? ["Họ và tên"] : []),
+      ...(!form.phoneNumber.trim() ? ["Số điện thoại"] : []),
+    ];
+    if (missing.length === 0) return true;
+    setNotice(null);
+    setSubmissionError(`Vui lòng bổ sung: ${missing.join(", ")}.`);
+    const fieldByLabel: Record<string, string> = {
+      "Họ và tên": "fullName", "Số điện thoại": "phoneNumber", "Ngày sinh": "dateOfBirth",
+      "Giới tính": "gender", "CCCD/CMND": "identifyCard", "Địa chỉ liên hệ cá nhân": "structuredAddress",
+      "Thông tin đơn vị (tên đơn vị)": "organizationName", "Mã đơn vị": "organizationCode", "Địa chỉ đơn vị": "organizationAddress",
+    };
+    const target = profileFormRef.current?.querySelector<HTMLElement>(`[data-profile-field="${fieldByLabel[missing[0]]}"]`);
+    target?.scrollIntoView({ block: "center", behavior: "smooth" });
+    target?.querySelector<HTMLElement>("input, button, select")?.focus({ preventScroll: true });
+    return false;
+  }
 
   const handleAvatarChange = async (file: File) => {
     if (avatarInFlight.current) return;
@@ -916,21 +948,21 @@ export function InternalProfilePage() {
                 <StatusPanel latestApproval={latestApproval} profile={profile} onChangePassword={() => setPasswordOpen(true)} />
               </div>
 
-              <div className="tw-grid tw-min-w-0 tw-gap-[0.9rem]">
+              <div ref={profileFormRef} className="tw-grid tw-min-w-0 tw-gap-[0.9rem]">
               <Card className="tw-w-full tw-min-w-0 tw-rounded-vm-lg [overflow-wrap:anywhere] tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
                 <div className="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-4 max-[900px]:tw-flex-col max-[900px]:tw-items-stretch">
                   <div>
                     <h3 className="tw-m-0 tw-text-vm-section-title tw-font-black tw-text-[#111827]">Hồ sơ cá nhân</h3>
-                    <p className="tw-mb-0 tw-mt-1.5 tw-text-[0.88rem] tw-font-semibold tw-text-vm-slate-500">Họ tên và số điện thoại là thông tin bắt buộc.</p>
+                    <p id="profile-required-hint" className="tw-mb-0 tw-mt-1.5 tw-text-[0.88rem] tw-font-semibold tw-text-vm-slate-500">Các trường có dấu <span className="tw-text-red-600">*</span> là bắt buộc.{isPartner ? " Vui lòng hoàn tất thông tin cá nhân và đơn vị trước khi gửi xét duyệt." : " Họ tên và số điện thoại không được bỏ trống."}</p>
                   </div>
                   <StatusPill tone="blue">{getRoleLabel(user?.role, user?.roleLabel)}</StatusPill>
                 </div>
 
                 <div className="tw-grid tw-grid-cols-2 tw-gap-3.5 max-[900px]:tw-grid-cols-1">
-                  <Field label="Họ và tên" name="fullName" value={form.fullName} placeholder="Nhập họ tên" onChange={updateField} />
-                  <Field label="Số điện thoại" name="phoneNumber" value={form.phoneNumber} placeholder="Nhập số điện thoại" onChange={updateField} />
-                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
-                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Ngày sinh</span>
+                  <Field required label="Họ và tên" name="fullName" value={form.fullName} placeholder="Nhập họ tên" onChange={updateField} />
+                  <Field required label="Số điện thoại" name="phoneNumber" type="tel" value={form.phoneNumber} placeholder="Nhập số điện thoại" onChange={updateField} />
+                  <label data-profile-field="dateOfBirth" className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
+                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Ngày sinh{isPartner ? <RequiredMark /> : null}</span>
                     <DatePicker
                       ariaLabel="Chọn ngày sinh"
                       max={todayApplicationIsoDate()}
@@ -938,30 +970,35 @@ export function InternalProfilePage() {
                       onChange={(value) => updateField("dateOfBirth", value)}
                     />
                   </label>
-                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
-                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Giới tính</span>
+                  <label data-profile-field="gender" className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
+                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Giới tính{isPartner ? <RequiredMark /> : null}</span>
                     <SelectMenu
                       ariaLabel="Giới tính"
                       clearValue=""
                       value={form.gender}
                       onChange={(value) => updateField("gender", value)}
                       options={[
+                        { label: "Chọn giới tính", value: "" },
                         { label: "Nam", value: "Nam" },
                         { label: "Nữ", value: "Nữ" }
                       ]}
                     />
                   </label>
-                  <Field label="CCCD/CMND" name="identifyCard" value={form.identifyCard} placeholder="Nhập mã định danh" onChange={updateField} />
+                  <Field required={isPartner} label="CCCD/CMND" name="identifyCard" value={form.identifyCard} placeholder="Nhập mã định danh" onChange={updateField} />
                   <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
                     <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Email đăng nhập</span>
                     <Input className="tw-h-[42px] tw-bg-vm-slate-25 tw-text-[0.95rem] tw-text-vm-slate-500" readOnly value={profile.account?.email ?? ""} />
                   </label>
-                  <div className="tw-col-span-full tw-grid tw-gap-2">
-                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Địa chỉ liên hệ</span>
+                  <div data-profile-field="structuredAddress" className="tw-col-span-full tw-grid tw-gap-2">
                     <VietnamAddressPicker
+                      label="Địa chỉ liên hệ"
+                      required={isPartner}
                       mode="auto"
                       value={form.structuredAddress}
-                      onChange={(structuredAddress) => setForm((current) => ({ ...current, structuredAddress }))}
+                      onChange={(structuredAddress) => {
+                        setSubmissionError(null);
+                        setForm((current) => ({ ...current, structuredAddress }));
+                      }}
                     />
                     {form.addressDisplay && !form.structuredAddress.provinceCode ? (
                       <span className="tw-text-xs tw-font-semibold tw-text-amber-700">
@@ -972,7 +1009,7 @@ export function InternalProfilePage() {
                 </div>
               </Card>
 
-              {isPartner && profile.organization ? (
+              {isPartner ? (
               <Card className="tw-w-full tw-min-w-0 tw-rounded-vm-lg [overflow-wrap:anywhere] tw-border tw-border-solid !tw-border-vm-slate-100 tw-p-4 tw-shadow-[0_14px_36px_rgba(15,23,42,0.05)]">
                 <div className="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-4 max-[900px]:tw-flex-col max-[900px]:tw-items-stretch">
                   <div>
@@ -994,9 +1031,11 @@ export function InternalProfilePage() {
                 ) : null}
 
                 <div className="tw-grid tw-grid-cols-2 tw-gap-3.5 max-[900px]:tw-grid-cols-1">
-                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
-                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Mã đơn vị</span>
+                  <label data-profile-field="organizationCode" className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
+                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Mã đơn vị<RequiredMark /></span>
                     <Input
+                      required
+                      aria-label="Mã đơn vị"
                       className="tw-h-[42px] tw-w-full tw-min-w-0 tw-max-w-full tw-text-[0.95rem]"
                       value={orgForm.organizationCode}
                       placeholder="Nhập mã đơn vị"
@@ -1007,9 +1046,11 @@ export function InternalProfilePage() {
                       }}
                     />
                   </label>
-                  <label className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
-                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Tên đơn vị</span>
+                  <label data-profile-field="organizationName" className="tw-grid tw-min-w-0 tw-grid-cols-[minmax(0,1fr)] tw-gap-2">
+                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Tên đơn vị<RequiredMark /></span>
                     <Input
+                      required
+                      aria-label="Tên đơn vị"
                       className="tw-h-[42px] tw-w-full tw-min-w-0 tw-max-w-full tw-text-[0.95rem]"
                       value={orgForm.organizationName}
                       placeholder="Nhập tên đơn vị"
@@ -1019,9 +1060,10 @@ export function InternalProfilePage() {
                       }}
                     />
                   </label>
-                  <div className="tw-col-span-full tw-grid tw-gap-2">
-                    <span className="tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700">Địa chỉ đơn vị</span>
+                  <div data-profile-field="organizationAddress" className="tw-col-span-full tw-grid tw-gap-2">
                     <VietnamAddressPicker
+                      label="Địa chỉ đơn vị"
+                      required
                       mode="auto"
                       value={orgForm.organizationAddress}
                       onChange={(organizationAddress) => {
@@ -1038,6 +1080,19 @@ export function InternalProfilePage() {
                 </div>
               </Card>
               ) : null}
+              <section aria-label="Thao tác hồ sơ" className="tw-grid tw-gap-3 tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-4">
+                {submissionError ? <p role="alert" className="tw-m-0 tw-text-sm tw-font-semibold tw-text-red-700">{submissionError}</p> : null}
+                {notice ? <p role="status" className="tw-m-0 tw-text-sm tw-font-semibold tw-text-blue-900">{notice}</p> : null}
+                <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-3 max-[560px]:tw-flex-col max-[560px]:tw-items-stretch">
+                  <Button type="button" variant="secondary" disabled={!dirty || saving || resubmitting || avatarUploading} onClick={() => { setForm(normalizeProfile(profile)); setOrgForm(normalizeOrganization(profile)); setSubmissionError(null); }}>
+                    <i className="fas fa-undo" aria-hidden="true" />Hoàn tác
+                  </Button>
+                  <Button type="button" loading={saving || resubmitting} disabled={loading || saving || resubmitting || avatarUploading || (pendingReview && (!dirty || !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId)))} onClick={currentApprovalStatus === "REJECTED" ? handleResubmitApproval : handleSave}>
+                    <i className={profileReady || pendingReview ? "far fa-save" : "fas fa-paper-plane"} aria-hidden="true" />
+                    {saving || resubmitting ? "Đang xử lý..." : currentApprovalStatus === "REJECTED" ? "Gửi duyệt lại" : pendingReview ? "Cập nhật hồ sơ chờ duyệt" : profileReady ? "Cập nhật hồ sơ" : "Gửi hồ sơ"}
+                  </Button>
+                </div>
+              </section>
               </div>
             </div>
 
