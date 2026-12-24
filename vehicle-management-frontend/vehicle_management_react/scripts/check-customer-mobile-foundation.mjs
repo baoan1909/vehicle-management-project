@@ -43,12 +43,11 @@ check("bottom nav exposes logout", mobileNav.includes("logoutCurrentUser"));
 check("bottom nav exposes find parking as a primary destination", mobileNav.includes('label: "Tìm bãi"') && mobileNav.includes('to: "/parking-lots/nearby"'));
 check("bottom nav more sheet has dialog semantics", mobileNav.includes('aria-modal="true"') && mobileNav.includes('role="dialog"'));
 const portalShared = read("src/features/customer-portal/pages/PortalShared.tsx");
-check("portal layout mounts mobile nav", portalShared.includes("CustomerMobileNav"));
+const navigationLayout = read("src/features/customer-portal/components/CustomerNavigationLayout.tsx");
+const clientLayout = read("src/shared/components/layout/ClientLayout.tsx");
+check("shared customer navigation mounts mobile nav", navigationLayout.includes("<CustomerMobileNav />") && clientLayout.includes("<CustomerNavigationLayout"));
 check("portal layout scopes the active customer route", portalShared.includes("data-customer-route"));
-check("portal uses one customer sidebar variant", !portalShared.includes("compactCustomerLayoutRoutes")
-  && !portalShared.includes("usesCompactCustomerLayout")
-  && !portalShared.includes("displayName")
-  && portalShared.includes('className="vm-customer-body !tw-grid-cols-[212px_minmax(0,1fr)]'));
+check("portal content does not duplicate shared navigation", !portalShared.includes("vm-customer-sidebar") && !portalShared.includes("<CustomerMobileNav"));
 
 const clientNavbar = read("src/shared/components/layout/ClientNavbar.tsx");
 for (const publicLabel of ["Giới thiệu", "Tìm bãi", "Bảng giá", "Hướng dẫn", "Liên hệ"]) {

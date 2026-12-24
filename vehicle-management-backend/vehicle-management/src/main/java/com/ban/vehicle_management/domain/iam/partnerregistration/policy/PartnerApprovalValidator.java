@@ -5,6 +5,7 @@ import com.ban.vehicle_management.domain.iam.organization.model.Organization;
 import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.domain.people.userprofile.model.UserProfile;
 import com.ban.vehicle_management.domain.people.userprofile.model.UserProfileAvatar;
+import com.ban.vehicle_management.domain.shared.address.VietnamAddress;
 import com.ban.vehicle_management.shared.enumeration.iam.AccountStatus;
 import com.ban.vehicle_management.shared.enumeration.operations.ApprovalRequestStatus;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
@@ -44,55 +45,61 @@ public class PartnerApprovalValidator {
 
         // 5. Email must be verified (checked externally via Keycloak)
 
-        // 6. User profile must exist
+        validateRequiredProfile(userProfile, organizationCode, organizationName,
+                organizationAddress != null && hasCompleteAddress(organizationAddress.getStructuredAddress()));
+    }
+
+    /** Shared by profile submission, pending-profile updates and approval. */
+    public static void validateRequiredProfile(UserProfile userProfile, String organizationCode,
+            String organizationName, boolean hasOrganizationAddress) {
         if (userProfile == null) {
-            throw new BadRequestException("User profile not found");
+            throw new BadRequestException("Không tìm thấy hồ sơ người đăng ký.");
         }
 
         // 7. Full name must be valid
         if (userProfile.getFullName() == null || userProfile.getFullName().isBlank()) {
-            throw new BadRequestException("Full name is required");
+            throw missing("Vui lòng nhập họ và tên.", "fullName");
         }
 
         // 8. Phone number must exist and be unique (uniqueness is checked by the use case)
         if (userProfile.getPhoneNumber() == null || userProfile.getPhoneNumber().isBlank()) {
-            throw new BadRequestException("Phone number is required");
+            throw missing("Vui lòng nhập số điện thoại.", "phoneNumber");
         }
 
         // 9. Date of birth must be valid
         if (userProfile.getDateOfBirth() == null) {
-            throw new BadRequestException("Date of birth is required");
+            throw missing("Vui lòng nhập ngày sinh.", "dateOfBirth");
         }
 
         // 10. Gender must be valid
         if (userProfile.getGender() == null || userProfile.getGender().isBlank()) {
-            throw new BadRequestException("Gender is required");
+            throw missing("Vui lòng chọn giới tính.", "gender");
         }
 
         // 11. Identify card must exist and be unique (checked at profile level)
         if (userProfile.getIdentifyCard() == null || userProfile.getIdentifyCard().isBlank()) {
-            throw new BadRequestException("Identify card is required");
+            throw missing("Vui lòng nhập CCCD/CMND.", "identifyCard");
         }
 
         // Avatar moderation is independent from onboarding and account activation.
 
         // 13. Personal address must be valid
-        if (userProfile.getStructuredAddress() == null) {
-            throw new BadRequestException("Personal address is required");
+        if (!hasCompleteAddress(userProfile.getStructuredAddress())) {
+            throw missing("Vui lòng bổ sung địa chỉ liên hệ cá nhân.", "structuredAddress");
         }
         // Address validation is done by VietnamAddressPolicy at profile update
 
         // 14. Organization data must be valid
         if (organizationCode == null || organizationCode.isBlank()) {
-            throw new BadRequestException("Organization code is required");
+            throw missing("Vui lòng nhập mã đơn vị.", "organizationCode");
         }
         if (organizationName == null || organizationName.isBlank()) {
-            throw new BadRequestException("Organization name is required");
+            throw missing("Vui lòng nhập tên đơn vị.", "organizationName");
         }
 
         // 15. Organization address must be valid
-        if (organizationAddress == null || organizationAddress.getStructuredAddress() == null) {
-            throw new BadRequestException("Organization address is required");
+        if (!hasOrganizationAddress) {
+            throw missing("Vui lòng bổ sung địa chỉ đơn vị.", "organizationAddress");
         }
         // Address validation is done by VietnamAddressPolicy
 
@@ -101,5 +108,16 @@ public class PartnerApprovalValidator {
 
         // 17. No existing organization or membership from previous approval
         // This is checked in the use case
+    }
+
+    private static BadRequestException missing(String message, String field) {
+        return new BadRequestException(message, "PARTNER_PROFILE_INCOMPLETE", field);
+    }
+
+    public static boolean hasCompleteAddress(VietnamAddress address) {
+        return address != null
+                && address.getProvinceCode() != null && !address.getProvinceCode().isBlank()
+                && address.getWardCode() != null && !address.getWardCode().isBlank()
+                && address.getAddressDetail() != null && !address.getAddressDetail().isBlank();
     }
 }

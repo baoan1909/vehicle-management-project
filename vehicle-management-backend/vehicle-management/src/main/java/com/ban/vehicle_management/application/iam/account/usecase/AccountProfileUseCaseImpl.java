@@ -28,6 +28,7 @@ import com.ban.vehicle_management.domain.iam.account.model.Account;
 import com.ban.vehicle_management.domain.iam.account.model.AccountProfileState;
 import com.ban.vehicle_management.domain.iam.account.policy.AccountOnboardingPolicy;
 import com.ban.vehicle_management.domain.iam.account.policy.AccountProfilePolicy;
+import com.ban.vehicle_management.domain.iam.partnerregistration.policy.PartnerApprovalValidator;
 import com.ban.vehicle_management.domain.operations.approvalrequest.model.ApprovalRequest;
 import com.ban.vehicle_management.domain.operations.approvalrequest.policy.ApprovalRequestPolicy;
 import com.ban.vehicle_management.domain.people.customer.model.Customer;
@@ -244,6 +245,17 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
         UpdateAccountProfileCommand normalizedCommand = normalizeUpdateCommand(command);
         UserProfile updatedProfile = accountProfileResultMapper.mergeProfile(state, normalizedCommand);
         accountProfilePolicy.validateRequiredProfileFields(updatedProfile);
+        if (AdminProvisionableAccountRoleCode.PARTNER_ADMIN.name().equals(state.roleCode())
+                && (pendingApproval.isPresent() || "REJECTED".equals(state.partnerApprovalStatus()))) {
+            boolean hasOrganizationAddress = normalizedCommand.organizationAddress() != null
+                    || (org.springframework.util.StringUtils.hasText(state.organizationProvinceCode())
+                    && org.springframework.util.StringUtils.hasText(state.organizationWardCode())
+                    && org.springframework.util.StringUtils.hasText(state.organizationAddressDetail()));
+            PartnerApprovalValidator.validateRequiredProfile(updatedProfile,
+                    normalizedCommand.organizationCode() != null ? normalizedCommand.organizationCode() : state.organizationCode(),
+                    normalizedCommand.organizationName() != null ? normalizedCommand.organizationName() : state.organizationName(),
+                    hasOrganizationAddress);
+        }
         accountProfilePolicy.ensureUniqueForUpdate(
                 updatedProfile.getPhoneNumber() != null
                         && accountProfilePortOut.existsByPhoneNumberAndUserProfileIdNot(

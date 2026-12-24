@@ -203,12 +203,13 @@ export function VietnamAddressPicker({
   const selectTriggerClassName = compact
     ? "!tw-h-8 !tw-rounded-md !tw-border-[#dce4ef] !tw-px-3 !tw-text-[0.86rem] !tw-font-semibold !tw-text-[#223554] !tw-shadow-none"
     : undefined;
+  const requiredMark = required ? <span className="tw-ml-1 tw-text-red-600" aria-hidden="true">*</span> : null;
 
   return (
     <div className={cn("tw-grid", compact ? "tw-gap-2" : "tw-gap-3")}>
       <div className={cn("tw-grid", compact ? "tw-gap-1.5" : "tw-gap-2")}>
         <div className={cn("tw-flex tw-flex-wrap tw-items-center tw-gap-2", compact ? "tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]" : "tw-text-[0.86rem] tw-font-black tw-text-vm-slate-700")}>
-          <span>{label} <span className="tw-text-xs tw-font-normal tw-text-vm-slate-400">({isCurrentMode ? "Hiện hành" : "Cũ"})</span></span>
+          <span>{label}{requiredMark} <span className="tw-text-xs tw-font-normal tw-text-vm-slate-400">({isCurrentMode ? "Hiện hành" : "Cũ"})</span></span>
           {mode === "auto" && (
             <AddressModeButtons
               value={currentMode}
@@ -220,7 +221,7 @@ export function VietnamAddressPicker({
 
         <div className={cn("tw-grid tw-grid-cols-2 max-[560px]:tw-grid-cols-1", compact ? "tw-gap-2" : "tw-gap-3")}>
           <div className={cn("tw-grid", compact ? "tw-gap-1.5" : "tw-gap-2")}>
-            <span className={fieldLabelClassName}>Tỉnh/Thành phố</span>
+            <span className={fieldLabelClassName}>Tỉnh/Thành phố{requiredMark}</span>
             <SelectMenu
               ariaLabel="Tỉnh hoặc thành phố"
               clearValue=""
@@ -241,7 +242,7 @@ export function VietnamAddressPicker({
           {isCurrentMode ? (
             <>
               <div className={cn("tw-grid", compact ? "tw-gap-1.5" : "tw-gap-2")}>
-                <span className={fieldLabelClassName}>Phường/Xã</span>
+                <span className={fieldLabelClassName}>Phường/Xã{requiredMark}</span>
                 <SelectMenu
                   ariaLabel="Phường hoặc xã"
                   clearValue=""
@@ -269,7 +270,7 @@ export function VietnamAddressPicker({
           ) : (
             <>
               <div className={cn("tw-grid", compact ? "tw-gap-1.5" : "tw-gap-2")}>
-                <span className={fieldLabelClassName}>Quận/Huyện</span>
+                <span className={fieldLabelClassName}>Quận/Huyện{requiredMark}</span>
                 <SelectMenu
                   ariaLabel="Quận hoặc huyện"
                   clearValue=""
@@ -294,7 +295,7 @@ export function VietnamAddressPicker({
                 />
               </div>
               <div className={cn("tw-grid", compact ? "tw-gap-1.5" : "tw-gap-2")}>
-                <span className={fieldLabelClassName}>Phường/Xã</span>
+                <span className={fieldLabelClassName}>Phường/Xã{requiredMark}</span>
                 <SelectMenu
                   ariaLabel="Phường hoặc xã"
                   clearValue=""
@@ -323,7 +324,7 @@ export function VietnamAddressPicker({
         </div>
 
         <div className={cn("tw-grid", compact ? "tw-gap-1.5" : "tw-gap-2")}>
-          <span className={fieldLabelClassName}>Địa chỉ cụ thể</span>
+          <span className={fieldLabelClassName}>Địa chỉ cụ thể{requiredMark}</span>
           <input
             aria-label="Địa chỉ cụ thể"
             className={cn(

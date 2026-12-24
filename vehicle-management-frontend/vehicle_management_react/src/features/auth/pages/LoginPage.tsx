@@ -27,6 +27,8 @@ import {
 } from "@/features/auth/utils/authValidation";
 import { Button } from "@/components/ui";
 import type { AccessError } from "@/core/auth/accessState";
+import { isApiError } from "@/core/api/apiError";
+import { describeLoginError } from "@/features/auth/utils/authErrors";
 import { FullPageCarLoader } from "@/shared/components/ui/PageTransitionLoader";
 
 type AuthMode = "login" | "register" | "forgot" | "otp" | "recover";
@@ -115,13 +117,7 @@ function KeycloakRedirectScreen({ label }: { label: string }) {
         console.error(error);
         await removeOidcUser();
         setUser(null);
-        setCallbackFailure({
-          message: error instanceof Error && error.message
-            ? error.message
-            : "Không thể hoàn tất đăng nhập OIDC.",
-          retryable: false,
-          type: "invalid-response",
-        });
+        setCallbackFailure(describeLoginError(error, "callback"));
       }
     }
 
@@ -147,13 +143,7 @@ function KeycloakRedirectScreen({ label }: { label: string }) {
       ? { prompt: "login", maxAge: 0 }
       : {}).catch((error) => {
       redirectStarted.current = false;
-      setCallbackFailure({
-        message: error instanceof Error && error.message
-          ? error.message
-          : "Không thể chuyển đến máy chủ đăng nhập.",
-        retryable: true,
-        type: "offline",
-      });
+      setCallbackFailure(describeLoginError(error, "redirect"));
     });
   }, [authenticationStatus, callbackFailure, hasSigninResponse]);
 
@@ -166,11 +156,7 @@ function KeycloakRedirectScreen({ label }: { label: string }) {
   const screenError = callbackFailure
     ?? accessError
     ?? (authenticationError
-      ? {
-          message: authenticationError.message,
-          retryable: true,
-          type: "offline" as const,
-        }
+      ? describeLoginError(authenticationError, "session")
       : null);
 
   if (screenError) {
@@ -184,6 +170,10 @@ function KeycloakRedirectScreen({ label }: { label: string }) {
           });
         }}
         onRetry={screenError.retryable ? () => {
+          if (callbackFailure) {
+            window.location.replace("/login");
+            return;
+          }
           setCallbackFailure(null);
           if (accessError) retryAccess();
           else window.location.reload();
@@ -213,6 +203,7 @@ function RegisterScreenV2() {
   const resendTargetEmail = (lastVerificationEmail || form.email).trim();
 
   function updateField<Key extends keyof RegisterFormState>(field: Key, value: RegisterFormState[Key]) {
+    if (fieldErrors[field]) setErrorMessage("");
     setForm((currentValue) => ({ ...currentValue, [field]: value }));
     setFieldErrors((currentErrors) => {
       if (!currentErrors[field]) return currentErrors;
@@ -224,6 +215,7 @@ function RegisterScreenV2() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage("");
     setSuccessMessage("");
 
@@ -257,7 +249,17 @@ function RegisterScreenV2() {
       setFieldErrors({});
       setAcceptedTerms(false);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Không thể tạo tài khoản.");
+      const message = error instanceof Error ? error.message : "Không thể tạo tài khoản.";
+      setErrorMessage(message);
+      if (isApiError(error) && error.data && typeof error.data === "object" && "field" in error.data) {
+        const field = error.data.field;
+        const inputIds = { fullName: "fullName", username: "registerUsername", email: "email", password: "registerPassword" };
+        if (typeof field === "string" && Object.hasOwn(inputIds, field)) {
+          const formField = field as keyof typeof inputIds;
+          setFieldErrors({ [formField]: message });
+          document.getElementById(inputIds[formField])?.focus();
+        }
+      }
     } finally {
       setIsSubmitting(false);
     }

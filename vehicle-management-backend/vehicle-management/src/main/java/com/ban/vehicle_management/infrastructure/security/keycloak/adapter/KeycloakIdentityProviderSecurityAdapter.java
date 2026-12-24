@@ -7,6 +7,9 @@ import com.ban.vehicle_management.application.iam.account.model.security.Federat
 import com.ban.vehicle_management.application.iam.account.port.out.IdentityProviderAdminPortOut;
 import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.ConflictException;
+import com.ban.vehicle_management.shared.exception.ServiceUnavailableException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,9 +23,11 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,6 +38,7 @@ import java.util.UUID;
 public class KeycloakIdentityProviderSecurityAdapter implements IdentityProviderAdminPortOut {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(KeycloakIdentityProviderSecurityAdapter.class);
+    private static final ObjectMapper ERROR_JSON = new ObjectMapper();
 
     private final RestClient restClient;
     private final String baseUrl;
@@ -189,21 +195,69 @@ public class KeycloakIdentityProviderSecurityAdapter implements IdentityProvider
                     .getLocation();
 
             if (location == null) {
-                throw new BadRequestException("Keycloak did not return a user location");
+                throw new ServiceUnavailableException("Dịch vụ đăng ký chưa xác nhận được tài khoản mới. Vui lòng thử lại sau.");
             }
 
             String path = location.getPath();
             return path.substring(path.lastIndexOf('/') + 1);
         } catch (HttpClientErrorException.Forbidden exception) {
             LOGGER.warn("Keycloak create user forbidden for client {}: {}", adminClientId, exception.getResponseBodyAsString());
-            throw new AccessDeniedException(buildKeycloakAdminForbiddenMessage("create users"));
+            throw new ServiceUnavailableException("Dịch vụ đăng ký tài khoản đang gặp sự cố. Vui lòng thử lại sau.");
         } catch (HttpClientErrorException.Conflict exception) {
             LOGGER.warn("Keycloak create user conflict: {}", exception.getResponseBodyAsString());
-            throw new ConflictException(buildKeycloakClientErrorMessage("Keycloak user already exists", exception));
+            throw translateCreateUserError(exception);
         } catch (HttpClientErrorException exception) {
             LOGGER.warn("Keycloak create user failed with status {} and body {}", exception.getStatusCode().value(), exception.getResponseBodyAsString());
-            throw new BadRequestException(buildKeycloakClientErrorMessage("Failed to create Keycloak user", exception));
+            throw translateCreateUserError(exception);
+        } catch (RestClientException exception) {
+            LOGGER.warn("Keycloak create user service unavailable", exception);
+            throw new ServiceUnavailableException("Không thể kết nối dịch vụ đăng ký tài khoản. Vui lòng thử lại sau.");
         }
+    }
+
+    /** Convert provider errors to safe business messages, never expose the raw response. */
+    static RuntimeException translateCreateUserError(HttpClientErrorException exception) {
+        JsonNode error = null;
+        try {
+            error = ERROR_JSON.readTree(exception.getResponseBodyAsString());
+        } catch (IOException ignored) {
+            // Proxies can return HTML or an empty body instead of Keycloak JSON.
+        }
+        if (error != null && error.isArray()) error = error.path(0);
+        String message = error == null ? "" : error.path("errorMessage").asText("");
+        String providerCode = error == null ? "" : error.path("error").asText("");
+        String field = error == null ? "" : error.path("field").asText("");
+        if (exception.getStatusCode().value() == 409) {
+            if ("User exists with same email".equalsIgnoreCase(message)) {
+                return new ConflictException("Email này đã được sử dụng. Vui lòng dùng email khác hoặc đăng nhập.", "EMAIL_ALREADY_EXISTS", "email");
+            }
+            if ("User exists with same username".equalsIgnoreCase(message)) {
+                return new ConflictException("Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.", "USERNAME_ALREADY_EXISTS", "username");
+            }
+            return new ConflictException("Email hoặc tên đăng nhập đã được sử dụng. Vui lòng kiểm tra lại.", "ACCOUNT_ALREADY_EXISTS", null);
+        }
+        if (exception.getStatusCode().value() != 400
+                || "invalid_client".equals(providerCode) || "unauthorized_client".equals(providerCode)) {
+            return new ServiceUnavailableException("Dịch vụ đăng ký tài khoản đang gặp sự cố. Vui lòng thử lại sau.");
+        }
+        if ("password".equals(field) || providerCode.startsWith("invalidPassword")
+                || message.startsWith("Invalid password:") || "Password policy not met".equalsIgnoreCase(message)) {
+            return new BadRequestException("Mật khẩu chưa đáp ứng chính sách bảo mật của hệ thống. Vui lòng chọn mật khẩu khác.", "PASSWORD_POLICY_VIOLATION", "password");
+        }
+        String inputMessage = switch (field) {
+            case "email" -> "Địa chỉ email không hợp lệ. Vui lòng kiểm tra lại.";
+            case "username" -> "Tên đăng nhập không hợp lệ. Vui lòng kiểm tra lại.";
+            case "firstName", "lastName", "fullName" -> "Họ và tên không hợp lệ. Vui lòng kiểm tra lại.";
+            default -> null;
+        };
+        if (inputMessage != null) {
+            String formField = switch (field) {
+                case "firstName", "lastName" -> "fullName";
+                default -> field;
+            };
+            return new BadRequestException(inputMessage, "AUTH_INVALID_INPUT", formField);
+        }
+        return new BadRequestException("Thông tin đăng ký không được chấp nhận. Vui lòng kiểm tra lại tên đăng nhập, email và mật khẩu.", "REGISTRATION_REJECTED", null);
     }
 
     private void updateUser(String keycloakUserId, Boolean enabled, Map<String, List<String>> attributesOverride) {
@@ -384,7 +438,7 @@ public class KeycloakIdentityProviderSecurityAdapter implements IdentityProvider
                 .body(KeycloakTokenResponse.class);
 
         if (tokenResponse == null || tokenResponse.accessToken() == null || tokenResponse.accessToken().isBlank()) {
-            throw new BadRequestException("Failed to obtain Keycloak admin token");
+            throw new ServiceUnavailableException("Dịch vụ tài khoản chưa sẵn sàng. Vui lòng thử lại sau.");
         }
 
         return tokenResponse.accessToken();

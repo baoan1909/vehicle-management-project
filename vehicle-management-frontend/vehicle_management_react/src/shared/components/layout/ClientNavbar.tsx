@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { canAccessCustomerRoute, getProfileRoute } from "@/app/routePermissions";
@@ -89,7 +89,7 @@ function UserAvatar({
   );
 }
 
-export function ClientNavbar() {
+export function ClientNavbar({ onPublicNavigate }: { onPublicNavigate?: () => void }) {
   const { user, setUser } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -105,6 +105,14 @@ export function ClientNavbar() {
   const approvalStatus = getApprovalStatusValue(user);
   const accountStatus = user?.accountStatus;
   const avatarUrl = resolvePublicMediaUrl(user?.avatarUrl) || DEFAULT_USER_AVATAR_URL;
+
+  function handlePublicNavigate(event: ReactMouseEvent<HTMLAnchorElement>) {
+    // Opening a separate tab should not collapse navigation in this tab.
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      onPublicNavigate?.();
+      setOpen(false);
+    }
+  }
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
@@ -208,7 +216,7 @@ export function ClientNavbar() {
     <header className="tw-sticky tw-top-0 tw-z-[1050] tw-block tw-min-h-[72px] tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-bg-white/95 tw-shadow-[0_8px_24px_rgba(15,23,42,0.04)] tw-backdrop-blur-[16px]">
       {isLoginRedirecting ? <FullPageCarLoader label="Đang chuyển đến đăng nhập..." /> : null}
       <div className="vm-client-header-row tw-grid tw-min-h-[72px] tw-w-full tw-grid-cols-[auto_minmax(0,1fr)_auto] tw-items-center tw-gap-[2.1rem] tw-px-[1.15rem] max-[992px]:tw-grid-cols-[auto_minmax(0,1fr)_auto] max-[992px]:tw-gap-2 max-[992px]:tw-px-4 max-[640px]:tw-px-3">
-        <Link to="/" className="tw-inline-flex tw-w-fit tw-items-center hover:tw-no-underline" aria-label="CoParking">
+        <Link to="/" className="tw-inline-flex tw-w-fit tw-items-center hover:tw-no-underline" aria-label="CoParking" onClick={handlePublicNavigate}>
           <img className="tw-block tw-h-[62px] tw-w-28 tw-object-contain max-[992px]:tw-w-24 max-[640px]:tw-w-[88px]" src="/assets/admin/dist/img/AdminLTELogo.png" alt="CoParking" />
         </Link>
 
@@ -244,7 +252,7 @@ export function ClientNavbar() {
                     ? "tw-bg-brand-50 tw-px-7 tw-text-vm-primary after:tw-absolute after:tw-bottom-[7px] after:tw-left-7 after:tw-right-7 after:tw-h-[3px] after:tw-rounded-full after:tw-bg-vm-primary after:tw-content-[''] max-[992px]:after:tw-hidden"
                     : "tw-text-vm-slate-700",
                 )}
-                onClick={() => setOpen(false)}
+                onClick={handlePublicNavigate}
               >
                 {item.label}
               </Link>
@@ -390,7 +398,7 @@ export function ClientNavbar() {
           {publicNavigation.map((item) => {
             const active = item.href === "/" ? location.pathname === "/" : location.pathname === item.href;
             return (
-              <Link key={item.href} to={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>
+              <Link key={item.href} to={item.href} aria-current={active ? "page" : undefined} onClick={handlePublicNavigate}>
                 <span><i className={item.href === "/" ? "far fa-building" : item.href === "/parking-lots/nearby" ? "fas fa-map-marker-alt" : item.href === "/pricing" ? "fas fa-tags" : item.href === "/guide" ? "far fa-compass" : "far fa-envelope"} aria-hidden="true" /></span>
                 {item.label}
                 <i className="fas fa-chevron-right" aria-hidden="true" />
