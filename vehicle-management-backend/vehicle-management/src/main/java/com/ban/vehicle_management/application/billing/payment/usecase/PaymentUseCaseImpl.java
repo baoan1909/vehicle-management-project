@@ -8,12 +8,14 @@ import com.ban.vehicle_management.application.billing.payment.port.in.PaymentCom
 import com.ban.vehicle_management.application.billing.payment.port.out.PaymentPortOut;
 import com.ban.vehicle_management.application.notification.notification.model.SendNotificationCommand;
 import com.ban.vehicle_management.application.notification.notification.port.in.NotificationPortIn;
+import com.ban.vehicle_management.application.parking.customerreservation.port.in.CustomerReservationPaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsession.port.in.ParkingCheckoutCompletionPortIn;
 import com.ban.vehicle_management.domain.billing.invoice.model.Invoice;
 import com.ban.vehicle_management.domain.billing.invoice.policy.InvoicePolicy;
 import com.ban.vehicle_management.domain.billing.payment.model.Payment;
 import com.ban.vehicle_management.domain.billing.payment.policy.PaymentPolicy;
 import com.ban.vehicle_management.domain.billing.wallet.policy.FundCustodyPolicy;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentMethod;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentStatus;
@@ -38,6 +40,7 @@ public class PaymentUseCaseImpl implements PaymentPortIn {
     private final InvoicePolicy invoicePolicy = new InvoicePolicy();
     private final FundCustodyPolicy fundCustodyPolicy = new FundCustodyPolicy();
     private final SubscriptionPortIn subscriptionPortIn;
+    private final CustomerReservationPaymentPortIn reservationPaymentPortIn;
     private final ParkingCheckoutCompletionPortIn parkingCheckoutCompletionPortIn;
     private final NotificationPortIn notificationPortIn;
     private final PaymentCompletionPortIn paymentCompletionPortIn;
@@ -47,6 +50,7 @@ public class PaymentUseCaseImpl implements PaymentPortIn {
             InvoicePortOut invoicePortOut,
             PaymentAccessGuard paymentAccessGuard,
             SubscriptionPortIn subscriptionPortIn,
+            CustomerReservationPaymentPortIn reservationPaymentPortIn,
             ParkingCheckoutCompletionPortIn parkingCheckoutCompletionPortIn,
             NotificationPortIn notificationPortIn,
             PaymentCompletionPortIn paymentCompletionPortIn
@@ -55,6 +59,7 @@ public class PaymentUseCaseImpl implements PaymentPortIn {
         this.invoicePortOut = invoicePortOut;
         this.paymentAccessGuard = paymentAccessGuard;
         this.subscriptionPortIn = subscriptionPortIn;
+        this.reservationPaymentPortIn = reservationPaymentPortIn;
         this.parkingCheckoutCompletionPortIn = parkingCheckoutCompletionPortIn;
         this.notificationPortIn = notificationPortIn;
         this.paymentCompletionPortIn = paymentCompletionPortIn;
@@ -86,6 +91,9 @@ public class PaymentUseCaseImpl implements PaymentPortIn {
         invoicePolicy.markPaid(invoice, savedPayment.getPaidAt());
         invoicePortOut.save(invoice);
 
+        if (invoice.getPurpose() == InvoicePurpose.RESERVATION_PREPAYMENT) {
+            reservationPaymentPortIn.onPaymentConfirmed(invoiceId, savedPayment.getPaidAt());
+        }
         if (invoice.getSubscriptionId() != null) {
             subscriptionPortIn.markSubscriptionInvoicePaymentCompleted(
                     invoice.getSubscriptionId(), invoice.getInvoiceId());

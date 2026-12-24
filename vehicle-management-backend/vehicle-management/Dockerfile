@@ -6,11 +6,15 @@ WORKDIR /workspace
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
 
-RUN chmod +x mvnw && ./mvnw -B -DskipTests dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 \
+    chmod +x mvnw && MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2 \
+    ./mvnw -B -ntp -s .mvn/ci-settings.xml -Daether.connector.basic.threads=4 -DskipTests dependency:go-offline
 
 COPY src src
 
-RUN ./mvnw -B -DskipTests package \
+RUN --mount=type=cache,target=/root/.m2 \
+    MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2 \
+    ./mvnw -B -ntp -s .mvn/ci-settings.xml -Daether.connector.basic.threads=4 -DskipTests package \
     && JAR_FILE="$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.original' -print -quit)" \
     && cp "$JAR_FILE" /workspace/app.jar
 
@@ -22,7 +26,7 @@ WORKDIR /app
 # image build so the runtime includes the patched libexpat package (CVE-2026-77214)
 # detected by the container security gate.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache wget \
+    && apk add --no-cache wget 'busybox>=1.37.0-r34' 'busybox-binsh>=1.37.0-r34' 'ssl_client>=1.37.0-r34' \
     && addgroup -S coparking \
     && adduser -S coparking -G coparking
 

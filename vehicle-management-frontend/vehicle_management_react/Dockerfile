@@ -24,7 +24,8 @@ FROM nginx:1.29.8-alpine3.23
 # Refresh packages, move the pid outside /var/run, and give the Nginx account
 # ownership of the locations it must write to at runtime.
 RUN apk upgrade --no-cache \
-    && sed -i 's#/var/run/nginx.pid#/tmp/nginx.pid#' /etc/nginx/nginx.conf \
+    && apk add --no-cache 'busybox>=1.37.0-r34' 'busybox-binsh>=1.37.0-r34' 'ssl_client>=1.37.0-r34' \
+    && sed -i -E 's#/(var/)?run/nginx\.pid#/tmp/nginx.pid#' /etc/nginx/nginx.conf \
     && mkdir -p /var/cache/nginx /var/log/nginx \
     && chown -R nginx:nginx /var/cache/nginx /var/log/nginx /usr/share/nginx/html
 

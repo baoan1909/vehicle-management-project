@@ -1,4 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { isApiError } from "@/core/api/apiError";
+import { apiFailure, isUncertainApiResult } from "@/core/api/apiFailure";
+import { ApiErrorState, DataState } from "@/shared/components/ui/DataState";
 
 import {
   createParkingPrepayment,
@@ -35,6 +39,11 @@ export function ParkingPrepaymentPanel() {
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [lookupError, setLookupError] = useState<unknown>(null);
+  const [statusError, setStatusError] = useState<unknown>(null);
+  const [statusVersion, setStatusVersion] = useState(0);
+  const [action, setAction] = useState<"lookup" | "create">("lookup");
+  const inFlightRef = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   const [downloadingQr, setDownloadingQr] = useState(false);
   const [qrDownloadError, setQrDownloadError] = useState("");
@@ -47,39 +56,58 @@ export function ParkingPrepaymentPanel() {
 
   useEffect(() => {
     if (!checkout?.prepayment.prepaymentId || checkout.prepayment.status !== "PENDING_PAYMENT") return;
+    let active = true;
+    const controller = new AbortController();
+    let timer: number | undefined;
     const tick = window.setInterval(() => setNow(Date.now()), 1000);
-    const poll = window.setInterval(() => {
-      void getParkingPrepaymentStatus(
-        checkout.prepayment.prepaymentId!, licensePlate, cardNumber,
-      ).then((response) => {
+    async function checkStatus() {
+      try {
+        const response = await getParkingPrepaymentStatus(checkout!.prepayment.prepaymentId!, licensePlate, cardNumber, { signal: controller.signal });
+        if (!active) return;
+        setStatusError(null);
         setCheckout((current) => current ? { ...current, prepayment: response.data } : current);
-      }).catch(() => undefined);
-    }, 3000);
-    return () => { window.clearInterval(tick); window.clearInterval(poll); };
-  }, [cardNumber, checkout?.prepayment.prepaymentId, checkout?.prepayment.status, licensePlate]);
+        if (response.data.status !== "PENDING_PAYMENT") return;
+      } catch (cause) {
+        if (!active) return;
+        setStatusError(cause);
+        if (!apiFailure(cause, "").retryable) return;
+      }
+      if (active) timer = window.setTimeout(checkStatus, 3000);
+    }
+    if (statusVersion) void checkStatus();
+    else timer = window.setTimeout(checkStatus, 3000);
+    return () => { active = false; controller.abort(); window.clearInterval(tick); window.clearTimeout(timer); };
+  }, [cardNumber, checkout?.prepayment.prepaymentId, checkout?.prepayment.status, licensePlate, statusVersion]);
 
   async function lookup() {
-    if (!licensePlate.trim() || !cardNumber.trim()) return;
+    if (inFlightRef.current || !licensePlate.trim() || !cardNumber.trim()) return;
+    inFlightRef.current = true;
+    setAction("lookup");
     setBusy(true);
     setError("");
+    setLookupError(null);
     setCheckout(null);
     try {
       const response = await lookupParkingPrepayment(licensePlate.trim(), cardNumber.trim());
       setSession(response.data);
     } catch (cause) {
       setSession(null);
-      setError(cause instanceof Error ? cause.message : "Không tìm thấy phiên gửi xe phù hợp.");
+      setLookupError(cause);
     } finally {
       setBusy(false);
+      inFlightRef.current = false;
     }
   }
 
   async function create() {
+    if (inFlightRef.current || !policyAccepted || !session) return;
     if (selectedMinutes < 5 || selectedMinutes > 240) {
       setError("Thời gian dự kiến phải từ 5 đến 240 phút.");
       return;
     }
     setBusy(true);
+    inFlightRef.current = true;
+    setAction("create");
     setError("");
     try {
       const response = await createParkingPrepayment({
@@ -91,10 +119,13 @@ export function ParkingPrepaymentPanel() {
       setNow(Date.now());
       setQrDownloadError("");
       setCheckout(response.data);
+      setStatusError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không thể tạo yêu cầu thanh toán trước.");
+      setError(isUncertainApiResult(cause) ? "Chưa xác nhận được yêu cầu thanh toán trước. Hãy kiểm tra phiên gửi xe trước khi tạo yêu cầu khác."
+        : apiFailure(cause, "Không thể tạo yêu cầu thanh toán trước.").description);
     } finally {
       setBusy(false);
+      inFlightRef.current = false;
     }
   }
 
@@ -124,7 +155,7 @@ export function ParkingPrepaymentPanel() {
       <section className="tw-space-y-4" aria-live="polite">
         <div className={`tw-rounded-vm-lg tw-border tw-border-solid tw-p-4 ${paid ? "tw-border-emerald-200 tw-bg-emerald-50" : "tw-border-slate-200 tw-bg-white"}`}>
           <h2 className="tw-mt-0 tw-text-xl tw-font-black tw-text-slate-950">
-            {paid ? "Thanh toán trước thành công" : expired ? "Yêu cầu đã hết hạn" : "Quét QR để chuyển khoản"}
+            {paid ? "Thanh toán trước thành công" : expired ? "Đã hết thời gian quét QR" : "Quét QR để chuyển khoản"}
           </h2>
           <div className="tw-grid tw-gap-4 md:tw-grid-cols-2">
             <div className="tw-space-y-2 tw-text-sm">
@@ -156,7 +187,11 @@ export function ParkingPrepaymentPanel() {
           <p className="tw-mb-0 tw-mt-4 tw-rounded-lg tw-bg-amber-50 tw-p-3 tw-text-sm tw-text-amber-950">
             Khi checkout, hệ thống tính lại theo thời điểm ra thực tế và chỉ thu thêm phần chênh lệch nếu có. Khoản trả dư do ra sớm không được hoàn lại.
           </p>
-          {expired && !paid ? (
+          {!paid ? <DataState kind="info" title="Đang đối chiếu thanh toán" description="Kết quả chỉ được xác nhận sau khi máy chủ ghi nhận thanh toán. Không chuyển tiền lại khi kết quả chưa rõ."
+            action={!statusError ? <Button size="sm" variant="secondary" onClick={() => setStatusVersion((value) => value + 1)}>Kiểm tra lại trạng thái</Button> : undefined} className="tw-mt-3" /> : null}
+          <ApiErrorState error={statusError} fallback="Chưa tải được trạng thái thanh toán. Vui lòng không chuyển tiền lại trước khi được xác nhận."
+            onRetry={() => setStatusVersion((value) => value + 1)} retryLabel="Kiểm tra lại trạng thái" className="tw-mt-3" />
+          {checkout.prepayment.status === "EXPIRED" && !statusError && !paid ? (
             <button type="button" onClick={() => { setCheckout(null); setSession(null); setPolicyAccepted(false); }}
               className="tw-mt-3 tw-rounded-lg tw-border-0 tw-bg-slate-900 tw-px-4 tw-py-2 tw-font-bold tw-text-white">
               Tạo yêu cầu mới
@@ -173,13 +208,13 @@ export function ParkingPrepaymentPanel() {
       <form onSubmit={(event) => { event.preventDefault(); void lookup(); }}
         className="tw-grid tw-gap-3 tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4 tw-shadow-sm">
         <label className="tw-text-sm tw-font-bold tw-text-slate-800" htmlFor="prepayment-license-plate">Biển số xe</label>
-        <input id="prepayment-license-plate" value={licensePlate} maxLength={20}
-          onChange={(event) => { setLicensePlate(event.target.value); setSession(null); setError(""); }}
+        <input id="prepayment-license-plate" value={licensePlate} maxLength={20} disabled={busy}
+          onChange={(event) => { setLicensePlate(event.target.value); setSession(null); setLookupError(null); setError(""); }}
           placeholder="Ví dụ: 60A-999.99"
           className="tw-min-h-10 tw-rounded-lg tw-border tw-border-solid tw-border-slate-300 tw-px-3" />
         <label className="tw-text-sm tw-font-bold tw-text-slate-800" htmlFor="prepayment-card-number">Số thẻ đang giữ</label>
-        <input id="prepayment-card-number" value={cardNumber} maxLength={50}
-          onChange={(event) => { setCardNumber(event.target.value); setSession(null); setError(""); }}
+        <input id="prepayment-card-number" value={cardNumber} maxLength={50} disabled={busy}
+          onChange={(event) => { setCardNumber(event.target.value); setSession(null); setLookupError(null); setError(""); }}
           placeholder="Nhập số in trên thẻ gửi xe"
           className="tw-min-h-10 tw-rounded-lg tw-border tw-border-solid tw-border-slate-300 tw-px-3" />
         <button type="submit" disabled={busy || !licensePlate.trim() || !cardNumber.trim()}
@@ -188,7 +223,10 @@ export function ParkingPrepaymentPanel() {
         </button>
       </form>
 
-      {error ? <p role="alert" className="tw-rounded-lg tw-bg-red-50 tw-p-3 tw-text-sm tw-text-red-800">{error}</p> : null}
+      {busy ? <DataState kind="loading" title={action === "lookup" ? "Đang kiểm tra phiên gửi xe" : "Đang tạo yêu cầu thanh toán trước"} description="Vui lòng chờ kết quả trước khi gửi yêu cầu khác." /> : null}
+      {isApiError(lookupError) && lookupError.status === 404 ? <DataState kind="empty" title="Không tìm thấy phiên gửi xe phù hợp" description="Kiểm tra lại biển số và số thẻ đang giữ." />
+        : <ApiErrorState error={lookupError} fallback="Không tải được phiên gửi xe. Vui lòng thử lại sau." onRetry={() => void lookup()} />}
+      {error ? <DataState kind="error" title="Chưa thể hoàn tất yêu cầu" description={error} /> : null}
 
       {session ? (
         <div className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4 tw-shadow-sm">

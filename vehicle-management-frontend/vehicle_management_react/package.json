@@ -24,6 +24,8 @@
     "test:auth-access:e2e": "playwright test tests/auth-access.behavior.spec.ts",
     "test:auth-messages:e2e": "playwright test tests/auth-messages.behavior.spec.ts",
     "test:customer-navigation:e2e": "playwright test tests/customer-navigation.behavior.spec.ts",
+    "test:page-errors:e2e": "playwright test tests/page-errors.behavior.spec.ts",
+    "test:critical-states:e2e": "playwright test tests/critical-flow-states.behavior.spec.ts",
     "test:guest-support:e2e": "playwright test tests/guest-support.behavior.spec.ts",
     "test:nearby-parking:e2e": "playwright test tests/nearby-parking.behavior.spec.ts",
     "test:list-export:e2e": "playwright test tests/list-export.behavior.spec.ts"

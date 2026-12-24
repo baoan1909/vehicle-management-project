@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "@/app/App";
+import { AppErrorBoundary } from "@/app/AppErrorBoundary";
 import { AppProviders } from "@/app/providers/AppProviders";
 import { initializeApplicationTime } from "@/shared/time/applicationTime";
 import "@/app/styles/globals.css";
@@ -15,9 +16,11 @@ async function bootstrap() {
 
   createRoot(document.getElementById("root") as HTMLElement).render(
     <StrictMode>
-      <AppProviders>
-        <App />
-      </AppProviders>
+      <AppErrorBoundary>
+        <AppProviders>
+          <App />
+        </AppProviders>
+      </AppErrorBoundary>
     </StrictMode>,
   );
 }

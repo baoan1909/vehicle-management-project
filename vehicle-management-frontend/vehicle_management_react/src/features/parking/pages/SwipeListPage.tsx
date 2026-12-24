@@ -4,6 +4,8 @@ import { useSearchParams } from "react-router-dom";
 
 import { SelectMenu, useToast } from "@/components/ui";
 import { isApiError } from "@/core/api/apiError";
+import { apiFailure, isUncertainApiResult } from "@/core/api/apiFailure";
+import { ApiErrorState, DataState } from "@/shared/components/ui/DataState";
 import { useAuth } from "@/core/auth/useAuth";
 import type { SepayPaymentResponse } from "@/features/billing/api/invoicePaymentsApi";
 import {
@@ -69,6 +71,7 @@ import { hasAnyPermission } from "@/shared/auth/permissions";
 import { formatApplicationDateTime, todayApplicationIsoDate } from "@/shared/time/applicationTime";
 
 type OcrStatus = "idle" | "recognizing" | "success" | "review" | "error";
+type OperationReadKey = "lots" | "topology" | "cardTypes" | "vehicleTypes" | "cameras" | "lanes" | "cards" | "checkout" | "payment";
 
 const CARD_TYPE_REGISTERED = "REGISTERED";
 const CARD_TYPE_VISITOR = "VISITOR";
@@ -352,6 +355,7 @@ function CheckInVehicleTypeSelect({
 
 export function SwipeListPage() {
   const { user } = useAuth();
+  const canReadGateConfiguration = hasAnyPermission(user, ["PARKING_SPACE_READ_ALL"]);
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [mode, setMode] = useState<ParkingOperationMode>(() =>
@@ -412,6 +416,20 @@ export function SwipeListPage() {
   const [submitError, setSubmitError] = useState("");
   const [validationShown, setValidationShown] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [readVersions, setReadVersions] = useState<Partial<Record<OperationReadKey, number>>>({});
+  const [readFailures, setReadFailures] = useState<Partial<Record<OperationReadKey, { error: unknown; fallback: string }>>>({});
+  const [readLoading, setReadLoading] = useState<Partial<Record<OperationReadKey, boolean>>>({ lots: true, cardTypes: true, vehicleTypes: true });
+  const startRead = useCallback((key: OperationReadKey) => {
+    setReadFailures((current) => { const next = { ...current }; delete next[key]; return next; });
+    setReadLoading((current) => ({ ...current, [key]: true }));
+  }, []);
+  const finishRead = useCallback((key: OperationReadKey) => setReadLoading((current) => ({ ...current, [key]: false })), []);
+  const failRead = useCallback((key: OperationReadKey, error: unknown, fallback: string) => {
+    setReadFailures((current) => ({ ...current, [key]: { error, fallback } }));
+    return apiFailure(error, fallback).description;
+  }, []);
+  const retryRead = useCallback((key: OperationReadKey) => setReadVersions((current) => ({ ...current, [key]: (current[key] ?? 0) + 1 })), []);
+  const operationInFlightRef = useRef(false);
   const [isCompletingPendingPayment, setIsCompletingPendingPayment] = useState(false);
   const [pendingPaymentError, setPendingPaymentError] = useState("");
   const [checkOutRefreshVersion, setCheckOutRefreshVersion] = useState(0);
@@ -431,6 +449,10 @@ export function SwipeListPage() {
   const realtimeRefreshTimeoutRef = useRef<number | undefined>(undefined);
   const lastOperationErrorToastRef = useRef("");
   const operationError = submitError || parkingLotError || laneError || cameraError || cardError || vehicleTypeError;
+  const isLoadingOperationData = Object.entries(readLoading).some(([key, value]) => key !== "payment" && Boolean(value));
+  const operationScopeReady = !isLoadingOperationData && parkingLots.some((lot) => lot.parkingLotId === parkingLotId);
+  const visibleReadFailures = Object.entries(readFailures) as Array<[OperationReadKey, { error: unknown; fallback: string }]>;
+  const isReadErrorVisible = visibleReadFailures.some(([, failure]) => apiFailure(failure.error, failure.fallback).description === operationError);
   const canRunCurrentOperation = hasAnyPermission(
     user,
     [mode === "check-in" ? "PARKING_SESSION_CHECK_IN_ALL" : "PARKING_SESSION_CHECK_OUT_ALL"],
@@ -469,13 +491,14 @@ export function SwipeListPage() {
       setMode("check-out");
       setCheckOutPaymentMethod("CASH");
       setPendingPaymentError("");
+      startRead("payment");
       void fetchParkingCheckOutByInvoice(pendingCheckOut.invoiceId)
         .then((latestResult) => {
           setParkingSessionResult(latestResult);
           setParkingLotId(latestResult.parkingSession?.parkingLotId ?? "");
           setLaneId(latestResult.parkingEvent?.laneId ?? "");
           if (vnpayResult === "success") {
-            if (latestResult.invoice?.status === "PAID") {
+            if (latestResult.invoice?.status === "PAID" && latestResult.barrierAction === "OPEN") {
               toast.success(
                 "Thanh toán VNPAY đã được máy chủ xác nhận và lượt xe ra đã hoàn tất.",
                 "Thanh toán thành công",
@@ -490,10 +513,8 @@ export function SwipeListPage() {
           }
         })
         .catch((error) => {
-          setPendingPaymentError(
-            error instanceof Error ? error.message : "Không tải được trạng thái checkout sau thanh toán.",
-          );
-        });
+          setPendingPaymentError(failRead("payment", error, "Chưa tải được trạng thái xe ra sau thanh toán. Hãy kiểm tra hóa đơn trước khi thu tiền lại."));
+        }).finally(() => finishRead("payment"));
     }
 
     if (vnpayResult === "success" && !pendingCheckOut) {
@@ -503,20 +524,20 @@ export function SwipeListPage() {
       );
     } else if (vnpayResult === "cancelled") {
       toast.warning(
-        "Giao dịch đã hủy. Hóa đơn vẫn chưa thanh toán; bạn có thể chọn lại VNPAY hoặc chuyển sang tiền mặt.",
-        "Đã hủy thanh toán",
+        "Đã trở về từ cổng thanh toán. Vui lòng đối chiếu trạng thái hóa đơn trước khi thu tiền lại.",
+        "Đang kiểm tra hóa đơn",
       );
-    } else {
+    } else if (vnpayResult !== "success") {
       toast.error(
-        "Giao dịch VNPAY không thành công. Hóa đơn vẫn có thể thanh toán lại bằng VNPAY hoặc tiền mặt.",
-        "Thanh toán thất bại",
+        "Chưa xác nhận được kết quả từ cổng thanh toán. Vui lòng kiểm tra trạng thái hóa đơn.",
+        "Cần đối chiếu thanh toán",
       );
     }
 
     const nextParams = new URLSearchParams(searchParams);
     ["vnpayResult", "transactionRef", "responseCode", "paymentStatus"].forEach((key) => nextParams.delete(key));
     setSearchParams(nextParams, { replace: true });
-  }, [searchParams, setSearchParams, toast]);
+  }, [failRead, finishRead, searchParams, setSearchParams, startRead, toast]);
 
   const laneDirection: LaneDirection = mode === "check-in" ? "IN" : "OUT";
   const cardStatuses: ParkingCardStatus[] = mode === "check-in" ? ["AVAILABLE", "ASSIGNED"] : ["IN_USE"];
@@ -547,8 +568,8 @@ export function SwipeListPage() {
       value: parkingLot.parkingLotId,
     }));
     if (options.length) return options;
-    return [{ label: "Chưa có bãi xe đang hoạt động", value: "" }];
-  }, [parkingLots]);
+    return [{ label: readLoading.lots ? "Đang tải bãi xe..." : readFailures.lots ? "Không tải được danh sách bãi xe" : "Chưa có bãi xe đang hoạt động", value: "" }];
+  }, [parkingLots, readFailures.lots, readLoading.lots]);
   const cameraOptions = useMemo(() => {
     const options = cameraDevices.map((device) => ({
       label: getCameraOptionLabel(device),
@@ -964,6 +985,7 @@ export function SwipeListPage() {
     let active = true;
 
     async function loadParkingLots() {
+      startRead("lots");
       setParkingLotError("");
       try {
         const response = await getParkingLots({ status: "ACTIVE" });
@@ -978,7 +1000,9 @@ export function SwipeListPage() {
         if (!active) return;
         setParkingLots([]);
         setParkingLotId("");
-        setParkingLotError(error instanceof Error ? error.message : "Không tải được danh sách bãi xe.");
+        setParkingLotError(failRead("lots", error, "Không tải được danh sách bãi xe."));
+      } finally {
+        if (active) finishRead("lots");
       }
     }
 
@@ -986,11 +1010,13 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [failRead, finishRead, readVersions.lots, startRead]);
 
   useEffect(() => {
     let active = true;
+    startRead("topology");
     if (!parkingLotId) {
+      finishRead("topology");
       setZones([]);
       setGates([]);
       setParkingLevels([]);
@@ -1009,32 +1035,35 @@ export function SwipeListPage() {
       const nextZones = zoneResponse.data ?? [];
       setZones(nextZones);
       setParkingLevels(levelResponse.data ?? []);
-      void Promise.allSettled(nextZones.map((zone) => getGates({ zoneId: zone.zoneId, status: "ACTIVE" })))
+      return Promise.all((canReadGateConfiguration ? nextZones : []).map((zone) => getGates({ zoneId: zone.zoneId, status: "ACTIVE" })))
         .then((gateResults) => {
-          if (active) setGates(gateResults.flatMap((result) => result.status === "fulfilled" ? result.value.data ?? [] : []));
+          if (active) setGates(gateResults.flatMap((result) => result.data ?? []));
         });
     }).catch((error) => {
       if (!active) return;
       setZones([]);
       setGates([]);
       setParkingLevels([]);
-      setParkingLotError(error instanceof Error ? error.message : "Không tải được topology bãi xe.");
-    });
+      setParkingLotError(failRead("topology", error, "Không tải được cấu trúc bãi xe."));
+    }).finally(() => { if (active) finishRead("topology"); });
 
     return () => {
       active = false;
     };
-  }, [parkingLotId]);
+  }, [canReadGateConfiguration, failRead, finishRead, parkingLotId, readVersions.topology, startRead]);
 
   useEffect(() => {
     let active = true;
 
     async function loadCardTypes() {
+      startRead("cardTypes");
       try {
         const nextCardTypes = await fetchCardTypes();
         if (active) setCardTypes(nextCardTypes);
-      } catch {
-        if (active) setCardTypes([]);
+      } catch (error) {
+        if (active) { setCardTypes([]); failRead("cardTypes", error, "Không tải được loại thẻ."); }
+      } finally {
+        if (active) finishRead("cardTypes");
       }
       return;
     }
@@ -1043,12 +1072,13 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [failRead, finishRead, readVersions.cardTypes, startRead]);
 
   useEffect(() => {
     let active = true;
 
     async function loadVehicleTypes() {
+      startRead("vehicleTypes");
       setVehicleTypeError("");
       try {
         const nextVehicleTypes = await fetchVehicleTypes();
@@ -1056,7 +1086,9 @@ export function SwipeListPage() {
       } catch (error) {
         if (!active) return;
         setVehicleTypes([]);
-        setVehicleTypeError(error instanceof Error ? error.message : "Không tải được danh sách loại xe.");
+        setVehicleTypeError(failRead("vehicleTypes", error, "Không tải được danh sách loại xe."));
+      } finally {
+        if (active) finishRead("vehicleTypes");
       }
     }
 
@@ -1064,17 +1096,19 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [failRead, finishRead, readVersions.vehicleTypes, startRead]);
 
   useEffect(() => {
     let active = true;
 
     async function loadCameras() {
+      startRead("cameras");
       setCameraError("");
       if (!parkingLotId) {
         setCameraDevices([]);
         setCameraId(LOCAL_CAMERA_ID);
         setIsLoadingCameras(false);
+        finishRead("cameras");
         return;
       }
       setIsLoadingCameras(true);
@@ -1092,9 +1126,9 @@ export function SwipeListPage() {
         if (!active) return;
         setCameraDevices([]);
         setCameraId(LOCAL_CAMERA_ID);
-        setCameraError(error instanceof Error ? error.message : "Không tải được danh sách camera.");
+        setCameraError(failRead("cameras", error, "Không tải được danh sách camera."));
       } finally {
-        if (active) setIsLoadingCameras(false);
+        if (active) { setIsLoadingCameras(false); finishRead("cameras"); }
       }
     }
 
@@ -1102,18 +1136,20 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, [parkingLotId]);
+  }, [parkingLotId, failRead, finishRead, readVersions.cameras, startRead]);
 
   useEffect(() => {
     let active = true;
 
     async function loadLanes() {
+      startRead("lanes");
       setLaneError("");
       setLoadedLanesFor("");
       if (!parkingLotId) {
         setLanes([]);
         setLaneId("");
         setIsLoadingLanes(false);
+        finishRead("lanes");
         return;
       }
       setIsLoadingLanes(true);
@@ -1137,9 +1173,9 @@ export function SwipeListPage() {
         setLanes([]);
         setLoadedLanesFor(`${parkingLotId}:${laneDirection}`);
         setLaneId("");
-        setLaneError(error instanceof Error ? error.message : "Không tải được danh sách làn xe.");
+        setLaneError(failRead("lanes", error, "Không tải được danh sách làn xe."));
       } finally {
-        if (active) setIsLoadingLanes(false);
+        if (active) { setIsLoadingLanes(false); finishRead("lanes"); }
       }
     }
 
@@ -1147,18 +1183,20 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, [laneDirection, parkingLotId]);
+  }, [laneDirection, parkingLotId, failRead, finishRead, readVersions.lanes, startRead]);
 
   useEffect(() => {
     let active = true;
 
     async function loadCards() {
+      startRead("cards");
       setCardError("");
       setCardsLoaded(false);
       setLoadedCardsFor("");
       if (!parkingLotId) {
         setCards([]);
         setIsLoadingCards(false);
+        finishRead("cards");
         return;
       }
       setIsLoadingCards(true);
@@ -1174,9 +1212,9 @@ export function SwipeListPage() {
         if (!active) return;
         setCards([]);
         setLoadedCardsFor(`${parkingLotId}:${mode}`);
-        setCardError(error instanceof Error ? error.message : "Không tải được danh sách thẻ.");
+        setCardError(failRead("cards", error, "Không tải được danh sách thẻ."));
       } finally {
-        if (active) setIsLoadingCards(false);
+        if (active) { setIsLoadingCards(false); finishRead("cards"); }
       }
     }
 
@@ -1184,7 +1222,7 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, [mode, parkingLotId]);
+  }, [mode, parkingLotId, failRead, finishRead, readVersions.cards, startRead]);
 
   useEffect(() => {
     setCardUid("");
@@ -1200,7 +1238,7 @@ export function SwipeListPage() {
     setPersonImage(null);
     clearCheckInPreview();
     setCheckOutPreview(null);
-    setParkingSessionResult(null);
+    setParkingSessionResult((current) => restoredPendingCheckoutRef.current && current?.parkingSession.parkingLotId === parkingLotId ? current : null);
     setSubmitError("");
     setValidationShown(false);
     lastAutoCapturedCardRef.current = "";
@@ -1214,6 +1252,7 @@ export function SwipeListPage() {
       skipInitialModeResetRef.current = false;
       return;
     }
+    if (restoredPendingCheckoutRef.current && mode === "check-out") return;
     setCardUid("");
     setSubscriptionQrPayload("");
     setReservationQrPayload("");
@@ -1252,17 +1291,21 @@ export function SwipeListPage() {
   }, [automaticCheckInVehicleTypeId, isQrCheckIn, mode, selectedIsRegisteredCard, selectedLocksVehicleType, selectedParkingCard?.cardId, selectedRegisteredVehicleTypeId]);
 
   useEffect(() => {
+    startRead("checkout");
     if (mode !== "check-out") {
+      finishRead("checkout");
       setCheckOutPreview(null);
       return;
     }
 
     if (isQrCheckOut) {
+      finishRead("checkout");
       return;
     }
 
     const uid = selectedParkingCard?.uid;
     if (!uid) {
+      finishRead("checkout");
       setCheckOutPreview(null);
       setVehicleTypeId("");
       return;
@@ -1289,7 +1332,9 @@ export function SwipeListPage() {
         if (!active) return;
         setVehicleTypeId("");
         setCheckOutPreview(null);
-        setSubmitError(error instanceof Error ? error.message : "Không tải được thông tin phiên gửi.");
+        setSubmitError(failRead("checkout", error, "Không tải được thông tin phiên gửi xe."));
+      } finally {
+        if (active) finishRead("checkout");
       }
     }
 
@@ -1297,7 +1342,7 @@ export function SwipeListPage() {
     return () => {
       active = false;
     };
-  }, [checkOutRefreshVersion, isQrCheckOut, mode, selectedParkingCard?.uid]);
+  }, [checkOutRefreshVersion, failRead, finishRead, isQrCheckOut, mode, readVersions.checkout, selectedParkingCard?.uid, startRead]);
 
   useEffect(() => {
     let active = true;
@@ -1339,13 +1384,16 @@ export function SwipeListPage() {
       try {
         const result = await fetchParkingCheckOutByInvoice(invoiceId);
         if (!active) return;
+        setReadFailures((current) => { const next = { ...current }; delete next.payment; return next; });
         if (result.invoice?.status === "PAID" && result.barrierAction === "OPEN") {
           resetCompletedCheckOut(result);
           toast.success("Đã xác nhận thanh toán SePay và hoàn tất lượt xe ra.", "Thanh toán thành công");
           return;
         }
-      } catch {
+      } catch (error) {
         if (!active) return;
+        failRead("payment", error, "Chưa xác nhận được thanh toán. Không thanh toán lại trước khi kiểm tra trạng thái hóa đơn.");
+        if (!apiFailure(error, "").retryable) return;
       }
       if (Date.now() >= Date.parse(expiresAt)) {
         setSepayCheckout(null);
@@ -1360,7 +1408,7 @@ export function SwipeListPage() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [activeSepayCheckout, toast]);
+  }, [activeSepayCheckout, failRead, readVersions.payment, toast]);
 
   useEffect(() => {
     if (restoredPendingCheckoutRef.current) return;
@@ -1398,13 +1446,32 @@ export function SwipeListPage() {
     setAutoCaptureKey((current) => current + 1);
   }, [canCaptureCurrentCard, cardUid, cardsLoaded, clearCheckInPreview, isQrOperation, licensePlateImage, mode, selectedParkingCard, selectedRequiresVehicleType, subscriptionQrPayload, vehicleTypeId]);
 
+  function leaveRestoredCheckout() {
+    restoredPendingCheckoutRef.current = false;
+    setParkingSessionResult(null);
+    setPendingPaymentError("");
+    setReadFailures((current) => { const next = { ...current }; delete next.payment; return next; });
+  }
+
+  function handleOperationLotChange(value: string) {
+    if (value === parkingLotId) return;
+    leaveRestoredCheckout();
+    setParkingLotId(value);
+  }
+
+  function handleOperationModeChange(value: ParkingOperationMode) {
+    if (value === mode) return;
+    leaveRestoredCheckout();
+    setMode(value);
+  }
+
   function handleCardUidChange(value: string) {
     if (subscriptionQrPayload) {
       setSubscriptionQrPayload("");
       setSubscriptionQrLicensePlate("");
     }
     if (value !== cardUid) {
-      restoredPendingCheckoutRef.current = false;
+      leaveRestoredCheckout();
       setLicensePlate("");
       setCommittedLicensePlate("");
       setLicensePlateImage(null);
@@ -1675,7 +1742,24 @@ export function SwipeListPage() {
     }
   }
 
+  function retryOperationRead(key: OperationReadKey) {
+    if (operationInFlightRef.current || isCompletingPendingPayment) return;
+    const verificationInvoiceId = key === "payment" && !activeSepayCheckout
+      ? readPendingVnpayCheckOut()?.invoiceId ?? (parkingSessionResult && "invoice" in parkingSessionResult ? parkingSessionResult.invoice?.invoiceId : null)
+      : null;
+    if (!verificationInvoiceId) { retryRead(key); return; }
+    startRead("payment");
+    setPendingPaymentError("");
+    void fetchParkingCheckOutByInvoice(verificationInvoiceId).then((result) => {
+      setParkingSessionResult(result);
+      if (result.invoice?.status === "PAID" && result.barrierAction === "OPEN") clearPendingVnpayCheckOut();
+    }).catch((error: unknown) => {
+      setPendingPaymentError(failRead("payment", error, "Chưa xác nhận được thanh toán. Không thu tiền lại trước khi đối chiếu hóa đơn."));
+    }).finally(() => finishRead("payment"));
+  }
+
   async function handleCompletePendingCashPayment() {
+    if (!canRunCurrentOperation || !operationScopeReady || isCompletingPendingPayment || readFailures.payment || readLoading.payment) return;
     const result = parkingSessionResult;
     if (!result || !("invoice" in result)) return;
     const invoice = result.invoice;
@@ -1684,22 +1768,34 @@ export function SwipeListPage() {
 
     setPendingPaymentError("");
     setIsCompletingPendingPayment(true);
+    let cashRecorded = false;
     try {
       await recordParkingCashPayment(invoice.invoiceId, amount);
+      cashRecorded = true;
       const completedResult = await fetchParkingCheckOutByInvoice(invoice.invoiceId);
       setParkingSessionResult(completedResult);
+      if (completedResult.invoice?.status !== "PAID" || completedResult.barrierAction !== "OPEN") {
+        const message = "Đã gửi xác nhận tiền mặt nhưng chưa xác nhận lượt xe ra hoàn tất. Kiểm tra hóa đơn trước khi thu tiền lại.";
+        setPendingPaymentError(failRead("payment", new Error(message), message));
+        toast.warning(message, "Cần đối chiếu thanh toán");
+        return;
+      }
       clearPendingVnpayCheckOut();
       toast.success("Đã chuyển sang và xác nhận thanh toán tiền mặt.", "Thanh toán thành công");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Không thể xác nhận thanh toán tiền mặt.";
+      const uncertain = cashRecorded || isUncertainApiResult(error);
+      const fallback = "Chưa xác nhận được thanh toán tiền mặt. Hãy kiểm tra hóa đơn trước khi thu tiền lại.";
+      const message = uncertain ? failRead("payment", error, fallback) : apiFailure(error, fallback).description;
       setPendingPaymentError(message);
-      toast.error(message, "Thanh toán thất bại");
+      if (uncertain) toast.warning(message, "Cần đối chiếu thanh toán");
+      else toast.error(message, "Chưa thể xác nhận tiền mặt");
     } finally {
       setIsCompletingPendingPayment(false);
     }
   }
 
   async function handleRetryPendingVnpayPayment() {
+    if (!canRunCurrentOperation || !operationScopeReady || isCompletingPendingPayment || readFailures.payment || readLoading.payment) return;
     const result = parkingSessionResult;
     if (!result || !("invoice" in result)) return;
     const invoice = result.invoice;
@@ -1717,14 +1813,18 @@ export function SwipeListPage() {
       storePendingVnpayCheckOut(result);
       window.location.assign(paymentResponse.data.paymentUrl);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Không thể tạo lại giao dịch VNPAY.";
+      const uncertain = isUncertainApiResult(error);
+      const fallback = "Chưa xác nhận được yêu cầu VNPAY. Hãy kiểm tra hóa đơn trước khi tạo giao dịch khác.";
+      const message = uncertain ? failRead("payment", error, fallback) : apiFailure(error, fallback).description;
       setPendingPaymentError(message);
-      toast.error(message, "Không thể thanh toán VNPAY");
+      if (uncertain) toast.warning(message, "Cần đối chiếu thanh toán");
+      else toast.error(message, "Chưa thể thanh toán VNPAY");
       setIsCompletingPendingPayment(false);
     }
   }
 
   async function handlePendingSepayPayment() {
+    if (!canRunCurrentOperation || !operationScopeReady || isCompletingPendingPayment || readFailures.payment || readLoading.payment) return;
     if (!activeCheckoutInvoiceId || activeSepayCheckout) return;
     setPendingPaymentError("");
     setIsCompletingPendingPayment(true);
@@ -1732,15 +1832,19 @@ export function SwipeListPage() {
       const response = await createParkingSepayPayment(activeCheckoutInvoiceId);
       setSepayCheckout(response.data);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Không thể tạo mã thanh toán SePay.";
+      const uncertain = isUncertainApiResult(error);
+      const fallback = "Chưa xác nhận được yêu cầu SePay. Hãy kiểm tra hóa đơn trước khi tạo giao dịch khác.";
+      const message = uncertain ? failRead("payment", error, fallback) : apiFailure(error, fallback).description;
       setPendingPaymentError(message);
-      toast.error(message, "Không thể thanh toán SePay");
+      if (uncertain) toast.warning(message, "Cần đối chiếu thanh toán");
+      else toast.error(message, "Chưa thể thanh toán SePay");
     } finally {
       setIsCompletingPendingPayment(false);
     }
   }
 
   async function handleSubmit() {
+    if (operationInFlightRef.current || isCompletingPendingPayment || !operationScopeReady || readFailures.payment || readLoading.payment || !canRunCurrentOperation) return;
     setSubmitError("");
     setValidationShown(true);
 
@@ -1825,6 +1929,7 @@ export function SwipeListPage() {
       return;
     }
 
+    operationInFlightRef.current = true;
     setIsSubmitting(true);
     try {
       const commonRequest = {
@@ -1936,18 +2041,16 @@ export function SwipeListPage() {
       lastAutoCapturedCardRef.current = "";
       setCameraResetKey((current) => current + 1);
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : mode === "check-in"
-            ? "Ghi nhận xe vào thất bại."
-            : "Ghi nhận xe ra hoặc thanh toán thất bại.";
+      const message = isUncertainApiResult(error)
+        ? "Chưa xác nhận được kết quả thao tác. Hãy kiểm tra phiên gửi xe và hóa đơn trước khi ghi nhận hoặc thu tiền lại."
+        : apiFailure(error, mode === "check-in" ? "Chưa ghi nhận được xe vào." : "Chưa ghi nhận được xe ra hoặc thanh toán.").description;
       setSubmitError(message);
       if (mode === "check-in" && isApiError(error) && error.status === 409) {
         markCheckInPreviewStale();
         refreshCheckInPreview();
       }
     } finally {
+      operationInFlightRef.current = false;
       setIsSubmitting(false);
     }
   }
@@ -1975,7 +2078,7 @@ export function SwipeListPage() {
   if (mode === "check-out") {
     availabilityChip = checkOutPreview
       ? { icon: "fas fa-parking", label: "Đủ điều kiện", state: "valid" }
-      : { icon: "fas fa-parking", label: "Chưa kiểm tra", state: cardUid.trim() || isQrCheckOut ? "loading" : "idle" };
+      : { icon: "fas fa-parking", label: readLoading.checkout ? "Đang kiểm tra phiên gửi" : readFailures.checkout ? "Chưa tải được phiên gửi" : "Chưa kiểm tra", state: readLoading.checkout ? "loading" : readFailures.checkout ? "invalid" : "idle" };
   } else if (isLoadingCheckInPreview || isLoadingCheckInSpaceHold) {
     availabilityChip = { icon: "fas fa-parking", label: "Đang kiểm tra", state: "loading" };
   } else if (previewStale) {
@@ -2035,7 +2138,7 @@ export function SwipeListPage() {
               />
             </div>
             <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-gap-2.5 max-[860px]:tw-grid-cols-1">
-              <div {...userGuideAnchorProps("PARKING_OPERATION.LOT")}><FilterSelect className="tw-w-full" ariaLabel="Chọn bãi xe vận hành" icon="fas fa-parking" label="Bãi xe" options={parkingLotOptions} value={parkingLotId} onChange={setParkingLotId} /></div>
+              <div {...userGuideAnchorProps("PARKING_OPERATION.LOT")}><FilterSelect className="tw-w-full" ariaLabel="Chọn bãi xe vận hành" icon="fas fa-parking" label="Bãi xe" options={parkingLotOptions} value={parkingLotId} onChange={handleOperationLotChange} /></div>
               <div {...userGuideAnchorProps("PARKING_OPERATION.LANE")}><FilterSelect className="tw-w-full" ariaLabel="Chọn làn xe" label="Làn xe" options={laneOptions} value={laneId} onChange={handleLaneChange} /></div>
               <div {...userGuideAnchorProps("PARKING_OPERATION.CAMERA")}>
                 <FilterSelect
@@ -2058,7 +2161,7 @@ export function SwipeListPage() {
           </div>
           <div className="tw-grid tw-grid-cols-[minmax(260px,390px)_minmax(0,1fr)] tw-items-start tw-gap-3 max-[860px]:tw-grid-cols-1">
             <div className="tw-max-w-[390px]" {...userGuideAnchorProps("PARKING_OPERATION.MODE")}>
-              <OperationModeTabs mode={mode} onChange={setMode} />
+              <OperationModeTabs mode={mode} onChange={handleOperationModeChange} />
             </div>
             <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-items-end tw-gap-2.5 max-[860px]:tw-grid-cols-1">
               <div className="tw-col-span-2 tw-flex tw-min-h-10 tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-end tw-gap-x-3 tw-gap-y-1 max-[860px]:tw-col-span-1 max-[860px]:tw-justify-start">
@@ -2103,7 +2206,17 @@ export function SwipeListPage() {
           </div>
         </header>
 
-        {operationError ? <div role="alert" className="tw-mb-3 tw-rounded-lg tw-bg-amber-50 tw-p-3 tw-text-amber-900">{operationError}</div> : null}
+        {isLoadingOperationData ? <DataState kind="loading" title="Đang tải dữ liệu vận hành" description="Vui lòng chờ kiểm tra bãi xe, làn và thông tin phiên gửi xe." className="tw-mb-3" /> : null}
+        {readLoading.payment ? <DataState kind="loading" title="Đang kiểm tra trạng thái thanh toán" description="Vui lòng chờ đối chiếu hóa đơn trước khi thu tiền lại." className="tw-mb-3" /> : null}
+        {visibleReadFailures.map(([key, failure]) => <ApiErrorState key={key} error={failure.error} fallback={failure.fallback}
+          onRetry={() => retryOperationRead(key)} retryLabel={key === "payment" ? "Kiểm tra lại trạng thái" : "Thử lại"} className="tw-mb-3" />)}
+        {!readLoading.lots && !readFailures.lots && parkingLots.length === 0 ? <DataState kind="empty" title="Chưa có bãi xe có thể vận hành"
+          description="Không có bãi xe đang hoạt động trong phạm vi được cấp. Liên hệ quản lý để kiểm tra phân công và trạng thái bãi." className="tw-mb-3" /> : null}
+        {parkingLotId && !isLoadingLanes && !laneError && lanes.length === 0 ? <DataState kind="empty" title="Chưa có làn hoạt động"
+          description="Bãi xe cần có làn phù hợp với chiều vào hoặc ra trước khi vận hành." className="tw-mb-3" /> : null}
+        {parkingLotId && cardsLoaded && !cardError && eligibleCards.length === 0 ? <DataState kind="empty" title="Chưa có thẻ phù hợp"
+          description="Kiểm tra thẻ đang hoạt động hoặc dùng mã QR hợp lệ cho phiên gửi xe." className="tw-mb-3" /> : null}
+        {operationError && !isReadErrorVisible ? <DataState kind="error" title="Chưa thể hoàn tất thao tác" description={operationError} className="tw-mb-3" /> : null}
         <div className={mode === "check-in" ? "tw-grid tw-min-h-0 tw-grid-cols-[minmax(430px,1.12fr)_minmax(340px,0.88fr)] tw-gap-3 max-[980px]:tw-grid-cols-1" : "tw-grid tw-min-h-0 tw-grid-cols-[minmax(460px,1.2fr)_minmax(350px,0.9fr)_minmax(300px,0.7fr)] tw-gap-3 max-[1380px]:tw-grid-cols-[minmax(390px,1fr)_minmax(330px,0.9fr)] max-[980px]:tw-grid-cols-1"}>
           <div {...userGuideAnchorProps("PARKING_OPERATION.CAPTURE")} className="tw-min-h-0">
           <ParkingCameraPanel
@@ -2159,7 +2272,7 @@ export function SwipeListPage() {
             ocrStatus={ocrStatus}
             personImageReady={Boolean(personImage)}
             vehicleImageReady={Boolean(vehicleImage)}
-            submitDisabled={mode === "check-in" && !checkInPreviewReady}
+            submitDisabled={!operationScopeReady || Boolean(readFailures.payment) || Boolean(readLoading.payment) || (mode === "check-in" ? !checkInPreviewReady : !checkOutPreview)}
             submitLabel={mode === "check-in" ? checkInSubmitLabel : undefined}
             qrScanDisabled={!parkingLotId}
             validationErrors={visibleFormValidationErrors}
@@ -2185,6 +2298,7 @@ export function SwipeListPage() {
             <div className="tw-grid tw-min-h-0 tw-w-full tw-max-w-[440px] tw-justify-self-end tw-gap-3 max-[1380px]:tw-justify-self-start max-[980px]:tw-max-w-none" {...userGuideAnchorProps("PARKING_OPERATION.CHECKOUT_SUMMARY")}>
               <ParkingSessionSummary
                 isPaymentActionLoading={isCompletingPendingPayment}
+                paymentActionsDisabled={!canRunCurrentOperation || !operationScopeReady || Boolean(readFailures.payment) || Boolean(readLoading.payment)}
                 mode={mode}
                 paymentActionError={pendingPaymentError}
                 preview={checkOutPreview}

@@ -176,16 +176,24 @@ jobs:
           cache: maven
           cache-dependency-path: |
             ${{ env.BACKEND_DIR }}/pom.xml
+            ${{ env.BACKEND_DIR }}/.mvn/**
+            .github/scripts/run-maven-ci.sh
             .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
         run: chmod +x mvnw
 
-      - name: Package backend without tests
+      - name: Verify Maven repository recovery
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/test-run-maven-ci.sh"
+
+      - name: Warm Maven dependencies and lifecycle plugins
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/run-maven-ci.sh" -Pstatic-analysis -DskipTests dependency:go-offline
+
+      - name: Clean and package backend without tests
         shell: bash
         run: |
           echo "## Backend build" >> "$GITHUB_STEP_SUMMARY"
-          /usr/bin/time -f "Duration: %E" bash "$GITHUB_WORKSPACE/.github/scripts/run-maven-ci.sh" -DskipTests package
+          /usr/bin/time -f "Duration: %E" bash "$GITHUB_WORKSPACE/.github/scripts/run-maven-ci.sh" -DskipTests clean package
 
       # Surefire resolves its JUnit Platform provider only when tests execute.
       # Download it here before setup-java saves the cache used by job 07.
@@ -224,6 +232,8 @@ jobs:
           cache: maven
           cache-dependency-path: |
             ${{ env.BACKEND_DIR }}/pom.xml
+            ${{ env.BACKEND_DIR }}/.mvn/**
+            .github/scripts/run-maven-ci.sh
             .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
@@ -287,6 +297,8 @@ jobs:
           cache: maven
           cache-dependency-path: |
             ${{ env.BACKEND_DIR }}/pom.xml
+            ${{ env.BACKEND_DIR }}/.mvn/**
+            .github/scripts/run-maven-ci.sh
             .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
@@ -410,6 +422,8 @@ jobs:
           cache: maven
           cache-dependency-path: |
             ${{ env.BACKEND_DIR }}/pom.xml
+            ${{ env.BACKEND_DIR }}/.mvn/**
+            .github/scripts/run-maven-ci.sh
             .github/workflows/ci-cd.yml
 
       - name: Grant Maven wrapper permission
@@ -430,6 +444,9 @@ jobs:
       # the commit-to-staging path bounded and does not require an NVD key.
       - name: Block HIGH or CRITICAL backend dependency findings
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          # Metadata was resolved above; prevent Trivy from bursting Maven Central again.
+          TRIVY_OFFLINE_SCAN: "true"
         with:
           # Pin the scanner binary independently from the action release.
           # v0.70.0 is rejected by Trivy's current version check on runners.
@@ -471,6 +488,8 @@ jobs:
           cache: maven
           cache-dependency-path: |
             ${{ env.BACKEND_DIR }}/pom.xml
+            ${{ env.BACKEND_DIR }}/.mvn/**
+            .github/scripts/run-maven-ci.sh
             .github/workflows/ci-cd.yml
 
       - name: Populate Maven cache for filesystem scan
@@ -490,6 +509,9 @@ jobs:
         id: trivy_filesystem
         uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
+        env:
+          # Language metadata analysis can contact Maven even for secret/misconfig scans.
+          TRIVY_OFFLINE_SCAN: "true"
         with:
           version: v0.75.0
           scan-type: fs

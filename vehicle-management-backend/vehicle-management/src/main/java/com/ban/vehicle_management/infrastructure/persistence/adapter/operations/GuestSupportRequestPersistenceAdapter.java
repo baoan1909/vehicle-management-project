@@ -4,8 +4,13 @@ import com.ban.vehicle_management.application.operations.guestsupport.port.out.G
 import com.ban.vehicle_management.domain.operations.guestsupport.model.GuestSupportRequest;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.GuestSupportRequestEntity;
 import com.ban.vehicle_management.infrastructure.persistence.database.repository.operations.GuestSupportRequestRepository;
+import com.ban.vehicle_management.infrastructure.persistence.database.specification.operations.GuestSupportRequestSpecification;
+import com.ban.vehicle_management.shared.enumeration.operations.SupportTicketStatus;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,10 +22,35 @@ public class GuestSupportRequestPersistenceAdapter implements GuestSupportReques
     public GuestSupportRequestPersistenceAdapter(GuestSupportRequestRepository repository) {
         this.repository = repository;
     }
+    @Override
+    public long countUnread(UUID accountId, Instant retainedAfter) {
+        return repository.countUnread(accountId, retainedAfter);
+    }
+    @Override
+    public void markRead(UUID requestId, UUID accountId) {
+        repository.markRead(requestId, accountId);
+    }
 
     @Override
     public GuestSupportRequest save(GuestSupportRequest request) {
         return toDomain(repository.saveAndFlush(toEntity(request)));
+    }
+
+    @Override
+    public Page<GuestSupportRequest> findForManagement(
+            SupportTicketStatus status, String keyword, Instant retainedAfter, Pageable pageable) {
+        return repository.findAll(GuestSupportRequestSpecification.filter(status, keyword, retainedAfter), pageable)
+                .map(this::toDomain);
+    }
+
+    @Override
+    public Optional<GuestSupportRequest> findById(UUID requestId) {
+        return repository.findById(requestId).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<GuestSupportRequest> findByIdForUpdate(UUID requestId) {
+        return repository.findByIdForUpdate(requestId).map(this::toDomain);
     }
 
     @Override

@@ -106,6 +106,7 @@ function buildQuery(filter: Record<string, string | number | boolean | null | un
 export function getParkingLots(filter: ParkingLotFilter = {}) {
   return apiClient<ApiResponse<ParkingLotApiResponse[]>>(
     `${apiEndpoints.parking.parkingLots}${buildQuery(filter)}`,
+    { timeoutMs: 15_000 },
   );
 }
 
