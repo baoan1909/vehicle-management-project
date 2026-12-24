@@ -15,7 +15,7 @@ const envelope = (data: unknown) => ({ data, success: true, message: "ok", times
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
 type Stage = "NOT_SUBMITTED" | "PENDING" | "REJECTED" | "APPROVED";
 
-async function actor(page: Page, role: string, stage: Stage = "PENDING", options: { missingBirth?: boolean; missingGender?: boolean; noAvatar?: boolean } = {}) {
+async function actor(page: Page, role: string, stage: Stage = "PENDING", options: { missingBirth?: boolean; missingGender?: boolean; missingAddresses?: boolean; noAvatar?: boolean } = {}) {
   const id = randomUUID(), requestId = randomUUID();
   const permissions = roles.find((item) => item.code === role)!.permissions;
   let revision = 3, serverName = "QA Initial", organizationName = "QA Organization";
@@ -26,10 +26,10 @@ async function actor(page: Page, role: string, stage: Stage = "PENDING", options
   const profile = () => ({
     onboardingRequired: stage === "NOT_SUBMITTED" || (role === "PARTNER_ADMIN" && stage !== "APPROVED"),
     account: { accountId: id, roleCode: role, accountStatus: "ACTIVE", username: "qa-profile", email: "qa@qa.invalid", emailVerified: true, permissionCodes: permissions },
-    profile: { userProfileId: randomUUID(), userProfileStatus: "ACTIVE", fullName: serverName, phoneNumber: "0901234567", dateOfBirth: options.missingBirth ? "" : "1995-01-01", gender: options.missingGender ? "" : "Nam", identifyCard: "079095000123", avatarUrl: options.noAvatar ? undefined : "/assets/admin/dist/img/avatar5.png", provinceCode: "79", wardCode: "26734", addressDetail: "12 Đường A" },
+    profile: { userProfileId: randomUUID(), userProfileStatus: "ACTIVE", fullName: serverName, phoneNumber: "0901234567", dateOfBirth: options.missingBirth ? "" : "1995-01-01", gender: options.missingGender ? "" : "Nam", identifyCard: "079095000123", avatarUrl: options.noAvatar ? undefined : "/assets/admin/dist/img/avatar5.png", provinceCode: "79", wardCode: "26734", addressDetail: options.missingAddresses ? "" : "12 Đường A" },
     employee: role === "EMPLOYEE" || role === "PARKING_MANAGER" ? { employeeId: randomUUID(), employeeStatus: stage === "APPROVED" ? "ACTIVE" : "INACTIVE" } : null,
     customer: role === "CUSTOMER" ? { customerId: id, customerStatus: stage === "APPROVED" ? "ACTIVE" : "INACTIVE", customerApprovalStatus: stage === "NOT_SUBMITTED" ? "PENDING" : stage, customerType: "REGISTERED" } : null,
-    organization: role === "PARTNER_ADMIN" ? { organizationCode: "QA_ORG", organizationName, provinceCode: "79", wardCode: "26734", addressDetail: "25 Đường B" } : null,
+    organization: role === "PARTNER_ADMIN" ? { organizationCode: "QA_ORG", organizationName, provinceCode: "79", wardCode: "26734", addressDetail: options.missingAddresses ? "" : "25 Đường B" } : null,
     partnerApplication: role === "PARTNER_ADMIN" && stage !== "NOT_SUBMITTED" ? { approvalRequestId: requestId, approvalStatus: stage } : null,
     pendingReview: stage === "PENDING" ? { approvalRequestId: requestId, reviewRevision: revision } : null,
   });
@@ -97,14 +97,14 @@ for (const role of ["SYSTEM_ADMIN", "PARTNER_ADMIN", "PARKING_MANAGER", "EMPLOYE
     await expect(page.getByText(/Ảnh đại diện đã được gửi duyệt/).first()).toBeVisible();
     await expect(name).toHaveValue("QA Local Draft");
     if (role === "PARTNER_ADMIN") await expect(page.getByLabel("Tên đơn vị", { exact: true })).toHaveValue("QA Organization Draft");
-    await page.getByRole("button", { name: /Cập nhật hồ sơ chờ duyệt/ }).first().click();
+    await page.getByRole("button", { name: role === "CUSTOMER" ? "Cập nhật hồ sơ chờ duyệt" : "Cập nhật hồ sơ", exact: true }).first().click();
     await expect(page.getByText(/Hồ sơ đã được cập nhật. Vui lòng tải lại/).first()).toBeVisible();
     await expect(name).toHaveValue("QA Local Draft");
     expect(fixture.writes.find((item) => item.path.endsWith("/accounts/profile"))?.body.expectedReviewRevision).toBe(3);
     await page.reload();
     await expect(name).toHaveValue("QA Remote Edit");
     await name.fill("QA Confirmed Update");
-    await page.getByRole("button", { name: /Cập nhật hồ sơ chờ duyệt/ }).first().click();
+    await page.getByRole("button", { name: role === "CUSTOMER" ? "Cập nhật hồ sơ chờ duyệt" : "Cập nhật hồ sơ", exact: true }).first().click();
     await expect(page.getByText("Đã cập nhật hồ sơ chờ duyệt.", { exact: true }).first()).toBeVisible();
     expect(fixture.revision).toBe(5);
     expect(fixture.writes.filter((item) => item.path.endsWith("/accounts/onboarding") || item.path.endsWith("/me/resubmit"))).toHaveLength(0);
@@ -128,7 +128,7 @@ for (const role of ["SYSTEM_ADMIN", "PARTNER_ADMIN", "PARKING_MANAGER", "EMPLOYE
       await expect(page.getByRole("button", { name: /Cập nhật hồ sơ chờ duyệt/ })).toHaveCount(0);
       if (stage === "NOT_SUBMITTED") await expect(page.getByRole("button", { name: /Gửi hồ sơ/ }).first()).toBeVisible();
       else if (stage === "REJECTED") await expect(page.getByRole("button", { name: /Gửi duyệt lại/ }).first()).toBeVisible();
-      else await expect(page.getByRole("button", { name: role === "CUSTOMER" ? /Lưu thay đổi/ : /Lưu hồ sơ/ })).toBeVisible();
+      else await expect(page.getByRole("button", { name: role === "CUSTOMER" ? /Lưu thay đổi/ : "Cập nhật hồ sơ", exact: true })).toBeVisible();
     }
     expect(fixture.errors).toEqual([]);
   });
@@ -183,17 +183,31 @@ for (const width of [1280, 390]) {
     const fixture = await actor(page, "PARTNER_ADMIN", "PENDING", { noAvatar: true });
     await page.goto("/admin/profile");
     await expect(page.getByLabel("Họ và tên", { exact: true })).toHaveValue("QA Initial");
+    await expect(page.getByText("Cần hoàn tất hồ sơ", { exact: true })).toHaveCount(0);
     for (const field of ["fullName", "phoneNumber", "dateOfBirth", "gender", "identifyCard", "structuredAddress", "organizationCode", "organizationName", "organizationAddress"]) {
       await expect(page.locator(`[data-profile-field="${field}"]`).getByText("*", { exact: true }).first()).toHaveCount(1);
     }
     const footer = page.getByRole("region", { name: "Thao tác hồ sơ" });
     await page.getByLabel("Họ và tên", { exact: true }).fill("QA Completed Profile");
-    const submit = footer.getByRole("button", { name: "Cập nhật hồ sơ chờ duyệt", exact: true });
+    const submit = footer.getByRole("button", { name: "Cập nhật hồ sơ", exact: true });
     await submit.scrollIntoViewIfNeeded();
     await expect(submit).toBeInViewport();
+    await expect(page.locator("header").filter({ has: page.getByRole("heading", { name: "Thông tin tài khoản", exact: true }) }).getByRole("button")).toHaveCount(0);
+    await expect(footer.getByRole("button")).toHaveCount(2);
+    const undoBounds = (await footer.getByRole("button", { name: "Hoàn tác", exact: true }).boundingBox())!;
+    const submitBounds = (await submit.boundingBox())!;
+    const footerBounds = (await footer.boundingBox())!;
+    expect(Math.abs(undoBounds.width - submitBounds.width)).toBeLessThan(1);
+    expect(Math.abs(undoBounds.height - submitBounds.height)).toBeLessThan(1);
+    expect(Math.abs(undoBounds.y - submitBounds.y)).toBeLessThan(1);
+    expect(Math.abs((undoBounds.x + submitBounds.x + submitBounds.width) / 2 - (footerBounds.x + footerBounds.width / 2))).toBeLessThan(1);
     await page.screenshot({ path: testInfo.outputPath(`profile-footer-${width}.png`) });
     await submit.click();
-    await expect(footer.getByRole("status")).toHaveText("Đã cập nhật hồ sơ chờ duyệt.");
+    const successToast = page.getByRole("status").filter({ hasText: "Đã cập nhật hồ sơ chờ duyệt." });
+    await expect(successToast).toContainText("Thành công");
+    await expect(successToast).toBeInViewport();
+    await expect(page.getByText("Cần hoàn tất hồ sơ", { exact: true })).toHaveCount(0);
+    await expect(footer.getByRole("status")).toHaveCount(0);
     expect(fixture.writes.filter((write) => write.path.endsWith("/accounts/profile"))).toHaveLength(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(fixture.errors).toEqual([]);
@@ -205,8 +219,10 @@ test("partner profile blocks incomplete updates before calling the API and focus
   await page.goto("/admin/profile");
   await page.getByLabel("Họ và tên", { exact: true }).fill("QA Incomplete Profile");
   const footer = page.getByRole("region", { name: "Thao tác hồ sơ" });
-  await footer.getByRole("button", { name: "Cập nhật hồ sơ chờ duyệt", exact: true }).click();
-  await expect(footer.getByRole("alert")).toContainText("Vui lòng bổ sung: Ngày sinh.");
+  await footer.getByRole("button", { name: "Cập nhật hồ sơ", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Không thể gửi hồ sơ" })).toContainText("Vui lòng bổ sung: Ngày sinh.");
+  await expect(page.locator('[data-profile-field="dateOfBirth"]').getByRole("alert")).toHaveText("Vui lòng bổ sung ngày sinh.");
+  await expect(footer.getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Chọn ngày sinh", exact: true })).toBeFocused();
   expect(fixture.writes.filter((write) => write.path.endsWith("/accounts/profile"))).toHaveLength(0);
 });
@@ -217,8 +233,11 @@ test("partner profile requires an explicit gender selection instead of assuming 
   await page.getByLabel("Họ và tên", { exact: true }).fill("QA Gender Required");
   await expect(page.getByRole("button", { name: "Giới tính", exact: true })).toContainText("Chọn giới tính");
   const footer = page.getByRole("region", { name: "Thao tác hồ sơ" });
-  await footer.getByRole("button", { name: "Cập nhật hồ sơ chờ duyệt", exact: true }).click();
-  await expect(footer.getByRole("alert")).toContainText("Giới tính");
+  await footer.getByRole("button", { name: "Cập nhật hồ sơ", exact: true }).click();
+  await expect(page.locator('[data-profile-field="gender"]').getByRole("alert")).toHaveText("Vui lòng bổ sung giới tính.");
+  await page.getByRole("button", { name: "Giới tính", exact: true }).click();
+  await page.getByRole("button", { name: "Nữ", exact: true }).click();
+  await expect(page.locator('[data-profile-field="gender"]').getByRole("alert")).toHaveCount(0);
   expect(fixture.writes.filter((write) => write.path.endsWith("/accounts/profile"))).toHaveLength(0);
 });
 
@@ -227,7 +246,56 @@ test("first-time onboarding can submit using the button at the end of the form",
   await page.goto("/admin/profile");
   const footer = page.getByRole("region", { name: "Thao tác hồ sơ" });
   const submit = footer.getByRole("button", { name: "Gửi hồ sơ", exact: true });
+  await expect(page.getByText("Cần hoàn tất hồ sơ", { exact: true })).toHaveCount(0);
   await expect(submit).toBeVisible();
   await submit.click();
   await expect.poll(() => fixture.writes.filter((write) => write.path.endsWith("/accounts/onboarding")).length).toBe(1);
+  await expect(page.getByRole("status").filter({ hasText: "Đã gửi hồ sơ để chờ phê duyệt." })).toBeInViewport();
+  await expect(page.getByText("Cần hoàn tất hồ sơ", { exact: true })).toHaveCount(0);
+});
+
+test("resubmitting a rejected profile shows success in a floating toast", async ({ page }) => {
+  const fixture = await actor(page, "PARTNER_ADMIN", "REJECTED");
+  await page.goto("/admin/profile");
+  await expect(page.getByText("Hồ sơ cần bổ sung", { exact: true })).toBeVisible();
+  await page.getByRole("region", { name: "Thao tác hồ sơ" }).getByRole("button", { name: "Gửi duyệt lại", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Đã gửi lại hồ sơ để chờ phê duyệt." })).toBeInViewport();
+  await expect(page.getByText("Hồ sơ cần bổ sung", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Cần hoàn tất hồ sơ", { exact: true })).toHaveCount(0);
+  expect(fixture.writes.filter((write) => write.path.endsWith("/me/resubmit"))).toHaveLength(1);
+});
+
+test("missing addresses show a toast and separate field errors that clear as each address is edited", async ({ page }) => {
+  const fixture = await actor(page, "PARTNER_ADMIN", "PENDING", { missingAddresses: true });
+  await page.goto("/admin/profile");
+  await page.getByLabel("Họ và tên", { exact: true }).fill("QA Missing Addresses");
+  const footer = page.getByRole("region", { name: "Thao tác hồ sơ" });
+  await footer.getByRole("button", { name: "Cập nhật hồ sơ", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Không thể gửi hồ sơ" })).toContainText("Địa chỉ liên hệ cá nhân, Địa chỉ đơn vị");
+  const personalAddress = page.locator('[data-profile-field="structuredAddress"]');
+  const organizationAddress = page.locator('[data-profile-field="organizationAddress"]');
+  await expect(personalAddress.getByRole("alert")).toHaveText("Vui lòng bổ sung địa chỉ liên hệ cá nhân.");
+  await expect(organizationAddress.getByRole("alert")).toHaveText("Vui lòng bổ sung địa chỉ đơn vị.");
+  await personalAddress.getByLabel("Địa chỉ cụ thể", { exact: true }).fill("12 Đường A");
+  await expect(personalAddress.getByRole("alert")).toHaveCount(0);
+  await expect(organizationAddress.getByRole("alert")).toBeVisible();
+  await expect(footer.getByRole("alert")).toHaveCount(0);
+  await footer.getByRole("button", { name: "Hoàn tác", exact: true }).click();
+  await expect(organizationAddress.getByRole("alert")).toHaveCount(0);
+  expect(fixture.writes).toHaveLength(0);
+});
+
+test("a backend field error appears in a toast and under the matching field without losing the draft", async ({ page }) => {
+  await actor(page, "PARTNER_ADMIN", "PENDING");
+  await page.route("**/api/iam/accounts/profile", async (route) => route.fulfill({
+    status: 400,
+    json: { success: false, message: "Số điện thoại không hợp lệ.", data: { code: "INVALID_PHONE", field: "phoneNumber" } },
+  }));
+  await page.goto("/admin/profile");
+  await page.getByLabel("Họ và tên", { exact: true }).fill("QA Retained Profile");
+  await page.getByRole("region", { name: "Thao tác hồ sơ" }).getByRole("button", { name: "Cập nhật hồ sơ", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Không thể gửi hồ sơ" })).toContainText("Số điện thoại không hợp lệ.");
+  await expect(page.locator('[data-profile-field="phoneNumber"]').getByRole("alert")).toHaveText("Số điện thoại không hợp lệ.");
+  await expect(page.getByLabel("Số điện thoại", { exact: true })).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Họ và tên", { exact: true })).toHaveValue("QA Retained Profile");
 });
