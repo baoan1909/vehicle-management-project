@@ -1,4 +1,4 @@
-import { apiClient } from "@/core/api/apiClient";
+import { apiClient, type ApiReadOptions } from "@/core/api/apiClient";
 import type { SepayPaymentResponse } from "@/features/billing/api/invoicePaymentsApi";
 
 type ApiResponse<T> = { data: T; message: string; success: boolean };
@@ -33,6 +33,7 @@ export function lookupParkingPrepayment(licensePlate: string, cardNumber: string
   return apiClient<ApiResponse<ParkingPrepayment>>(`${path}/lookup`, {
     method: "POST",
     body: { licensePlate, cardNumber },
+    timeoutMs: 15_000,
     skipAuth: true,
   });
 }
@@ -54,8 +55,10 @@ export function getParkingPrepaymentStatus(
   prepaymentId: string,
   licensePlate: string,
   cardNumber: string,
+  options: ApiReadOptions = {},
 ) {
   return apiClient<ApiResponse<ParkingPrepayment>>(`${path}/${prepaymentId}/status`, {
+    timeoutMs: 15_000, ...options,
     method: "POST",
     body: { licensePlate, cardNumber },
     skipAuth: true,

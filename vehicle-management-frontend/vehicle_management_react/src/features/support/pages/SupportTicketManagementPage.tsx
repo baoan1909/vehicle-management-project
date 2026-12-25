@@ -1,11 +1,13 @@
 import { ListExportButton, exportEq, exportSearch } from "@/shared/export/ListExportButton";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { Badge, Button, Card, EntityAvatar, PaginationFooter, SearchInput, SelectMenu, useToast } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
 import { getProvisionedAccounts } from "@/features/iam/api/provisionedAccountApi";
 import { SupportTicketDetailDrawer, type SupportAssignee } from "@/features/support/components/SupportTicketDetailDrawer";
+import { GuestSupportManagementTab } from "@/features/support/components/GuestSupportManagementTab";
+import { getGuestSupportUnreadCount } from "@/features/support/api/guestSupportManagementApi";
 import { getApplicationTimeZone } from "@/shared/time/applicationTime";
 import {
   approveSupportTicketEscalation,
@@ -30,7 +32,7 @@ import { hasAnyPermission } from "@/shared/auth/permissions";
 import { cn } from "@/lib/cn";
 
 const pageSizeOptions = [10, 20, 50];
-type QueueTab = "ASSIGNED" | "REVIEW";
+type QueueTab = "ASSIGNED" | "REVIEW" | "GUEST";
 
 const statusOptions = [
   { label: "Trạng thái", value: "all" },
@@ -149,6 +151,32 @@ export function SupportTicketManagementPage() {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [assigneeFilter, setAssigneeFilter] = useState("all");
   const [activeTab, setActiveTab] = useState<QueueTab>("ASSIGNED");
+  const [guestUnreadCount, setGuestUnreadCount] = useState<number | null>(null);
+  const guestUnreadAbort = useRef<AbortController | null>(null);
+  const refreshGuestUnread = useCallback(async () => {
+    if (!canReadAll) return;
+    guestUnreadAbort.current?.abort();
+    const controller = new AbortController();
+    guestUnreadAbort.current = controller;
+    try {
+      const response = await getGuestSupportUnreadCount(controller.signal);
+      if (!controller.signal.aborted && Number.isSafeInteger(response.data.unreadCount) && response.data.unreadCount >= 0) {
+        setGuestUnreadCount(response.data.unreadCount);
+      }
+    } catch {
+      // Keep the last known count when refreshing fails; an unavailable count is not zero.
+    }
+  }, [canReadAll]);
+  useEffect(() => {
+    setGuestUnreadCount(null);
+    void refreshGuestUnread();
+    const onFocus = () => { void refreshGuestUnread(); };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      guestUnreadAbort.current?.abort();
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refreshGuestUnread, user?.id]);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -419,22 +447,22 @@ export function SupportTicketManagementPage() {
           <div>
             <div className="tw-flex tw-items-center tw-gap-2">
               <h1 className="tw-m-0 tw-text-[1.56rem] tw-font-black tw-tracking-[-0.03em] tw-text-vm-slate-900">Yêu cầu hỗ trợ</h1>
-          <ListExportButton source={{ dataset: activeTab === "REVIEW" ? "review-support-tickets" : "support-tickets", pageKeys: pageTickets.map(row => row.supportTicketId), filters: [...exportSearch(["title", "requesterNameSnapshot", "categoryName"], keyword), ...exportEq("status", statusFilter), ...exportEq("priority", priorityFilter), ...exportEq("assignedTo", assigneeFilter), ...exportEq("categoryId", categoryFilter)] }} />
+          {activeTab !== "GUEST" ? <ListExportButton source={{ dataset: activeTab === "REVIEW" ? "review-support-tickets" : "support-tickets", pageKeys: pageTickets.map(row => row.supportTicketId), filters: [...exportSearch(["title", "requesterNameSnapshot", "categoryName"], keyword), ...exportEq("status", statusFilter), ...exportEq("priority", priorityFilter), ...exportEq("assignedTo", assigneeFilter), ...exportEq("categoryId", categoryFilter)] }} /> : null}
               <span className="tw-inline-flex tw-items-center tw-gap-1.5 tw-rounded-full tw-bg-brand-50 tw-px-2.5 tw-py-1 tw-text-[0.7rem] tw-font-black tw-text-vm-primary"><i className="fas fa-shield-alt" />Điều phối vận hành</span>
             </div>
-            <p className="tw-mb-0 tw-mt-1 tw-text-[0.84rem] tw-font-medium tw-text-vm-slate-500">Theo dõi yêu cầu của mọi tài khoản, tự nhận hoặc phân công người có đủ quyền xử lý.</p>
+            <p className="tw-mb-0 tw-mt-1 tw-text-[0.84rem] tw-font-medium tw-text-vm-slate-500">{activeTab === "GUEST" ? "Tiếp nhận thông tin liên hệ và theo dõi kết quả hỗ trợ khách chưa đăng nhập." : "Theo dõi yêu cầu của mọi tài khoản, tự nhận hoặc phân công người có đủ quyền xử lý."}</p>
           </div>
-          <Button disabled={loading} variant="secondary" onClick={() => void loadQueue()}><i className="fas fa-sync-alt" />Làm mới</Button>
+            {activeTab !== "GUEST" ? <Button disabled={loading} variant="secondary" onClick={() => { void loadQueue(); void refreshGuestUnread(); }}><i className="fas fa-sync-alt" aria-hidden="true" />Làm mới</Button> : null}
         </header>
 
-        <section className="tw-grid tw-grid-cols-2 tw-gap-3 min-[1040px]:tw-grid-cols-4">
+        {activeTab !== "GUEST" ? <section className="tw-grid tw-grid-cols-2 tw-gap-3 min-[1040px]:tw-grid-cols-4">
           <QueueMetric icon="far fa-clipboard" iconClassName="tw-bg-brand-50 tw-text-vm-primary" label="Mới" value={metrics.open} />
           <QueueMetric icon="far fa-user" iconClassName="tw-bg-amber-50 tw-text-amber-600" label="Chưa phân công" value={metrics.unassigned} />
           <QueueMetric icon="fas fa-spinner" iconClassName="tw-bg-blue-50 tw-text-blue-600" label="Đang xử lý" value={metrics.inProgress} />
           <QueueMetric icon="fas fa-exclamation" iconClassName="tw-bg-red-50 tw-text-red-600" label="Cần chú ý" value={metrics.attention} />
-        </section>
+        </section> : null}
 
-        {canReviewEscalations ? (
+        {canReadAll ? (
           <div aria-label="Nhóm yêu cầu hỗ trợ" className="tw-flex tw-w-fit tw-max-w-full tw-gap-1 tw-overflow-x-auto tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-p-1" role="tablist">
             <button
               aria-selected={activeTab === "ASSIGNED"}
@@ -446,7 +474,7 @@ export function SupportTicketManagementPage() {
               <i className="fas fa-headset" />Yêu cầu hỗ trợ được phân công
               <span className={cn("tw-rounded-full tw-px-2 tw-py-0.5 tw-text-[0.67rem]", activeTab === "ASSIGNED" ? "tw-bg-white/20 tw-text-white" : "tw-bg-vm-slate-100 tw-text-vm-slate-600")}>{tickets.length}</span>
             </button>
-            <button
+            {canReviewEscalations ? <button
               aria-selected={activeTab === "REVIEW"}
               className={cn("tw-inline-flex tw-min-h-10 tw-flex-none tw-items-center tw-gap-2 tw-rounded-vm-sm tw-border-0 tw-px-4 tw-text-[0.82rem] tw-font-black tw-transition", activeTab === "REVIEW" ? "tw-bg-vm-primary tw-text-white" : "tw-bg-transparent tw-text-vm-slate-600 hover:tw-bg-vm-slate-25")}
               role="tab"
@@ -455,11 +483,16 @@ export function SupportTicketManagementPage() {
             >
               <i className="fas fa-user-shield" />Yêu cầu admin xem xét lại
               <span className={cn("tw-rounded-full tw-px-2 tw-py-0.5 tw-text-[0.67rem]", activeTab === "REVIEW" ? "tw-bg-white/20 tw-text-white" : "tw-bg-amber-50 tw-text-amber-700")}>{escalations.length}</span>
+            </button> : null}
+            <button id="support-guests-tab" aria-label="Yêu cầu khách chưa đăng nhập" aria-controls="support-guests-panel" aria-describedby={guestUnreadCount !== null ? "support-guests-unread" : undefined} aria-selected={activeTab === "GUEST"} role="tab" type="button"
+              className={cn("tw-inline-flex tw-min-h-10 tw-flex-none tw-items-center tw-gap-2 tw-rounded-vm-sm tw-border-0 tw-px-4 tw-text-[0.82rem] tw-font-black tw-transition", activeTab === "GUEST" ? "tw-bg-vm-primary tw-text-white" : "tw-bg-transparent tw-text-vm-slate-600 hover:tw-bg-vm-slate-25")}
+              onClick={() => { setActiveTab("GUEST"); void refreshGuestUnread(); }}><i className="far fa-envelope" aria-hidden="true" />Yêu cầu khách chưa đăng nhập
+              {guestUnreadCount !== null ? <span id="support-guests-unread" title={`${guestUnreadCount} yêu cầu chưa xem`} aria-label={`${guestUnreadCount} yêu cầu chưa xem`} className={cn("tw-rounded-full tw-px-2 tw-py-0.5 tw-text-[0.67rem]", activeTab === "GUEST" ? "tw-bg-white/20 tw-text-white" : "tw-bg-vm-slate-100 tw-text-vm-slate-600")}>{guestUnreadCount}</span> : null}
             </button>
           </div>
         ) : null}
 
-        <Card className="tw-overflow-hidden tw-shadow-none">
+        {activeTab === "GUEST" ? <GuestSupportManagementTab onRequestRead={() => { void refreshGuestUnread(); }} onRefreshUnread={() => { void refreshGuestUnread(); }} /> : <Card className="tw-overflow-hidden tw-shadow-none">
           <div className="tw-flex tw-flex-nowrap tw-items-end tw-gap-2 tw-overflow-x-auto tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-p-3 max-[900px]:tw-flex-wrap max-[900px]:tw-overflow-visible">
             <SearchInput containerClassName="tw-min-w-[240px] !tw-w-auto tw-flex-1 max-[900px]:!tw-w-full" onChange={setKeyword} placeholder={activeTab === "REVIEW" ? "Tìm yêu cầu xem xét, người yêu cầu..." : "Tìm mã ticket, người yêu cầu, nội dung..."} value={keyword} />
             <SelectMenu ariaLabel="Trạng thái ticket" label="Trạng thái" className="!tw-w-[150px] tw-flex-shrink-0 max-[900px]:!tw-w-[calc(50%-4px)]" onChange={setStatusFilter} options={statusOptions} portal value={statusFilter} />
@@ -500,7 +533,7 @@ export function SupportTicketManagementPage() {
             </div>
           </div>
           <PaginationFooter ariaLabel={activeTab === "REVIEW" ? "Phân trang yêu cầu admin xem xét lại" : "Phân trang yêu cầu hỗ trợ"} currentPage={safePage} endIndex={endIndex} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} pageSize={pageSize} pageSizeOptions={pageSizeOptions} startIndex={startIndex} totalPages={totalPages} totalRecords={filteredTickets.length} />
-        </Card>
+        </Card>}
       </div>
 
       <SupportTicketDetailDrawer
@@ -521,7 +554,7 @@ export function SupportTicketManagementPage() {
         onRequestResolve={() => void handleResolveTicket()}
         onReviewEscalation={(decision, assignedTo, note) => void handleReviewEscalation(decision, assignedTo, note)}
         onRejectEscalation={(note) => void handleRejectEscalation(note)}
-        open={drawerOpen}
+        open={drawerOpen && activeTab !== "GUEST"}
         ticket={selectedTicket}
       />
     </main>

@@ -1,4 +1,4 @@
-import { apiClient } from "@/core/api/apiClient";
+import { apiClient, type ApiReadOptions } from "@/core/api/apiClient";
 import { createVnpayInvoicePayment, VNPAY_MINIMUM_AMOUNT, type SepayPaymentResponse, type VnpayPaymentResponse } from "@/features/billing/api/invoicePaymentsApi";
 import { storeVnpayReturnTarget } from "@/features/billing/utils/vnpayReturnTarget";
 import type { LayoutElementApi, LayoutSpaceItemApi } from "@/features/parking/api/parkingLayoutApi";
@@ -106,15 +106,15 @@ export function lookupParkingByPlate(licensePlate: string) {
   });
 }
 
-export function getReservationOptions(parkingLotId: string, vehicleTypeId: string) {
+export function getReservationOptions(parkingLotId: string, vehicleTypeId: string, options: ApiReadOptions = {}) {
   const query = new URLSearchParams({ parkingLotId, vehicleTypeId });
-  return apiClient<ApiResponse<ReservationOption[]>>(`${publicReservationPath}/options?${query}`, { skipAuth: true });
+  return apiClient<ApiResponse<ReservationOption[]>>(`${publicReservationPath}/options?${query}`, { timeoutMs: 15_000, ...options, skipAuth: true });
 }
 
-export function getPublicReservationLayout(parkingLotId: string, zoneId: string) {
+export function getPublicReservationLayout(parkingLotId: string, zoneId: string, options: ApiReadOptions = {}) {
   const query = new URLSearchParams({ parkingLotId });
   return apiClient<ApiResponse<PublicReservationLayout>>(
-    `${publicReservationPath}/options/${zoneId}/layout?${query}`, { skipAuth: true },
+    `${publicReservationPath}/options/${zoneId}/layout?${query}`, { timeoutMs: 15_000, ...options, skipAuth: true },
   );
 }
 
@@ -152,26 +152,30 @@ export function prepareReservationReturn(paymentMethod: ReservationPaymentMethod
   if (paymentMethod === "VNPAY") storeVnpayReturnTarget(target);
 }
 
-export function getCustomerReservation(id: string, accountId: string | null) {
+export function getCustomerReservation(id: string, accountId: string | null, options: ApiReadOptions = {}) {
   return apiClient<ApiResponse<CustomerReservation>>(`${publicReservationPath}/${id}`, {
+    timeoutMs: 15_000, ...options,
     headers: { "X-Reservation-Access": savedGuestReservationAccessToken(reservationStorage(accountId), id, accountId) },
     skipAuth: true,
   });
 }
 
-export function getOwnedReservation(id: string) {
-  return apiClient<ApiResponse<CustomerReservation>>(`/parking/reservations/${id}`);
+export function getOwnedReservation(id: string, options: ApiReadOptions = {}) {
+  return apiClient<ApiResponse<CustomerReservation>>(`/parking/reservations/${id}`, { timeoutMs: 15_000, ...options });
 }
 
-export function getMyReservations() {
-  return apiClient<ApiResponse<CustomerReservation[]>>("/parking/reservations/mine");
+export function getMyReservations(options: ApiReadOptions = {}) {
+  return apiClient<ApiResponse<CustomerReservation[]>>("/parking/reservations/mine", { timeoutMs: 15_000, ...options });
 }
 
-export async function getSavedReservations(accountId: string | null) {
-  if (!accountId) return [];
+export async function getSavedReservations(accountId: string | null, options: ApiReadOptions = {}) {
+  if (!accountId) return { reservations: [], error: null };
   const values = await Promise.allSettled(readSavedGuestReservations(localStorage, accountId)
-    .map((item) => getCustomerReservation(item.id, accountId)));
-  return values.flatMap((value) => value.status === "fulfilled" ? [value.value.data] : []);
+    .map((item) => getCustomerReservation(item.id, accountId, options)));
+  return {
+    reservations: values.flatMap((value) => value.status === "fulfilled" ? [value.value.data] : []),
+    error: values.find((value) => value.status === "rejected")?.reason ?? null,
+  };
 }
 
 export function cancelCustomerReservation(id: string, accountId: string | null) {

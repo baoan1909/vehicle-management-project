@@ -665,7 +665,7 @@ test("notification groups count all role-visible unread beyond the 20 item previ
   await expect(bell).toHaveText("56");
   await bell.click();
   await expect(page.getByRole("button", { name: /Hệ thống & dịch vụ/ })).toContainText("22");
-  await expect(page.getByRole("button", { name: /Vận hành bãi xe/ })).toContainText("29");
+  await expect(page.getByRole("button", { name: /Hỗ trợ của bạn/ })).toContainText("29");
   await expect(page.getByRole("button", { name: /Tài khoản & phê duyệt/ })).toContainText("5");
   await page.getByRole("button", { name: "Đã đọc tất cả" }).click();
   await expect(bell).toHaveText("");

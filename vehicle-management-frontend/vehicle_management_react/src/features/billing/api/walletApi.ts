@@ -1,4 +1,4 @@
-import { apiClient } from "@/core/api/apiClient";
+import { apiClient, type ApiReadOptions } from "@/core/api/apiClient";
 import { apiEndpoints } from "@/core/api/apiEndpoints";
 
 type ApiResponse<T> = {
@@ -79,30 +79,32 @@ export type PayoutRequestResponse = {
 
 export const QUICK_TOPUP_AMOUNTS = [50000, 100000, 200000, 500000, 1000000];
 
-export function getMyWallet() {
-  return apiClient<ApiResponse<WalletResponse>>("/billing/wallets/me");
+export function getMyWallet(options: ApiReadOptions = {}) {
+  return apiClient<ApiResponse<WalletResponse>>("/billing/wallets/me", { timeoutMs: 15_000, ...options });
 }
 
-export function getMyWalletTransactions(page = 0, size = 20) {
+export function getMyWalletTransactions(page = 0, size = 20, options: ApiReadOptions = {}) {
   return apiClient<ApiResponse<WalletTransactionResponse[]>>(
     `/billing/wallets/me/transactions?page=${page}&size=${size}`,
+    { timeoutMs: 15_000, ...options },
   );
 }
 
-export function createWalletTopup(amount: number) {
+export function createWalletTopup(amount: number, idempotencyKey: string = crypto.randomUUID()) {
   return apiClient<ApiResponse<WalletTopupResponse>>("/billing/wallets/me/topups", {
     method: "POST",
-    body: { amount, idempotencyKey: crypto.randomUUID() },
+    body: { amount, idempotencyKey },
   });
 }
 
-export function getTopupOrder(topupOrderId: string) {
-  return apiClient<ApiResponse<WalletTopupResponse>>(`/billing/wallets/me/topups/${topupOrderId}`);
+export function getTopupOrder(topupOrderId: string, options: ApiReadOptions = {}) {
+  return apiClient<ApiResponse<WalletTopupResponse>>(`/billing/wallets/me/topups/${topupOrderId}`, { timeoutMs: 15_000, ...options });
 }
 
-export function getMyWalletTopups(page = 0, size = 100) {
+export function getMyWalletTopups(page = 0, size = 100, options: ApiReadOptions = {}) {
   return apiClient<ApiResponse<WalletTopupResponse[]>>(
     `/billing/wallets/me/topups?page=${page}&size=${size}`,
+    { timeoutMs: 15_000, ...options },
   );
 }
 

@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.application.billing.invoice.usecase;
 
 import com.ban.vehicle_management.application.accesscontrol.lostcardreport.port.out.LostCardReportPortOut;
+import com.ban.vehicle_management.application.accesscontrol.subscription.port.in.SubscriptionPortIn;
 import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionPortOut;
 import com.ban.vehicle_management.application.billing.invoice.authorization.InvoiceAccessGuard;
 import com.ban.vehicle_management.application.billing.invoice.model.result.InvoiceLineItemResult;
@@ -25,6 +26,7 @@ import com.ban.vehicle_management.domain.billing.invoice.policy.InvoicePolicy;
 import com.ban.vehicle_management.domain.billing.payment.model.Payment;
 import com.ban.vehicle_management.domain.parking.parkingsession.model.ParkingSession;
 import com.ban.vehicle_management.domain.people.customer.model.Customer;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoiceSource;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentMethod;
@@ -67,6 +69,7 @@ public class InvoiceUseCaseImpl implements InvoicePortIn {
     private final CustomerVehiclePortOut customerVehiclePortOut;
     private final ParkingSessionPortOut parkingSessionPortOut;
     private final SubscriptionPortOut subscriptionPortOut;
+    private final SubscriptionPortIn subscriptionPortIn;
     private final LostCardReportPortOut lostCardReportPortOut;
     private  final InvoicePolicy invoicePolicy = new InvoicePolicy();
 
@@ -80,6 +83,7 @@ public class InvoiceUseCaseImpl implements InvoicePortIn {
             CustomerVehiclePortOut customerVehiclePortOut,
             ParkingSessionPortOut parkingSessionPortOut,
             SubscriptionPortOut subscriptionPortOut,
+            SubscriptionPortIn subscriptionPortIn,
             LostCardReportPortOut lostCardReportPortOut
     ){
         this.invoicePortOut = invoicePortOut;
@@ -91,6 +95,7 @@ public class InvoiceUseCaseImpl implements InvoicePortIn {
         this.customerVehiclePortOut = customerVehiclePortOut;
         this.parkingSessionPortOut = parkingSessionPortOut;
         this.subscriptionPortOut = subscriptionPortOut;
+        this.subscriptionPortIn = subscriptionPortIn;
         this.lostCardReportPortOut = lostCardReportPortOut;
     }
 
@@ -496,11 +501,16 @@ public class InvoiceUseCaseImpl implements InvoicePortIn {
 
     @Override
     @Transactional
-    public Invoice cancelInvoice(UUID invoiceId){
-        Invoice invoice = findInvoiceOrThrow(invoiceId);
+    public Invoice cancelInvoice(UUID invoiceId) {
+        Invoice invoice = invoicePortOut.findByIdForUpdate(invoiceId)
+                .orElseThrow(() -> new NotFoundException("Invoice not found"));
         invoiceAccessGuard.ensureCanCancel(invoice);
         invoicePolicy.cancel(invoice);
-        return invoicePortOut.save(invoice);
+        Invoice cancelledInvoice = invoicePortOut.save(invoice);
+        if (invoice.getPurpose() == InvoicePurpose.SUBSCRIPTION_RENEWAL) {
+            subscriptionPortIn.cancelRenewalForInvoice(invoiceId);
+        }
+        return cancelledInvoice;
     }
 
     private Invoice findInvoiceOrThrow(UUID invoiceId){

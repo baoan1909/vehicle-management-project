@@ -13,6 +13,7 @@ import type { ParkingOperationMode } from "./OperationModeTabs";
 
 type ParkingSessionSummaryProps = {
   isPaymentActionLoading?: boolean;
+  paymentActionsDisabled?: boolean;
   mode: ParkingOperationMode;
   onPayCash?: () => void;
   onRetryVnpay?: () => void;
@@ -137,6 +138,7 @@ function customerTypeLabel(customerType?: string) {
 
 export function ParkingSessionSummary({
   isPaymentActionLoading = false,
+  paymentActionsDisabled = false,
   mode,
   onPayCash,
   onPaySepay,
@@ -279,29 +281,29 @@ export function ParkingSessionSummary({
             <div className="tw-grid tw-grid-cols-2 tw-gap-2" {...userGuideAnchorProps("PARKING_OPERATION.PAYMENT_ACTION")}>
               <Button
                 className="tw-h-10 tw-w-full"
-                disabled={!onPayCash || isPaymentActionLoading || Boolean(sepayPayment)}
+                disabled={paymentActionsDisabled || !onPayCash || isPaymentActionLoading || Boolean(sepayPayment)}
                 loading={isPaymentActionLoading}
                 onClick={onPayCash}
               >
-                {!isPaymentActionLoading ? <i className="fas fa-money-bill-wave" /> : null}
+                {!isPaymentActionLoading ? <i className="fas fa-money-bill-wave" aria-hidden="true" /> : null}
                 Xác nhận tiền mặt
               </Button>
               <Button
                 className="tw-h-10 tw-w-full"
-                disabled={!onPaySepay || isPaymentActionLoading || Boolean(sepayPayment)}
+                disabled={paymentActionsDisabled || !onPaySepay || isPaymentActionLoading || Boolean(sepayPayment)}
                 variant="secondary"
                 onClick={onPaySepay}
               >
-                <i className="fas fa-qrcode" />
+                <i className="fas fa-qrcode" aria-hidden="true" />
                 Thanh toán SePay
               </Button>
               <Button
                 className="tw-h-10 tw-w-full"
-                disabled={!vnpayAvailable || !onRetryVnpay || isPaymentActionLoading || Boolean(sepayPayment)}
+                disabled={paymentActionsDisabled || !vnpayAvailable || !onRetryVnpay || isPaymentActionLoading || Boolean(sepayPayment)}
                 variant="secondary"
                 onClick={onRetryVnpay}
               >
-                <i className="fas fa-qrcode" />
+                <i className="fas fa-qrcode" aria-hidden="true" />
                 Thanh toán VNPAY
               </Button>
             </div>

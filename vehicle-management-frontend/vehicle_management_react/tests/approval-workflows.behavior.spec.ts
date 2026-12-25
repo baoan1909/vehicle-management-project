@@ -35,6 +35,8 @@ async function fixture(page: Page, options: {
       }
       state.status = path.endsWith("/approve") ? "APPROVED" : "REJECTED";
       data = {};
+    } else if (path.endsWith("/guest-support-requests/unread-count")) {
+      data = { unreadCount: 0 };
     } else if (path.endsWith("/support-tickets")) {
       data = [ticket];
     } else if (path.endsWith("/support-tickets/support-1")) {

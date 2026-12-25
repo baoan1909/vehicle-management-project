@@ -47,6 +47,14 @@ Khai báo theo [.env.example](.env.example). Cấu hình app/API/OIDC được �
 
 Production cần SPA rewrite cho deep link. [nginx.conf](nginx.conf) có `try_files` về `index.html`, tách API proxy và asset trả 404 đúng nghĩa. [Dockerfile](Dockerfile) build với Node 22, phục vụ bằng Nginx trên cổng 8080. `npm run preview` kiểm tra bundle local, mặc định cổng 4173.
 
+URL không khớp route hiển thị trang 404 chung và giữ nguyên địa chỉ. Trang này không dựng bố cục quản trị hoặc gọi API nghiệp vụ; liên kết phục hồi dùng `resolvePostLoginPath` khi đã xác minh quyền, còn lại về trang chủ. Các route tồn tại tiếp tục đi qua access gate hiện có. Với SPA, trang 404 phía React không tự đổi HTTP status của document do Nginx/Vercel trả về.
+
+[RouteStatusPages](src/app/router/RouteStatusPages.tsx) xử lý lỗi render/tải module ở mọi nhánh router; [AppErrorBoundary](src/app/AppErrorBoundary.tsx) bao ngoài providers để xử lý lỗi render của provider. Cả hai dùng lại Card/Button qua [PageStatusScreen](src/shared/components/ui/PageStatusScreen.tsx), không hiển thị chi tiết exception, có nút tải lại bằng document navigation. Lỗi API, validation và sự kiện bất đồng bộ vẫn được xử lý tại luồng nghiệp vụ hiện có.
+
+Xe vào/ra, đặt chỗ, ví khách hàng và các bước đối chiếu thanh toán dùng [DataState](src/shared/components/ui/DataState.tsx) với InfoBanner/Button hiện có. Chỉ hiển thị dữ liệu trống sau một lần đọc thành công; lỗi mạng, timeout và 5xx có thao tác tải lại, 401/403 không cung cấp nút thử lại vượt quyền. Số dư, lịch sử và thống kê ví tải độc lập; [useApiResource](src/hooks/useApiResource.ts) hủy yêu cầu cũ và ẩn dữ liệu ngay khi đổi tài khoản/phạm vi.
+
+Các API đọc của luồng này có thời gian chờ hữu hạn; polling chờ lần đọc trước kết thúc và dừng khi mất quyền hoặc có trạng thái cuối. Nút thử lại chỉ đọc dữ liệu/đối chiếu trạng thái, không gửi lại lệnh đặt chỗ, ghi nhận xe hay thu tiền. Tra cứu/trạng thái thanh toán trước dùng POST theo hợp đồng API hiện có để giữ biển số và số thẻ trong body. Kết quả tài chính chưa rõ vẫn hiển thị là chưa xác nhận; trạng thái PAID/COMPLETED lấy từ backend. Biểu mẫu nạp tiền giữ cùng khóa idempotency cho cùng tài khoản và số tiền khi người dùng gửi lại trong biểu mẫu, còn thanh toán hóa đơn sau nạp tiền cần quyền `WALLET_PAY_INVOICE_OWN` và không tự phát lại khi đối chiếu.
+
 ## Kiểm tra
 
 ```powershell
@@ -61,6 +69,8 @@ npm run build
 
 ```powershell
 npx playwright test tests/shared-select.behavior.spec.ts
+npm run test:page-errors:e2e
+npm run test:critical-states:e2e
 ```
 
 Luồng tài liệu AI có [cấu hình Playwright riêng](playwright.knowledge.config.ts). Dùng fixture/mock đúng phạm vi; harness pass không tự chứng minh backend hoặc Google live đã nghiệm thu.

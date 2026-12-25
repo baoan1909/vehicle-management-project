@@ -12,6 +12,7 @@ let applicationTimeZone = "UTC";
 export async function initializeApplicationTime(): Promise<void> {
   const response = await apiClient<ApplicationTimeResponse>("/public/application-time", {
     skipAuth: true,
+    timeoutMs: 5000,
   });
   setApplicationTimeZone(response.data.timeZone);
 }

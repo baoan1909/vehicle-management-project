@@ -6,7 +6,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<!-- Stay on the Spring Boot 4.0 patch line to receive security fixes. -->
-		<version>4.0.8</version>
+		<version>4.0.10</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.ban</groupId>
@@ -32,6 +32,7 @@
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<lombok.version>1.18.38</lombok.version>
 		<!-- Security fixes within the current Spring Boot 4.0.x release line. -->
+		<!-- Keep the newer Tomcat security patch from main; Boot 4.0.10 manages 11.0.27. -->
 		<tomcat.version>11.0.30</tomcat.version>
 		<jackson-bom.version>3.1.7</jackson-bom.version>
 	</properties>
@@ -289,6 +290,92 @@
 	</build>
 
 	<profiles>
+		<profile>
+			<id>core-coverage</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>0.8.14</version>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.70</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+						<executions>
+							<execution>
+								<id>record-test-coverage</id>
+								<goals>
+									<goal>prepare-agent</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>parking-entry-exit-coverage</id>
+								<goals>
+									<goal>report</goal>
+									<goal>check</goal>
+								</goals>
+								<configuration>
+									<title>Parking entry and exit</title>
+									<outputDirectory>${project.reporting.outputDirectory}/jacoco/parking-entry-exit</outputDirectory>
+									<includes>
+										<include>**/application/parking/parkingsession/usecase/ParkingCheck*UseCaseImpl*.class</include>
+										<include>**/domain/parking/parkingsession/policy/ParkingCheckInPolicy*.class</include>
+										<include>**/domain/parking/parkingsession/policy/ParkingCheckOutPolicy*.class</include>
+										<include>**/domain/parking/parkingsession/policy/ParkingSessionPolicy*.class</include>
+										<include>**/domain/parking/parkingsession/policy/ParkingLicensePlatePolicy*.class</include>
+									</includes>
+								</configuration>
+							</execution>
+							<execution>
+								<id>parking-fee-coverage</id>
+								<goals>
+									<goal>report</goal>
+									<goal>check</goal>
+								</goals>
+								<configuration>
+									<title>Parking fee calculation</title>
+									<outputDirectory>${project.reporting.outputDirectory}/jacoco/parking-fee</outputDirectory>
+									<includes>
+										<include>**/application/parking/parkingsession/service/ParkingSessionChargeService*.class</include>
+										<include>**/domain/parking/parkingsession/policy/ParkingCheckoutPricePolicy*.class</include>
+										<include>**/domain/catalog/pricerule/policy/*.class</include>
+										<include>**/domain/catalog/priceplan/policy/*.class</include>
+									</includes>
+								</configuration>
+							</execution>
+							<execution>
+								<id>authorization-coverage</id>
+								<goals>
+									<goal>report</goal>
+									<goal>check</goal>
+								</goals>
+								<configuration>
+									<title>Role permissions and parking access</title>
+									<outputDirectory>${project.reporting.outputDirectory}/jacoco/authorization</outputDirectory>
+									<includes>
+										<include>**/infrastructure/security/authorization/*.class</include>
+										<include>**/application/iam/rolepermission/usecase/*.class</include>
+										<include>**/application/parking/parkingsession/authorization/*.class</include>
+									</includes>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
 		<!--
 			This lightweight static-analysis profile keeps existing source formatting
 			unchanged while asking javac to surface suspicious constructs in CI.

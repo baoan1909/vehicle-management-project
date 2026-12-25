@@ -391,6 +391,7 @@ export async function fetchParkingCards(status?: ParkingCardStatus, parkingLotId
   const suffix = query.toString() ? `?${query.toString()}` : "";
   const response = await apiClient<ApiResponse<ParkingCardResponse[]>>(
     `${apiEndpoints.cards.cards}${suffix}`,
+    { timeoutMs: 15_000 },
   );
 
   return response.data;
@@ -402,6 +403,7 @@ export async function fetchCardTypes() {
 
   const response = await apiClient<ApiResponse<CardTypeResponse[]>>(
     `${apiEndpoints.catalog.cardTypes}?${query.toString()}`,
+    { timeoutMs: 15_000 },
   );
 
   return response.data;
@@ -413,6 +415,7 @@ export async function fetchVehicleTypes() {
 
   const response = await apiClient<ApiResponse<VehicleTypeResponse[]>>(
     `${apiEndpoints.catalog.vehicleTypes}?${query.toString()}`,
+    { timeoutMs: 15_000 },
   );
 
   return response.data;
@@ -437,6 +440,7 @@ export async function fetchOpenParkingSessionByCardUid(cardUid: string) {
 
   const response = await apiClient<ApiResponse<ParkingSessionCheckOutPreviewResponse>>(
     `${apiEndpoints.parking.parkingSessions}/open-by-card?${query.toString()}`,
+    { timeoutMs: 15_000 },
   );
 
   return response.data;
@@ -570,6 +574,7 @@ export async function fetchParkingCheckOutByInvoice(invoiceId: string) {
   const query = new URLSearchParams({ invoiceId });
   const response = await apiClient<ApiResponse<ParkingSessionCheckOutResponse>>(
     `${apiEndpoints.parking.parkingSessions}/check-out/by-invoice?${query.toString()}`,
+    { timeoutMs: 15_000 },
   );
   return response.data;
 }

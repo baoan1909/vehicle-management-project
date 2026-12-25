@@ -1,0 +1,8 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Role permissions and parking access,com.ban.vehicle_management.infrastructure.security.authorization,PermissionAuthorizer,0,65,0,10,0,14,0,11,0,6
+Role permissions and parking access,com.ban.vehicle_management.application.parking.parkingsession.authorization,EmployeeParkingLotAccessGuard,4,11,0,0,1,5,1,2,1,2
+Role permissions and parking access,com.ban.vehicle_management.application.parking.parkingsession.authorization,ParkingSessionAccessGuard,24,59,4,4,7,20,4,8,2,6
+Role permissions and parking access,com.ban.vehicle_management.application.iam.rolepermission.usecase,GetRolePermissionAuditLogsUseCaseImpl,0,44,0,4,0,12,0,6,0,4
+Role permissions and parking access,com.ban.vehicle_management.application.iam.rolepermission.usecase,GetRolePermissionsPortInImpl,40,0,0,0,13,0,3,0,3,0
+Role permissions and parking access,com.ban.vehicle_management.application.iam.rolepermission.usecase,RevokePermissionFromRolePortInImpl,22,173,4,4,3,49,6,5,2,5
+Role permissions and parking access,com.ban.vehicle_management.application.iam.rolepermission.usecase,AssignPermissionsToRoleUseCaseImpl,107,348,20,18,24,90,18,14,2,11

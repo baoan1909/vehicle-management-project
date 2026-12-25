@@ -7,8 +7,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.ban.vehicle_management.application.accesscontrol.subscription.port.in.SubscriptionPortIn;
 import com.ban.vehicle_management.application.billing.invoice.authorization.InvoiceAccessGuard;
 import com.ban.vehicle_management.application.billing.invoice.port.out.InvoicePortOut;
 import com.ban.vehicle_management.application.billing.payment.port.out.PaymentPortOut;
@@ -17,6 +19,7 @@ import com.ban.vehicle_management.domain.parking.parkingsession.model.ParkingSes
 import com.ban.vehicle_management.domain.billing.invoice.model.Invoice;
 import com.ban.vehicle_management.domain.billing.invoice.model.InvoiceDetail;
 import com.ban.vehicle_management.domain.billing.payment.model.Payment;
+import com.ban.vehicle_management.shared.enumeration.billing.InvoicePurpose;
 import com.ban.vehicle_management.shared.enumeration.billing.InvoiceStatus;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentMethod;
 import com.ban.vehicle_management.shared.enumeration.billing.PaymentStatus;
@@ -49,6 +52,9 @@ class InvoiceUseCaseImplTest {
 
     @Mock
     private ParkingSessionPortOut parkingSessionPortOut;
+
+    @Mock
+    private SubscriptionPortIn subscriptionPortIn;
 
     @InjectMocks
     private InvoiceUseCaseImpl invoiceUseCase;
@@ -236,7 +242,7 @@ class InvoiceUseCaseImplTest {
         UUID invoiceId = UUID.randomUUID();
         Invoice invoice = validInitializedInvoice(invoiceId);
 
-        when(invoicePortOut.findById(invoiceId)).thenReturn(Optional.of(invoice));
+        when(invoicePortOut.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
         when(invoicePortOut.save(invoice)).thenReturn(invoice);
 
         Invoice cancelledInvoice = invoiceUseCase.cancelInvoice(invoiceId);
@@ -244,6 +250,35 @@ class InvoiceUseCaseImplTest {
         assertEquals(InvoiceStatus.CANCELLED, cancelledInvoice.getStatus());
         verify(invoiceAccessGuard).ensureCanCancel(invoice);
         verify(invoicePortOut).save(invoice);
+        verifyNoInteractions(subscriptionPortIn);
+    }
+
+    @Test
+    void shouldCancelPendingRenewalWithItsInvoice() {
+        UUID invoiceId = UUID.randomUUID();
+        Invoice invoice = validInitializedInvoice(invoiceId);
+        invoice.setPurpose(InvoicePurpose.SUBSCRIPTION_RENEWAL);
+        invoice.setSubscriptionId(UUID.randomUUID());
+        when(invoicePortOut.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
+        when(invoicePortOut.save(invoice)).thenReturn(invoice);
+
+        assertEquals(InvoiceStatus.CANCELLED, invoiceUseCase.cancelInvoice(invoiceId).getStatus());
+
+        verify(subscriptionPortIn).cancelRenewalForInvoice(invoiceId);
+    }
+
+    @Test
+    void shouldNotCancelRenewalWhenItsInvoiceIsPaid() {
+        UUID invoiceId = UUID.randomUUID();
+        Invoice invoice = validInitializedInvoice(invoiceId);
+        invoice.setPurpose(InvoicePurpose.SUBSCRIPTION_RENEWAL);
+        invoice.setStatus(InvoiceStatus.PAID);
+        when(invoicePortOut.findByIdForUpdate(invoiceId)).thenReturn(Optional.of(invoice));
+
+        assertThrows(BadRequestException.class, () -> invoiceUseCase.cancelInvoice(invoiceId));
+
+        verify(invoicePortOut, never()).save(any());
+        verifyNoInteractions(subscriptionPortIn);
     }
 
     private Invoice validCreateRequest() {
