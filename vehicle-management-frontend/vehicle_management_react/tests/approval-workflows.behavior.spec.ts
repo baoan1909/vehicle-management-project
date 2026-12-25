@@ -123,6 +123,37 @@ for (const workflow of ["partners", "avatars"] as const) {
   });
 }
 
+test("partners: rejection requires a reason, shows toast and field error, then focuses the note", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  const state = await fixture(page);
+  await page.goto(url("partners", ["ORGANIZATION_REGISTRATION_REVIEW_ALL"]));
+  await page.getByRole("button", { name: "Xét duyệt", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const note = dialog.getByRole("textbox", { name: "Ghi chú xét duyệt", exact: true });
+  await expect(dialog.getByText("* (bắt buộc khi từ chối)", { exact: true })).toBeVisible();
+  for (const value of ["", "   "]) {
+    await note.fill(value);
+    await dialog.getByRole("button", { name: "Từ chối", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Không thể từ chối hồ sơ" }).first()).toBeInViewport();
+    await expect(dialog.getByRole("alert")).toHaveText("Vui lòng nhập lý do từ chối để đối tác biết cách xử lý tiếp theo.");
+    await expect(note).toHaveAttribute("aria-invalid", "true");
+    await expect(note).toHaveAttribute("aria-describedby", "partner-review-note-error");
+    await expect(note).toBeFocused();
+    await expect(note).toBeInViewport();
+    expect(state.writes).toEqual([]);
+  }
+  await note.fill("  Vui lòng bổ sung địa chỉ đơn vị.  ");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(note).toHaveAttribute("aria-invalid", "false");
+  const requestPromise = page.waitForRequest((request) => request.url().endsWith("/partner-registrations/request-1/reject"));
+  await dialog.getByRole("button", { name: "Từ chối", exact: true }).click();
+  expect((await requestPromise).postDataJSON()).toEqual({ note: "Vui lòng bổ sung địa chỉ đơn vị.", expectedReviewRevision: 1 });
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Đã từ chối yêu cầu đăng ký đối tác." })).toBeVisible();
+  expect(state.writes).toHaveLength(1);
+  expect(state.unexpected).toEqual([]);
+});
+
 for (const decision of ["approve", "reject", "read"] as const) {
   test(`subscriptions: ${decision} uses its own permission in board, table and detail`, async ({ page }) => {
     const state = await fixture(page);
