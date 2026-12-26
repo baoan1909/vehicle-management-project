@@ -37,7 +37,9 @@ class PublicAuthPolicyTest {
                 "Nguyen Bao An"
         );
 
-        assertThrows(BadRequestException.class, () -> policy.normalizeRegisterCommand(command));
+        BadRequestException error = assertThrows(BadRequestException.class, () -> policy.normalizeRegisterCommand(command));
+        assertEquals("AUTH_INVALID_INPUT", error.code());
+        assertEquals("password", error.field());
     }
 
     @Test
@@ -49,7 +51,8 @@ class PublicAuthPolicyTest {
                 "Nguyen Bao An"
         );
 
-        assertThrows(BadRequestException.class, () -> policy.normalizeRegisterCommand(command));
+        BadRequestException error = assertThrows(BadRequestException.class, () -> policy.normalizeRegisterCommand(command));
+        assertEquals("username", error.field());
     }
 
     @Test
@@ -61,7 +64,8 @@ class PublicAuthPolicyTest {
                 "Nguyen Bao An"
         );
 
-        assertThrows(BadRequestException.class, () -> policy.normalizeRegisterCommand(command));
+        BadRequestException error = assertThrows(BadRequestException.class, () -> policy.normalizeRegisterCommand(command));
+        assertEquals("email", error.field());
     }
 
     @Test

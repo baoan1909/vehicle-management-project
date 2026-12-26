@@ -59,7 +59,7 @@ public class GlobalExceptionHandler {
             BadRequestException exception,
             HttpServletRequest request
     ) {
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI(), exception.code(), exception.field());
     }
 
     @ExceptionHandler(CaptchaValidationException.class)
@@ -101,7 +101,7 @@ public class GlobalExceptionHandler {
             ConflictException exception,
             HttpServletRequest request
     ) {
-        return buildErrorResponse(HttpStatus.CONFLICT, exception.getMessage(), request.getRequestURI());
+        return buildErrorResponse(HttpStatus.CONFLICT, exception.getMessage(), request.getRequestURI(), exception.code(), exception.field());
     }
 
     @ExceptionHandler(AccountDeletionBlockedException.class)
@@ -390,13 +390,25 @@ public class GlobalExceptionHandler {
             String message,
             String path
     ) {
+        return buildErrorResponse(httpStatus, message, path, null, null);
+    }
+
+    private ResponseEntity<ApiResponse<Map<String, Object>>> buildErrorResponse(
+            HttpStatus httpStatus,
+            String message,
+            String path,
+            String code,
+            String field
+    ) {
+        Map<String, Object> data = new java.util.LinkedHashMap<>();
+        data.put("status", httpStatus.value());
+        data.put("error", httpStatus.getReasonPhrase());
+        data.put("path", path);
+        if (code != null) data.put("code", code);
+        if (field != null) data.put("field", field);
         ApiResponse<Map<String, Object>> response = ApiResponse.fail(
                 message,
-                Map.of(
-                        "status", httpStatus.value(),
-                        "error", httpStatus.getReasonPhrase(),
-                        "path", path
-                )
+                data
         );
         return ResponseEntity.status(httpStatus).body(response);
     }

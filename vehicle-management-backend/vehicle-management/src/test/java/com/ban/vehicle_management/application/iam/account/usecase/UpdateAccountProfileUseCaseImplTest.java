@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,6 +42,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class UpdateAccountProfileUseCaseImplTest {
+
+    @Mock
+    private AccountProfileState partnerState;
 
     @Mock
     private CurrentAccountPortIn currentAccountPortIn;
@@ -83,6 +87,27 @@ class UpdateAccountProfileUseCaseImplTest {
 
     @InjectMocks
     private AccountProfileUseCaseImpl useCase;
+
+    @Test
+    void shouldRejectIncompletePartnerProfileBeforeUpdatingPersistence() {
+        UUID accountId = UUID.randomUUID();
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(accountId);
+        when(accountProfilePortOut.findProfileStateByAccountId(accountId)).thenReturn(Optional.of(partnerState));
+        when(partnerState.userProfileId()).thenReturn(UUID.randomUUID());
+        when(partnerState.roleCode()).thenReturn("PARTNER_ADMIN");
+        when(partnerState.partnerApprovalStatus()).thenReturn("REJECTED");
+        UserProfile profile = new UserProfile();
+        profile.setFullName("Nguyen Van A");
+        profile.setPhoneNumber("0901234567");
+        when(accountProfileResultMapper.mergeProfile(eq(partnerState), any(UpdateAccountProfileCommand.class))).thenReturn(profile);
+
+        BadRequestException error = assertThrows(BadRequestException.class, () -> useCase.updateMyProfile(
+                new UpdateAccountProfileCommand("Nguyen Van A", null, null, null, null, null)));
+
+        assertEquals("PARTNER_PROFILE_INCOMPLETE", error.code());
+        assertEquals("dateOfBirth", error.field());
+        verify(accountProfilePortOut, never()).updateProfile(any(), any());
+    }
 
     @Test
     void shouldThrowConflictWhenProfileIsNotReady() {
