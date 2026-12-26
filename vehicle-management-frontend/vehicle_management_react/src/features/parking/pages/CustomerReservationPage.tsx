@@ -119,10 +119,14 @@ function ReservationCountdown({ reservation }: { reservation: CustomerReservatio
   );
 }
 
-export function CustomerReservationPage({ modalParkingLotId, modalReservationId, onClose }: {
+export function CustomerReservationPage({ modalParkingLotId, modalReservationId, modalReservationOwned, embedded = false, onClose, onSelectReservation, onLookup }: {
   modalParkingLotId?: string;
   modalReservationId?: string;
+  modalReservationOwned?: boolean;
+  embedded?: boolean;
   onClose?: () => void;
+  onSelectReservation?: (reservationId: string, owned: boolean) => void;
+  onLookup?: () => void;
 } = {}) {
   const { confirm, confirmationDialog } = useConfirmDialog();
   const { parkingLotId: routeParkingLotId, reservationId: routeReservationId } = useParams();
@@ -132,7 +136,9 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   const { authenticationStatus, user } = useAuth();
   const accountId = user?.id ?? null;
   const canReadOwnedReservations = hasAnyPermission(user, ["PAYMENT_CREATE_OWN"]);
-  const publicFlow = !location.pathname.startsWith("/customer/");
+  const publicFlow = modalReservationOwned === undefined
+    ? !location.pathname.startsWith("/customer/")
+    : !modalReservationOwned;
   const [lots, setLots] = useState<PublicParkingLotDirectoryItem[]>([]);
   const [reservations, setReservations] = useState<ReservationListItem[]>([]);
   const [current, setCurrent] = useState<CustomerReservation | null>(null);
@@ -161,6 +167,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   const mutationRef = useRef(false);
   const accountIdRef = useRef(accountId);
   const returningFromPaymentRef = useRef(false);
+  const guestAccessLifecycleRef = useRef(0);
   const selectedZone = options.find((option) => option.zoneId === zoneId);
 
   useEffect(() => {
@@ -169,13 +176,18 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
 
   useEffect(() => {
     if (accountId) return;
+    const lifecycle = ++guestAccessLifecycleRef.current;
     const onPageHide = () => {
       if (!returningFromPaymentRef.current) discardGuestReservationAccess();
     };
     window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener("pagehide", onPageHide);
-      if (!returningFromPaymentRef.current) discardGuestReservationAccess();
+      // StrictMode reconnects effects immediately. Only discard access after an
+      // actual departure, while still clearing it when the booking popup closes.
+      queueMicrotask(() => {
+        if (guestAccessLifecycleRef.current === lifecycle && !returningFromPaymentRef.current) discardGuestReservationAccess();
+      });
     };
   }, [accountId]);
 
@@ -207,13 +219,13 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
     setLoading(true);
     setReadError(null);
     setPartialError(null);
-    const request = reservationId
+    const request = Promise.resolve().then(() => reservationId
       ? (publicFlow ? getCustomerReservation(reservationId, accountId, { signal: controller.signal }) : getOwnedReservation(reservationId, { signal: controller.signal }))
         .then((response) => { if (isCurrentAccount()) setCurrent(response.data); })
       : parkingLotId
         ? getPublicParkingLotDirectory({ signal: controller.signal }).then((response) => { if (isCurrentAccount()) setLots(response.data ?? []); })
         : loadReservationList(accountId, canReadOwnedReservations, controller.signal)
-          .then((values) => { if (isCurrentAccount()) { setReservations(values.items); setPartialError(values.error); } });
+          .then((values) => { if (isCurrentAccount()) { setReservations(values.items); setPartialError(values.error); } }));
     void request.catch((cause: unknown) => { if (isCurrentAccount()) setReadError(cause); })
       .finally(() => { if (isCurrentAccount()) setLoading(false); });
     return () => { active = false; controller.abort(); };
@@ -400,9 +412,10 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
     }
   }
 
+  const Container = embedded ? "div" : "main";
   return (
-    <main className={`tw-mx-auto tw-w-full tw-max-w-4xl tw-px-4 ${onClose ? "tw-py-5" : "tw-py-8"}`}>
-      <div className="tw-mb-5 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
+    <Container className={embedded ? "tw-min-w-0" : "tw-mx-auto tw-w-full tw-max-w-4xl tw-px-4 tw-py-8"}>
+      {!embedded ? <div className="tw-mb-5 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
         <h1 className="tw-m-0 tw-text-2xl tw-font-black tw-text-slate-950">Đặt chỗ trước</h1>
         <div className="tw-flex tw-items-center tw-gap-4">
           <Link to={accountId ? (canReadOwnedReservations ? "/customer/reservations" : "/reservations") : "/parking-lots/nearby?tab=lookup"}
@@ -410,7 +423,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
           {onClose ? <button type="button" onClick={onClose} aria-label="Đóng form đặt chỗ" autoFocus
             className="tw-rounded-lg tw-border-0 tw-bg-slate-100 tw-px-3 tw-py-1 tw-text-xl tw-font-bold tw-text-slate-700">×</button> : null}
         </div>
-      </div>
+      </div> : null}
       {loading ? <DataState kind="loading" title="Đang tải thông tin đặt chỗ" className="tw-mb-4" /> : null}
       <ApiErrorState error={readError || partialError} fallback="Không tải được đầy đủ thông tin đặt chỗ. Vui lòng thử tải lại dữ liệu." onRetry={() => setLoadVersion((value) => value + 1)} className="tw-mb-4" />
       {busy ? <DataState kind="loading" title="Đang xử lý yêu cầu đặt chỗ" description="Vui lòng chờ kết quả trước khi thực hiện thao tác khác." className="tw-mb-4" /> : null}
@@ -473,15 +486,32 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
 
       {!reservationId && !parkingLotId && !loading && !readError ? (
         <section className="tw-space-y-3">
+          <Link to={accountId ? "/parking-lots/nearby" : "/parking-lots/nearby?tab=lookup"}
+            className="tw-inline-flex tw-items-center tw-gap-1.5 tw-text-sm tw-font-semibold tw-text-blue-700"
+            onClick={(event) => {
+              const action = accountId ? onClose : onLookup;
+              if (!action || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              action();
+            }}>
+            <i className="fas fa-arrow-left" aria-hidden="true" />
+            {accountId ? "Tìm bãi xe" : "Tra cứu vị trí đỗ xe"}</Link>
           {!accountId ? <p>Khách vãng lai có thể xem kết quả khi đang đặt chỗ. Sau khi rời trang, vui lòng tra cứu vị trí đỗ xe bằng biển số.</p> : null}
           {accountId ? (reservations.length === 0 ? (!partialError ? <DataState kind="empty" title="Bạn chưa có đặt chỗ nào" description="Tìm bãi xe phù hợp để bắt đầu đặt chỗ." /> : null) : reservations.map(({ reservation, owned }) => (
             <Link key={reservation.reservationId} to={`${owned ? "/customer/reservations" : "/reservations"}/${reservation.reservationId}`}
-              className="tw-block tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4">
-              <strong>{reservation.licensePlate}</strong> · {statusLabel(reservation.status)} · {money(reservation.prepaidAmount)}
+              onClick={(event) => {
+                if (!onSelectReservation || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                onSelectReservation(reservation.reservationId, owned);
+              }}
+              className="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-rounded-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4 tw-no-underline hover:tw-border-blue-400 focus-visible:tw-outline-blue-600">
+              <span className="tw-min-w-0 tw-break-words">
+                <strong>{reservation.licensePlate}</strong> · {statusLabel(reservation.status)} · {money(reservation.prepaidAmount)}
+                {reservation.parkingLotName ? <span className="tw-mt-1 tw-block tw-text-sm tw-text-slate-600">{reservation.parkingLotName}</span> : null}
+              </span>
+              <i className="fas fa-arrow-right tw-shrink-0 tw-text-blue-600" aria-hidden="true" />
             </Link>
           ))) : null}
-          <Link to={accountId ? "/parking-lots/nearby" : "/parking-lots/nearby?tab=lookup"}>
-            {accountId ? "Tìm bãi xe" : "Tra cứu vị trí đỗ xe"}</Link>
         </section>
       ) : null}
 
@@ -560,6 +590,6 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
         </section>
       ) : null}
       {confirmationDialog}
-    </main>
+    </Container>
   );
 }
