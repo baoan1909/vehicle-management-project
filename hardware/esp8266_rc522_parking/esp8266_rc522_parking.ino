@@ -18,7 +18,6 @@ constexpr uint8_t MODE_BUTTON_PIN = D0; // External pull-up to 3V3, button to GN
 constexpr uint8_t BARRIER_SERVO_PIN = D3;
 constexpr uint8_t BUZZER_PIN = D4; // Active-low module; D4 stays HIGH during boot.
 constexpr unsigned long BUTTON_DEBOUNCE_MS = 50;
-constexpr unsigned long SCAN_COOLDOWN_MS = 2500;
 constexpr unsigned long COMMAND_POLL_MS = 1000;
 constexpr unsigned long BARRIER_OPEN_MS = 2500;
 constexpr unsigned long BUZZER_BEEP_MS = 100;
@@ -29,7 +28,6 @@ bool checkInMode = true;
 bool lastButtonReading = HIGH;
 bool stableButtonState = HIGH;
 unsigned long buttonChangedAt = 0;
-unsigned long lastScanAt = 0;
 unsigned long lastCommandPollAt = 0;
 unsigned long barrierOpenedAt = 0;
 bool barrierOpen = false;
@@ -247,8 +245,8 @@ void loop() {
     Serial.println(F("Card does not contain a valid database UUID in blocks 4-6."));
     return;
   }
-  if (lastScanAt != 0 && millis() - lastScanAt < SCAN_COOLDOWN_MS) return;
-  lastScanAt = millis();
+  // PICC_IsNewCardPresent + PICC_HaltA distinguish presentations. Do not discard
+  // a new presentation of the same card merely because the previous scan was recent.
   const bool directionIsIn = checkInMode;
   Serial.print(F("Database UID: "));
   Serial.println(uid);

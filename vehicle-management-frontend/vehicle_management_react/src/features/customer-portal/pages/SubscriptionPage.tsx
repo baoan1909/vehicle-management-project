@@ -996,7 +996,7 @@ export function SubscriptionPage() {
       && subscription.physicalCardStatus === "PAYMENT_PENDING"
       && canPaySubscription;
 
-    return <details className="tw-relative tw-z-20" onClick={(event) => event.stopPropagation()}>
+    return <details className="tw-relative open:tw-z-30" name="subscription-actions" onClick={(event) => event.stopPropagation()}>
       <summary className={`tw-flex tw-h-7 tw-cursor-pointer tw-list-none tw-items-center tw-justify-center tw-gap-2 tw-rounded-md tw-border tw-border-solid tw-px-3 tw-text-[0.72rem] tw-font-semibold [&::-webkit-details-marker]:tw-hidden ${onTicket ? "tw-border-white/35 tw-bg-white/10 tw-text-white hover:tw-bg-white/20" : "tw-border-[#b9d3fb] tw-bg-white tw-text-[#0756d8] hover:tw-bg-[#eef5ff]"}`}>
         <i className="fas fa-ellipsis-h" />Thao tác<i className="fas fa-chevron-down tw-text-[0.55rem]" />
       </summary>
