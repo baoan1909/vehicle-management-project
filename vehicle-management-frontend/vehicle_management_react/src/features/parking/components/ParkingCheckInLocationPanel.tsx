@@ -1,4 +1,5 @@
 import type { CheckInSpaceHoldResponse, ParkingSessionCheckInPreviewResponse } from "@/features/parking/api/parkingSessionApi";
+import { getSuggestedParkingSpaceId } from "@/features/parking/utils/parkingCheckInState";
 import { cn } from "@/lib/cn";
 
 type ParkingCheckInLocationPanelProps = {
@@ -35,7 +36,8 @@ export function ParkingCheckInLocationPanel({
 }: ParkingCheckInLocationPanelProps) {
   if (!preview && !isLoading && !previewError) return null;
 
-  const location = [zoneLabel, levelLabel].filter(Boolean).join(" • ") || "Đang xác định khu vực";
+  const location = [levelLabel, zoneLabel].filter(Boolean).join(" → ") || "Đang xác định khu vực";
+  const assignedSpace = preview?.eligibleSpaces.find((space) => space.parkingSpaceId === getSuggestedParkingSpaceId(preview));
   const countdown = `${String(Math.floor(holdRemainingSeconds / 60)).padStart(2, "0")}:${String(holdRemainingSeconds % 60).padStart(2, "0")}`;
 
   return (
@@ -109,7 +111,7 @@ export function ParkingCheckInLocationPanel({
         <div className="tw-grid tw-gap-1 tw-rounded-vm-sm tw-border tw-border-solid tw-border-emerald-100 tw-bg-white tw-p-2.5">
           <span className="tw-text-[0.7rem] tw-font-bold tw-text-vm-slate-500">Ô cố định được cấp</span>
           <strong className="tw-text-[0.86rem] tw-font-extrabold tw-text-emerald-700">
-            {hold ? `${hold.parkingSpaceCode} • tạm giữ ${countdown}` : "Đang xác nhận ô được cấp..."}
+            {assignedSpace?.code ?? "Chưa xác nhận ô được cấp"}
           </strong>
         </div>
       ) : null}

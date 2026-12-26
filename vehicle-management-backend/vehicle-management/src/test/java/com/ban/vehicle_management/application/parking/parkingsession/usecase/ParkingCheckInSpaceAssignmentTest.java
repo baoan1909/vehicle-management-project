@@ -80,6 +80,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
+import org.mockito.InjectMocks;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -106,7 +108,8 @@ class ParkingCheckInSpaceAssignmentTest {
     @Mock private CheckInSpaceHoldPortOut spaceHolds;
     @Mock private CustomerReservationAdmissionPortIn reservationAdmission;
 
-    private ParkingCheckInUseCaseImpl useCase;
+    @Spy private ParkingCheckInMapper parkingCheckInMapper = Mappers.getMapper(ParkingCheckInMapper.class);
+    @InjectMocks private ParkingCheckInUseCaseImpl useCase;
 
     private final UUID cardId = UUID.randomUUID();
     private final UUID vehicleTypeId = UUID.randomUUID();
@@ -118,12 +121,6 @@ class ParkingCheckInSpaceAssignmentTest {
 
     @BeforeEach
     void setUp() {
-        useCase = new ParkingCheckInUseCaseImpl(
-                parkingSessionAccessGuard, currentAccountPortIn, cardPortOut, cardTypePortOut,
-                subscriptionPortOut, customerPortOut, customerVehiclePortOut, lanePortOut, gatePortOut,
-                zonePortOut, parkingLotPortOut, catalogAvailabilityPortOut, parkingSessionPortOut,
-                parkingEventPortOut, Mappers.getMapper(ParkingCheckInMapper.class), fileStoragePort,
-                parkingSpacePortOut, allocationPortOut, null);
         lenient().when(catalogAvailabilityPortOut.isVehicleTypeEnabled(any(UUID.class), any(UUID.class)))
                 .thenReturn(true);
     }
@@ -325,8 +322,22 @@ class ParkingCheckInSpaceAssignmentTest {
     }
 
     @Test
+    void shouldRequireATemporaryHoldForVisitorSpaceCheckIn() {
+        mockSpaceTopology();
+        mockVisitorCard();
+        useCase.setCheckInSpaceHoldPortOut(spaceHolds);
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
+
+        assertThrows(BadRequestException.class, () -> useCase.checkIn(commandWithSpace(null)));
+
+        verify(parkingSessionPortOut, never()).save(any());
+        verifyNoInteractions(fileStoragePort, spaceHolds);
+    }
+
+    @Test
     void shouldUseOwnReservedSpaceForRegisteredSubscription() {
         mockSpaceTopology();
+        useCase.setCheckInSpaceHoldPortOut(spaceHolds);
         UUID subscriptionId = UUID.randomUUID();
         UUID customerId = UUID.randomUUID();
         UUID vehicleId = UUID.randomUUID();
@@ -394,6 +405,7 @@ class ParkingCheckInSpaceAssignmentTest {
 
         assertEquals(spaceId, result.parkingSession().getParkingSpaceId());
         assertEquals(ParkingSpaceStatus.OCCUPIED, reserved.getStatus());
+        verifyNoInteractions(spaceHolds);
     }
 
     private CheckInCommand commandWithSpace(UUID parkingSpaceId) {

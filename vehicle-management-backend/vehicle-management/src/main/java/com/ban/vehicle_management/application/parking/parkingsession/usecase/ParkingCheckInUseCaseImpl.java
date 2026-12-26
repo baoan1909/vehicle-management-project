@@ -325,7 +325,7 @@ public class ParkingCheckInUseCaseImpl {
                     card, cardType, licensePlate, now, identityOverride);
         }
         UUID resolvedVehicleTypeId = resolveVehicleTypeId(customerContext, requestedVehicleTypeId);
-        validateHoldContext(spaceHold, customerContext, resolvedVehicleTypeId);
+        validateHoldContext(spaceHold, customerContext, resolvedVehicleTypeId, zone);
         UUID lockedZoneId = zone.getZoneId();
         zone = zonePortOut.findByIdForUpdate(lockedZoneId)
                 .or(() -> zonePortOut.findById(lockedZoneId))
@@ -921,7 +921,7 @@ public class ParkingCheckInUseCaseImpl {
             throw new BadRequestException("parkingSpaceId cannot be selected for SPACE-zone check-in");
         }
         if (command.spaceHoldId() == null) {
-            throw new BadRequestException("spaceHoldId is required for SPACE-zone check-in");
+            return null;
         }
         CheckInSpaceHold hold = checkInSpaceHoldPortOut.findByIdForUpdate(command.spaceHoldId())
                 .orElseThrow(() -> new NotFoundException("Check-in parking-space hold not found"));
@@ -980,9 +980,17 @@ public class ParkingCheckInUseCaseImpl {
     private void validateHoldContext(
             CheckInSpaceHold hold,
             CheckInCustomerContext customerContext,
-            UUID vehicleTypeId
+            UUID vehicleTypeId,
+            Zone zone
     ) {
+        if (customerContext.subscription() != null && hold != null) {
+            throw new BadRequestException("spaceHoldId must be null for subscription check-in");
+        }
         if (hold == null) {
+            if (checkInSpaceHoldPortOut != null && zone.getTrackingMode() == TrackingMode.SPACE
+                    && customerContext.subscription() == null) {
+                throw new BadRequestException("spaceHoldId is required for visitor SPACE-zone check-in");
+            }
             return;
         }
         if (!vehicleTypeId.equals(hold.getVehicleTypeId())) {
