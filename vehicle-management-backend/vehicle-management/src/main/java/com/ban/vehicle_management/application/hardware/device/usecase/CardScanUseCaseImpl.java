@@ -21,6 +21,7 @@ import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.utils.TextValidationUtils;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,18 +71,29 @@ public class CardScanUseCaseImpl implements CardScanPortIn {
                 || lane.getDirection() != command.direction()) {
             throw new ConflictException("Configured lane is unavailable for this direction");
         }
-        // Forward each trusted reader scan, including cards later rejected by validation.
-        // REST checks current state; this event never authorizes a barrier.
         CardScanResult result = new CardScanResult(device.getParkingLotId(), laneId, command.direction(), cardUid);
-        publisher.publish(new ParkingRealtimeEvent("RFID_CARD_SCANNED", result.parkingLotId(), null,
-                null, null, null, null, Map.of(
-                        "laneId", laneId.toString(),
-                        "direction", command.direction().name(),
-                        "deviceCode", deviceCode,
-                        "cardUid", cardUid)));
-        cardValidationService.validateCard(device.getParkingLotId(), cardUid, command.direction());
+        try {
+            cardValidationService.validateCard(device.getParkingLotId(), cardUid, command.direction());
+        } catch (BadRequestException | NotFoundException | ConflictException exception) {
+            publishScan(result, deviceCode, exception.getMessage());
+            throw exception;
+        }
+        publishScan(result, deviceCode, null);
         barrierCommands.rememberScan(device.getDeviceCode(), cardUid, laneId, command.direction());
         return result;
+    }
+
+    private void publishScan(CardScanResult scan, String deviceCode, String errorMessage) {
+        Map<String, String> summary = new HashMap<>();
+        summary.put("laneId", scan.laneId().toString());
+        summary.put("direction", scan.direction().name());
+        summary.put("deviceCode", deviceCode);
+        summary.put("cardUid", scan.cardUid());
+        if (errorMessage != null) summary.put("errorMessage", errorMessage);
+        // A rejected card is still a physical scan. Deliver its reason to the reader's restricted
+        // lot channel while preserving the HTTP error returned to ESP and withholding barrier access.
+        publisher.publish(new ParkingRealtimeEvent("RFID_CARD_SCANNED", scan.parkingLotId(), null,
+                null, null, errorMessage == null ? "ACCEPTED" : "REJECTED", null, summary));
     }
 
     private UUID configuredLane(Device device, LaneDirection direction) {

@@ -7,6 +7,7 @@ import com.ban.vehicle_management.entrypoint.dto.hardware.device.request.CreateD
 import com.ban.vehicle_management.entrypoint.dto.hardware.device.request.DeviceFilterRequest;
 import com.ban.vehicle_management.entrypoint.dto.hardware.device.request.UpdateDeviceRequest;
 import com.ban.vehicle_management.entrypoint.dto.hardware.device.response.DeviceAdminResponse;
+import com.ban.vehicle_management.entrypoint.dto.hardware.device.response.DeviceReaderOptionResponse;
 import com.ban.vehicle_management.shared.utils.ApiResponse;
 import java.util.List;
 import java.util.UUID;
@@ -39,6 +40,14 @@ public class DeviceController {
     ) {
         this.devicePortIn = devicePortIn;
         this.deviceApiMapper = deviceApiMapper;
+    }
+
+    @GetMapping("/card-reader-options")
+    @PreAuthorize("@permissionAuthorizer.hasAnyPermission('PARKING_SESSION_CHECK_IN_ALL', 'PARKING_SESSION_CHECK_OUT_ALL')")
+    public ResponseEntity<ApiResponse<List<DeviceReaderOptionResponse>>> cardReaderOptions(
+            @RequestParam UUID parkingLotId) {
+        return ResponseEntity.ok(ApiResponse.ok("Đã tải danh sách đầu đọc RFID của bãi xe.",
+                deviceApiMapper.toReaderOptionResponses(devicePortIn.getCardReaderOptions(parkingLotId))));
     }
 
     @GetMapping("/lane-options")

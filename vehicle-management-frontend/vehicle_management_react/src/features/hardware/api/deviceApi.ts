@@ -52,6 +52,16 @@ export type DeviceFilter = {
   status?: DeviceStatusApi;
 };
 
+export type DeviceReaderOption = Pick<DeviceApiResponse, "deviceId" | "parkingLotId" | "deviceCode" | "name">;
+
+export function getCardReaderOptions(parkingLotId: string, signal?: AbortSignal) {
+  const query = new URLSearchParams({ parkingLotId });
+  return apiClient<ApiResponse<DeviceReaderOption[]>>(
+    `${apiEndpoints.hardware.devices}/card-reader-options?${query}`,
+    { signal, timeoutMs: 15_000, cache: "no-store" },
+  );
+}
+
 export type SaveDeviceRequest = {
   config: Record<string, unknown> | null;
   deviceType: DeviceTypeApi;

@@ -14,6 +14,7 @@ import com.ban.vehicle_management.application.iam.account.port.out.IdentityProvi
 import com.ban.vehicle_management.application.people.userprofile.port.in.UserProfileAvatarPortIn;
 import com.ban.vehicle_management.domain.iam.account.model.Account;
 import com.ban.vehicle_management.domain.people.userprofile.model.UserProfile;
+import com.ban.vehicle_management.domain.shared.address.VietnamAddress;
 import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
 import com.ban.vehicle_management.infrastructure.mail.VehicleMailService;
 import com.ban.vehicle_management.infrastructure.persistence.database.entity.operations.ApprovalRequestEntity;
@@ -102,7 +103,13 @@ class AccountProfileWorkflowPostgresIT extends PostgresIntegrationTestSupport {
         request.setTargetId(targetId);
         request.setRequestedBy(accountId);
         request.setStatus(ApprovalRequestStatus.PENDING);
-        request.setRequestData(Map.of("organizationCode", "QA_DRAFT", "organizationName", "QA draft"));
+        request.setRequestData(Map.of(
+                "organizationCode", "QA_DRAFT",
+                "organizationName", "QA draft",
+                "organizationProvinceCode", "79",
+                "organizationWardCode", "26734",
+                "organizationAddressDetail", "34 Duong kiem thu",
+                "organizationAddressDisplay", "34 Duong kiem thu, TP Ho Chi Minh"));
         request = approvals.saveAndFlush(request);
         var submittedAt = request.getCreatedAt();
 
@@ -140,6 +147,10 @@ class AccountProfileWorkflowPostgresIT extends PostgresIntegrationTestSupport {
         profile.setPhoneNumber("09" + String.format("%08d", Math.floorMod(id.getLeastSignificantBits(), 100_000_000L)));
         profile.setDateOfBirth(LocalDate.of(1995, 1, 1));
         profile.setGender("MALE");
+        profile.setIdentifyCard("079" + String.format("%09d", Math.floorMod(id.getMostSignificantBits(), 1_000_000_000L)));
+        VietnamAddress address = VietnamAddress.ofCurrent("79", "26734", "12 Duong kiem thu");
+        address.setAddressDisplay("12 Duong kiem thu, TP Ho Chi Minh");
+        profile.setStructuredAddress(address);
         profile.setStatus(UserProfileStatus.ACTIVE);
         Account account = new Account();
         account.setAccountId(id);

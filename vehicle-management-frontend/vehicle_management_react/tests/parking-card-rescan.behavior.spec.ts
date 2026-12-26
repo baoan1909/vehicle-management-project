@@ -16,6 +16,17 @@ async function fixture(page: Page) {
     rejected: new Map<string, string>(),
     validationHandler: null as ((route: Route, value: string) => Promise<void>) | null,
     ocrHandler: null as ((route: Route, count: number) => Promise<void>) | null,
+    readerRequests: [] as string[],
+    readerHandler: null as ((route: Route, lotId: string) => Promise<void>) | null,
+    readerFailure: false,
+    readerOptions: {
+      "lot-1": [{ deviceId: "reader-a", parkingLotId: "lot-1", deviceCode: "RFID_TEST", name: "Đầu đọc A" }],
+      "lot-2": [
+        { deviceId: "reader-b1", parkingLotId: "lot-2", deviceCode: "RFID_B1", name: "Đầu đọc B1" },
+        { deviceId: "reader-b2", parkingLotId: "lot-2", deviceCode: "RFID_B2", name: "Đầu đọc B2" },
+      ],
+      "lot-3": [],
+    } as Record<string, Array<{ deviceId: string; parkingLotId: string; deviceCode: string; name: string }>>,
   };
   page.on("pageerror", (error) => state.errors.push(error.message));
   await page.addInitScript(() => {
@@ -43,6 +54,14 @@ async function fixture(page: Page) {
   await page.route("**/vehicle-management/api/**", async (route) => {
     const url = new URL(route.request().url()), path = url.pathname;
     let data: unknown = [];
+    if (path.endsWith("/card-reader-options")) {
+      const lotId = url.searchParams.get("parkingLotId")!;
+      state.readerRequests.push(lotId);
+      if (state.readerHandler) return state.readerHandler(route, lotId);
+      return route.fulfill(state.readerFailure
+        ? { status: 503, json: { success: false, message: "Không tải được danh sách đầu đọc RFID." } }
+        : { json: envelope(state.readerOptions[lotId] ?? []) });
+    }
     if (path.endsWith("/operation-validation")) {
       const value = url.searchParams.get("cardUid")!;
       state.validations.push({ uid: value, direction: url.searchParams.get("direction")!, lot: url.searchParams.get("parkingLotId")! });
@@ -54,7 +73,11 @@ async function fixture(page: Page) {
       const count = ++state.ocr;
       if (state.ocrHandler) return state.ocrHandler(route, count);
       data = { licensePlate: `59A0000${count}`, formattedLicensePlate: `59A-000.0${count}`, confidence: .99, needsReview: false };
-    } else if (path.endsWith("/parking-lots")) data = [{ parkingLotId: "lot-1", organizationId: "org-1", code: "LOT-TEST", name: "Bãi thử", status: "ACTIVE" }];
+    } else if (path.endsWith("/parking-lots")) data = [
+      { parkingLotId: "lot-1", organizationId: "org-1", code: "LOT-TEST", name: "Bãi thử", status: "ACTIVE" },
+      { parkingLotId: "lot-2", organizationId: "org-1", code: "LOT-B", name: "Bãi thử B", status: "ACTIVE" },
+      { parkingLotId: "lot-3", organizationId: "org-1", code: "LOT-C", name: "Bãi thử C", status: "ACTIVE" },
+    ];
     else if (path.endsWith("/lanes")) {
       const direction = url.searchParams.get("direction") ?? "IN";
       data = [{ laneId: `lane-${direction}`, gateId: "gate-1", code: `LANE-${direction}`, name: "Làn thử", direction, status: "ACTIVE" }];
@@ -74,12 +97,13 @@ async function fixture(page: Page) {
     return image.getAttribute("src");
   }));
   return { state, input, captureSources, async enableRfid() {
-    await page.getByRole("textbox", { name: "Mã đầu đọc RFID", exact: true }).fill("RFID_TEST");
+    await expect(page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true })).toContainText("RFID_TEST");
     await page.getByRole("checkbox", { name: "Nhận quẹt RFID", exact: true }).check();
     await expect.poll(() => scanSubscription).not.toBe("");
-  }, async scan(id: string, value = uid, direction = "IN") {
-    const event = { eventId: id, eventType: "RFID_CARD_SCANNED", parkingLotId: "lot-1", occurredAt: new Date().toISOString(),
-      summary: { cardUid: value, direction, laneId: `lane-${direction}`, deviceCode: "RFID_TEST" } };
+  }, async scan(id: string, value = uid, direction = "IN", options: { lotId?: string; readerCode?: string; errorMessage?: string } = {}) {
+    const event = { eventId: id, eventType: "RFID_CARD_SCANNED", parkingLotId: options.lotId ?? "lot-1", occurredAt: new Date().toISOString(),
+      status: options.errorMessage ? "REJECTED" : "ACCEPTED",
+      summary: { cardUid: value, direction, laneId: `lane-${direction}`, deviceCode: options.readerCode ?? "RFID_TEST", errorMessage: options.errorMessage } };
     scanSocket!.send(`MESSAGE\nsubscription:${scanSubscription}\nmessage-id:${id}\ncontent-type:application/json\n\n${JSON.stringify(event)}\u0000`);
   } };
 }
@@ -121,11 +145,11 @@ test("Enter flushes UUID validation once and pasting the same UUID starts a new 
 test("invalid UUID and wrong-lot card show specific errors and never capture", async ({ page }) => {
   const f = await fixture(page);
   await f.input.fill("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx");
-  await expect(page.getByText(/UUID thẻ phải có 36 ký tự/)).toBeVisible();
+  await expect(page.getByText(/UUID thẻ phải có 36 ký tự/).first()).toBeVisible();
   expect(f.state.validations).toHaveLength(0);
   f.state.rejected.set(uid, "Thẻ không thuộc bãi xe đang chọn.");
   await f.input.fill(uid);
-  await expect(page.getByText("Thẻ không thuộc bãi xe đang chọn.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Thẻ không thuộc bãi xe đang chọn.", { exact: true }).first()).toBeVisible();
   expect(f.state.ocr).toBe(0);
   await expect(page.getByRole("img", { name: "Ảnh biển số", exact: true })).toHaveCount(0);
 });
@@ -153,7 +177,7 @@ test("RFID rescan detects a newly blocked card, clears previous evidence and sho
   await f.captureSources();
   f.state.rejected.set(uid, "Thẻ đang bị khóa.");
   await f.scan("scan-2");
-  await expect(page.getByText("Thẻ đang bị khóa.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Thẻ đang bị khóa.", { exact: true }).first()).toBeVisible();
   expect(f.state.validations).toHaveLength(2);
   expect(f.state.ocr).toBe(1);
   for (const name of ["Ảnh biển số", "Ảnh xe / phương tiện", "Ảnh người / tài xế"]) {
@@ -208,4 +232,121 @@ test("an OCR result from the previous scan cannot overwrite the new scan", async
   finishFirst();
   await expect(page.getByPlaceholder("VD: 30A-123.45", { exact: true })).toHaveValue("NEW22222");
   expect(f.state.errors).toEqual([]);
+});
+
+async function changeLot(page: Page, code: "LOT-TEST" | "LOT-B" | "LOT-C") {
+  await page.getByRole("button", { name: "Chọn bãi xe vận hành", exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^${code} —`) }).click();
+}
+
+test("a single reader is selected automatically and only becomes editable when RFID is enabled", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("parking-operations-rfid-reader-code", "OLD-READER-OTHER-LOT"));
+  const f = await fixture(page);
+  const reader = page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true });
+  await expect(reader).toContainText("RFID_TEST");
+  await expect(reader).toBeDisabled();
+  expect(f.state.readerRequests).toEqual(["lot-1"]);
+  await f.enableRfid();
+  await expect(reader).toBeEnabled();
+  await page.getByRole("checkbox", { name: "Nhận quẹt RFID", exact: true }).uncheck();
+  await expect(reader).toBeDisabled();
+  await f.input.fill(uid);
+  await expect.poll(() => f.state.ocr).toBe(1);
+  expect(f.state.errors).toEqual([]);
+});
+
+test("multiple readers require selection and changing lots clears the old reader", async ({ page }, testInfo) => {
+  await fixture(page);
+  const reader = page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true });
+  await changeLot(page, "LOT-B");
+  await expect(reader).toContainText("Chọn đầu đọc RFID");
+  await expect(reader).toBeDisabled();
+  await page.getByRole("checkbox", { name: "Nhận quẹt RFID", exact: true }).check();
+  await expect(reader).toBeEnabled();
+  await expect(page.getByText("RFID: chọn đầu đọc để nhận thẻ", { exact: true })).toBeVisible();
+  await reader.click();
+  await expect(page.getByRole("button", { name: "RFID_TEST", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "RFID_B2", exact: true }).click();
+  await expect(reader).toContainText("RFID_B2");
+  await page.screenshot({ path: testInfo.outputPath("rfid-reader-dropdown.png"), animations: "disabled" });
+  await changeLot(page, "LOT-TEST");
+  await expect(reader).toContainText("RFID_TEST");
+  await expect(reader).toBeEnabled();
+  await changeLot(page, "LOT-B");
+  await expect(reader).toContainText("Chọn đầu đọc RFID");
+});
+
+test("a lot without active readers disables the dropdown and explains that manual UUID input is available", async ({ page }) => {
+  const f = await fixture(page);
+  await changeLot(page, "LOT-C");
+  await expect(page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true })).toBeDisabled();
+  await expect(page.getByText("Bãi xe này chưa có đầu đọc RFID đang hoạt động. Bạn vẫn có thể nhập UUID thẻ trực tiếp.", { exact: true })).toBeVisible();
+  await expect(f.input).toBeEnabled();
+  await page.getByRole("checkbox", { name: "Nhận quẹt RFID", exact: true }).check();
+  await expect(page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true })).toBeDisabled();
+  await expect(page.getByText("RFID: chưa có đầu đọc hoạt động", { exact: true })).toBeVisible();
+});
+
+test("a slow reader response from the old lot cannot replace the current lot's reader", async ({ page }) => {
+  const f = await fixture(page);
+  let finish!: () => void;
+  const delayed = new Promise<void>((resolve) => { finish = resolve; });
+  f.state.readerHandler = async (route, lotId) => {
+    if (lotId === "lot-2") await delayed;
+    await route.fulfill({ json: envelope(f.state.readerOptions[lotId]) });
+  };
+  await changeLot(page, "LOT-B");
+  await expect.poll(() => f.state.readerRequests.includes("lot-2")).toBe(true);
+  const reader = page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true });
+  await expect(reader).toContainText("Đang tải đầu đọc");
+  await changeLot(page, "LOT-TEST");
+  await expect(reader).toContainText("RFID_TEST");
+  finish();
+  await expect(reader).toContainText("RFID_TEST");
+  expect(f.state.errors).toEqual([]);
+});
+
+test("reader loading failure is recoverable without retaining a reader from another lot", async ({ page }) => {
+  const f = await fixture(page);
+  f.state.readerFailure = true;
+  await changeLot(page, "LOT-B");
+  const reader = page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true });
+  await expect(reader).toContainText("Không tải được đầu đọc");
+  await expect(reader).toBeDisabled();
+  await expect(page.getByRole("alert")).toContainText("Không tải được danh sách đầu đọc RFID.");
+  f.state.readerFailure = false;
+  await page.getByRole("button", { name: "Thử tải lại đầu đọc RFID", exact: true }).click();
+  await expect(reader).toContainText("Chọn đầu đọc RFID");
+  expect(f.state.readerRequests.filter((lot) => lot === "lot-2")).toHaveLength(2);
+});
+
+test("a hardware 409 rejection displays its exact reason on the web even without another REST lookup", async ({ page }, testInfo) => {
+  const f = await fixture(page);
+  await f.enableRfid();
+  const message = "Thẻ không thuộc bãi xe đang chọn.";
+  await f.scan("rejected-1", uid, "IN", { errorMessage: message });
+  await expect(page.getByRole("alert").filter({ hasText: message }).first()).toBeVisible();
+  await expect(page.getByText("Không nhận lượt quẹt RFID", { exact: true })).toBeVisible();
+  await expect(f.input).toHaveValue(uid);
+  expect(f.state.validations).toHaveLength(0);
+  expect(f.state.ocr).toBe(0);
+  await page.screenshot({ path: testInfo.outputPath("rfid-rejected-card-error.png"), animations: "disabled" });
+  await f.scan("rejected-2", uid, "IN", { errorMessage: message });
+  await expect(page.getByRole("alert").filter({ hasText: message }).first()).toBeVisible();
+  expect(f.state.errors).toEqual([]);
+});
+
+test("events from another reader or lot do not reset images or display their rejection", async ({ page }) => {
+  const f = await fixture(page);
+  await f.enableRfid();
+  await f.scan("accepted-1");
+  await expect.poll(() => f.state.ocr).toBe(1);
+  const images = await f.captureSources();
+  await f.scan("wrong-reader", otherUid, "IN", { readerCode: "FOREIGN-READER", errorMessage: "Lỗi đầu đọc khác" });
+  await f.scan("wrong-lot", otherUid, "IN", { lotId: "lot-2", errorMessage: "Lỗi bãi khác" });
+  await page.waitForTimeout(300);
+  expect(f.state.validations).toHaveLength(1);
+  expect(await f.captureSources()).toEqual(images);
+  await expect(page.getByText("Lỗi đầu đọc khác", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Lỗi bãi khác", { exact: true })).toHaveCount(0);
 });
