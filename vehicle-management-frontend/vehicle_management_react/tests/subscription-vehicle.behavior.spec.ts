@@ -336,6 +336,34 @@ test("a customer without vehicle creation permission keeps registration without 
   await expect(dialog.getByRole("button", { name: "Thêm mới", exact: true })).toHaveCount(0);
 });
 
+test("an open history action menu stays above later row actions and closes when another opens", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1564, height: 1000 });
+  await setup(page);
+  await page.route(`${api}/access-control/subscriptions/me`, (route) => route.fulfill({ json: envelope([1, 2, 3].map((index) => ({
+    subscriptionId: `history-${index}`, parkingLotId: "lot-1", customerVehicleId: "vehicle-1", ticketTypeId: "monthly",
+    status: "ACTIVE", physicalCardStatus: "NOT_REQUESTED", price: 80000, effectiveFrom: "2000-01-01", effectiveTo: "2099-12-31",
+  }))) }));
+  await page.goto("/customer/subscriptions");
+  const rows = page.locator('article[aria-label^="Xem chi tiết vé "]');
+  await expect(rows).toHaveCount(3);
+  const firstMenu = rows.nth(0).locator("details");
+  const secondMenu = rows.nth(1).locator("details");
+  await firstMenu.locator("summary").click();
+  const lastAction = firstMenu.getByRole("button", { name: /Khóa vé đang sử dụng/ });
+  await expect(lastAction).toBeVisible();
+  // Check the right edge too: the next row's action trigger used to cover this area.
+  expect(await lastAction.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(box.right - 8, box.top + box.height / 2));
+  })).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("subscription-action-menu.png"), animations: "disabled" });
+  await lastAction.click({ trial: true });
+  await secondMenu.locator("summary").focus();
+  await secondMenu.locator("summary").press("Enter");
+  await expect(secondMenu).toHaveAttribute("open", "");
+  await expect(firstMenu).not.toHaveAttribute("open", "");
+});
+
 for (const [status, label] of [["PENDING_CARD", "Chưa xác định trạng thái"], ["TERMINATED", "Đã chấm dứt"], ["UNKNOWN_INTERNAL_STATE", "Chưa xác định trạng thái"]]) {
   test(`subscription status ${status} has a readable label instead of an internal type`, async ({ page }) => {
     await setup(page);

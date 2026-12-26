@@ -385,7 +385,7 @@ export function ParkingCameraPanel({
   }, [resetKey]);
 
   useEffect(() => {
-    if (!autoCaptureKey) return undefined;
+    if (!autoCaptureKey || !canCaptureMedia) return undefined;
 
     let cancelled = false;
     let attempt = 0;
@@ -423,7 +423,7 @@ export function ParkingCameraPanel({
       cancelled = true;
       if (timeoutId) window.clearTimeout(timeoutId);
     };
-  }, [autoCaptureKey, onAutoCaptureFailed]);
+  }, [autoCaptureKey, canCaptureMedia, onAutoCaptureFailed]);
 
   function handleReloadLaneCamera() {
     laneCameraRef.current?.clear();

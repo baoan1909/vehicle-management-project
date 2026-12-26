@@ -129,6 +129,8 @@ Nguồn: [parking application](../src/main/java/com/ban/vehicle_management/appli
 
 ### Check-in
 
+Nhập/dán đủ UUID 36 ký tự đúng dạng hoặc nhận mỗi sự kiện RFID đều khởi động kiểm tra thẻ mới qua `GET /api/access-control/cards/operation-validation?cardUid=...&parkingLotId=...&direction=IN|OUT`. API yêu cầu quyền đúng hướng vào/ra, phạm vi bãi/ca và bãi đang hoạt động; kiểm tra UUID, thẻ thuộc bãi, trạng thái thẻ, vé đăng ký đang hiệu lực/không bị khóa hoặc phiên gửi đang mở cho xe ra. Web dùng kết quả REST hiện tại thay cho danh sách thẻ đã tải sẵn. Hợp lệ thì chụp mới ảnh biển số/xe/người và chạy OCR; thẻ vãng lai không cần chọn loại xe trước khi chụp nhưng phải chọn trước commit. Mỗi lượt quẹt lại cùng UUID vẫn kiểm tra và chụp mới; chỉ bỏ qua giao lại cùng `eventId`. Hủy dữ liệu ảnh/OCR/kiểm tra của lượt cũ khi bắt đầu lượt mới, không cho response đến chậm ghi đè. Luồng RFID và cách phân biệt sự kiện đọc với quyền mở barrier được mô tả tại [hướng dẫn phần cứng](../../../hardware/README.md).
+
 1. Actor có `PARKING_SESSION_CHECK_IN_ALL`, scope bãi/ca hợp lệ. Xác định bãi/làn/zone, loại xe/vé và dữ liệu thẻ hoặc QR theo luồng.
 2. Preview kiểm tra điều kiện để UI hướng dẫn; không tạo quyền bỏ qua validation ở commit.
 3. Với zone cần space hold, tạo qua `/api/parking/parking-sessions/check-in/space-holds`. Hold gắn operator và bãi/làn/zone, có thời hạn; commit kiểm tra lại ownership/match/state.

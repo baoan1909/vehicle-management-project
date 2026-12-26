@@ -30,12 +30,22 @@ Với module buzzer chủ động 3 chân **kích mức LOW** và hỗ trợ 3,3
    }
    ```
 
-   Hai làn phải thuộc cùng bãi xe với thiết bị và có hướng IN/OUT tương ứng. Hãy chọn cặp làn của cổng đang mô phỏng.
+   Hai làn phải thuộc cùng bãi xe với thiết bị và có hướng IN/OUT tương ứng. Hãy chọn cặp làn của cổng đang mô phỏng. Trong **Cấu trúc bãi xe**, chọn từng làn và sao chép **UUID làn** ở phần **Chi tiết làn**: làn vào dùng cho `checkInLaneId`, làn ra dùng cho `checkOutLaneId`.
+
+   Cấu hình này yêu cầu UUID, không dùng mã hiển thị như `LANE-398B6967EA51`. Mã làn chỉ được ràng buộc duy nhất trong cùng một cổng (`gate_id`, `code`), nên có thể trùng giữa các cổng; UUID xác định chính xác làn cần điều khiển.
 3. Tạo **bản sao cục bộ** của [sketch Arduino](esp8266_rc522_parking/esp8266_rc522_parking.ino), rồi thay các giá trị mẫu của Wi-Fi, `SCAN_URL`, `DEVICE_CODE` và `DEVICE_KEY`. `SCAN_URL` dùng địa chỉ IPv4 trong mạng LAN của máy chạy backend, cổng 8080 và đường dẫn `/vehicle-management/api/hardware/card-scans`.
 4. Mở sketch trong Arduino IDE, chọn **NodeMCU 1.0** và cổng COM phù hợp, rồi nạp chương trình. Đặt Serial Monitor ở tốc độ **115200 baud**.
-5. Trên trang **Vận hành vào / ra bãi**, chọn cùng bãi xe, nhập `deviceCode` của đầu đọc vào ô **Mã đầu đọc RFID** và bật **Nhận quẹt RFID**. Đảm bảo camera trong trình duyệt sẵn sàng. Trang này chỉ xử lý lượt quẹt từ đầu đọc đã chọn. Nhấn nút phần cứng để chuyển chế độ IN/OUT; khi backend nhận lượt quẹt hợp lệ, trang web sẽ tự chuyển sang chế độ tương ứng.
+5. Trên trang **Vận hành vào / ra bãi**, chọn cùng bãi xe, nhập `deviceCode` của đầu đọc vào ô **Mã đầu đọc RFID** và bật **Nhận quẹt RFID**. Đảm bảo camera trong trình duyệt sẵn sàng. Trang này chỉ xử lý lượt quẹt từ đầu đọc đã chọn. Nhấn nút phần cứng để chuyển chế độ IN/OUT; trang web sẽ tự chuyển sang chế độ tương ứng khi nhận lượt quẹt từ đầu đọc đã xác thực và cấu hình đúng làn.
+
+Mỗi lần nhận RFID là một lượt kiểm tra mới, kể cả cùng UUID. Web gọi `GET /api/access-control/cards/operation-validation` với `cardUid`, `parkingLotId`, `direction`; kiểm tra quyền thao tác, phạm vi bãi/ca và trạng thái thẻ tại backend. Nếu hợp lệ, web chụp mới ảnh biển số, xe và người/tài xế rồi chạy OCR; nếu sai bãi, không tồn tại, bị khóa hoặc không đủ điều kiện vào/ra thì hiển thị lỗi và không giữ ảnh lượt trước. Bản tin gửi lại có cùng `eventId` được bỏ qua; lượt quẹt vật lý mới có `eventId` mới luôn được kiểm tra lại.
+
+Sketch đã bỏ khoảng chặn lượt quẹt 2,5 giây. Đưa thẻ ra khỏi đầu đọc rồi đưa lại để tạo lượt đọc mới, kể cả cùng thẻ; cần nạp lại sketch để áp dụng thay đổi này. `PICC_IsNewCardPresent` kết hợp `PICC_HaltA` vẫn phân biệt lượt đưa thẻ mới với thẻ giữ nguyên trên đầu đọc; xem [mã nguồn thư viện MFRC522](https://github.com/miguelbalboa/rfid/blob/master/src/MFRC522.cpp#L1840-L1857).
+
+Nhập hoặc dán đủ UUID đúng định dạng vào ô **Thẻ xe / RFID** cũng dùng quy trình trên. Không cần bấm Enter; Enter có thể kiểm tra ngay hoặc kiểm tra lại UUID đang hiển thị. Sau khi nhập đủ UUID, ô đang nhập chọn toàn bộ nội dung để đầu đọc dạng bàn phím có thể ghi UUID của lượt tiếp theo. Thẻ vãng lai có thể chụp trước khi chọn loại xe; vẫn phải chọn loại xe và xác nhận thủ công trước khi ghi nhận xe vào. Kết quả kiểm tra hoặc OCR cũ đến chậm không được ghi đè lượt mới.
 
 Khi backend tiếp nhận lượt quẹt, Serial Monitor sẽ hiển thị `Backend HTTP: 202`. Mã 401 nghĩa là khóa thiết bị sai; 404 là không tìm thấy đầu đọc hoặc thẻ; 409 là đầu đọc, làn, bãi xe hoặc trạng thái thẻ không phù hợp. Mã 202 chỉ xác nhận **lượt quẹt đã được tiếp nhận**, chưa có nghĩa là check-in/check-out đã hoàn tất.
+
+Lượt quẹt từ đầu đọc đã xác thực và cấu hình đúng làn được chuyển đến kênh RFID riêng của bãi trước khi kiểm tra trạng thái thẻ, kể cả khi API lượt quẹt sau đó trả 404/409. Sự kiện này chỉ thông báo có lượt đọc để web tự kiểm tra và hiển thị lỗi. Backend chỉ lưu dấu vết được phép dùng cho lệnh barrier sau khi thẻ vượt qua kiểm tra; quy tắc mở barrier sau khi giao dịch vào/ra hoàn tất vẫn được giữ nguyên.
 
 ## Kiểm thử barrier
 

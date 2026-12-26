@@ -132,3 +132,69 @@ for (const width of [1280, 1920]) test(`operation dropdowns and RFID fit their b
   await page.screenshot({ path: testInfo.outputPath(`operation-${width}.png`), animations: "disabled" });
   expect(state.errors).toEqual([]);
 });
+
+for (const source of ["registered-name", "registered-code", "catalog"] as const) {
+  test(`registered card displays its actual vehicle type from ${source}`, async ({ page }) => {
+    const state = await mockLists(page);
+    const registeredCard = {
+      cardId: "card-1", cardNumber: "CARD-REGISTERED", uid: "2029a175-e3d0-4bfe-b883-07814ba5ce11", cardTypeId: "registered",
+      status: "ASSIGNED", subscriptionStatus: "ACTIVE", effectiveFrom: "2000-01-01", effectiveTo: "2099-12-31",
+      registeredVehicleTypeId: source === "catalog" ? "vehicle-1" : "canonical-car",
+      registeredVehicleTypeCode: "CAR",
+      ...(source === "registered-code" ? {} : { registeredVehicleTypeName: source === "catalog" ? "Xe máy" : "Ô tô" }),
+    };
+    await page.route("**/vehicle-management/api/**", async (route) => {
+      const url = new URL(route.request().url());
+      const path = url.pathname;
+      if (path.endsWith("/card-types")) return route.fulfill({ json: envelope([
+        { cardTypeId: "registered", code: "REGISTERED", name: "Thẻ đăng ký", isActive: true },
+      ]) });
+      if (path.endsWith("/operation-validation")) return route.fulfill({ json: envelope(registeredCard) });
+      if (path.endsWith("/cards")) return route.fulfill({ json: envelope(url.searchParams.get("status") !== "ASSIGNED" ? [] : [registeredCard]) });
+      return route.fallback();
+    });
+    await page.goto("/tests/catalog-pricing-harness.html?page=swipe");
+    await page.getByRole("button", { name: "Chọn thẻ có sẵn", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(`CARD-REGISTERED.*${registeredCard.uid}`) }).click();
+    const vehicleType = page.getByRole("button", { name: "Chọn loại xe check-in", exact: true });
+    await expect(vehicleType).toBeDisabled();
+    await expect(vehicleType).toHaveText(source === "catalog" ? "Xe máy" : source === "registered-code" ? "CAR" : "Ô tô");
+    expect(state.errors).toEqual([]);
+  });
+}
+
+test("lane details display and copy the UUID for each reader direction", async ({ page, context }, testInfo) => {
+  const state = await mockLists(page);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const lanes = ["IN", "OUT"].map((direction, index) => ({
+    laneId: `00000000-0000-4000-8000-00000000000${index + 1}`, gateId: "gate-1", direction, status: "ACTIVE",
+    code: `TEST-${direction}`, name: direction === "IN" ? "Làn vào thử nghiệm" : "Làn ra thử nghiệm",
+  }));
+  await page.route("**/vehicle-management/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/levels")) return route.fulfill({ json: envelope([
+      { parkingLevelId: "level-1", parkingLotId: "lot-1", code: "GROUND", name: "Tầng trệt", status: "ACTIVE" },
+    ]) });
+    if (path.endsWith("/zones")) return route.fulfill({ json: envelope([
+      { zoneId: "zone-1", parkingLotId: "lot-1", parkingLevelId: "level-1", code: "ZONE-A", name: "Khu A", status: "ACTIVE", trackingMode: "CAPACITY", capacity: 100 },
+    ]) });
+    if (path.endsWith("/gates")) return route.fulfill({ json: envelope([
+      { gateId: "gate-1", zoneId: "zone-1", code: "GATE-A", name: "Cổng thử nghiệm", status: "ACTIVE" },
+    ]) });
+    if (path.endsWith("/lanes")) return route.fulfill({ json: envelope(lanes) });
+    return route.fallback();
+  });
+  await page.goto("/tests/catalog-pricing-harness.html?page=structure&lotId=lot-1");
+  await expect(page.getByText("Cổng thử nghiệm", { exact: true }).first()).toBeVisible();
+  const expandGate = page.getByRole("button", { name: "Mở rộng Cổng thử nghiệm", exact: true });
+  if (await expandGate.isVisible()) await expandGate.click();
+  for (const lane of lanes) {
+    await page.getByRole("button", { name: new RegExp(`${lane.code}.*${lane.name}`) }).click();
+    await expect(page.getByText(lane.laneId, { exact: true })).toBeVisible();
+    await expect(page.getByText(lane.direction === "IN" ? "checkInLaneId" : "checkOutLaneId", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Sao chép UUID làn", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(lane.laneId);
+  }
+  await page.screenshot({ path: testInfo.outputPath("lane-uuid-details.png"), animations: "disabled" });
+  expect(state.errors).toEqual([]);
+});

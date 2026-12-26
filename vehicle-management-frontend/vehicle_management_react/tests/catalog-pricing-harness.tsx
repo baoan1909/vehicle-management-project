@@ -14,6 +14,7 @@ import { PlatformFeeConfigurationProvider } from "@/features/billing/components/
 import { PricePlanListPage, PriceRuleListPage } from "@/features/pricing/pages/PricingManagePages";
 import { TicketListPage, VehicleListPage } from "@/features/catalog/pages/CatalogListPages";
 import { ParkingLotOverviewPage } from "@/features/parking/pages/ParkingLotOverviewPage";
+import { ParkingLotStructurePage } from "@/features/parking/pages/ParkingLotStructurePage";
 import { UserGuideManagementPage } from "@/features/user-guide/pages/UserGuideManagementPage";
 import { DeviceManagementPage } from "@/features/hardware/pages/DeviceManagementPage";
 import { ParkingLotReviewManagementPage } from "@/features/parking-reviews/pages/ParkingLotReviewManagementPage";
@@ -60,7 +61,7 @@ const page = query.get("page");
 const content = page === "probe" ? <main><output data-testid="profile">{getProfileRoute(user)}</output><output data-testid="landing">{resolvePostLoginPath(user)}</output><output data-testid="customer-notice">{String(isCustomerPreOnboarding(user))}</output><output data-testid="card-route">{String(canAccessAdminRoute(user, "/admin/card-types"))}</output><output data-testid="menu">{JSON.stringify(getVisibleAdminNavigation(user))}</output></main>
   : page === "shifts" ? <ShiftSchedulePage /> : page === "lost-card-detail" ? <LostCardDetailPage /> : page === "guides" ? <UserGuideManagementPage /> : page === "devices" ? <DeviceManagementPage /> : page === "reviews" ? <ParkingLotReviewManagementPage /> : page === "support-categories" ? <SupportCategoryWorkflowPage /> : page === "ai" ? <AiModelManagementPage /> : page === "swipe" ? <SwipeListPage /> : page === "subscriptions" ? <SubscriptionApprovalPage /> : page === "avatars" ? <AvatarApprovalManagementPage />
   : page === "card-types" ? <CardTypeListPage /> : page === "vouchers" ? <VoucherManagementPage /> : page === "fees" ? <PlatformFeeConfigurationProvider><PlatformFeeListSection onCreate={() => {}} onOpenDetail={() => {}} onPreview={() => {}} /></PlatformFeeConfigurationProvider> : page === "rules" ? <PriceRuleListPage /> : page === "plans" ? <PricePlanListPage />
-  : page === "tickets" ? <TicketListPage /> : page === "overview" ? <ParkingLotOverviewPage />
+  : page === "tickets" ? <TicketListPage /> : page === "overview" ? <ParkingLotOverviewPage /> : page === "structure" ? <ParkingLotStructurePage />
     : page === "customer" ? <main><p data-testid="landing">{resolvePostLoginPath(user)}</p><p data-testid="profile">{getProfileRoute(user)}</p><p data-testid="business-grants">{user.permissionCodes?.length}</p></main>
       : <VehicleListPage />;
 createRoot(document.getElementById("root")!).render(<BrowserRouter><ToastProvider><AuthContext.Provider value={auth}>

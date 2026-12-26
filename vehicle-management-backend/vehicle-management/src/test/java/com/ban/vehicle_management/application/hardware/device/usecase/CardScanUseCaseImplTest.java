@@ -6,30 +6,25 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import com.ban.vehicle_management.application.parking.parkingsession.service.ParkingCardValidationService;
 
-import com.ban.vehicle_management.application.accesscontrol.card.port.out.CardPortOut;
-import com.ban.vehicle_management.application.accesscontrol.subscription.port.out.SubscriptionPortOut;
-import com.ban.vehicle_management.application.catalog.cardtype.port.out.CardTypePortOut;
 import com.ban.vehicle_management.application.hardware.device.model.CardScanCommand;
 import com.ban.vehicle_management.application.hardware.device.port.out.BarrierCommandStorePortOut;
 import com.ban.vehicle_management.application.hardware.device.port.out.DevicePortOut;
 import com.ban.vehicle_management.application.hardware.device.port.out.DeviceScanTokenPortOut;
 import com.ban.vehicle_management.application.parking.lane.port.out.LanePortOut;
-import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
 import com.ban.vehicle_management.application.parking.realtime.model.ParkingRealtimeEvent;
 import com.ban.vehicle_management.application.parking.realtime.port.out.ParkingRealtimePublisherPortOut;
-import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
-import com.ban.vehicle_management.domain.parking.parkingsession.model.ParkingSession;
-import com.ban.vehicle_management.domain.catalog.cardtype.model.CardType;
 import com.ban.vehicle_management.domain.hardware.device.model.Device;
 import com.ban.vehicle_management.domain.parking.lane.model.Lane;
-import com.ban.vehicle_management.shared.enumeration.accesscontrol.CardStatus;
 import com.ban.vehicle_management.shared.enumeration.hardware.DeviceStatus;
 import com.ban.vehicle_management.shared.enumeration.hardware.DeviceType;
 import com.ban.vehicle_management.shared.enumeration.parking.LaneDirection;
 import com.ban.vehicle_management.shared.enumeration.parking.LaneStatus;
 import com.ban.vehicle_management.shared.exception.ConflictException;
-import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,10 +42,7 @@ class CardScanUseCaseImplTest {
     @Mock private DevicePortOut devices;
     @Mock private DeviceScanTokenPortOut tokenVerifier;
     @Mock private LanePortOut lanes;
-    @Mock private CardPortOut cards;
-    @Mock private CardTypePortOut cardTypes;
-    @Mock private SubscriptionPortOut subscriptions;
-    @Mock private ParkingSessionPortOut sessions;
+    @Mock private ParkingCardValidationService cardValidationService;
     @Mock private ParkingRealtimePublisherPortOut publisher;
     @Mock private BarrierCommandStorePortOut barrierCommands;
     @InjectMocks private CardScanUseCaseImpl useCase;
@@ -58,10 +50,8 @@ class CardScanUseCaseImplTest {
     private final UUID lotId = UUID.randomUUID();
     private final UUID inLaneId = UUID.randomUUID();
     private final UUID outLaneId = UUID.randomUUID();
-    private final UUID cardTypeId = UUID.randomUUID();
     private final String uid = UUID.randomUUID().toString();
     private Device device;
-    private Card card;
 
     @BeforeEach
     void setUp() {
@@ -71,23 +61,13 @@ class CardScanUseCaseImplTest {
         device.setStatus(DeviceStatus.ACTIVE);
         device.setParkingLotId(lotId);
         device.setConfig(Map.of("checkInLaneId", inLaneId.toString(), "checkOutLaneId", outLaneId.toString()));
-        card = new Card();
-        card.setCardId(UUID.randomUUID());
-        card.setCardTypeId(cardTypeId);
-        card.setParkingLotId(lotId);
-        card.setUid(uid);
+        when(cardValidationService.normalizeCardUid(uid)).thenReturn(uid);
         when(devices.findByDeviceCode("RFID_TEST")).thenReturn(Optional.of(device));
     }
 
     @Test
     void acceptedCheckInPublishesOnlyToConfiguredLane() {
         stubLane(inLaneId, LaneDirection.IN);
-        card.setStatus(CardStatus.AVAILABLE);
-        when(cards.findByUid(uid)).thenReturn(Optional.of(card));
-        CardType cardType = new CardType();
-        cardType.setCode("VISITOR");
-        when(cardTypes.findById(cardTypeId)).thenReturn(Optional.of(cardType));
-
         var result = useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.IN), "test-key");
 
         assertEquals(inLaneId, result.laneId());
@@ -102,12 +82,6 @@ class CardScanUseCaseImplTest {
     @Test
     void acceptedCheckOutUsesOutLane() {
         stubLane(outLaneId, LaneDirection.OUT);
-        card.setStatus(CardStatus.IN_USE);
-        when(cards.findByUid(uid)).thenReturn(Optional.of(card));
-        ParkingSession session = new ParkingSession();
-        session.setParkingLotId(lotId);
-        when(sessions.findOpenByCardId(card.getCardId())).thenReturn(Optional.of(session));
-
         var result = useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.OUT), "test-key");
 
         assertEquals(outLaneId, result.laneId());
@@ -116,32 +90,36 @@ class CardScanUseCaseImplTest {
     }
 
     @Test
-    void cardFromAnotherLotIsRejectedBeforePublishing() {
+    void rejectedCardStillReachesWebForValidationButNeverAuthorizesBarrier() {
         stubLane(inLaneId, LaneDirection.IN);
-        card.setParkingLotId(UUID.randomUUID());
-        when(cards.findByUid(uid)).thenReturn(Optional.of(card));
-
+        doThrow(new ConflictException("Card rejected"))
+                .when(cardValidationService).validateCard(lotId, uid, LaneDirection.IN);
         assertThrows(ConflictException.class,
                 () -> useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.IN), "test-key"));
-        verify(publisher, never()).publish(any());
+        verify(publisher).publish(any(ParkingRealtimeEvent.class));
         verify(barrierCommands, never()).rememberScan(any(), any(), any(), any());
     }
 
     @Test
-    void registeredCardWithoutActiveSubscriptionIsRejected() {
+    void repeatedPhysicalScanOfSameCardGetsNewEventAndRevalidates() {
         stubLane(inLaneId, LaneDirection.IN);
-        card.setStatus(CardStatus.ASSIGNED);
-        when(cards.findByUid(uid)).thenReturn(Optional.of(card));
-        CardType cardType = new CardType();
-        cardType.setCode("REGISTERED");
-        when(cardTypes.findById(cardTypeId)).thenReturn(Optional.of(cardType));
-        when(subscriptions.findActiveByCardId(org.mockito.ArgumentMatchers.eq(card.getCardId()),
-                any(LocalDate.class))).thenReturn(Optional.empty());
+        var command = new CardScanCommand("RFID_TEST", uid, LaneDirection.IN);
+        useCase.accept(command, "test-key");
+        useCase.accept(command, "test-key");
+        verify(cardValidationService, times(2)).validateCard(lotId, uid, LaneDirection.IN);
+        ArgumentCaptor<ParkingRealtimeEvent> events = ArgumentCaptor.forClass(ParkingRealtimeEvent.class);
+        verify(publisher, times(2)).publish(events.capture());
+        assertNotEquals(events.getAllValues().get(0).eventId(), events.getAllValues().get(1).eventId());
+    }
 
+    @Test
+    void invalidReaderLaneDoesNotForwardAnyScan() {
+        stubLane(inLaneId, LaneDirection.IN);
+        when(devices.existsLaneInParkingLot(inLaneId, lotId)).thenReturn(false);
         assertThrows(ConflictException.class,
                 () -> useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.IN), "test-key"));
         verify(publisher, never()).publish(any());
-        verify(barrierCommands, never()).rememberScan(any(), any(), any(), any());
+        verify(cardValidationService, never()).validateCard(any(), any(), any());
     }
 
     private void stubLane(UUID laneId, LaneDirection direction) {
