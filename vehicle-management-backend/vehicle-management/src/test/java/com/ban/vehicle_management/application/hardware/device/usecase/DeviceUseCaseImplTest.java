@@ -118,6 +118,50 @@ class DeviceUseCaseImplTest {
     }
 
     @Test
+    void readerOptionsNeedOperationPermissionBeforeAnyResourceLookup() {
+        assertThrows(AccessDeniedException.class, () -> useCase.getCardReaderOptions(UUID.randomUUID()));
+        verifyNoInteractions(devicePortOut, parkingLotPortOut, organizationAccessGuard);
+    }
+
+    @Test
+    void readerOptionsIncludeOnlyActiveCardReadersOfRequestedLot() {
+        UUID lotId = UUID.randomUUID();
+        when(currentAccountPortIn.hasPermission("PARKING_SESSION_CHECK_IN_ALL")).thenReturn(true);
+        Device reader = validDevice(lotId, null);
+        reader.setDeviceType(DeviceType.CARD_READER);
+        Device offline = validDevice(lotId, null);
+        offline.setDeviceType(DeviceType.CARD_READER);
+        offline.setStatus(DeviceStatus.OFFLINE);
+        Device foreign = validDevice(UUID.randomUUID(), null);
+        foreign.setDeviceType(DeviceType.CARD_READER);
+        when(devicePortOut.findAll(lotId, null, DeviceType.CARD_READER, DeviceStatus.ACTIVE, null, Set.of(lotId)))
+                .thenReturn(List.of(reader, offline, foreign, validDevice(lotId, null)));
+        assertEquals(List.of(reader), useCase.getCardReaderOptions(lotId));
+        verify(organizationAccessGuard).ensureCanAccessParkingLot(any(ParkingLot.class));
+        verify(currentAccountPortIn, never()).requirePermission("DEVICE_READ_ALL");
+    }
+
+    @Test
+    void checkoutOperatorCanReadReaderOptionsWithoutDeviceAdministrationPermission() {
+        UUID lotId = UUID.randomUUID();
+        when(currentAccountPortIn.hasPermission("PARKING_SESSION_CHECK_IN_ALL")).thenReturn(false);
+        when(currentAccountPortIn.hasPermission("PARKING_SESSION_CHECK_OUT_ALL")).thenReturn(true);
+        when(devicePortOut.findAll(lotId, null, DeviceType.CARD_READER, DeviceStatus.ACTIVE, null, Set.of(lotId)))
+                .thenReturn(List.of());
+        assertTrue(useCase.getCardReaderOptions(lotId).isEmpty());
+        verify(currentAccountPortIn, never()).requirePermission("DEVICE_READ_ALL");
+    }
+
+    @Test
+    void readerOptionsRejectForeignLotBeforeQueryingDevices() {
+        when(currentAccountPortIn.hasPermission("PARKING_SESSION_CHECK_IN_ALL")).thenReturn(true);
+        doThrow(new AccessDeniedException("out of scope"))
+                .when(organizationAccessGuard).ensureCanAccessParkingLot(any(ParkingLot.class));
+        assertThrows(AccessDeniedException.class, () -> useCase.getCardReaderOptions(UUID.randomUUID()));
+        verifyNoInteractions(devicePortOut);
+    }
+
+    @Test
     void partnerAdminCannotCreateDeviceInAnotherPartnersLot() {
         UUID parkingLotId = UUID.randomUUID();
         Device request = validDevice(parkingLotId, null);

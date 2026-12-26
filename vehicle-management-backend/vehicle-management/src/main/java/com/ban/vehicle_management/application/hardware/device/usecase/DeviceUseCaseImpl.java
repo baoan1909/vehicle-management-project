@@ -17,6 +17,8 @@ import com.ban.vehicle_management.shared.enumeration.hardware.DeviceType;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingLotStatus;
 import com.ban.vehicle_management.shared.enumeration.notification.NotificationType;
 import com.ban.vehicle_management.shared.exception.ConflictException;
+import com.ban.vehicle_management.shared.exception.BadRequestException;
+import org.springframework.security.access.AccessDeniedException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import com.ban.vehicle_management.shared.utils.IdentifierGenerationUtils;
 import java.util.List;
@@ -53,6 +55,23 @@ public class DeviceUseCaseImpl implements DevicePortIn {
         this.parkingLotPortOut = parkingLotPortOut;
         this.organizationAccessGuard = organizationAccessGuard;
         this.notificationPortIn = notificationPortIn;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Device> getCardReaderOptions(UUID parkingLotId) {
+        if (!currentAccountPortIn.hasPermission("PARKING_SESSION_CHECK_IN_ALL")
+                && !currentAccountPortIn.hasPermission("PARKING_SESSION_CHECK_OUT_ALL")) {
+            throw new AccessDeniedException("Không có quyền sử dụng đầu đọc thẻ để vận hành vào/ra.");
+        }
+        if (parkingLotId == null) throw new BadRequestException("Vui lòng chọn bãi xe.");
+        ensureCanReadParkingLot(parkingLotId);
+        return devicePortOut.findAll(parkingLotId, null, DeviceType.CARD_READER,
+                        DeviceStatus.ACTIVE, null, Set.of(parkingLotId)).stream()
+                .filter(device -> parkingLotId.equals(device.getParkingLotId())
+                        && device.getDeviceType() == DeviceType.CARD_READER
+                        && device.getStatus() == DeviceStatus.ACTIVE)
+                .toList();
     }
 
     @Override

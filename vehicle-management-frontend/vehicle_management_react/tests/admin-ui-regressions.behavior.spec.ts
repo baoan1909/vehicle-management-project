@@ -111,7 +111,7 @@ for (const width of [1280, 1920]) test(`operation dropdowns and RFID fit their b
   await page.setViewportSize({ width, height: 1000 });
   const state = await mockLists(page);
   await page.goto("/tests/catalog-pricing-harness.html?page=swipe");
-  const reader = page.getByRole("textbox", { name: "Mã đầu đọc RFID", exact: true });
+  const reader = page.getByRole("button", { name: "Mã đầu đọc RFID", exact: true });
   await expect(reader).toBeVisible();
   for (const label of ["Chọn bãi xe vận hành", "Chọn làn xe", "Chọn camera", "Chọn loại xe check-in"]) {
     const trigger = page.getByRole("button", { name: label, exact: true }).first();

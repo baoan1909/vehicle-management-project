@@ -59,6 +59,7 @@ import { ParkingSessionSummary } from "@/features/parking/components/ParkingSess
 import { useCheckInSpaceHold } from "@/features/parking/hooks/useCheckInSpaceHold";
 import { useCheckInPreview } from "@/features/parking/hooks/useCheckInPreview";
 import { isCompleteCardUuid, useParkingCardValidation } from "@/features/parking/hooks/useParkingCardValidation";
+import { useRfidReaderOptions } from "@/features/parking/hooks/useRfidReaderOptions";
 import { isCheckInPreviewAdmissible } from "@/features/parking/utils/parkingCheckInState";
 import { SubscriptionQrScannerModal } from "@/features/parking/components/SubscriptionQrScannerModal";
 import type { SubscriptionQrVerification } from "@/features/subscriptions/api/subscriptionQrApi";
@@ -141,15 +142,6 @@ function readDefaultCheckInVehicleTypesByLane(): Record<string, string> {
     return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
   } catch {
     return {};
-  }
-}
-
-function readHardwareReaderCode() {
-  if (typeof window === "undefined") return "";
-  try {
-    return window.localStorage.getItem("parking-operations-rfid-reader-code") ?? "";
-  } catch {
-    return "";
   }
 }
 
@@ -368,7 +360,7 @@ export function SwipeListPage() {
   const [cardUid, setCardUid] = useState("");
   const [hardwareScanEnabled, setHardwareScanEnabled] = useState(false);
   const [hardwareRealtimeStatus, setHardwareRealtimeStatus] = useState<"connecting" | "connected" | "disconnected">("connecting");
-  const [hardwareReaderCode, setHardwareReaderCode] = useState(readHardwareReaderCode);
+  const [rfidScanFailure, setRfidScanFailure] = useState<{ scope: string; message: string } | null>(null);
   const [pendingHardwareScan, setPendingHardwareScan] = useState<{
     cardUid: string;
     direction: LaneDirection;
@@ -438,6 +430,8 @@ export function SwipeListPage() {
   const restoredPendingCheckoutRef = useRef(false);
   const realtimeRefreshTimeoutRef = useRef<number | undefined>(undefined);
   const lastOperationErrorToastRef = useRef("");
+  const lastCardValidationErrorToastRef = useRef("");
+  const cardInputSourceRef = useRef<"manual" | "rfid">("manual");
   const operationError = submitError || parkingLotError || laneError || cameraError || cardError || vehicleTypeError;
   const isLoadingOperationData = Object.entries(readLoading).some(([key, value]) => key !== "payment" && Boolean(value));
   const operationScopeReady = !isLoadingOperationData && parkingLots.some((lot) => lot.parkingLotId === parkingLotId);
@@ -447,6 +441,17 @@ export function SwipeListPage() {
     user,
     [mode === "check-in" ? "PARKING_SESSION_CHECK_IN_ALL" : "PARKING_SESSION_CHECK_OUT_ALL"],
   );
+  const canUseRfid = hasAnyPermission(user, ["PARKING_SESSION_CHECK_IN_ALL", "PARKING_SESSION_CHECK_OUT_ALL"]);
+  const { readers, readerCode: hardwareReaderCode, isLoadingReaders, readerLoadError, selectReader, reloadReaders } = useRfidReaderOptions(parkingLotId, canUseRfid);
+  const readerScope = `${parkingLotId}:${hardwareReaderCode}`;
+  const rfidScanError = rfidScanFailure?.scope === readerScope ? rfidScanFailure.message : "";
+  const readerPlaceholder = isLoadingReaders ? "Đang tải đầu đọc..."
+    : readerLoadError ? "Không tải được đầu đọc"
+      : readers.length ? "Chọn đầu đọc RFID" : "Không có đầu đọc hoạt động";
+  const hardwareReaderOptions = [
+    { label: readerPlaceholder, value: "" },
+    ...readers.map((reader) => ({ label: reader.deviceCode, value: reader.deviceCode })),
+  ];
   const activeGuideCode = mode === "check-in"
     ? "PARKING_CHECK_IN_FIRST_RUN"
     : "PARKING_CHECK_OUT_FIRST_RUN";
@@ -538,6 +543,25 @@ export function SwipeListPage() {
     isValidatingCard,
     validatedAttempt,
   } = useParkingCardValidation(parkingLotId, laneDirection);
+  useEffect(() => {
+    if (!cardValidationError) {
+      lastCardValidationErrorToastRef.current = "";
+      return;
+    }
+    if (lastCardValidationErrorToastRef.current === cardValidationError) return;
+    lastCardValidationErrorToastRef.current = cardValidationError;
+    toast.show({ title: "Không thể sử dụng thẻ", message: cardValidationError, tone: "error", durationMs: 9000 });
+  }, [cardValidationError, toast]);
+
+  useEffect(() => {
+    setPendingHardwareScan(null);
+    setRfidScanFailure(null);
+    if (cardInputSourceRef.current !== "rfid") return;
+    clearCardValidation();
+    resetCardCapture();
+    setCardUid("");
+    cardInputSourceRef.current = "manual";
+  }, [readerScope, hardwareScanEnabled, clearCardValidation]);
   const cardStatuses: ParkingCardStatus[] = mode === "check-in" ? ["AVAILABLE", "ASSIGNED"] : ["IN_USE"];
   const cardTypeById = useMemo(() => new Map(cardTypes.map((cardType) => [cardType.cardTypeId, cardType])), [cardTypes]);
   const eligibleCards = useMemo(
@@ -928,7 +952,7 @@ export function SwipeListPage() {
       const targetMode = direction === "IN" ? "check-in" : "check-out";
       const cardUid = event.summary?.cardUid;
       const scannedLaneId = event.summary?.laneId;
-      if (!cardUid || !scannedLaneId || event.parkingLotId !== parkingLotId
+      if (!hardwareScanEnabled || !hardwareReaderCode || !cardUid || !scannedLaneId || event.parkingLotId !== parkingLotId
         || event.summary?.deviceCode?.trim().toUpperCase() !== hardwareReaderCode.trim().toUpperCase()) return;
       if (!hasAnyPermission(user, [targetMode === "check-in"
         ? "PARKING_SESSION_CHECK_IN_ALL" : "PARKING_SESSION_CHECK_OUT_ALL"])) return;
@@ -939,6 +963,19 @@ export function SwipeListPage() {
       }
       clearCardValidation();
       resetCardCapture();
+      setSubscriptionQrPayload("");
+      setReservationQrPayload("");
+      setSubscriptionQrLicensePlate("");
+      setRfidScanFailure(null);
+      if (event.status === "REJECTED") {
+        const message = event.summary?.errorMessage || "Thẻ không đủ điều kiện vào/ra tại bãi xe này.";
+        cardInputSourceRef.current = "rfid";
+        setCardUid(cardUid);
+        setPendingHardwareScan(null);
+        setRfidScanFailure({ scope: readerScope, message });
+        toast.show({ title: "Không nhận lượt quẹt RFID", message, tone: "error", durationMs: 9000 });
+        return;
+      }
       setPendingHardwareScan({
         cardUid,
         direction,
@@ -966,7 +1003,7 @@ export function SwipeListPage() {
       return;
     }
     setLaneId(pendingHardwareScan.laneId);
-    handleCardUidChange(pendingHardwareScan.cardUid, true);
+    handleCardUidChange(pendingHardwareScan.cardUid, true, "rfid");
     setPendingHardwareScan(null);
   }, [checkCard, hardwareScanEnabled, isLoadingLanes, lanes, loadedLanesFor,
     mode, parkingLotId, pendingHardwareScan, toast]);
@@ -1473,7 +1510,9 @@ export function SwipeListPage() {
     setCameraResetKey((current) => current + 1);
   }
 
-  function handleCardUidChange(value: string, immediate = false) {
+  function handleCardUidChange(value: string, immediate = false, source: "manual" | "rfid" = "manual") {
+    cardInputSourceRef.current = source;
+    setRfidScanFailure(null);
     if (subscriptionQrPayload) {
       setSubscriptionQrPayload("");
       setSubscriptionQrLicensePlate("");
@@ -1608,6 +1647,9 @@ export function SwipeListPage() {
         throw new Error("QR không thuộc phiên gửi xe của vé đăng ký.");
       }
     }
+    cardInputSourceRef.current = "manual";
+    setRfidScanFailure(null);
+    clearCardValidation();
     setSubscriptionQrPayload(qrPayload);
     setSubscriptionQrLicensePlate(verification.licensePlate);
     setCardUid("");
@@ -2158,26 +2200,34 @@ export function SwipeListPage() {
             </div>
             <div className="tw-ml-auto tw-grid tw-w-full tw-min-w-0 tw-max-w-[859px] tw-grid-cols-[372fr_227fr_240fr] tw-items-end tw-gap-2.5 max-[860px]:tw-grid-cols-1">
               <div className="tw-col-span-2 tw-flex tw-min-h-10 tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-end tw-gap-x-3 tw-gap-y-1 max-[860px]:tw-col-span-1 max-[860px]:tw-justify-start">
-                <input aria-label="Mã đầu đọc RFID" className="tw-h-10 tw-w-44 tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-text-sm"
-                  placeholder="Mã đầu đọc RFID" value={hardwareReaderCode}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setHardwareReaderCode(value);
-                    if (!value.trim()) setHardwareScanEnabled(false);
-                    setPendingHardwareScan(null);
-                    try { window.localStorage.setItem("parking-operations-rfid-reader-code", value); } catch { /* Optional preference. */ }
-                  }} />
+                <div className="tw-w-52 tw-min-w-0 tw-max-w-full tw-shrink-0">
+                <SelectMenu
+                  ariaLabel="Mã đầu đọc RFID"
+                  disabled={!hardwareScanEnabled || isLoadingReaders || readers.length === 0 || !canUseRfid}
+                  options={hardwareReaderOptions}
+                  portal
+                  portalFitContent
+                  truncateTriggerLabel
+                  triggerClassName="!tw-min-h-10 !tw-py-0 tw-text-sm"
+                  value={hardwareReaderCode}
+                  onChange={selectReader}
+                />
+                </div>
                 <label className="tw-mb-0 tw-flex tw-min-h-10 tw-cursor-pointer tw-items-center tw-gap-2 tw-whitespace-nowrap tw-text-sm tw-font-semibold tw-text-slate-700">
-                  <input type="checkbox" checked={hardwareScanEnabled} disabled={!hardwareReaderCode.trim()}
+                  <input type="checkbox" checked={hardwareScanEnabled} disabled={!parkingLotId || !canUseRfid}
                     onChange={(event) => setHardwareScanEnabled(event.target.checked)} />
                   Nhận quẹt RFID
                 </label>
                 {hardwareScanEnabled ? (
                   <span role="status" className={cn(
                     "tw-whitespace-nowrap tw-text-xs tw-font-bold",
-                    hardwareRealtimeStatus === "connected" ? "tw-text-emerald-700" : "tw-text-amber-700",
+                    hardwareReaderCode && hardwareRealtimeStatus === "connected" ? "tw-text-emerald-700" : "tw-text-amber-700",
                   )}>
-                    {hardwareRealtimeStatus === "connected" ? "RFID: đã kết nối"
+                    {isLoadingReaders ? "RFID: đang tải đầu đọc..."
+                      : readerLoadError ? "RFID: lỗi tải đầu đọc"
+                      : readers.length === 0 ? "RFID: chưa có đầu đọc hoạt động"
+                      : !hardwareReaderCode ? "RFID: chọn đầu đọc để nhận thẻ"
+                      : hardwareRealtimeStatus === "connected" ? "RFID: đã kết nối"
                       : hardwareRealtimeStatus === "connecting" ? "RFID: đang kết nối..." : "RFID: mất kết nối"}
                   </span>
                 ) : null}
@@ -2201,6 +2251,12 @@ export function SwipeListPage() {
 
         {isLoadingOperationData ? <DataState kind="loading" title="Đang tải dữ liệu vận hành" description="Vui lòng chờ kiểm tra bãi xe, làn và thông tin phiên gửi xe." className="tw-mb-3" /> : null}
         {readLoading.payment ? <DataState kind="loading" title="Đang kiểm tra trạng thái thanh toán" description="Vui lòng chờ đối chiếu hóa đơn trước khi thu tiền lại." className="tw-mb-3" /> : null}
+        {readerLoadError ? <div role="alert" className="tw-mb-3 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2 tw-rounded-vm-md tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-p-3 tw-text-sm tw-text-red-800">
+          <span>{readerLoadError}</span>
+          <button className="tw-border-0 tw-bg-transparent tw-font-bold tw-text-red-800 tw-underline" type="button" onClick={reloadReaders}>Thử tải lại đầu đọc RFID</button>
+        </div> : null}
+        {canUseRfid && parkingLotId && !isLoadingReaders && !readerLoadError && readers.length === 0 ? <p role="status" className="tw-mb-3 tw-text-sm tw-text-slate-600">Bãi xe này chưa có đầu đọc RFID đang hoạt động. Bạn vẫn có thể nhập UUID thẻ trực tiếp.</p> : null}
+        {rfidScanError ? <div role="alert" className="tw-mb-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-red-200 tw-bg-red-50 tw-p-3 tw-text-sm tw-font-semibold tw-text-red-800">{rfidScanError}</div> : null}
         {visibleReadFailures.map(([key, failure]) => <ApiErrorState key={key} error={failure.error} fallback={failure.fallback}
           onRetry={() => retryOperationRead(key)} retryLabel={key === "payment" ? "Kiểm tra lại trạng thái" : "Thử lại"} className="tw-mb-3" />)}
         {!readLoading.lots && !readFailures.lots && parkingLots.length === 0 ? <DataState kind="empty" title="Chưa có bãi xe có thể vận hành"
@@ -2268,7 +2324,7 @@ export function SwipeListPage() {
             submitDisabled={!operationScopeReady || (!isQrOperation && (!selectedParkingCard || isValidatingCard)) || Boolean(readFailures.payment) || Boolean(readLoading.payment) || (mode === "check-in" ? !checkInPreviewReady : !checkOutPreview)}
             submitLabel={mode === "check-in" ? checkInSubmitLabel : undefined}
             qrScanDisabled={!parkingLotId}
-            validationErrors={{ ...visibleFormValidationErrors, cardUid: cardValidationError || visibleFormValidationErrors.cardUid }}
+            validationErrors={{ ...visibleFormValidationErrors, cardUid: rfidScanError || cardValidationError || visibleFormValidationErrors.cardUid }}
             isValidatingCard={isValidatingCard}
             validationChips={validationChips}
             onCardUidChange={handleCardUidChange}

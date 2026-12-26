@@ -74,6 +74,7 @@ class CardScanUseCaseImplTest {
         ArgumentCaptor<ParkingRealtimeEvent> event = ArgumentCaptor.forClass(ParkingRealtimeEvent.class);
         verify(publisher).publish(event.capture());
         assertEquals("RFID_CARD_SCANNED", event.getValue().eventType());
+        assertEquals("ACCEPTED", event.getValue().status());
         assertEquals(inLaneId.toString(), event.getValue().summary().get("laneId"));
         assertEquals(uid, event.getValue().summary().get("cardUid"));
         verify(barrierCommands).rememberScan("RFID_TEST", uid, inLaneId, LaneDirection.IN);
@@ -92,11 +93,16 @@ class CardScanUseCaseImplTest {
     @Test
     void rejectedCardStillReachesWebForValidationButNeverAuthorizesBarrier() {
         stubLane(inLaneId, LaneDirection.IN);
-        doThrow(new ConflictException("Card rejected"))
+        doThrow(new ConflictException("Thẻ không thuộc bãi xe đang chọn."))
                 .when(cardValidationService).validateCard(lotId, uid, LaneDirection.IN);
         assertThrows(ConflictException.class,
                 () -> useCase.accept(new CardScanCommand("RFID_TEST", uid, LaneDirection.IN), "test-key"));
-        verify(publisher).publish(any(ParkingRealtimeEvent.class));
+        ArgumentCaptor<ParkingRealtimeEvent> event = ArgumentCaptor.forClass(ParkingRealtimeEvent.class);
+        verify(publisher).publish(event.capture());
+        assertEquals("REJECTED", event.getValue().status());
+        assertEquals(lotId, event.getValue().parkingLotId());
+        assertEquals(uid, event.getValue().summary().get("cardUid"));
+        assertEquals("Thẻ không thuộc bãi xe đang chọn.", event.getValue().summary().get("errorMessage"));
         verify(barrierCommands, never()).rememberScan(any(), any(), any(), any());
     }
 
