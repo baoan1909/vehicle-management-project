@@ -99,6 +99,9 @@ public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
         if (preview.trackingMode() != TrackingMode.SPACE) {
             throw new BadRequestException("Parking-space hold is only available for SPACE zones");
         }
+        if (!"VISITOR".equals(preview.customerType())) {
+            throw new BadRequestException("Temporary check-in holds are only available for visitor vehicles");
+        }
 
         String normalizedPlate = licensePlatePolicy.normalizeRequired(command.licensePlate(), "licensePlate");
         holdPortOut.lockTransactionKey(

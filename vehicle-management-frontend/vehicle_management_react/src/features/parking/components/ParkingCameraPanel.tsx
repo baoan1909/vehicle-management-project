@@ -369,6 +369,7 @@ export function ParkingCameraPanel({
   const driverCameraRef = useRef<CameraCaptureBoxHandle | null>(null);
   const laneUploadRef = useRef<HTMLInputElement | null>(null);
   const vehicleUploadRef = useRef<HTMLInputElement | null>(null);
+  const uploadGenerationRef = useRef(0);
 
   useEffect(() => {
     if (!autoStartLaneCamera) return;
@@ -378,10 +379,13 @@ export function ParkingCameraPanel({
   }, [autoStartLaneCamera]);
 
   useEffect(() => {
-    if (!resetKey) return;
-    laneCameraRef.current?.clear(true);
-    vehicleCameraRef.current?.clear(true);
-    driverCameraRef.current?.clear(true);
+    uploadGenerationRef.current += 1;
+    if (resetKey) {
+      laneCameraRef.current?.clear(true);
+      vehicleCameraRef.current?.clear(true);
+      driverCameraRef.current?.clear(true);
+    }
+    return () => { uploadGenerationRef.current += 1; };
   }, [resetKey]);
 
   useEffect(() => {
@@ -503,7 +507,9 @@ export function ParkingCameraPanel({
   async function handleLaneFile(file: File) {
     if (!ensureCanCaptureMedia()) return;
 
+    const generation = uploadGenerationRef.current;
     const normalizedFile = await normalizeLaneImageFile(file);
+    if (generation !== uploadGenerationRef.current) return;
     if (laneCameraRef.current) {
       laneCameraRef.current.uploadFile(normalizedFile);
       return;
@@ -521,9 +527,11 @@ export function ParkingCameraPanel({
   async function handleVehicleUploadChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file || !ensureCanCaptureMedia()) return;
-    const normalizedFile = await normalizeLaneImageFile(file);
-    vehicleCameraRef.current?.uploadFile(normalizedFile);
     event.target.value = "";
+    const generation = uploadGenerationRef.current;
+    const normalizedFile = await normalizeLaneImageFile(file);
+    if (generation !== uploadGenerationRef.current) return;
+    vehicleCameraRef.current?.uploadFile(normalizedFile);
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
