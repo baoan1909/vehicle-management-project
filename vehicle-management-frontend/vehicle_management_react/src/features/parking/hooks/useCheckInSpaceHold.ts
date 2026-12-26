@@ -32,6 +32,7 @@ export function useCheckInSpaceHold({ enabled, request }: Options) {
 
   useEffect(() => {
     if (!enabled || !request || !requestKey) {
+      setError("");
       expiredRequestKeyRef.current = "";
       const current = holdRef.current;
       if (current?.status === "HELD") {
