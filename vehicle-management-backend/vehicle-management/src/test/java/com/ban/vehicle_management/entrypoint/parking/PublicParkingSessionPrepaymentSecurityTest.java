@@ -4,6 +4,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.handler;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +18,7 @@ import com.ban.vehicle_management.application.billing.payment.model.result.Sepay
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.port.in.ParkingSessionPrepaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.usecase.GuestParkingSessionPrepaymentCheckoutUseCase;
 import com.ban.vehicle_management.entrypoint.controller.parking.PublicParkingSessionPrepaymentController;
+import com.ban.vehicle_management.entrypoint.policy.EndpointOutcomePolicy;
 import com.ban.vehicle_management.infrastructure.security.config.SecurityConfig;
 import com.ban.vehicle_management.infrastructure.security.config.SecurityTimeProperties;
 import com.ban.vehicle_management.infrastructure.security.filter.AccountDeletionLifecycleFilter;
@@ -41,6 +43,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(properties = "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://localhost/jwks")
 @ContextConfiguration(classes = {
         PublicParkingSessionPrepaymentController.class,
+        EndpointOutcomePolicy.class,
         SecurityConfig.class,
         SecurityTimeProperties.class,
         AccountDeletionLifecycleFilter.class,
@@ -131,15 +134,19 @@ class PublicParkingSessionPrepaymentSecurityTest {
                                 {"licensePlate":"60A99999","cardNumber":"V018","estimatedMinutes":30,"policyAccepted":true}
                                 """))
                 .andExpect(status().is(httpStatus))
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.prepayment.amount").value(due.intValue()))
                 .andExpect(jsonPath("$.data.prepayment.paidBeforeAmount").value(8000))
                 .andExpect(jsonPath("$.data.prepayment.projectedGrossAmount").value(8000 + due.intValue()));
         if (due.signum() == 0) {
-            response.andExpect(jsonPath("$.data.payment").doesNotExist())
+            response.andExpect(jsonPath("$.message").value(
+                            "Phí gửi xe dự kiến đã được thanh toán đầy đủ. Không cần thanh toán thêm."))
+                    .andExpect(jsonPath("$.data.payment").doesNotExist())
                     .andExpect(jsonPath("$.data.prepayment.prepaymentId").doesNotExist());
         } else {
-            response.andExpect(jsonPath("$.data.payment.transactionRef").value("CPR12345678"));
+            response.andExpect(jsonPath("$.message").value("Parking prepayment awaiting bank transfer"))
+                    .andExpect(jsonPath("$.data.payment.transactionRef").value("CPR12345678"));
         }
     }
 

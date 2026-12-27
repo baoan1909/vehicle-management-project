@@ -8,11 +8,11 @@ import com.ban.vehicle_management.entrypoint.dto.parking.parkingsessionprepaymen
 import com.ban.vehicle_management.entrypoint.dto.parking.parkingsessionprepayment.request.ParkingSessionPrepaymentAccessRequest;
 import com.ban.vehicle_management.entrypoint.dto.parking.parkingsessionprepayment.response.ParkingSessionPrepaymentCheckoutResponse;
 import com.ban.vehicle_management.entrypoint.dto.parking.parkingsessionprepayment.response.ParkingSessionPrepaymentResponse;
+import com.ban.vehicle_management.entrypoint.policy.EndpointOutcomePolicy;
 import com.ban.vehicle_management.shared.utils.ApiResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,17 +27,20 @@ public class PublicParkingSessionPrepaymentController {
     private final GuestParkingSessionPrepaymentCheckoutUseCase checkout;
     private final ParkingSessionPrepaymentApiMapper mapper;
     private final SepayPaymentPortIn sepay;
+    private final EndpointOutcomePolicy endpointOutcomePolicy;
 
     public PublicParkingSessionPrepaymentController(
             ParkingSessionPrepaymentPortIn prepayments,
             GuestParkingSessionPrepaymentCheckoutUseCase checkout,
             ParkingSessionPrepaymentApiMapper mapper,
-            SepayPaymentPortIn sepay
+            SepayPaymentPortIn sepay,
+            EndpointOutcomePolicy endpointOutcomePolicy
     ) {
         this.prepayments = prepayments;
         this.checkout = checkout;
         this.mapper = mapper;
         this.sepay = sepay;
+        this.endpointOutcomePolicy = endpointOutcomePolicy;
     }
 
     @PostMapping("/lookup")
@@ -55,12 +58,10 @@ public class PublicParkingSessionPrepaymentController {
     ) {
         var result = checkout.create(request.licensePlate(), request.cardNumber(),
                 request.estimatedMinutes(), request.policyAccepted());
-        boolean paymentRequired = result.payment() != null;
-        return ResponseEntity.status(paymentRequired ? HttpStatus.CREATED : HttpStatus.OK)
-                .cacheControl(CacheControl.noStore())
-                .body(ApiResponse.ok(paymentRequired ? "Parking prepayment awaiting bank transfer"
-                                : "Phí gửi xe dự kiến đã được thanh toán đầy đủ. Không cần thanh toán thêm.",
-                        mapper.toResponse(result)));
+        return endpointOutcomePolicy.createdOrOk(result.payment() != null, mapper.toResponse(result),
+                "Parking prepayment awaiting bank transfer",
+                "Phí gửi xe dự kiến đã được thanh toán đầy đủ. Không cần thanh toán thêm.",
+                CacheControl.noStore());
     }
 
     @PostMapping("/{prepaymentId}/status")
