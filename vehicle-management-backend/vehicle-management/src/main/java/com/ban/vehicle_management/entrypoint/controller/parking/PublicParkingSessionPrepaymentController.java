@@ -55,8 +55,11 @@ public class PublicParkingSessionPrepaymentController {
     ) {
         var result = checkout.create(request.licensePlate(), request.cardNumber(),
                 request.estimatedMinutes(), request.policyAccepted());
-        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
-                .body(ApiResponse.ok("Parking prepayment awaiting bank transfer",
+        boolean paymentRequired = result.payment() != null;
+        return ResponseEntity.status(paymentRequired ? HttpStatus.CREATED : HttpStatus.OK)
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.ok(paymentRequired ? "Parking prepayment awaiting bank transfer"
+                                : "Phí gửi xe dự kiến đã được thanh toán đầy đủ. Không cần thanh toán thêm.",
                         mapper.toResponse(result)));
     }
 

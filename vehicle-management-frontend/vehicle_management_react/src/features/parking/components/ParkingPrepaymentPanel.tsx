@@ -29,6 +29,16 @@ function remaining(expiresAt: string | null, now: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function PrepaymentAmounts({ prepayment }: { prepayment: ParkingPrepayment }) {
+  return (
+    <dl aria-label="Chi tiết phí gửi xe" className="tw-m-0 tw-grid tw-gap-2 tw-rounded-lg tw-bg-slate-50 tw-p-3 tw-text-sm">
+      <div><dt className="tw-inline">Đã thanh toán trước: </dt><dd className="tw-m-0 tw-inline tw-font-bold">{money(prepayment.paidBeforeAmount)}</dd></div>
+      <div><dt className="tw-inline">Phí dự kiến: </dt><dd className="tw-m-0 tw-inline tw-font-bold">{money(prepayment.projectedGrossAmount)}</dd></div>
+      <div className="tw-text-base tw-text-blue-700"><dt className="tw-inline">Cần thanh toán thêm: </dt><dd className="tw-m-0 tw-inline tw-font-black">{money(prepayment.amount)}</dd></div>
+    </dl>
+  );
+}
+
 export function ParkingPrepaymentPanel() {
   const [licensePlate, setLicensePlate] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -131,7 +141,7 @@ export function ParkingPrepaymentPanel() {
 
   async function downloadQr() {
     const prepaymentId = checkout?.prepayment.prepaymentId;
-    if (!prepaymentId || !checkout) return;
+    if (!prepaymentId || !checkout?.payment) return;
     setDownloadingQr(true);
     setQrDownloadError("");
     try {
@@ -148,9 +158,30 @@ export function ParkingPrepaymentPanel() {
   }
 
   if (checkout) {
+    const payment = checkout.payment;
+    if (!payment) {
+      if (checkout.prepayment.amount !== 0) {
+        return <DataState kind="error" title="Chưa xác nhận được số tiền cần thanh toán" description="Vui lòng tra cứu lại phiên gửi xe trước khi thanh toán."
+          action={<Button variant="secondary" onClick={() => void lookup()}>Kiểm tra lại phiên gửi xe</Button>} />;
+      }
+      return (
+        <section className="tw-space-y-4" aria-live="polite">
+          <div className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-emerald-200 tw-bg-emerald-50 tw-p-4">
+            <h2 className="tw-mt-0 tw-text-xl tw-font-black tw-text-slate-950">Không cần thanh toán thêm</h2>
+            <p>Biển số: <strong>{checkout.prepayment.licensePlate}</strong></p>
+            <p>Bãi xe: <strong>{checkout.prepayment.parkingLotName ?? "Chưa rõ"}</strong></p>
+            <p>Thời điểm ra dự kiến: <strong>{dateTime(checkout.prepayment.estimatedCheckOutAt)}</strong></p>
+            <PrepaymentAmounts prepayment={checkout.prepayment} />
+            <p role="status" className="tw-font-bold tw-text-emerald-900">Quý khách đã được thanh toán đầy đủ cho phiên gửi xe này và không cần thanh toán thêm.</p>
+            <p className="tw-text-sm tw-text-slate-700">Kết quả tính đến thời điểm ra dự kiến ở trên. Khi xe ra bãi, hệ thống tính lại phí theo thời điểm ra thực tế và chỉ thu thêm nếu có phát sinh.</p>
+            <Button onClick={() => setCheckout(null)}>Quay lại</Button>
+          </div>
+        </section>
+      );
+    }
     const paid = checkout.prepayment.status === "PAID";
     const expired = checkout.prepayment.status === "EXPIRED"
-      || new Date(checkout.payment.expiresAt).getTime() <= now;
+      || new Date(payment.expiresAt).getTime() <= now;
     return (
       <section className="tw-space-y-4" aria-live="polite">
         <div className={`tw-rounded-vm-lg tw-border tw-border-solid tw-p-4 ${paid ? "tw-border-emerald-200 tw-bg-emerald-50" : "tw-border-slate-200 tw-bg-white"}`}>
@@ -162,19 +193,17 @@ export function ParkingPrepaymentPanel() {
               <p className="tw-m-0">Biển số: <strong>{checkout.prepayment.licensePlate}</strong></p>
               <p className="tw-m-0">Bãi xe: <strong>{checkout.prepayment.parkingLotName ?? "Chưa rõ"}</strong></p>
               <p className="tw-m-0">Thời gian ra dự kiến: <strong>{dateTime(checkout.prepayment.estimatedCheckOutAt)}</strong></p>
-              <p className="tw-m-0">Phí dự kiến: <strong>{money(checkout.prepayment.projectedGrossAmount)}</strong></p>
-              <p className="tw-m-0">Đã thanh toán trước đó: <strong>{money(checkout.prepayment.paidBeforeAmount)}</strong></p>
-              <p className="tw-m-0 tw-text-base">Cần chuyển: <strong className="tw-text-blue-700">{money(checkout.prepayment.amount)}</strong></p>
-              <p className="tw-m-0">Nội dung: <strong>{checkout.payment.transactionRef}</strong></p>
-              <p className="tw-m-0">Tài khoản: <strong>{checkout.payment.accountNumber}</strong> · {checkout.payment.bankCode}</p>
-              <p className="tw-m-0">Chủ tài khoản: <strong>{checkout.payment.accountHolder}</strong></p>
+              <PrepaymentAmounts prepayment={checkout.prepayment} />
+              <p className="tw-m-0">Nội dung: <strong>{payment.transactionRef}</strong></p>
+              <p className="tw-m-0">Tài khoản: <strong>{payment.accountNumber}</strong> · {payment.bankCode}</p>
+              <p className="tw-m-0">Chủ tài khoản: <strong>{payment.accountHolder}</strong></p>
             </div>
             {!paid && !expired ? (
               <div className="tw-text-center">
-                <img src={checkout.payment.qrCodeUrl} alt="QR chuyển khoản thanh toán trước"
+                <img src={payment.qrCodeUrl} alt="QR chuyển khoản thanh toán trước"
                   className="tw-mx-auto tw-w-full tw-max-w-[260px] tw-rounded-xl tw-border tw-border-solid tw-border-slate-200" />
                 <p className="tw-mb-0 tw-mt-2 tw-text-sm tw-font-bold tw-text-slate-700">
-                  Còn {remaining(checkout.payment.expiresAt, now)} để thanh toán
+                  Còn {remaining(payment.expiresAt, now)} để thanh toán
                 </p>
                 <button type="button" disabled={downloadingQr} onClick={() => void downloadQr()}
                   className="tw-mt-2 tw-rounded-lg tw-border-0 tw-bg-blue-700 tw-px-4 tw-py-2 tw-font-bold tw-text-white disabled:tw-opacity-50">

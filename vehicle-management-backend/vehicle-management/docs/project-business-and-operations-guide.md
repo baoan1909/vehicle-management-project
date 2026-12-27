@@ -150,6 +150,8 @@ Checkout registered, mất thẻ, prepayment và reservation có quy tắc riên
 
 Reservation giữ yêu cầu/khả năng sử dụng tương lai và khoản prepayment; không tự tạo phiên xe đang ở bãi. Public reservation có access token/capability và verification theo contract, không cho tra toàn bộ đặt chỗ bằng UUID đoán được. Session prepayment xác minh phiên/thông tin theo use case riêng. Payment confirmation, expiry, cancel và allocation liên quan phải xử lý đúng purpose; xem [thanh toán](payment-methods-guide.md).
 
+`POST /api/public/parking/prepayments` trả bảng tính gồm `paidBeforeAmount` (tiền đặt chỗ và các khoản trả trước thành công), `projectedGrossAmount` và `amount` (phần cần trả thêm). Nếu `amount = 0`, trả HTTP 200 với `payment = null`, không tạo hóa đơn/giao dịch hoặc bản ghi prepayment 0 đồng; các ID và trạng thái thanh toán của báo giá này để null. Nếu `amount > 0`, giữ HTTP 201 cùng QR SePay và quy trình xác nhận thanh toán hiện có. Giao diện hiển thị cả ba số tiền; nút Quay lại của trường hợp 0 đồng trở về màn hình tính phí và giữ thông tin đã nhập, không đóng phiên, mở barrier hoặc đánh dấu một giao dịch mới là đã thanh toán. Khi xe ra bãi, phí vẫn được tính lại theo thời điểm ra thực tế.
+
 ### Layout, 3D và thiết bị
 
 Layout hiện có bản DRAFT/PUBLISHED/ARCHIVED, create/get/save/delete draft, publish-preview và publish theo zone. `PARKING_SPACE_CONFIGURE_ALL` quản trị draft, `PARKING_SPACE_READ_ALL` đọc, `PARKING_LAYOUT_PUBLISH_ALL` công bố; tất cả còn scope bãi/zone. Save nhận `expectedDraftRevision` để phát hiện bản nháp đã đổi; validate code duy nhất, vị trí trong canvas và overlap theo policy. Preview chưa publish không thay bản published đang phục vụ khách.

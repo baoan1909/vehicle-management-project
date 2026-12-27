@@ -11,6 +11,9 @@ import com.ban.vehicle_management.application.iam.account.port.in.AccountDeletio
 import com.ban.vehicle_management.application.iam.account.port.out.AccountDeletionPortOut;
 import com.ban.vehicle_management.application.billing.payment.port.in.SepayPaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.mapper.ParkingSessionPrepaymentApiMapper;
+import com.ban.vehicle_management.application.parking.parkingsessionprepayment.model.ParkingSessionPrepaymentCheckout;
+import com.ban.vehicle_management.application.parking.parkingsessionprepayment.model.ParkingSessionPrepaymentView;
+import com.ban.vehicle_management.application.billing.payment.model.result.SepayPaymentResult;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.port.in.ParkingSessionPrepaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.usecase.GuestParkingSessionPrepaymentCheckoutUseCase;
 import com.ban.vehicle_management.entrypoint.controller.parking.PublicParkingSessionPrepaymentController;
@@ -20,6 +23,9 @@ import com.ban.vehicle_management.infrastructure.security.filter.AccountDeletion
 import com.ban.vehicle_management.infrastructure.security.jwt.JwtAuthenticationConverter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
+import java.math.BigDecimal;
+import java.time.Instant;
+import org.mapstruct.factory.Mappers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -101,6 +107,40 @@ class PublicParkingSessionPrepaymentSecurityTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post(BASE_PATH + "/other"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 200", "5000, 201"})
+    void returnsCoveredQuoteOrCreatedPaymentWithTheCorrectHttpStatus(String amount, int httpStatus) throws Exception {
+        BigDecimal due = new BigDecimal(amount);
+        Instant now = Instant.now();
+        UUID prepaymentId = due.signum() == 0 ? null : UUID.randomUUID();
+        var quote = new ParkingSessionPrepaymentView(prepaymentId, null, UUID.randomUUID(),
+                "60A99999", "V018", "Bãi xe kiểm thử", now, now.plusSeconds(1800),
+                new BigDecimal("8000").add(due), new BigDecimal("8000"), due, null, null, null);
+        var payment = due.signum() == 0 ? null : new SepayPaymentResult(UUID.randomUUID(), null,
+                "CPR12345678", "https://example.test/qr", "VCB", "123", "TEST", now.plusSeconds(600));
+        var result = new ParkingSessionPrepaymentCheckout(quote, payment);
+        when(checkout.create("60A99999", "V018", 30, true)).thenReturn(result);
+        when(mapper.toResponse(result)).thenReturn(
+                Mappers.getMapper(ParkingSessionPrepaymentApiMapper.class).toResponse(result));
+
+        var response = mockMvc.perform(post(BASE_PATH)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"licensePlate":"60A99999","cardNumber":"V018","estimatedMinutes":30,"policyAccepted":true}
+                                """))
+                .andExpect(status().is(httpStatus))
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.prepayment.amount").value(due.intValue()))
+                .andExpect(jsonPath("$.data.prepayment.paidBeforeAmount").value(8000))
+                .andExpect(jsonPath("$.data.prepayment.projectedGrossAmount").value(8000 + due.intValue()));
+        if (due.signum() == 0) {
+            response.andExpect(jsonPath("$.data.payment").doesNotExist())
+                    .andExpect(jsonPath("$.data.prepayment.prepaymentId").doesNotExist());
+        } else {
+            response.andExpect(jsonPath("$.data.payment.transactionRef").value("CPR12345678"));
+        }
     }
 
     @TestConfiguration(proxyBeanMethods = false)

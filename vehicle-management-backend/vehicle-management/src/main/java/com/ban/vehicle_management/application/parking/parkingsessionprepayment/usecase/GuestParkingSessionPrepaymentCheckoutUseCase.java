@@ -2,6 +2,7 @@ package com.ban.vehicle_management.application.parking.parkingsessionprepayment.
 
 import com.ban.vehicle_management.application.billing.payment.port.in.SepayPaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.model.ParkingSessionPrepaymentCheckout;
+import com.ban.vehicle_management.application.parking.parkingsessionprepayment.mapper.ParkingSessionPrepaymentTransferMapper;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.port.in.ParkingSessionPrepaymentPortIn;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,13 +11,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class GuestParkingSessionPrepaymentCheckoutUseCase {
     private final ParkingSessionPrepaymentPortIn prepayments;
     private final SepayPaymentPortIn sepay;
+    private final ParkingSessionPrepaymentTransferMapper mapper;
 
     public GuestParkingSessionPrepaymentCheckoutUseCase(
             ParkingSessionPrepaymentPortIn prepayments,
-            SepayPaymentPortIn sepay
+            SepayPaymentPortIn sepay,
+            ParkingSessionPrepaymentTransferMapper mapper
     ) {
         this.prepayments = prepayments;
         this.sepay = sepay;
+        this.mapper = mapper;
     }
 
     @Transactional
@@ -28,8 +32,11 @@ public class GuestParkingSessionPrepaymentCheckoutUseCase {
     ) {
         var prepayment = prepayments.create(
                 licensePlate, cardNumber, estimatedMinutes, policyAccepted);
+        if (prepayment.amount().signum() == 0) {
+            return mapper.toCheckout(prepayment, null);
+        }
         var payment = sepay.createParkingSessionPrepaymentPayment(
                 prepayment.prepaymentId(), licensePlate, cardNumber);
-        return new ParkingSessionPrepaymentCheckout(prepayment, payment);
+        return mapper.toCheckout(prepayment, payment);
     }
 }

@@ -468,6 +468,10 @@ test("prepayment status outage retains the pending transaction and does not offe
   await page.getByRole("button", { name: "Kiểm tra phiên gửi xe", exact: true }).click();
   await page.getByRole("checkbox", { name: /Tôi đã đọc và đồng ý với cách tính phí/ }).check();
   await page.getByRole("button", { name: "Tính phí và tạo QR chuyển khoản", exact: true }).click();
+  const feeDetails = page.locator('dl[aria-label="Chi tiết phí gửi xe"]');
+  await expect(feeDetails).toContainText("Đã thanh toán trước: 0đ");
+  await expect(feeDetails).toContainText("Phí dự kiến: 5.000đ");
+  await expect(feeDetails).toContainText("Cần thanh toán thêm: 5.000đ");
   await expect(page.getByRole("alert").filter({ hasText: "Chưa tải được trạng thái thanh toán" })).toBeVisible({ timeout: 10000 });
   await expect(page.getByRole("button", { name: "Tạo yêu cầu mới", exact: true })).toHaveCount(0);
   await page.getByRole("alert").filter({ hasText: "Chưa tải được trạng thái thanh toán" }).evaluate((element) => element.scrollIntoView({ block: "center" }));
@@ -477,3 +481,35 @@ test("prepayment status outage retains the pending transaction and does not offe
   await expect(page.getByRole("heading", { name: "Thanh toán trước thành công", exact: true })).toBeVisible();
   expect(calls.filter((call) => call.path === "/public/parking/prepayments")).toHaveLength(1);
 });
+
+for (const alreadyPaid of [8000, 12000]) {
+  test(`prepayment covered by ${alreadyPaid} shows zero due and returns without another payment`, async ({ page }, testInfo) => {
+    const calls = await criticalFixture(page);
+    const prepayment = {
+      prepaymentId: null, invoiceId: null, parkingSessionId: "session-covered", licensePlate: "59A12345",
+      cardNumber: "CARD-FLOW", parkingLotName: lot.name, checkInTime: new Date().toISOString(),
+      estimatedCheckOutAt: new Date(Date.now() + 1800000).toISOString(), projectedGrossAmount: 8000,
+      paidBeforeAmount: alreadyPaid, amount: 0, status: null, expiresAt: null, paidAt: null,
+    };
+    await page.route(`${api}/public/parking/prepayments/lookup`, (route) => route.fulfill({ json: envelope(prepayment) }));
+    await page.route(`${api}/public/parking/prepayments`, (route) => route.fulfill({ json: envelope({ prepayment, payment: null }) }));
+    await openPrepayment(page);
+    await page.getByRole("button", { name: "Kiểm tra phiên gửi xe", exact: true }).click();
+    await page.getByRole("checkbox", { name: /Tôi đã đọc và đồng ý với cách tính phí/ }).check();
+    await page.getByRole("button", { name: "Tính phí và tạo QR chuyển khoản", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Không cần thanh toán thêm", exact: true })).toBeVisible();
+    const feeDetails = page.locator('dl[aria-label="Chi tiết phí gửi xe"]');
+    await expect(feeDetails).toContainText(`Đã thanh toán trước: ${alreadyPaid === 8000 ? "8.000" : "12.000"}đ`);
+    await expect(feeDetails).toContainText("Phí dự kiến: 8.000đ");
+    await expect(feeDetails).toContainText("Cần thanh toán thêm: 0đ");
+    await expect(page.getByRole("status").filter({ hasText: "Quý khách đã được thanh toán đầy đủ" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "QR chuyển khoản thanh toán trước" })).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("prepayment-covered.png") });
+    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Tính phí và tạo QR chuyển khoản", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Số thẻ đang giữ", { exact: true })).toHaveValue("CARD-FLOW");
+    expect(calls.filter((call) => /prepayments\/.*\/(status|qr)|check-out|payments\/sepay/.test(call.path))).toEqual([]);
+    expect(calls.filter((call) => call.path === "/public/parking/prepayments")).toHaveLength(1);
+    await expect(page.getByRole("button", { name: "Kiểm tra phiên gửi xe", exact: true })).toBeVisible();
+  });
+}
