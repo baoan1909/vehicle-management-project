@@ -459,7 +459,7 @@ class AccountProfileUseCaseImplTest {
                         LocalDate.of(1998, 3, 15),
                         "MALE",
                         "079100200003",
-                        null
+                        null, customerAddress(), null, null, null
                 )
         );
 
@@ -566,7 +566,7 @@ class AccountProfileUseCaseImplTest {
                         LocalDate.of(1998, 3, 15),
                         "MALE",
                         "079100200003",
-                        null
+                        null, customerAddress(), null, null, null
                 )
         );
 
@@ -1023,5 +1023,24 @@ class AccountProfileUseCaseImplTest {
         updatedAccount.setKeycloakUserId("23d493f8-e9f8-4843-917c-9e6c431bfeea");
         updatedAccount.setStatus(AccountStatus.ACTIVE);
         return updatedAccount;
+    }
+    @Test
+    void incompleteCustomerCannotSubmitAnOnboardingRequest() {
+        UUID accountId = UUID.randomUUID();
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(accountId);
+        when(accountProfilePortOut.findProfileStateByAccountId(accountId)).thenReturn(
+                Optional.of(onboardingPendingState(accountId, AdminProvisionableAccountRoleCode.CUSTOMER)));
+        var error = assertThrows(com.ban.vehicle_management.shared.exception.BadRequestException.class,
+                () -> accountProfileUseCase.completeMyProfile(new CompleteAccountProfileCommand(
+                        "Nguyen Customer", "0901234567", null, "Nam", "079095000123", null)));
+        assertEquals("dateOfBirth", error.field());
+        verify(accountProfilePortOut, org.mockito.Mockito.never()).completeProfile(any(), any(), any());
+        verify(customerOnboardingApprovalPortOut, org.mockito.Mockito.never()).saveCustomerOnboardingApprovalRequest(any());
+    }
+
+    private com.ban.vehicle_management.domain.shared.address.VietnamAddress customerAddress() {
+        var address = new com.ban.vehicle_management.domain.shared.address.VietnamAddress();
+        address.setProvinceCode("79"); address.setWardCode("26734"); address.setAddressDetail("12 Duong A");
+        return address;
     }
 }

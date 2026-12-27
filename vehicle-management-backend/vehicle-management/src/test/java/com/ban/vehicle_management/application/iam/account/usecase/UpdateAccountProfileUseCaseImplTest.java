@@ -43,6 +43,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class UpdateAccountProfileUseCaseImplTest {
 
+    @Test
+    void incompleteCustomerCannotUpdatePendingOrApprovedProfile() {
+        UUID accountId = UUID.randomUUID();
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(accountId);
+        when(accountProfilePortOut.findProfileStateByAccountId(accountId)).thenReturn(Optional.of(partnerState));
+        when(partnerState.userProfileId()).thenReturn(UUID.randomUUID());
+        when(partnerState.roleCode()).thenReturn("CUSTOMER");
+        UserProfile profile = new UserProfile();
+        profile.setFullName("Nguyen Van A"); profile.setPhoneNumber("0901234567");
+        when(accountProfileResultMapper.mergeProfile(eq(partnerState), any(UpdateAccountProfileCommand.class))).thenReturn(profile);
+        var error = assertThrows(BadRequestException.class, () -> useCase.updateMyProfile(
+                new UpdateAccountProfileCommand("Nguyen Van A", null, null, null, null, null)));
+        assertEquals("CUSTOMER_PROFILE_INCOMPLETE", error.code());
+        assertEquals("dateOfBirth", error.field());
+        verify(accountProfilePortOut, never()).updateProfile(any(), any());
+    }
+
     @Mock
     private AccountProfileState partnerState;
 

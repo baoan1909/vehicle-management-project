@@ -40,10 +40,32 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
+import org.junit.jupiter.api.BeforeEach;
+import com.ban.vehicle_management.application.people.userprofile.port.out.UserProfilePortOut;
+import com.ban.vehicle_management.domain.iam.account.policy.AccountProfilePolicy;
+import com.ban.vehicle_management.domain.people.userprofile.model.UserProfile;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerOnboardingApprovalUseCaseImplTest {
+    @Mock private UserProfilePortOut userProfiles;
+    @Spy private AccountProfilePolicy accountProfilePolicy = new AccountProfilePolicy();
+
+    @BeforeEach
+    void completeCustomerProfileFixture() {
+        org.mockito.Mockito.lenient().when(userProfiles.findById(any())).thenAnswer(invocation -> {
+            UserProfile profile = new UserProfile();
+            profile.setUserProfileId(invocation.getArgument(0));
+            profile.setFullName("Customer User");
+            profile.setPhoneNumber("0901234567");
+            profile.setDateOfBirth(java.time.LocalDate.of(1995, 1, 1));
+            profile.setGender("Nam");
+            profile.setIdentifyCard("079095000123");
+            profile.setProvinceCode("79"); profile.setWardCode("26734"); profile.setAddressDetail("12 Duong A");
+            return Optional.of(profile);
+        });
+    }
 
     @Mock
     private CustomerOnboardingApprovalAccessGuard customerOnboardingApprovalAccessGuard;
@@ -124,6 +146,35 @@ class CustomerOnboardingApprovalUseCaseImplTest {
                 accountId.equals(command.accountId())
                         && NotificationType.CUSTOMER_ONBOARDING_APPROVED.equals(command.notificationType())
         ));
+    }
+
+    @Test
+    void cannotApproveMissingCustomerProfile() {
+        UUID requestId = UUID.randomUUID(), accountId = UUID.randomUUID(), customerId = UUID.randomUUID(), profileId = UUID.randomUUID();
+        when(customerOnboardingApprovalAccessGuard.requireWriteAccess()).thenReturn(currentParkingManager(UUID.randomUUID()));
+        when(customerOnboardingApprovalPortOut.findCustomerOnboardingApprovalRequestByIdForUpdate(requestId))
+                .thenReturn(Optional.of(pendingApprovalRequest(requestId, customerId, accountId)));
+        when(customerOnboardingApprovalPortOut.findCandidateByCustomerId(customerId)).thenReturn(Optional.of(candidate(accountId, profileId, customerId)));
+        when(userProfiles.findById(profileId)).thenReturn(Optional.empty());
+        var error = assertThrows(com.ban.vehicle_management.shared.exception.BadRequestException.class,
+                () -> customerOnboardingApprovalUseCase.approveCustomerOnboardingApproval(requestId, new ReviewInternalEmployeeApprovalCommand("OK")));
+        assertEquals("CUSTOMER_PROFILE_INCOMPLETE", error.code());
+        verify(customerOnboardingApprovalPortOut, org.mockito.Mockito.never()).saveCustomerOnboardingApprovalDecision(any(), any());
+        org.mockito.Mockito.verifyNoInteractions(identityProviderAdminPortOut);
+    }
+
+    @Test
+    void cannotResubmitAnIncompleteCustomerProfile() {
+        UUID accountId = UUID.randomUUID(), profileId = UUID.randomUUID(), customerId = UUID.randomUUID();
+        Customer customer = pendingCustomer(customerId, profileId);
+        customer.setApprovalStatus(CustomerApprovalStatus.REJECTED);
+        when(customerOnboardingApprovalAccessGuard.requireCurrentCustomer()).thenReturn(currentCustomer(accountId));
+        when(customerOnboardingApprovalPortOut.findCandidateByAccountId(accountId)).thenReturn(Optional.of(candidate(accountId, profileId, customerId)));
+        when(customerOnboardingApprovalPortOut.findCustomerById(customerId)).thenReturn(Optional.of(customer));
+        when(userProfiles.findById(profileId)).thenReturn(Optional.empty());
+        assertThrows(com.ban.vehicle_management.shared.exception.BadRequestException.class,
+                () -> customerOnboardingApprovalUseCase.resubmitMyCustomerOnboardingApproval());
+        verify(customerOnboardingApprovalPortOut, org.mockito.Mockito.never()).saveCustomerOnboardingApprovalDecision(any(), any());
     }
 
     @Test

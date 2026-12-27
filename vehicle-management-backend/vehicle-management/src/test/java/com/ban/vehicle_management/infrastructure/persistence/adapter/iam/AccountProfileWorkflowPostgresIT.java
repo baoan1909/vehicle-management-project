@@ -140,6 +140,12 @@ class AccountProfileWorkflowPostgresIT extends PostgresIntegrationTestSupport {
         profile.setPhoneNumber("09" + String.format("%08d", Math.floorMod(id.getLeastSignificantBits(), 100_000_000L)));
         profile.setDateOfBirth(LocalDate.of(1995, 1, 1));
         profile.setGender("MALE");
+        if (roleCode.equals("CUSTOMER")) {
+            profile.setIdentifyCard(id.toString().replace("-", ""));
+            profile.setProvinceCode("79");
+            profile.setWardCode("26734");
+            profile.setAddressDetail("12 Duong A");
+        }
         profile.setStatus(UserProfileStatus.ACTIVE);
         Account account = new Account();
         account.setAccountId(id);

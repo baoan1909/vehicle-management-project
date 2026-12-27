@@ -1,6 +1,9 @@
 package com.ban.vehicle_management.application.operations.approvalrequest.usecase;
 
 import com.ban.vehicle_management.domain.operations.approvalrequest.policy.OnboardingProfileReviewPolicy;
+import com.ban.vehicle_management.domain.iam.account.policy.AccountProfilePolicy;
+import com.ban.vehicle_management.application.people.userprofile.port.out.UserProfilePortOut;
+import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.application.operations.approvalrequest.authorization.CustomerOnboardingApprovalAccessGuard;
 import com.ban.vehicle_management.application.operations.approvalrequest.model.command.CustomerOnboardingApprovalFilterCommand;
 import com.ban.vehicle_management.application.operations.approvalrequest.model.command.ReviewInternalEmployeeApprovalCommand;
@@ -55,6 +58,8 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
     private final ApprovalRequestPolicy approvalRequestPolicy = new ApprovalRequestPolicy();
     private final CustomerPolicy customerPolicy = new CustomerPolicy();
     private final Clock clock;
+    private final UserProfilePortOut userProfiles;
+    private final AccountProfilePolicy accountProfilePolicy;
 
     public CustomerOnboardingApprovalUseCaseImpl(
             CustomerOnboardingApprovalAccessGuard customerOnboardingApprovalAccessGuard,
@@ -63,7 +68,9 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
             SystemAccountIdPortOut systemAccountIdPortOut,
             OnboardingApprovalPolicyEvaluator onboardingApprovalPolicyEvaluator,
             VehicleMailService vehicleMailService,
-            NotificationPortIn notificationPortIn
+            NotificationPortIn notificationPortIn,
+            UserProfilePortOut userProfiles,
+            AccountProfilePolicy accountProfilePolicy
     ) {
         this.customerOnboardingApprovalAccessGuard = customerOnboardingApprovalAccessGuard;
         this.customerOnboardingApprovalPortOut = customerOnboardingApprovalPortOut;
@@ -73,6 +80,8 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
         this.vehicleMailService = vehicleMailService;
         this.notificationPortIn = notificationPortIn;
         this.clock = Clock.systemUTC();
+        this.userProfiles = userProfiles;
+        this.accountProfilePolicy = accountProfilePolicy;
     }
 
     @Override
@@ -145,6 +154,11 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
                 || !identityProviderAdminPortOut.isEmailVerified(candidate.keycloakUserId())) {
             return Optional.empty();
         }
+        try {
+            validateCustomerProfile(candidate);
+        } catch (BadRequestException incompleteProfile) {
+            return Optional.empty();
+        }
         UUID systemAccountId = systemAccountIdPortOut.getSystemAccountId();
         return Optional.of(approve(
                 approvalRequest,
@@ -208,6 +222,7 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
         }
 
         Customer customer = loadCustomer(candidate.customerId());
+        validateCustomerProfile(candidate);
         customerPolicy.resubmit(customer);
         ApprovalRequest approvalRequest = buildPendingApprovalRequest(candidate.customerId(), currentAccount.accountId());
         customerOnboardingApprovalPortOut.saveCustomerOnboardingApprovalDecision(approvalRequest, customer);
@@ -279,6 +294,7 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
             String note,
             Map<String, String> decisionData
     ) {
+        validateCustomerProfile(candidate);
         Customer customer = loadCustomer(candidate.customerId());
         approvalRequestPolicy.approve(approvalRequest, actorAccountId, Instant.now(clock), note);
         approvalRequest.setDecisionData(decisionData);
@@ -303,6 +319,11 @@ public class CustomerOnboardingApprovalUseCaseImpl implements CustomerOnboarding
             sendOnboardingApprovedEmailSafely(result);
         });
         return result;
+    }
+
+    private void validateCustomerProfile(CustomerOnboardingApprovalCandidate candidate) {
+        accountProfilePolicy.validateRequiredCustomerProfileFields(
+                userProfiles.findById(candidate.userProfileId()).orElse(null));
     }
 
     private Map<String, String> autoDecisionData(OnboardingApprovalPolicy policy) {
