@@ -41,7 +41,9 @@ export type ParkingCardResponse = {
   effectiveFrom?: string;
   effectiveTo?: string;
   issuedAt?: string;
+  registeredVehicleTypeCode?: string;
   registeredVehicleTypeId?: string;
+  registeredVehicleTypeName?: string;
   status: ParkingCardStatus;
   subscriptionStatus?: string;
   uid: string;
@@ -406,6 +408,20 @@ export async function fetchCardTypes() {
     { timeoutMs: 15_000 },
   );
 
+  return response.data;
+}
+
+export async function validateParkingOperationCard(
+  cardUid: string,
+  parkingLotId: string,
+  direction: LaneDirection,
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams({ cardUid, parkingLotId, direction });
+  const response = await apiClient<ApiResponse<ParkingCardResponse>>(
+    `${apiEndpoints.cards.cards}/operation-validation?${query}`,
+    { signal, timeoutMs: 15_000, cache: "no-store" },
+  );
   return response.data;
 }
 

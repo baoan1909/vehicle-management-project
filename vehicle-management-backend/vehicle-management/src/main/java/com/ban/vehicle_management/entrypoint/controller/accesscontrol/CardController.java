@@ -8,6 +8,8 @@ import com.ban.vehicle_management.application.accesscontrol.card.port.in.CardRec
 import com.ban.vehicle_management.application.accesscontrol.card.port.in.CardAdminQueryPortIn;
 import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.card.request.CardFilterRequest;
+import com.ban.vehicle_management.entrypoint.dto.accesscontrol.card.request.CardOperationValidationRequest;
+import jakarta.validation.Valid;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.card.request.BlockCardRequest;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.card.request.CreateCardBatchRequest;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.card.request.CreateCardRequest;
@@ -68,6 +70,15 @@ public class CardController {
                 "Tạo thẻ thành công",
                 cardApiMapper.toAdminResponse(createdCard)
         ));
+    }
+
+    @GetMapping("/operation-validation")
+    @PreAuthorize("@permissionAuthorizer.hasAnyPermission('PARKING_SESSION_CHECK_IN_ALL', 'PARKING_SESSION_CHECK_OUT_ALL')")
+    public ResponseEntity<ApiResponse<CardAdminResponse>> validateForOperation(
+            @Valid @ModelAttribute CardOperationValidationRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Thẻ hợp lệ tại bãi xe đang chọn.",
+                cardApiMapper.toAdminResponse(cardAdminQueryPortIn.validateForOperation(
+                        request.parkingLotId(), request.cardUid(), request.direction()))));
     }
 
     @GetMapping("/{cardId}")

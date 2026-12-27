@@ -2084,6 +2084,33 @@ export function ParkingLotStructurePage() {
                     <dt className="tw-text-[0.86rem] tw-text-[#64748b]">Mã làn:</dt>
                     <dd className="tw-m-0 tw-text-[0.9rem] tw-font-bold tw-text-[#0f172a]">{selectedLane.code}</dd>
                   </div>
+                  <div className="tw-grid tw-grid-cols-[150px_minmax(0,1fr)] tw-items-start tw-gap-3">
+                    <dt className="tw-text-[0.86rem] tw-text-[#64748b]">UUID làn:</dt>
+                    <dd className="tw-m-0 tw-min-w-0">
+                      <div className="tw-flex tw-items-start tw-gap-2">
+                        <code className="tw-min-w-0 tw-break-all tw-text-[0.8rem] tw-text-[#0f172a]">{selectedLane.id}</code>
+                        <button
+                          aria-label="Sao chép UUID làn"
+                          className="tw-shrink-0 tw-cursor-pointer tw-border-0 tw-bg-transparent tw-p-1 tw-text-[#2563eb] hover:tw-text-blue-800"
+                          title="Sao chép UUID làn"
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(selectedLane.id);
+                              toast.success("Đã sao chép UUID làn.");
+                            } catch {
+                              toast.error("Không thể sao chép. Vui lòng chọn và sao chép UUID làn hiển thị bên cạnh.");
+                            }
+                          }}
+                        >
+                          <i className="far fa-copy" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <p className="tw-mb-0 tw-mt-1 tw-text-xs tw-leading-5 tw-text-[#64748b]">
+                        Dùng cho <code>{selectedLane.direction === "IN" ? "checkInLaneId" : "checkOutLaneId"}</code> trong cấu hình JSON của đầu đọc thẻ.
+                      </p>
+                    </dd>
+                  </div>
                   <div className="tw-grid tw-grid-cols-[150px_minmax(0,1fr)] tw-items-center tw-gap-3">
                     <dt className="tw-text-[0.86rem] tw-text-[#64748b]">Tên:</dt>
                     <dd className="tw-m-0 tw-text-[0.9rem] tw-font-bold tw-text-[#0f172a]">{selectedLane.name}</dd>

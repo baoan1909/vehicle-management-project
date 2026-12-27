@@ -22,7 +22,9 @@ import { CustomerReservationPage } from "@/features/parking/pages/CustomerReserv
 import { ParkingPrepaymentPanel } from "@/features/parking/components/ParkingPrepaymentPanel";
 import { UnderlineTabs } from "@/shared/components/ui/UnderlineTabs";
 import { SelectMenu } from "@/shared/components/ui/SelectMenu";
+import { Modal } from "@/shared/components/ui/Modal";
 import { useAuth } from "@/core/auth/useAuth";
+import { hasAnyPermission } from "@/shared/auth/permissions";
 import { UserGuideHelpButton } from "@/features/user-guide/components/UserGuideHelpButton";
 import { useUserGuide } from "@/features/user-guide/context/UserGuideContext";
 import { useUserGuideActivation } from "@/features/user-guide/hooks/useUserGuideActivation";
@@ -152,6 +154,8 @@ export function NearbyParkingLotsPage() {
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [focusedLot, setFocusedLot] = useState<FocusedParkingLot | null>(null);
   const [bookingLotId, setBookingLotId] = useState<string | null>(null);
+  const [reservationListOpen, setReservationListOpen] = useState(false);
+  const [selectedReservation, setSelectedReservation] = useState<{ id: string; owned: boolean } | null>(null);
   const [resultsTab, setResultsTab] = useState<"nearby" | "lookup" | "prepayment">(
     () => requestedTab === "lookup" ? "lookup" : "nearby",
   );
@@ -189,7 +193,13 @@ export function NearbyParkingLotsPage() {
 
   const closeReservationModal = useCallback(() => {
     setBookingLotId(null);
-    if (modalReservationId) setSearchParams({}, { replace: true });
+    setReservationListOpen(false);
+    setSelectedReservation(null);
+    if (modalReservationId) setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete("reservationId");
+      return next;
+    }, { replace: true });
   }, [modalReservationId, setSearchParams]);
   const activeLookupReservations = useMemo(() => lookupResult?.reservations.filter((reservation) =>
     new Date(reservation.checkInDeadline).getTime() > lookupNow) ?? [], [lookupResult, lookupNow]);
@@ -229,20 +239,6 @@ export function NearbyParkingLotsPage() {
       if (sequence === lookupSequence.current) setLookupBusy(false);
     }
   }
-
-  useEffect(() => {
-    if (!bookingLotId && !modalReservationId) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeReservationModal();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [bookingLotId, modalReservationId, closeReservationModal]);
 
   useEffect(() => {
     let active = true;
@@ -458,23 +454,49 @@ export function NearbyParkingLotsPage() {
       "_blank", "noopener,noreferrer");
   }
 
-  const reservationModal = bookingLotId || modalReservationId ? (
-    <div className="tw-fixed tw-inset-0 tw-z-[1000] tw-flex tw-items-center tw-justify-center tw-bg-slate-950/60 tw-p-3 sm:tw-p-6"
-      role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeReservationModal(); }}>
-      <div role="dialog" aria-modal="true" aria-label={modalReservationId ? "Kết quả đặt chỗ" : "Đặt chỗ trước"}
-        className="tw-max-h-[calc(100vh-1.5rem)] tw-w-full tw-max-w-5xl tw-overflow-y-auto tw-rounded-2xl tw-bg-slate-50 tw-shadow-2xl sm:tw-max-h-[calc(100vh-3rem)]">
-        <CustomerReservationPage key={modalReservationId ?? bookingLotId} modalParkingLotId={bookingLotId ?? undefined}
-          modalReservationId={modalReservationId ?? undefined} onClose={closeReservationModal} />
-      </div>
-    </div>
+  const activeReservationId = selectedReservation?.id ?? modalReservationId;
+  const reservationModal = bookingLotId || modalReservationId || reservationListOpen ? (
+    <Modal open onClose={closeReservationModal} width={bookingLotId ? "xl" : "lg"}
+      title={bookingLotId ? "Đặt chỗ trước" : activeReservationId ? "Chi tiết đặt chỗ" : "Đặt chỗ của tôi"}
+      headerExtra={selectedReservation ? (
+        <button type="button" onClick={() => setSelectedReservation(null)}
+          className="tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-font-bold tw-text-blue-700">
+          <i className="fas fa-arrow-left tw-mr-2" aria-hidden="true" />Danh sách đặt chỗ
+        </button>
+      ) : undefined}>
+      <CustomerReservationPage key={activeReservationId ?? bookingLotId ?? "list"} embedded
+        modalParkingLotId={bookingLotId ?? undefined} modalReservationId={activeReservationId ?? undefined}
+        modalReservationOwned={selectedReservation?.owned} onClose={closeReservationModal}
+        onSelectReservation={(id, owned) => setSelectedReservation({ id, owned })}
+        onLookup={() => {
+          closeReservationModal();
+          setResultsTab("lookup");
+          requestAnimationFrame(() => document.getElementById("parking-plate-lookup")?.focus());
+        }} />
+    </Modal>
   ) : null;
+  const myReservationsLink = (
+    <Link to={hasAnyPermission(user, ["PAYMENT_CREATE_OWN"]) ? "/customer/reservations" : "/reservations"}
+      onClick={(event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        setBookingLotId(null);
+        setSelectedReservation(null);
+        setReservationListOpen(true);
+      }}
+      className="tw-inline-flex tw-shrink-0 tw-items-center tw-gap-1.5 tw-text-xs tw-font-semibold tw-text-blue-700 tw-no-underline hover:tw-underline focus-visible:tw-outline-blue-600 sm:tw-text-sm">
+      Đặt chỗ của tôi<i className="fas fa-arrow-right" aria-hidden="true" />
+    </Link>
+  );
 
   if (!featureStatus && !featureStatusError) {
     return (
+      <>
       <main className="tw-grid tw-min-h-[calc(100vh-72px)] tw-place-items-center tw-bg-slate-50 tw-p-6" role="status">
         <p className="tw-font-extrabold tw-text-slate-700">Đang kiểm tra trạng thái bản đồ...</p>
-        {reservationModal}
       </main>
+      {reservationModal}
+      </>
     );
   }
 
@@ -484,17 +506,20 @@ export function NearbyParkingLotsPage() {
     !featureStatus.publicNearbySearchEnabled
   ) {
     return (
+      <>
       <main className="tw-grid tw-min-h-[calc(100vh-72px)] tw-place-items-center tw-bg-slate-50 tw-p-6">
         <section className="tw-max-w-xl tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-8 tw-text-center tw-shadow-sm" role="status">
           <i className="fas fa-map-marked-alt tw-text-4xl tw-text-slate-300" aria-hidden="true" />
           <h1 className="tw-mb-2 tw-mt-4 tw-text-2xl tw-font-black tw-text-slate-950">Bản đồ tìm bãi hiện chưa được bật</h1>
           <p className="tw-m-0 tw-text-slate-600">Hệ thống đang triển khai theo từng giai đoạn. Vui lòng quay lại sau.</p>
         </section>
-        {reservationModal}
       </main>
+      {reservationModal}
+      </>
     );
   }
   return (
+    <>
     <main className="tw-min-h-[calc(100vh-72px)] tw-bg-slate-50 tw-px-4 tw-py-8 sm:tw-px-6 lg:tw-px-8">
       <div className="tw-mx-auto tw-max-w-[1440px]">
         <section
@@ -620,7 +645,10 @@ export function NearbyParkingLotsPage() {
               ariaLabel="Kết quả và tra cứu bãi xe" idPrefix="parking" className="tw-mb-4" />
 
               <section data-user-guide-anchor="CUSTOMER.NEARBY.PLATE_LOOKUP" id="parking-lookup-panel" role="tabpanel" aria-labelledby="parking-lookup-tab" hidden={resultsTab !== "lookup"} tabIndex={0} className="tw-space-y-3">
-                <h2 className="tw-mb-3 tw-mt-0 tw-text-2xl tw-font-black tw-text-slate-950">Tra cứu vị trí đỗ xe</h2>
+                <div className="tw-flex tw-items-center tw-justify-between tw-gap-3">
+                  <h2 className="tw-m-0 tw-text-xl tw-font-black tw-text-slate-950 sm:tw-text-2xl">Tra cứu vị trí đỗ xe</h2>
+                  {myReservationsLink}
+                </div>
                 <form onSubmit={(event) => { event.preventDefault(); void submitPlateLookup(); }}
                   className="tw-flex tw-flex-wrap tw-gap-2 tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-3 tw-shadow-sm">
                   <label htmlFor="parking-plate-lookup" className="tw-w-full tw-text-sm tw-font-bold tw-text-slate-800">Biển số xe</label>
@@ -696,8 +724,11 @@ export function NearbyParkingLotsPage() {
 
             <section data-user-guide-anchor="CUSTOMER.NEARBY.RESULT_LIST" id="parking-nearby-panel" role="tabpanel" aria-labelledby="parking-nearby-tab" hidden={resultsTab !== "nearby"} tabIndex={0}>
               <div data-user-guide-anchor="CUSTOMER.NEARBY.LOT_ACTIONS" className="tw-mb-3 tw-flex tw-items-end tw-justify-between tw-gap-3">
-                <h2 className="tw-m-0 tw-text-2xl tw-font-black tw-text-slate-950">Bãi xe trong {radiusKm} km</h2>
-                {hasSearched && userLocation && !isSearching ? <span className="tw-text-sm tw-font-bold tw-text-slate-500">{lots.length} bãi</span> : null}
+                <div>
+                  <h2 className="tw-m-0 tw-text-xl tw-font-black tw-text-slate-950 sm:tw-text-2xl">Bãi xe trong {radiusKm} km</h2>
+                  {hasSearched && userLocation && !isSearching ? <span className="tw-text-sm tw-font-bold tw-text-slate-500">{lots.length} bãi</span> : null}
+                </div>
+                {myReservationsLink}
               </div>
             {locationLabel ? (
               <p className="tw-rounded-vm-md tw-bg-blue-50 tw-p-3 tw-text-sm tw-font-bold tw-text-blue-900">
@@ -810,7 +841,8 @@ export function NearbyParkingLotsPage() {
           </div>
         </section>
       </div>
-      {reservationModal}
     </main>
+    {reservationModal}
+    </>
   );
 }

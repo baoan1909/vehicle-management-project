@@ -5,6 +5,7 @@ import { Button, Card, CardContent, CardHeader, SelectMenu } from "@/components/
 import { VNPAY_MINIMUM_AMOUNT } from "@/features/parking/api/parkingPaymentApi";
 import { userGuideAnchorProps } from "@/features/user-guide";
 import type { LicensePlateOcrCandidate, LicensePlateOcrResponse } from "@/features/parking/api/parkingSessionApi";
+import { isCompleteCardUuid } from "@/features/parking/hooks/useParkingCardValidation";
 import { cn } from "@/lib/cn";
 import type { ParkingOperationMode } from "./OperationModeTabs";
 
@@ -58,6 +59,8 @@ type ParkingOperationFormProps = {
   vehicleTypeRequired?: boolean;
   validationChips: ParkingOperationValidationChip[];
   onCardUidChange: (value: string) => void;
+  onCardUidComplete?: () => void;
+  isValidatingCard?: boolean;
   onCheckOutPaymentMethodChange: (value: CheckOutPaymentMethod) => void;
   onLaneChange: (laneId: string) => void;
   onLicensePlateChange: (value: string) => void;
@@ -245,6 +248,8 @@ function CardUidField({
   helperText,
   isLoadingCards,
   onCardUidChange,
+  onCardUidComplete,
+  isValidatingCard = false,
   error,
 }: {
   cardOptions: SelectMenuOption[];
@@ -253,10 +258,16 @@ function CardUidField({
   helperText?: string;
   isLoadingCards: boolean;
   onCardUidChange: (value: string) => void;
+  onCardUidComplete?: () => void;
+  isValidatingCard?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (isCompleteCardUuid(cardUid) && document.activeElement === inputRef.current) inputRef.current?.select();
+  }, [cardUid]);
   const cardList = cardOptions.filter((option) => option.value);
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();
   const visibleCards = normalizedSearchTerm
@@ -304,9 +315,23 @@ function CardUidField({
         )}>
           <i className={cn("far fa-id-badge tw-ml-3.5 tw-mr-3 tw-w-5 tw-flex-shrink-0 tw-text-center", error ? "tw-text-red-500" : "tw-text-vm-slate-500")} />
           <input
+            ref={inputRef}
             className="tw-min-w-0 tw-flex-1 tw-border-0 tw-bg-transparent tw-p-0 tw-text-[0.92rem] tw-font-bold tw-text-vm-slate-900 tw-outline-none placeholder:tw-text-vm-slate-500"
             value={cardUid}
             placeholder="Quẹt hoặc nhập UID thẻ"
+            autoComplete="off"
+            onFocus={(event) => event.currentTarget.select()}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              onCardUidComplete?.();
+            }}
+            onPaste={(event) => {
+              const pasted = event.clipboardData.getData("text").trim();
+              if (!isCompleteCardUuid(pasted)) return;
+              event.preventDefault();
+              onCardUidChange(pasted);
+            }}
             onChange={(event) => onCardUidChange(event.target.value)}
           />
           <button
@@ -368,6 +393,7 @@ function CardUidField({
       {helperText ? (
         <span className="tw-text-[0.72rem] tw-font-semibold tw-leading-snug tw-text-vm-slate-500">{helperText}</span>
       ) : null}
+      {isValidatingCard ? <span role="status" className="tw-text-xs tw-font-semibold tw-text-blue-600">Đang kiểm tra thẻ tại bãi xe đang chọn...</span> : null}
       <FieldError message={error} />
     </div>
   );
@@ -406,6 +432,8 @@ export function ParkingOperationForm({
   vehicleTypeRequired = true,
   validationChips,
   onCardUidChange,
+  onCardUidComplete,
+  isValidatingCard = false,
   onCheckOutPaymentMethodChange,
   onLaneChange,
   onLicensePlateChange,
@@ -489,6 +517,8 @@ export function ParkingOperationForm({
             error={validationErrors.cardUid}
             isLoadingCards={isLoadingCards}
             onCardUidChange={onCardUidChange}
+            onCardUidComplete={onCardUidComplete}
+            isValidatingCard={isValidatingCard}
           />
         )}
         </div>

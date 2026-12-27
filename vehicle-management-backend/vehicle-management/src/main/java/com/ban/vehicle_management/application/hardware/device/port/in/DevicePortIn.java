@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface DevicePortIn {
+    List<Device> getCardReaderOptions(UUID parkingLotId);
 
     List<DeviceLaneOption> getLaneOptions(UUID parkingLotId);
     Device createDevice(Device device);

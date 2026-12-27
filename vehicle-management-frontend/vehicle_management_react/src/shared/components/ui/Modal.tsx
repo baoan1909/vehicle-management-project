@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
 import { acquireBodyScrollLock } from "@/shared/utils/bodyScrollLock";
@@ -15,6 +16,7 @@ type ModalProps = {
 };
 
 export function Modal({ actions, children, description, headerExtra, onClose, open, title, width = "md" }: ModalProps) {
+  const layerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   // Parents commonly provide an inline onClose callback. Keep its latest value
   // in a ref so the focus-trap effect does not restart on every form keystroke.
@@ -29,6 +31,8 @@ export function Modal({ actions, children, description, headerExtra, onClose, op
     if (!open) return undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      const layers = document.querySelectorAll(".vm-shared-modal-layer");
+      if (layers.item(layers.length - 1) !== layerRef.current) return;
       if (event.key === "Escape") {
         const nestedPopupOpen =
           panelRef.current?.querySelector('[aria-expanded="true"]') ||
@@ -36,6 +40,8 @@ export function Modal({ actions, children, description, headerExtra, onClose, op
             ".vm-select-menu-panel, .vm-date-picker-panel, .vm-date-time-picker-panel, .vm-date-range-panel",
           );
         if (nestedPopupOpen) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
         onCloseRef.current();
         return;
       }
@@ -51,9 +57,10 @@ export function Modal({ actions, children, description, headerExtra, onClose, op
     const previousFocus = document.activeElement as HTMLElement | null;
     const releaseBodyScrollLock = acquireBodyScrollLock();
     window.addEventListener("keydown", handleKeyDown, true);
-    requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("button, input, select, textarea, a[href]")?.focus());
+    const focusFrame = requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("button, input, select, textarea, a[href]")?.focus());
 
     return () => {
+      cancelAnimationFrame(focusFrame);
       releaseBodyScrollLock();
       window.removeEventListener("keydown", handleKeyDown, true);
       previousFocus?.focus();
@@ -69,17 +76,17 @@ export function Modal({ actions, children, description, headerExtra, onClose, op
     xl: "tw-w-[min(100%,1240px)]",
   }[width];
 
-  return (
-    <div className="vm-shared-modal-layer tw-fixed tw-inset-0 tw-z-[2200] tw-grid tw-min-w-0 tw-place-items-center tw-p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+  return createPortal(
+    <div ref={layerRef} className="vm-shared-modal-layer tw-fixed tw-inset-0 tw-z-[2200] tw-grid tw-min-w-0 tw-place-items-center tw-p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button className="tw-absolute tw-inset-0 tw-border-0 tw-bg-slate-900/50 tw-backdrop-blur-md" type="button" aria-label="Đóng" onClick={onClose} />
       <section
         ref={panelRef}
         className={cn(
-          "vm-shared-modal-panel tw-relative tw-flex tw-min-w-0 tw-max-w-[calc(100vw-2rem)] tw-max-h-[calc(100vh-2rem)] tw-flex-col tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-[0_28px_80px_rgba(15,23,42,0.24)] tw-animate-vm-modal-enter",
+          "vm-shared-modal-panel tw-relative tw-flex tw-min-w-0 tw-max-w-[calc(100vw-2rem)] tw-max-h-[calc(100dvh-2rem)] tw-flex-col tw-overflow-hidden tw-rounded-vm-lg tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-shadow-[0_28px_80px_rgba(15,23,42,0.24)] tw-animate-vm-modal-enter",
           widthClassName,
         )}
       >
-        <header className="tw-flex tw-min-w-0 tw-items-start tw-justify-between tw-gap-4 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-px-5 tw-py-4">
+        <header className="tw-flex tw-min-w-0 tw-shrink-0 tw-items-start tw-justify-between tw-gap-4 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-px-5 tw-py-4">
           <div className="tw-min-w-0 tw-flex-1">
             <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-x-4 tw-gap-y-2">
               <h3 id={titleId} className="tw-m-0 tw-text-[1.1rem] tw-font-black tw-text-vm-slate-900">
@@ -98,9 +105,10 @@ export function Modal({ actions, children, description, headerExtra, onClose, op
             <i className="fas fa-times" />
           </button>
         </header>
-        <div className="tw-min-w-0 tw-overflow-x-hidden tw-overflow-y-auto tw-px-5 tw-py-4">{children}</div>
-        {actions ? <footer className="tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-bg-vm-slate-25 tw-px-5 tw-py-4">{actions}</footer> : null}
+        <div className="tw-min-h-0 tw-min-w-0 tw-overflow-x-hidden tw-overflow-y-auto tw-px-5 tw-py-4">{children}</div>
+        {actions ? <footer className="tw-shrink-0 tw-border-0 tw-border-t tw-border-solid tw-border-vm-slate-100 tw-bg-vm-slate-25 tw-px-5 tw-py-4">{actions}</footer> : null}
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
