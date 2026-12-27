@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
 import { mergeProfileDraft } from "@/shared/utils/mergeProfileDraft";
+import { isApiError } from "@/core/api/apiError";
 
 import {
   getCustomerPortalLookups,
@@ -42,7 +43,7 @@ import {
   type OnboardingApprovalResponse,
 } from "@/features/iam/api/onboardingApprovalApi";
 import { Modal } from "@/shared/components/ui/Modal";
-import { Button, InfoBanner, SelectMenu, VietnamAddressPicker, type VietnamAddressValue } from "@/components/ui";
+import { Button, SelectMenu, VietnamAddressPicker, useToast, type VietnamAddressValue } from "@/components/ui";
 import { formatInApplicationTime } from "@/shared/time/applicationTime";
 import { UserGuideHelpButton } from "@/features/user-guide/components/UserGuideHelpButton";
 import { useUserGuideActivation } from "@/features/user-guide/hooks/useUserGuideActivation";
@@ -68,6 +69,34 @@ const emptyForm: ProfileForm = {
   identifyCard: "",
   phoneNumber: "",
 };
+
+const requiredProfileLabels = {
+  fullName: "Họ và tên", phoneNumber: "Số điện thoại", dateOfBirth: "Ngày sinh",
+  gender: "Giới tính", identifyCard: "CMND/CCCD", structuredAddress: "Địa chỉ liên hệ",
+} as const;
+type ProfileFieldName = keyof typeof requiredProfileLabels;
+type ProfileFieldErrors = Partial<Record<ProfileFieldName, string>>;
+
+function RequiredMark() {
+  return <span className="tw-ml-1 tw-text-red-600" aria-hidden="true">*</span>;
+}
+
+function ProfileFieldError({ field, message }: { field: ProfileFieldName; message?: string }) {
+  return message ? <span id={`customer-${field}-error`} role="alert" className="tw-text-sm tw-font-semibold tw-text-red-600">{message}</span> : null;
+}
+
+function ProfileField({ field, value, error, type = "text", onChange }: {
+  field: Exclude<ProfileFieldName, "structuredAddress" | "gender">; value: string; error?: string;
+  type?: string; onChange: (field: Exclude<ProfileFieldName, "structuredAddress">, value: string) => void;
+}) {
+  return <label data-profile-field={field} className="tw-grid tw-content-start tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">
+    <span>{requiredProfileLabels[field]}<RequiredMark /></span>
+    <input required aria-label={requiredProfileLabels[field]} aria-invalid={Boolean(error)} aria-describedby={error ? `customer-${field}-error` : undefined}
+      className={`tw-h-9 tw-w-full tw-rounded-md tw-border tw-border-solid tw-px-3 tw-text-[0.86rem] tw-font-semibold tw-text-[#223554] ${error ? "tw-border-red-500" : "tw-border-[#dce4ef]"}`}
+      type={type} value={value} onChange={(event) => onChange(field, event.target.value)} />
+    <ProfileFieldError field={field} message={error} />
+  </label>;
+}
 
 function initials(name?: string | null) {
   const words = name?.trim().split(/\s+/).filter(Boolean) ?? [];
@@ -137,7 +166,9 @@ function profileToForm(profile: CustomerPortalProfile): ProfileForm {
     },
     dateOfBirth: profile.profile?.dateOfBirth ?? "",
     fullName: profile.profile?.fullName ?? "",
-    gender: profile.profile?.gender ?? "",
+    gender: ["NAM", "MALE"].includes(profile.profile?.gender?.toUpperCase() ?? "") ? "Nam"
+      : ["NỮ", "FEMALE"].includes(profile.profile?.gender?.toUpperCase() ?? "") ? "Nữ"
+        : ["KHÁC", "OTHER"].includes(profile.profile?.gender?.toUpperCase() ?? "") ? "Khác" : "",
     identifyCard: profile.profile?.identifyCard ?? "",
     phoneNumber: profile.profile?.phoneNumber ?? "",
   };
@@ -159,6 +190,7 @@ function buildProfilePayload(form: ProfileForm): UpdateAccountProfileRequest {
 }
 
 export function ProfilePage() {
+  const toast = useToast();
   const { invalidateAndRefreshAccess, setUser, user } = useAuth();
   const { profileInvalidationVersion } = useAccountStateSync();
   const [profile, setProfile] = useState<CustomerPortalProfile | null>(null);
@@ -190,6 +222,8 @@ export function ProfilePage() {
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
+  const formRef = useRef<HTMLElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const verificationRef = useRef<HTMLElement>(null);
 
@@ -285,16 +319,12 @@ export function ProfilePage() {
   const effectiveApprovalStatus = customerApprovalStatus ?? approvalRequestStatus;
   const isPending = effectiveApprovalStatus === "PENDING" && Boolean(profile?.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId);
   const isRejected = effectiveApprovalStatus === "REJECTED";
-  const showPendingOrRequiredOnboardingBanner = isOnboardingRequired || (isPending && !isRejected);
   const rejectionNote = latestApproval?.request?.note?.trim();
-  const saveButtonDisabled = saving || resubmitting || avatarUploading || !profile || (isPending && !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId)) || ((!isOnboardingRequired || isPending) && !formChanged);
-  const currentApprovalStatus = effectiveApprovalStatus ?? "--";
-  const showSaveProfileButton = currentApprovalStatus === "APPROVED" || isPending;
+  const saveButtonDisabled = saving || resubmitting || avatarUploading || !profile || (isPending && !(profile.pendingReview?.approvalRequestId || latestApproval?.request?.approvalRequestId)) || (!isRejected && (!isOnboardingRequired || isPending) && !formChanged);
   const canRequestDeletion = profile?.account?.permissionCodes?.includes("ACCOUNT_DELETION_REQUEST_SELF") ?? false;
   const canCancelDeletion = profile?.account?.permissionCodes?.includes("ACCOUNT_DELETION_CANCEL_SELF") ?? false;
   const deletionCountdown = formatCountdown(deletionRequest?.scheduledDeletionAt, countdownNow);
-  const showUndoButton = showSaveProfileButton || formChanged;
-  const saveButtonLabel = saving ? "Đang lưu..." : isPending ? "Cập nhật hồ sơ chờ duyệt" : "Lưu thay đổi";
+  const saveButtonLabel = saving || resubmitting ? "Đang xử lý..." : isRejected ? "Gửi duyệt lại" : isOnboardingRequired && !isPending ? "Gửi hồ sơ" : "Cập nhật hồ sơ";
   const activeSubscription = subscriptions.find((subscription) => subscription.status === "ACTIVE");
   const ticketEndDate = parsePortalDate(activeSubscription?.effectiveTo);
   const ticketDaysRemaining = ticketEndDate ? Math.max(0, Math.ceil((ticketEndDate.getTime() - Date.now()) / 86_400_000)) : null;
@@ -341,11 +371,11 @@ export function ProfilePage() {
     event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("Vui lòng chọn tệp hình ảnh hợp lệ.");
+      toast.error("Vui lòng chọn tệp hình ảnh hợp lệ.", "Không thể tải ảnh đại diện");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("Ảnh đại diện không được vượt quá 5 MB.");
+      toast.error("Ảnh đại diện không được vượt quá 5 MB.", "Không thể tải ảnh đại diện");
       return;
     }
 
@@ -360,9 +390,9 @@ export function ProfilePage() {
       applyProfile(response.data);
       const moderation = await getMyAvatarModerationStatus();
       setAvatarModeration(moderation.data);
-      setNotice(moderation.data?.approvalStatus === "APPROVED" ? "Ảnh đại diện đã được tự động duyệt." : "Ảnh đại diện đã được gửi duyệt.");
+      toast.success(moderation.data?.approvalStatus === "APPROVED" ? "Ảnh đại diện đã được tự động duyệt." : "Ảnh đại diện đã được gửi duyệt.", "Thành công");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Không thể cập nhật ảnh đại diện.");
+      toast.error(requestError instanceof Error ? requestError.message : "Không thể cập nhật ảnh đại diện.", "Không thể tải ảnh đại diện");
     } finally {
       URL.revokeObjectURL(previewUrl);
       setAvatarPreviewUrl("");
@@ -388,8 +418,57 @@ export function ProfilePage() {
     };
   };
 
+  function clearFieldError(field: ProfileFieldName) {
+    setFieldErrors((current) => { const next = { ...current }; delete next[field]; return next; });
+  }
+
+  function updateField(field: Exclude<ProfileFieldName, "structuredAddress">, value: string) {
+    clearFieldError(field);
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function showProfileError(message: string, errors: ProfileFieldErrors) {
+    setError("");
+    setNotice("");
+    setFieldErrors(errors);
+    toast.error(message, "Không thể gửi hồ sơ");
+    const target = formRef.current?.querySelector<HTMLElement>(`[data-profile-field="${Object.keys(errors)[0]}"]`);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.querySelector<HTMLElement>("input, button, select")?.focus({ preventScroll: true });
+  }
+
+  function validateProfileSubmission() {
+    const errors: ProfileFieldErrors = {};
+    for (const [field, label] of Object.entries(requiredProfileLabels)) {
+      const name = field as ProfileFieldName;
+      const missing = name === "structuredAddress"
+        ? !form.structuredAddress.provinceCode || !form.structuredAddress.wardCode || !form.structuredAddress.addressDetail.trim()
+        : !form[name].trim();
+      if (missing) errors[name] = `Vui lòng bổ sung ${label.toLocaleLowerCase("vi-VN")}.`;
+    }
+    if (!errors.phoneNumber && (!/^\+?\d+$/.test(form.phoneNumber.trim()) || form.phoneNumber.trim().length > 20)) {
+      errors.phoneNumber = "Số điện thoại chỉ được gồm chữ số, có thể bắt đầu bằng + và tối đa 20 ký tự.";
+    }
+    if (!errors.identifyCard && (!/^[a-zA-Z0-9]+$/.test(form.identifyCard.trim()) || form.identifyCard.trim().length > 50)) {
+      errors.identifyCard = "CMND/CCCD chỉ được gồm chữ cái, chữ số và tối đa 50 ký tự.";
+    }
+    if (Object.keys(errors).length) {
+      showProfileError(Object.values(errors).join(" "), errors);
+      return false;
+    }
+    setFieldErrors({});
+    return true;
+  }
+
+  function reportProfileError(cause: unknown) {
+    const message = cause instanceof Error ? cause.message : "Không thể gửi hồ sơ. Vui lòng thử lại.";
+    const data = isApiError(cause) && cause.data && typeof cause.data === "object" ? cause.data : null;
+    const field = data && "field" in data ? data.field : null;
+    showProfileError(message, typeof field === "string" && Object.hasOwn(requiredProfileLabels, field) ? { [field]: message } : {});
+  }
+
   const handleSave = async () => {
-    if (saveButtonDisabled) return;
+    if (saveButtonDisabled || !validateProfileSubmission()) return;
     setSaving(true);
     setError("");
     setNotice("");
@@ -403,15 +482,16 @@ export function ProfilePage() {
           setLatestApproval(null);
         }
       }
-      setNotice(result.shouldCompleteOnboarding ? "Đã gửi hồ sơ để chờ duyệt." : isPending ? "Đã cập nhật hồ sơ chờ duyệt." : "Đã cập nhật hồ sơ.");
+      toast.success(result.shouldCompleteOnboarding ? "Đã gửi hồ sơ để chờ duyệt." : isPending ? "Đã cập nhật hồ sơ chờ duyệt." : "Đã cập nhật hồ sơ.", "Thành công");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Không thể cập nhật hồ sơ.");
+      reportProfileError(requestError);
     } finally {
       setSaving(false);
     }
   };
 
   const handleResubmitApproval = async () => {
+    if (saving || resubmitting || avatarUploading || !profile || !validateProfileSubmission()) return;
     setResubmitting(true);
     setError("");
     setNotice("");
@@ -424,9 +504,9 @@ export function ProfilePage() {
       const nextProfile = await getCustomerPortalProfile();
       setLatestApproval(approval);
       applyProfile(nextProfile);
-      setNotice("Đã gửi lại hồ sơ để chờ duyệt.");
+      toast.success("Đã gửi lại hồ sơ để chờ duyệt.", "Thành công");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Không thể gửi lại hồ sơ để duyệt.");
+      reportProfileError(requestError);
     } finally {
       setResubmitting(false);
     }
@@ -512,16 +592,6 @@ export function ProfilePage() {
     <CustomerPortalLayout>
       {error ? <div className="vm-info-note tw-bg-red-50 tw-text-red-600"><i className="fas fa-exclamation-circle" /> {error}</div> : null}
       {notice ? <div className="vm-info-note tw-bg-green-50 tw-text-green-700"><i className="fas fa-check-circle" /> {notice}</div> : null}
-      {showPendingOrRequiredOnboardingBanner ? (
-        <InfoBanner
-          className={`tw-mb-5 tw-flex-wrap sm:tw-flex-nowrap ${isOnboardingRequired && !isPending ? "[&>div:last-child]:tw-ml-auto" : ""}`}
-          tone="warning"
-          title={isOnboardingRequired ? "Cần hoàn tất hồ sơ" : "Hồ sơ đang chờ duyệt"}
-          description={isOnboardingRequired ? "Bổ sung thông tin bắt buộc rồi gửi hồ sơ để nhân viên phê duyệt." : "Thông tin đã được gửi và đang chờ nhân viên phụ trách phê duyệt."}
-          icon={<i className={`fas ${isOnboardingRequired ? "fa-exclamation-circle" : "fa-clock"}`} />}
-          action={isOnboardingRequired && !isPending ? <Button type="button" disabled={saveButtonDisabled} loading={saving} onClick={handleSave}>Gửi hồ sơ</Button> : undefined}
-        />
-      ) : null}
       {isRejected ? (
         <div className="vm-info-note tw-items-start tw-justify-between tw-gap-4 tw-bg-amber-50 tw-text-amber-800">
           <div className="tw-flex tw-min-w-0 tw-gap-3">
@@ -532,15 +602,7 @@ export function ProfilePage() {
               {rejectionNote ? <span className="tw-mt-1 tw-block tw-font-semibold">Lý do: {rejectionNote}</span> : null}
             </div>
           </div>
-          <button
-            data-user-guide-anchor="CUSTOMER.PROFILE.RESUBMIT"
-            className="tw-inline-flex tw-min-h-10 tw-flex-shrink-0 tw-items-center tw-justify-center tw-rounded-vm-md tw-border-0 tw-bg-vm-primary tw-px-4 tw-text-[0.88rem] tw-font-semibold tw-text-white tw-shadow-[0_10px_18px_rgba(37,99,235,0.18)] disabled:tw-cursor-not-allowed disabled:tw-opacity-60"
-            type="button"
-            disabled={saving || resubmitting || !profile}
-            onClick={handleResubmitApproval}
-          >
-            {resubmitting ? "Đang gửi..." : "Gửi duyệt lại"}
-          </button>
+
         </div>
       ) : null}
 
@@ -580,7 +642,7 @@ export function ProfilePage() {
               <span className="tw-block tw-text-[#e1e9f8]">Trạng thái tài khoản</span>
               <strong className={`tw-mt-1.5 tw-flex tw-items-center tw-gap-2 tw-text-[1.1rem] tw-font-semibold ${accountStatus === "ACTIVE" && isApproved ? "tw-text-[#53d38b]" : "tw-text-amber-200"}`}>
                 <i aria-hidden="true" className={accountStatus === "ACTIVE" && isApproved ? "far fa-check-circle" : "far fa-clock"} />
-                {accountStatus === "ACTIVE" ? (isApproved ? "Đã xác minh" : approvalStatusLabel(currentApprovalStatus)) : accountStatusLabel(accountStatus)}
+                {accountStatus === "ACTIVE" ? (isApproved ? "Đã xác minh" : approvalStatusLabel(effectiveApprovalStatus)) : accountStatusLabel(accountStatus)}
               </strong>
             </div>
             <div className="tw-min-w-0">
@@ -601,7 +663,32 @@ export function ProfilePage() {
 
       <AvatarModerationStatusCard status={avatarModeration} />
 
-      <section className={`${panelClass} tw-mt-4`}><h2 className={panelTitleClass}><i className="far fa-file-alt" /> Thông tin cá nhân</h2><div className="tw-grid tw-grid-cols-3 tw-gap-x-6 tw-gap-y-2 [&>label]:tw-min-w-0 max-[640px]:tw-grid-cols-1"><label className="tw-grid tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Họ và tên<input className="tw-h-8 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-[#dce4ef] tw-px-3 tw-text-[0.86rem] tw-font-semibold tw-text-[#223554]" value={form.fullName} onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))} /></label><label className="tw-grid tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Số điện thoại<input className="tw-h-8 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-[#dce4ef] tw-px-3 tw-text-[0.86rem] tw-font-semibold tw-text-[#223554]" value={form.phoneNumber} onChange={(event) => setForm((current) => ({ ...current, phoneNumber: event.target.value }))} /></label><label className="tw-grid tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Ngày sinh<input className="tw-h-8 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-[#dce4ef] tw-px-3 tw-text-[0.86rem] tw-font-semibold tw-text-[#223554]" type="date" value={form.dateOfBirth} onChange={(event) => setForm((current) => ({ ...current, dateOfBirth: event.target.value }))} /></label><label className="tw-grid tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Email<input className="tw-h-8 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-[#dce4ef] tw-bg-slate-50 tw-px-3 tw-text-[0.86rem] tw-font-semibold tw-text-[#71819a]" value={email} readOnly /></label><label className="tw-grid tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Giới tính<SelectMenu ariaLabel="Chọn giới tính" options={[{ label: "Chưa chọn", value: "" }, { label: "Nam", value: "Nam" }, { label: "Nữ", value: "Nữ" }, { label: "Khác", value: "Khác" }]} portal searchable={false} triggerClassName="!tw-h-9 !tw-min-h-9 !tw-text-[0.86rem]" value={form.gender} onChange={(value) => setForm((current) => ({ ...current, gender: value }))} /></label><label className="tw-grid tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">CMND/CCCD<input className="tw-h-8 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-[#dce4ef] tw-px-3 tw-text-[0.86rem] tw-font-semibold tw-text-[#223554]" value={form.identifyCard} onChange={(event) => setForm((current) => ({ ...current, identifyCard: event.target.value }))} /></label><div className="tw-col-span-3 max-[640px]:tw-col-span-1"><VietnamAddressPicker compact label="Địa chỉ liên hệ" mode="auto" value={form.structuredAddress} onChange={(structuredAddress) => setForm((current) => ({ ...current, structuredAddress }))} />{form.addressDisplay && !form.structuredAddress.provinceCode ? <p className="tw-mt-2 tw-text-xs tw-font-semibold tw-text-amber-700">Địa chỉ chưa chuẩn hóa: {form.addressDisplay}. Vui lòng chọn lại theo danh mục địa giới.</p> : null}</div></div>
+      <section ref={formRef} className={panelClass + " tw-mt-4"}>
+        <h2 className={panelTitleClass}><i className="far fa-file-alt" /> Thông tin cá nhân</h2>
+        <p className="tw-text-sm tw-text-slate-600">Các trường có dấu <span className="tw-text-red-600">*</span> là bắt buộc. Ảnh đại diện và chữ ký là tùy chọn.</p>
+        <div className="tw-grid tw-grid-cols-3 tw-gap-x-6 tw-gap-y-3 [&>label]:tw-min-w-0 max-[640px]:tw-grid-cols-1">
+          <ProfileField field="fullName" value={form.fullName} error={fieldErrors.fullName} onChange={updateField} />
+          <ProfileField field="phoneNumber" type="tel" value={form.phoneNumber} error={fieldErrors.phoneNumber} onChange={updateField} />
+          <ProfileField field="dateOfBirth" type="date" value={form.dateOfBirth} error={fieldErrors.dateOfBirth} onChange={updateField} />
+          <label className="tw-grid tw-content-start tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Email
+            <input readOnly className="tw-h-9 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-[#dce4ef] tw-bg-slate-50 tw-px-3 tw-text-[0.86rem] tw-text-[#71819a]" value={email} />
+          </label>
+          <label data-profile-field="gender" className="tw-grid tw-content-start tw-gap-1.5 tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">
+            <span>Giới tính<RequiredMark /></span>
+            <SelectMenu ariaLabel="Chọn giới tính" options={[{ label: "Chưa chọn", value: "" }, { label: "Nam", value: "Nam" }, { label: "Nữ", value: "Nữ" }, { label: "Khác", value: "Khác" }]} portal searchable={false}
+              triggerClassName={"!tw-h-9 !tw-min-h-9 !tw-text-[0.86rem] " + (fieldErrors.gender ? "!tw-border-red-500" : "")}
+              value={form.gender} onChange={(value) => updateField("gender", value)} />
+            <ProfileFieldError field="gender" message={fieldErrors.gender} />
+          </label>
+          <ProfileField field="identifyCard" value={form.identifyCard} error={fieldErrors.identifyCard} onChange={updateField} />
+          <div data-profile-field="structuredAddress" className="tw-col-span-3 tw-grid tw-gap-2 max-[640px]:tw-col-span-1">
+            <VietnamAddressPicker required compact label="Địa chỉ liên hệ" mode="auto" value={form.structuredAddress} onChange={(structuredAddress) => {
+              clearFieldError("structuredAddress"); setForm((current) => ({ ...current, structuredAddress }));
+            }} />
+            <ProfileFieldError field="structuredAddress" message={fieldErrors.structuredAddress} />
+            {form.addressDisplay && !form.structuredAddress.provinceCode ? <p className="tw-mt-2 tw-text-xs tw-font-semibold tw-text-amber-700">Địa chỉ chưa chuẩn hóa: {form.addressDisplay}. Vui lòng chọn lại theo danh mục địa giới.</p> : null}
+          </div>
+        </div>
         <div className="tw-mt-4 tw-grid tw-grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] tw-items-end tw-gap-6 max-[1100px]:tw-grid-cols-2 max-[640px]:tw-grid-cols-1">
           <div className="tw-min-w-0">
             <span className="tw-block tw-text-[0.76rem] tw-font-semibold tw-text-[#334a6e]">Ảnh đại diện</span>
@@ -634,7 +721,17 @@ export function ProfilePage() {
               </button>
             </div>
           </div>
-          <div data-user-guide-anchor="CUSTOMER.PROFILE.SAVE" className="tw-flex tw-flex-wrap tw-justify-end tw-gap-3 max-[1100px]:tw-col-span-2 max-[640px]:tw-col-span-1">{showUndoButton ? <button className="tw-min-h-8 tw-rounded-md tw-border tw-border-solid tw-border-[#b8cae4] tw-bg-white tw-px-4 tw-text-[0.78rem] tw-font-semibold tw-text-[#334a6e] disabled:tw-opacity-60" type="button" disabled={!profile || saving || resubmitting || !formChanged} onClick={() => profile && setForm(profileToForm(profile))}>Hủy thay đổi</button> : null}{showSaveProfileButton ? <button className="tw-min-h-8 tw-rounded-md tw-border-0 tw-bg-[linear-gradient(135deg,#146cf3,#0756d8)] tw-px-5 tw-text-[0.78rem] tw-font-semibold tw-text-white tw-shadow-[0_10px_18px_rgba(20,99,230,0.18)] disabled:tw-opacity-60" type="button" disabled={saveButtonDisabled} onClick={handleSave}>{saveButtonLabel}</button> : null}</div>
+          <section aria-label="Thao tác hồ sơ" data-user-guide-anchor="CUSTOMER.PROFILE.SAVE" className="tw-col-span-full tw-mt-5 tw-border-0 tw-border-t tw-border-solid tw-border-slate-100 tw-pt-4">
+            <div className="tw-mx-auto tw-grid tw-w-full tw-max-w-[520px] tw-grid-cols-2 tw-gap-3">
+              <Button className="!tw-h-full tw-min-h-12 tw-w-full tw-min-w-0 tw-whitespace-normal !tw-px-2" variant="secondary" type="button"
+                disabled={!profile || saving || resubmitting || avatarUploading || !formChanged} onClick={() => {
+                  if (profile) setForm(profileToForm(profile)); setFieldErrors({}); setError(""); setNotice("");
+                }}>Hoàn tác</Button>
+              <Button className="!tw-h-full tw-min-h-12 tw-w-full tw-min-w-0 tw-whitespace-normal !tw-px-2" type="button"
+                data-user-guide-anchor={isRejected ? "CUSTOMER.PROFILE.RESUBMIT" : undefined}
+                disabled={saveButtonDisabled} loading={saving || resubmitting} onClick={isRejected ? handleResubmitApproval : handleSave}>{saveButtonLabel}</Button>
+            </div>
+          </section>
         </div>
       </section>
 

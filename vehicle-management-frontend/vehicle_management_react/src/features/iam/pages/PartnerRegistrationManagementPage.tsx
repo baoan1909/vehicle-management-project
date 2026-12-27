@@ -1,5 +1,5 @@
 import { ListExportButton, exportSearch } from "@/shared/export/ListExportButton";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { Badge, Button, Card, InfoBanner, Modal, SearchInput, SelectMenu, useToast } from "@/components/ui";
 import { useAuth } from "@/core/auth/useAuth";
@@ -68,6 +68,8 @@ function RegistrationModal({
   isSaving,
   item,
   note,
+  noteError,
+  noteRef,
   onClose,
   onNoteChange,
   onReview,
@@ -77,6 +79,8 @@ function RegistrationModal({
   isSaving: boolean;
   item: PartnerRegistration | null;
   note: string;
+  noteError: string;
+  noteRef: RefObject<HTMLTextAreaElement | null>;
   onClose: () => void;
   onNoteChange: (value: string) => void;
   onReview: (decision: ReviewDecision) => void;
@@ -138,15 +142,20 @@ function RegistrationModal({
         </section>
 
         <label className="tw-grid tw-gap-1.5">
-          <span className="tw-text-[0.75rem] tw-font-black tw-uppercase tw-text-vm-slate-700">Ghi chú xét duyệt</span>
+          <span className="tw-text-[0.75rem] tw-font-black tw-uppercase tw-text-vm-slate-700">Ghi chú xét duyệt{canReview ? <span className="tw-ml-1 tw-text-red-600">* (bắt buộc khi từ chối)</span> : null}</span>
           <textarea
-            className="tw-min-h-[88px] tw-resize-none tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-py-2 tw-text-[0.9rem] tw-font-semibold tw-text-vm-slate-900 tw-outline-none focus:tw-border-brand-200 focus:tw-shadow-[0_0_0_4px_rgba(37,99,235,0.08)] disabled:tw-bg-vm-slate-25"
+            ref={noteRef}
+            aria-label="Ghi chú xét duyệt"
+            aria-invalid={Boolean(noteError)}
+            aria-describedby={noteError ? "partner-review-note-error" : undefined}
+            className={cn("tw-min-h-[88px] tw-resize-none tw-rounded-vm-md tw-border tw-border-solid tw-border-vm-slate-100 tw-bg-white tw-px-3 tw-py-2 tw-text-[0.9rem] tw-font-semibold tw-text-vm-slate-900 tw-outline-none focus:tw-border-brand-200 focus:tw-shadow-[0_0_0_4px_rgba(37,99,235,0.08)] disabled:tw-bg-vm-slate-25", noteError ? "!tw-border-red-500" : "")}
             disabled={isSaving || !canReview}
             maxLength={255}
             onChange={(event) => onNoteChange(event.target.value)}
             placeholder={canReview ? "Ghi chú nội bộ hoặc lý do từ chối..." : "Không có ghi chú."}
             value={canReview ? note : item.note ?? ""}
           />
+          {noteError ? <span id="partner-review-note-error" role="alert" className="tw-text-sm tw-font-semibold tw-text-red-600">{noteError}</span> : null}
         </label>
         {error ? <InfoBanner tone="warning" title="Không thể cập nhật hồ sơ" description={error} icon={<i className="fas fa-exclamation-circle" />} /> : null}
       </div>
@@ -185,6 +194,8 @@ export function PartnerRegistrationManagementPage({
   const [error, setError] = useState("");
   const [selectedRegistration, setSelectedRegistration] = useState<PartnerRegistration | null>(null);
   const [reviewNote, setReviewNote] = useState("");
+  const [noteError, setNoteError] = useState("");
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const [reviewError, setReviewError] = useState("");
   const [isReviewSaving, setIsReviewSaving] = useState(false);
 
@@ -256,6 +267,7 @@ export function PartnerRegistrationManagementPage({
   function openRegistration(item: PartnerRegistration) {
     setSelectedRegistration(item);
     setReviewNote("");
+    setNoteError("");
     setReviewError("");
   }
 
@@ -266,12 +278,18 @@ export function PartnerRegistrationManagementPage({
       return;
     }
     if (decision === "reject" && !reviewNote.trim()) {
-      setReviewError("Vui lòng nhập lý do từ chối để đối tác biết cách xử lý tiếp theo.");
+      const message = "Vui lòng nhập lý do từ chối để đối tác biết cách xử lý tiếp theo.";
+      setReviewError("");
+      setNoteError(message);
+      toast.error(message, "Không thể từ chối hồ sơ");
+      noteRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      noteRef.current?.focus({ preventScroll: true });
       return;
     }
 
     setIsReviewSaving(true);
     setReviewError("");
+    setNoteError("");
     try {
       await reviewPartnerRegistration(selectedRegistration.approvalRequestId, decision, reviewNote, selectedRegistration.reviewRevision ?? 0);
       await invalidateAndRefreshAccess("partner-registration-transition");
@@ -390,7 +408,12 @@ export function PartnerRegistrationManagementPage({
         item={selectedRegistration}
         note={reviewNote}
         onClose={() => { if (!isReviewSaving) setSelectedRegistration(null); }}
-        onNoteChange={setReviewNote}
+        noteError={noteError}
+        noteRef={noteRef}
+        onNoteChange={(value) => {
+          setReviewNote(value);
+          if (value.trim()) setNoteError("");
+        }}
         onReview={(decision) => void handleReview(decision)}
       />
     </div>

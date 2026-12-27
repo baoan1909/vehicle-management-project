@@ -151,6 +151,9 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
         );
         UUID userProfileId = state.userProfileId() == null ? UUID.randomUUID() : state.userProfileId();
         UserProfile userProfile = buildOnboardingUserProfile(userProfileId, normalizedCommand);
+        if (AdminProvisionableAccountRoleCode.CUSTOMER.equals(roleCode)) {
+            accountProfilePolicy.validateRequiredCustomerProfileFields(userProfile);
+        }
 
         Employee employee = null;
         Customer customer = null;
@@ -244,7 +247,11 @@ public class AccountProfileUseCaseImpl implements AccountProfilePortIn {
         );
         UpdateAccountProfileCommand normalizedCommand = normalizeUpdateCommand(command);
         UserProfile updatedProfile = accountProfileResultMapper.mergeProfile(state, normalizedCommand);
-        accountProfilePolicy.validateRequiredProfileFields(updatedProfile);
+        if (AdminProvisionableAccountRoleCode.CUSTOMER.name().equals(state.roleCode())) {
+            accountProfilePolicy.validateRequiredCustomerProfileFields(updatedProfile);
+        } else {
+            accountProfilePolicy.validateRequiredProfileFields(updatedProfile);
+        }
         if (AdminProvisionableAccountRoleCode.PARTNER_ADMIN.name().equals(state.roleCode())
                 && (pendingApproval.isPresent() || "REJECTED".equals(state.partnerApprovalStatus()))) {
             boolean hasOrganizationAddress = normalizedCommand.organizationAddress() != null

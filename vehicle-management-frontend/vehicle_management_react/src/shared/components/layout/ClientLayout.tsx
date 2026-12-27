@@ -13,17 +13,12 @@ import { CustomerNavigationLayout } from "@/features/customer-portal/components/
 export function ClientLayout({ children }: PropsWithChildren) {
   const location = useLocation();
   const { user } = useAuth();
-  const showCustomerNavigation = Boolean(user && getProfileRoute(user) === "/customer/profile");
-  const [sidebarState, setSidebarState] = useState<{ userId?: string; collapsed: boolean }>({ collapsed: false });
-  const sidebarCollapsed = sidebarState.userId === user?.id && sidebarState.collapsed;
-  const collapseCustomerSidebar = useCallback(() => {
-    setSidebarState({ userId: user?.id, collapsed: true });
-  }, [user?.id]);
+  const isCustomerPortal = location.pathname.startsWith("/customer/");
+  const showCustomerNavigation = Boolean(isCustomerPortal && user && getProfileRoute(user) === "/customer/profile");
   const onboardingNotice = isCustomerPreOnboarding(user) ? <aside role="status" className="tw-mx-auto tw-mb-4 tw-mt-5 tw-flex tw-max-w-7xl tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-vm-md tw-border tw-border-solid tw-border-amber-200 tw-bg-amber-50 tw-p-4 tw-text-sm tw-font-medium tw-leading-6 tw-text-amber-900">
     <span>Bạn vẫn có thể tìm bãi, xem bảng giá, hướng dẫn và liên hệ hỗ trợ. {user?.requiredAction === "WAIT_FOR_APPROVAL" ? "Hồ sơ đang chờ phê duyệt." : "Hoàn tất hồ sơ để đăng ký và sử dụng dịch vụ cá nhân."}</span>
     <Link className="tw-font-bold tw-text-vm-primary" to={getProfileRoute(user)}>{user?.requiredAction === "WAIT_FOR_APPROVAL" ? "Xem hồ sơ" : "Hoàn tất hồ sơ"}</Link>
   </aside> : null;
-  const isCustomerPortal = location.pathname.startsWith("/customer");
   const guideContext = deriveGuideContext(location.pathname);
   const [announcementTickerVisible, setAnnouncementTickerVisible] = useState(false);
 
@@ -33,17 +28,14 @@ export function ClientLayout({ children }: PropsWithChildren) {
 
   const pageContent = <>{onboardingNotice}{children}</>;
   const content = showCustomerNavigation ? (
-    <CustomerNavigationLayout
-      collapsed={sidebarCollapsed}
-      onToggle={() => setSidebarState({ userId: user?.id, collapsed: !sidebarCollapsed })}
-    >
+    <CustomerNavigationLayout>
       {pageContent}
     </CustomerNavigationLayout>
   ) : pageContent;
 
   return (
     <div className="wrapper vm-client-shell" style={{ "--vm-customer-navigation-top": announcementTickerVisible ? "111px" : "72px" } as CSSProperties}>
-      <ClientNavbar onPublicNavigate={showCustomerNavigation ? collapseCustomerSidebar : undefined} />
+      <ClientNavbar />
       <AdminAnnouncementTicker
         onVisibleChange={handleTickerVisibleChange}
         topClassName="tw-top-[72px]"

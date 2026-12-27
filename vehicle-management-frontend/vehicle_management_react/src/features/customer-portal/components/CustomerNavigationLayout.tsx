@@ -15,13 +15,8 @@ const customerNavItems = [
   { label: "Hỗ trợ", to: "/customer/support", icon: "far fa-question-circle" },
 ];
 
-type CustomerNavigationLayoutProps = PropsWithChildren<{
-  collapsed: boolean;
-  onToggle: () => void;
-}>;
-
-/** Shared navigation stays mounted while customers browse public pages. */
-export function CustomerNavigationLayout({ children, collapsed, onToggle }: CustomerNavigationLayoutProps) {
+/** Customer navigation is shown only inside the customer portal. */
+export function CustomerNavigationLayout({ children }: PropsWithChildren) {
   const location = useLocation();
   const { user } = useAuth();
   const restricted = isCustomerPreOnboarding(user);
@@ -29,24 +24,11 @@ export function CustomerNavigationLayout({ children, collapsed, onToggle }: Cust
     && (!restricted || item.to === "/customer/profile" || canAccessRestrictedCustomerSupportRoute(user, item.to)));
 
   return (
-    <div className="vm-customer-navigation-layout" data-sidebar-collapsed={collapsed}>
+    <div className="vm-customer-navigation-layout">
       <div className="vm-customer-body vm-customer-navigation-body">
         <aside className="vm-customer-sidebar vm-customer-navigation-sidebar" aria-label="Chức năng khách hàng">
           <div className="vm-customer-navigation-sticky">
-            <div className="vm-customer-sidebar-controls">
-              <button
-                type="button"
-                className="vm-customer-sidebar-toggle"
-                onClick={onToggle}
-                aria-expanded={!collapsed}
-                aria-controls="vm-customer-sidebar-links"
-                aria-label={collapsed ? "Mở thanh điều hướng khách hàng" : "Thu gọn thanh điều hướng khách hàng"}
-                title={collapsed ? "Mở thanh điều hướng" : "Thu gọn thanh điều hướng"}
-              >
-                <i className={`fas fa-chevron-${collapsed ? "right" : "left"}`} aria-hidden="true" />
-              </button>
-            </div>
-            <nav id="vm-customer-sidebar-links" hidden={collapsed} aria-label="Điều hướng khách hàng">
+            <nav id="vm-customer-sidebar-links" aria-label="Điều hướng khách hàng">
               {visibleNavItems.map((item) => {
                 const active = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
                 return (

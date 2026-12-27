@@ -24,7 +24,8 @@ export type ParkingPrepayment = {
 
 export type ParkingPrepaymentCheckout = {
   prepayment: ParkingPrepayment;
-  payment: SepayPaymentResponse;
+  // No payment is created when the projected fee is already covered.
+  payment: SepayPaymentResponse | null;
 };
 
 const path = "/public/parking/prepayments";

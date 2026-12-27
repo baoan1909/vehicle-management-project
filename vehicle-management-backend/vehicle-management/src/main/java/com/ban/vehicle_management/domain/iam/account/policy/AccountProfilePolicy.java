@@ -123,19 +123,48 @@ public class AccountProfilePolicy {
 
     public void ensureUniqueForComplete(boolean phoneNumberExists, boolean identifyCardExists) {
         if (phoneNumberExists) {
-            throw new ConflictException("Phone number already exists");
+            throw new ConflictException("Số điện thoại đã được sử dụng.", "PROFILE_PHONE_EXISTS", "phoneNumber");
         }
         if (identifyCardExists) {
-            throw new ConflictException("Identify card already exists");
+            throw new ConflictException("Số CMND/CCCD đã được sử dụng.", "PROFILE_IDENTIFY_CARD_EXISTS", "identifyCard");
         }
     }
 
     public void ensureUniqueForUpdate(boolean phoneNumberExists, boolean identifyCardExists) {
         if (phoneNumberExists) {
-            throw new ConflictException("Phone number already exists");
+            throw new ConflictException("Số điện thoại đã được sử dụng.", "PROFILE_PHONE_EXISTS", "phoneNumber");
         }
         if (identifyCardExists) {
-            throw new ConflictException("Identify card already exists");
+            throw new ConflictException("Số CMND/CCCD đã được sử dụng.", "PROFILE_IDENTIFY_CARD_EXISTS", "identifyCard");
         }
+    }
+
+    /** Customer profile submission, edits and approval share the same completeness rule. */
+    public void validateRequiredCustomerProfileFields(UserProfile profile) {
+        if (profile == null) throw missingCustomerField("Không tìm thấy hồ sơ khách hàng.", "fullName");
+        if (profile.getFullName() == null || profile.getFullName().isBlank()) {
+            throw missingCustomerField("Vui lòng nhập họ và tên.", "fullName");
+        }
+        if (profile.getPhoneNumber() == null || profile.getPhoneNumber().isBlank()) {
+            throw missingCustomerField("Vui lòng nhập số điện thoại.", "phoneNumber");
+        }
+        validateRequiredProfileFields(profile);
+        if (profile.getDateOfBirth() == null) throw missingCustomerField("Vui lòng nhập ngày sinh.", "dateOfBirth");
+        if (profile.getGender() == null || profile.getGender().isBlank()) {
+            throw missingCustomerField("Vui lòng chọn giới tính.", "gender");
+        }
+        if (profile.getIdentifyCard() == null || profile.getIdentifyCard().isBlank()) {
+            throw missingCustomerField("Vui lòng nhập CMND/CCCD.", "identifyCard");
+        }
+        VietnamAddress address = profile.getStructuredAddress();
+        if (address == null || address.getProvinceCode() == null || address.getProvinceCode().isBlank()
+                || address.getWardCode() == null || address.getWardCode().isBlank()
+                || address.getAddressDetail() == null || address.getAddressDetail().isBlank()) {
+            throw missingCustomerField("Vui lòng bổ sung đầy đủ địa chỉ liên hệ.", "structuredAddress");
+        }
+    }
+
+    private BadRequestException missingCustomerField(String message, String field) {
+        return new BadRequestException(message, "CUSTOMER_PROFILE_INCOMPLETE", field);
     }
 }

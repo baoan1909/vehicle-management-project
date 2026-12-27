@@ -2,6 +2,8 @@ package com.ban.vehicle_management.application.parking.parkingsessionprepayment.
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
@@ -15,6 +17,7 @@ import com.ban.vehicle_management.application.parking.parkinglot.port.out.Parkin
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
 import com.ban.vehicle_management.application.parking.parkingsession.service.ParkingSessionChargeService;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.port.out.ParkingSessionPrepaymentPortOut;
+import com.ban.vehicle_management.application.parking.parkingsessionprepayment.mapper.ParkingSessionPrepaymentTransferMapper;
 import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
 import com.ban.vehicle_management.domain.billing.invoice.model.Invoice;
 import com.ban.vehicle_management.domain.parking.parkingsession.model.ParkingSession;
@@ -31,6 +34,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mapstruct.factory.Mappers;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MockitoExtension.class)
 class ParkingSessionPrepaymentUseCaseImplTest {
@@ -48,7 +54,8 @@ class ParkingSessionPrepaymentUseCaseImplTest {
     @BeforeEach
     void setUp() {
         useCase = new ParkingSessionPrepaymentUseCaseImpl(
-                cards, sessions, prepayments, charges, invoices, parkingLots);
+                cards, sessions, prepayments, charges, invoices, parkingLots,
+                Mappers.getMapper(ParkingSessionPrepaymentTransferMapper.class));
         card = new Card();
         card.setCardId(UUID.randomUUID());
         card.setCardNumber("VIS-0001");
@@ -93,5 +100,32 @@ class ParkingSessionPrepaymentUseCaseImplTest {
         assertThrows(NotFoundException.class,
                 () -> useCase.lookup("51A-111.11", "VIS-0001"));
         verify(charges, never()).successfulPrepaidAmount(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"8000", "12000"})
+    void returnsCoveredQuoteWithoutCreatingAnInvoiceOrPrepayment(String alreadyPaid) {
+        when(cards.findByCardNumberForUpdate("VIS-0001")).thenReturn(Optional.of(card));
+        when(sessions.findOpenByCardIdForUpdate(card.getCardId())).thenReturn(Optional.of(session));
+        when(charges.grossAmount(eq(session), any())).thenReturn(new BigDecimal("8000"));
+        when(charges.successfulPrepaidAmount(session)).thenReturn(new BigDecimal(alreadyPaid));
+        Instant before = Instant.now().plusSeconds(30 * 60);
+
+        var result = useCase.create("60A-999.99", "VIS-0001", 30, true);
+
+        assertEquals(BigDecimal.ZERO, result.amount());
+        assertEquals(new BigDecimal("8000"), result.projectedGrossAmount());
+        assertEquals(new BigDecimal(alreadyPaid), result.paidBeforeAmount());
+        assertEquals(session.getParkingSessionId(), result.parkingSessionId());
+        assertEquals(session.getCheckInTime(), result.checkInTime());
+        assertEquals(session.getLicensePlateIn(), result.licensePlate());
+        assertEquals(card.getCardNumber(), result.cardNumber());
+        assertTrue(!result.estimatedCheckOutAt().isBefore(before));
+        assertNull(result.invoiceId());
+        assertNull(result.prepaymentId());
+        assertNull(result.status());
+        assertNull(result.paidAt());
+        verify(invoices, never()).save(any());
+        verify(prepayments, never()).save(any());
     }
 }

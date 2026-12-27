@@ -6,6 +6,7 @@ import com.ban.vehicle_management.application.parking.parkinglot.port.out.Parkin
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
 import com.ban.vehicle_management.application.parking.parkingsession.service.ParkingSessionChargeService;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.model.ParkingSessionPrepaymentView;
+import com.ban.vehicle_management.application.parking.parkingsessionprepayment.mapper.ParkingSessionPrepaymentTransferMapper;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.port.in.ParkingSessionPrepaymentPortIn;
 import com.ban.vehicle_management.application.parking.parkingsessionprepayment.port.out.ParkingSessionPrepaymentPortOut;
 import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
@@ -48,6 +49,7 @@ public class ParkingSessionPrepaymentUseCaseImpl implements ParkingSessionPrepay
     private final ParkingSessionChargeService charges;
     private final InvoicePortOut invoices;
     private final ParkingLotPortOut parkingLots;
+    private final ParkingSessionPrepaymentTransferMapper transferMapper;
     private final ParkingLicensePlatePolicy licensePlatePolicy = new ParkingLicensePlatePolicy();
     private final LicensePlatePolicy licensePlateSnapshotPolicy = new LicensePlatePolicy();
     private final InvoicePolicy invoicePolicy = new InvoicePolicy();
@@ -58,7 +60,8 @@ public class ParkingSessionPrepaymentUseCaseImpl implements ParkingSessionPrepay
             ParkingSessionPrepaymentPortOut prepayments,
             ParkingSessionChargeService charges,
             InvoicePortOut invoices,
-            ParkingLotPortOut parkingLots
+            ParkingLotPortOut parkingLots,
+            ParkingSessionPrepaymentTransferMapper transferMapper
     ) {
         this.cards = cards;
         this.sessions = sessions;
@@ -66,6 +69,7 @@ public class ParkingSessionPrepaymentUseCaseImpl implements ParkingSessionPrepay
         this.charges = charges;
         this.invoices = invoices;
         this.parkingLots = parkingLots;
+        this.transferMapper = transferMapper;
     }
 
     @Override
@@ -117,7 +121,8 @@ public class ParkingSessionPrepaymentUseCaseImpl implements ParkingSessionPrepay
         BigDecimal paidBefore = charges.successfulPrepaidAmount(session);
         BigDecimal amount = gross.subtract(paidBefore).max(BigDecimal.ZERO);
         if (amount.signum() == 0) {
-            throw new ConflictException("The projected parking fee is already fully covered");
+            return transferMapper.toCoveredQuote(session, context.card(), parkingLotName(session),
+                    estimatedCheckOutAt, gross, paidBefore, amount);
         }
 
         Invoice invoice = createInvoice(session, amount, createdAt);
