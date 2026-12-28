@@ -1,6 +1,7 @@
 package com.ban.vehicle_management.domain.parking.parkingsession.policy;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,6 +32,15 @@ import org.junit.jupiter.api.Test;
 class ParkingCheckInPolicyTest {
 
     private final ParkingCheckInPolicy parkingCheckInPolicy = new ParkingCheckInPolicy();
+
+    @Test
+    void shouldRejectOnlyPlatesWithAnOpenSessionInTheLot() {
+        assertDoesNotThrow(() -> parkingCheckInPolicy.ensureLicensePlateHasNoOpenSession(false, "59V254411"));
+        ConflictException error = assertThrows(ConflictException.class,
+                () -> parkingCheckInPolicy.ensureLicensePlateHasNoOpenSession(true, "59V254411"));
+        assertEquals("PARKING_LICENSE_PLATE_ALREADY_IN_LOT", error.code());
+        assertEquals("licensePlate", error.field());
+    }
 
     @Test
     void shouldAcceptOperationalInTopology() {

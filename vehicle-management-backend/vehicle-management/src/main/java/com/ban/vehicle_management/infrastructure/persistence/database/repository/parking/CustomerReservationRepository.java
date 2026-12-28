@@ -12,6 +12,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CustomerReservationRepository extends JpaRepository<CustomerReservationEntity, UUID> {
+    @Query("select r from CustomerReservationEntity r where r.parkingLotId = :lotId and r.licensePlate = :plate "
+            + "and r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.HELD "
+            + "and r.checkInDeadline > :now")
+    List<CustomerReservationEntity> findHeldByPlateAndLot(@Param("lotId") UUID lotId,
+            @Param("plate") String plate, @Param("now") Instant now);
+
     Optional<CustomerReservationEntity> findByInvoiceId(UUID invoiceId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from CustomerReservationEntity r where r.reservationId = :id")

@@ -48,6 +48,9 @@ public class CustomerReservationPersistenceAdapter implements CustomerReservatio
     @Override public List<CustomerReservation> findHeldByPlate(String plate, Instant now) {
         return repository.findHeldByPlate(plate, now).stream().map(mapper::toDomain).toList();
     }
+    @Override public List<CustomerReservation> findHeldByPlateAndLot(UUID lotId, String plate, Instant now) {
+        return repository.findHeldByPlateAndLot(lotId, plate, now).stream().map(mapper::toDomain).toList();
+    }
     @Override public List<CustomerReservation> findByCustomerId(UUID customerId) {
         return repository.findByCustomerIdOrderByCreatedAtDesc(customerId).stream().map(mapper::toDomain).toList();
     }

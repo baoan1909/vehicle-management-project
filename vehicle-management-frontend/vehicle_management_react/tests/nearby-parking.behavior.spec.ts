@@ -1,6 +1,10 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 
 const apiBase = "**/vehicle-management/api";
+const lookupLots = [
+  { parkingLotId: "11111111-1111-4111-8111-111111111111", name: "Bãi xe A", addressDisplay: "Thủ Đức", status: "ACTIVE" },
+  { parkingLotId: "22222222-2222-4222-8222-222222222222", name: "Bãi xe B", addressDisplay: "Đà Lạt", status: "ACTIVE" },
+];
 const transparentPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+AvZ9WQAAAABJRU5ErkJggg==",
   "base64",
@@ -35,6 +39,10 @@ async function mockNearbyParkingApi(page: Page, requestedRadii: string[]) {
       publicNearbySearchEnabled: true,
     })),
   }));
+  await page.route(`${apiBase}/public/parking-lots`, (route) => {
+    expectNoAuthorization(route.request());
+    return route.fulfill({ json: envelope(lookupLots) });
+  });
   await page.route(`${apiBase}/public/parking-lots/telemetry/geolocation`, (route) => {
     expectNoAuthorization(route.request());
     return route.fulfill({ contentType: "application/json", body: JSON.stringify(envelope(null)) });
@@ -270,19 +278,146 @@ test("result tabs preserve lookup and keep the map mounted", async ({ page }, te
   await page.locator(".leaflet-container").evaluate((element) => element.setAttribute("data-test-mounted", "yes"));
   await lookup.click();
   await expect(page.getByRole("heading", { name: "Bãi xe trong 5 km" })).toBeHidden();
+  await page.getByRole("button", { name: "Bãi xe tra cứu", exact: true }).click();
+  await page.getByRole("button", { name: "Bãi xe A — Thủ Đức", exact: true }).click();
   await lookupPlateInput.fill("60A-999.99");
   await page.getByRole("button", { name: "Tra cứu", exact: true }).click();
-  await expect(page.getByText("Không có phiên gửi xe đang mở", { exact: false })).toBeVisible();
+  await expect(page.getByText("Không tìm thấy xe đang gửi hoặc đặt chỗ còn hiệu lực tại bãi đã chọn.", { exact: true })).toBeVisible();
   await nearby.click();
   await nearby.press("ArrowRight");
   await expect(lookup).toBeFocused();
   await expect(lookup).toHaveAttribute("aria-selected", "true");
   await expect(lookupPlateInput).toHaveValue("60A-999.99");
-  await expect(page.getByText("Không có phiên gửi xe đang mở", { exact: false })).toBeVisible();
+  await expect(page.getByText("Không tìm thấy xe đang gửi hoặc đặt chỗ còn hiệu lực tại bãi đã chọn.", { exact: true })).toBeVisible();
   await expect(page.locator(".leaflet-container")).toHaveAttribute("data-test-mounted", "yes");
   await expect(page.getByRole("link", { name: "Trợ giúp", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Trợ giúp", exact: true })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("result-tabs.png") });
+});
+
+async function chooseLookupLot(page: Page, index: number) {
+  await page.getByRole("button", { name: "Bãi xe tra cứu", exact: true }).click();
+  await page.getByRole("button", {
+    name: `${lookupLots[index].name} — ${lookupLots[index].addressDisplay}`, exact: true,
+  }).click();
+}
+
+function lookupRecords(index: number, duplicates = false) {
+  const lot = lookupLots[index];
+  const session = {
+    parkingLotId: lot.parkingLotId, parkingLotName: lot.name,
+    latitude: 10.85, longitude: 106.77, licensePlate: "60A99999", vehicleTypeName: "Ô tô",
+    checkInTime: new Date().toISOString(), parkingLevelName: "Tầng trệt", zoneName: "Khu A",
+    parkingSpaceCode: index === 0 ? "A-01" : "B-01",
+  };
+  return {
+    sessions: duplicates ? [session, { ...session, parkingSpaceCode: "A-02" }] : [session],
+    reservations: [{
+      ...session, prepaidAmount: 10000, paidAt: new Date().toISOString(),
+      checkInDeadline: new Date(Date.now() + 3600000).toISOString(),
+    }],
+  };
+}
+
+test("plate lookup requires a lot, scopes both result lists and retains old duplicates", async ({ page }) => {
+  await mockNearbyParkingApi(page, []);
+  const requests: string[] = [];
+  await page.route(`${apiBase}/public/parking/reservations/lookup?**`, (route) => {
+    expectNoAuthorization(route.request());
+    const query = new URL(route.request().url()).searchParams;
+    expect(query.get("licensePlate")).toBe("60A-999.99");
+    const lotId = query.get("parkingLotId")!;
+    requests.push(lotId);
+    return route.fulfill({ json: envelope(lookupRecords(lotId === lookupLots[0].parkingLotId ? 0 : 1,
+      lotId === lookupLots[0].parkingLotId)) });
+  });
+  await page.goto("/parking-lots/nearby?tab=lookup");
+  const panel = page.locator("#parking-lookup-panel");
+  const submit = panel.getByRole("button", { name: "Tra cứu", exact: true });
+  const plate = page.locator("#parking-plate-lookup");
+  await expect(submit).toBeDisabled();
+  await expect(plate).toBeDisabled();
+  expect(requests).toEqual([]);
+  await chooseLookupLot(page, 0);
+  await expect(submit).toBeDisabled();
+  await plate.fill("60A-999.99");
+  await submit.click();
+  await expect(panel.locator("article")).toHaveCount(3);
+  await expect(panel.getByText(/Có nhiều phiên đang mở/)).toBeVisible();
+  await expect(panel.locator("article").filter({ hasText: "Bãi xe B" })).toHaveCount(0);
+  await expect(panel.locator("article").filter({ hasText: "Ô A-02" })).toHaveCount(1);
+
+  // Lot B is not in the nearby results (the nearby fixture is empty).
+  await chooseLookupLot(page, 1);
+  await expect(panel.locator("article")).toHaveCount(0);
+  await submit.click();
+  await expect(panel.locator("article")).toHaveCount(2);
+  await expect(panel.locator("article").filter({ hasText: "Bãi xe B" })).toHaveCount(2);
+  await expect(panel.getByText(/Có nhiều phiên đang mở/)).toHaveCount(0);
+  expect(requests).toEqual(lookupLots.map((lot) => lot.parkingLotId));
+  await plate.fill("60A-111.11");
+  await expect(panel.locator("article")).toHaveCount(0);
+});
+
+test("changing lookup lot ignores a late response for the previous lot", async ({ page }) => {
+  await mockNearbyParkingApi(page, []);
+  let releaseFirst!: () => void;
+  let firstStarted!: () => void;
+  const blocked = new Promise<void>((resolve) => { releaseFirst = resolve; });
+  const started = new Promise<void>((resolve) => { firstStarted = resolve; });
+  await page.route(`${apiBase}/public/parking/reservations/lookup?**`, async (route) => {
+    const lotId = new URL(route.request().url()).searchParams.get("parkingLotId");
+    if (lotId === lookupLots[0].parkingLotId) {
+      firstStarted();
+      await blocked;
+    }
+    await route.fulfill({ json: envelope(lookupRecords(lotId === lookupLots[0].parkingLotId ? 0 : 1)) });
+  });
+  try {
+    await page.goto("/parking-lots/nearby?tab=lookup");
+    await chooseLookupLot(page, 0);
+    await page.locator("#parking-plate-lookup").fill("60A99999");
+    await page.getByRole("button", { name: "Tra cứu", exact: true }).click();
+    await started;
+    await chooseLookupLot(page, 1);
+    await page.getByRole("button", { name: "Tra cứu", exact: true }).click();
+    const articles = page.locator("#parking-lookup-panel article");
+    await expect(articles.filter({ hasText: "Bãi xe B" })).toHaveCount(2);
+    const oldResponse = page.waitForResponse((response) => response.url().includes("/reservations/lookup?")
+      && new URL(response.url()).searchParams.get("parkingLotId") === lookupLots[0].parkingLotId);
+    releaseFirst();
+    await oldResponse;
+    await expect(articles.filter({ hasText: "Bãi xe A" })).toHaveCount(0);
+    await expect(articles.filter({ hasText: "Bãi xe B" })).toHaveCount(2);
+  } finally {
+    releaseFirst();
+  }
+});
+
+test("lookup lot loading can retry and long names fit the mobile form", async ({ page }, testInfo) => {
+  await mockNearbyParkingApi(page, []);
+  let unavailable = true;
+  const longName = "Bãi xe công cộng có tên rất dài để kiểm tra hiển thị trên màn hình điện thoại";
+  await page.route(`${apiBase}/public/parking-lots`, (route) => {
+    return unavailable
+      ? route.fulfill({ status: 503, json: { success: false, message: "Tạm thời không khả dụng" } })
+      : route.fulfill({ json: envelope([{ ...lookupLots[0], name: longName }]) });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/parking-lots/nearby?tab=lookup");
+  const lotSelect = page.getByRole("button", { name: "Bãi xe tra cứu", exact: true });
+  await expect(page.getByText("Không tải được danh sách bãi xe. Vui lòng thử lại.", { exact: false })).toBeVisible();
+  await expect(lotSelect).toBeDisabled();
+  unavailable = false;
+  await page.getByRole("button", { name: "Thử lại", exact: true }).click();
+  await expect(lotSelect).toBeEnabled();
+  await lotSelect.click();
+  await page.getByPlaceholder("Tìm tên hoặc địa chỉ bãi xe...").fill("công cộng");
+  await page.getByRole("button", { name: `${longName} — Thủ Đức`, exact: true }).click();
+  await expect(lotSelect.locator("[title]")).toHaveAttribute("title", `${longName} — Thủ Đức`);
+  expect((await lotSelect.boundingBox())!.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.locator("#parking-lookup-panel").screenshot({ path: testInfo.outputPath("lookup-lot-mobile.png") });
 });
 
 test("address dropdown searches only on Apply and restores the applied selection", async ({ page }, testInfo) => {

@@ -115,6 +115,24 @@ public class ParkingSessionPersistenceAdapter implements ParkingSessionPortOut {
     }
 
     @Override
+    public void lockCheckInPlate(UUID parkingLotId, String normalizedLicensePlate) {
+        parkingSessionRepository.lockCheckInPlate(parkingLotId, normalizedLicensePlate);
+    }
+
+    @Override
+    public List<ParkingSession> findOpenByParkingLotIdAndLicensePlate(UUID parkingLotId, String normalizedLicensePlate) {
+        return parkingSessionRepository.findByParkingLotIdAndLicensePlateInNormalizedAndStatus(
+                        parkingLotId, normalizedLicensePlate, ParkingSessionStatus.OPEN)
+                .stream().map(parkingSessionPersistenceMapper::toDomain).toList();
+    }
+
+    @Override
+    public boolean existsOpenByParkingLotIdAndLicensePlate(UUID parkingLotId, String normalizedLicensePlate) {
+        return parkingSessionRepository.existsByParkingLotIdAndLicensePlateInNormalizedAndStatus(
+                parkingLotId, normalizedLicensePlate, ParkingSessionStatus.OPEN);
+    }
+
+    @Override
     public Optional<ParkingSession> findById(UUID parkingSessionId) {
         return parkingSessionRepository.findBusinessVisibleById(parkingSessionId)
                 .map(parkingSessionPersistenceMapper::toDomain);

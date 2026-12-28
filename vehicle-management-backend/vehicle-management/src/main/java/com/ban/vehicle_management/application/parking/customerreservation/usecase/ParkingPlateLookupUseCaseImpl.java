@@ -16,6 +16,7 @@ import com.ban.vehicle_management.domain.parking.parkinglot.model.ParkingLot;
 import com.ban.vehicle_management.domain.parking.parkingspace.model.ParkingSpace;
 import com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSessionStatus;
+import com.ban.vehicle_management.shared.exception.BadRequestException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -50,11 +51,15 @@ public class ParkingPlateLookupUseCaseImpl implements ParkingPlateLookupPortIn {
 
     @Override
     @Transactional(readOnly = true)
-    public ParkingPlateLookupResult lookup(String licensePlate) {
+    public ParkingPlateLookupResult lookup(UUID parkingLotId, String licensePlate) {
+        if (parkingLotId == null) {
+            throw new BadRequestException("Vui lòng chọn bãi xe để tra cứu.");
+        }
         String plate = platePolicy.normalizeRequired(licensePlate, "licensePlate");
         Instant now = Instant.now();
-        var openSessions = sessions.findOpenByLicensePlateIn(plate).stream()
-                .filter(session -> session.getStatus() == ParkingSessionStatus.OPEN)
+        var openSessions = sessions.findOpenByParkingLotIdAndLicensePlate(parkingLotId, plate).stream()
+                .filter(session -> parkingLotId.equals(session.getParkingLotId())
+                        && session.getStatus() == ParkingSessionStatus.OPEN)
                 .map(session -> {
                     Location location = location(session.getParkingLotId(), session.getZoneId(),
                             session.getParkingSpaceId());
@@ -65,8 +70,9 @@ public class ParkingPlateLookupUseCaseImpl implements ParkingPlateLookupPortIn {
                             vehicleTypeName, session.getCheckInTime(), location.lotName(),
                             location.levelName(), location.zoneName(), location.spaceCode());
                 }).toList();
-        var heldReservations = reservations.findHeldByPlate(plate, now).stream()
-                .filter(reservation -> reservation.getStatus() == CustomerReservationStatus.HELD
+        var heldReservations = reservations.findHeldByPlateAndLot(parkingLotId, plate, now).stream()
+                .filter(reservation -> parkingLotId.equals(reservation.getParkingLotId())
+                        && reservation.getStatus() == CustomerReservationStatus.HELD
                         && reservation.getCheckInDeadline() != null
                         && reservation.getCheckInDeadline().isAfter(now))
                 .map(reservation -> {

@@ -15,6 +15,7 @@ async function nearbyFixture(page: Page, customer = false) {
   await page.route(`${api}/public/parking-lots/nearby?**`, (route) => route.fulfill({ json: envelope([{
     ...lot, latitude: 10.85, longitude: 106.77, distanceMeters: 91, distanceKm: 0.091,
   }]) }));
+  await page.route(`${api}/public/parking-lots`, (route) => route.fulfill({ json: envelope([lot]) }));
   return calls;
 }
 
@@ -85,6 +86,8 @@ test("guest reservations link aligns with lookup and returns to the same plate a
   await page.goto("/parking-lots/nearby?tab=lookup");
   const lookup = page.getByRole("tabpanel", { name: "Tra cứu vị trí đỗ xe", exact: true });
   const input = lookup.getByRole("textbox", { name: "Biển số xe", exact: true });
+  await lookup.getByRole("button", { name: "Bãi xe tra cứu", exact: true }).click();
+  await lookup.getByRole("button", { name: `${lot.name} — ${lot.addressDisplay}`, exact: true }).click();
   await input.fill("59A12345");
   const opener = lookup.getByRole("link", { name: "Đặt chỗ của tôi", exact: true });
   const heading = lookup.getByRole("heading", { name: "Tra cứu vị trí đỗ xe", exact: true });
@@ -186,7 +189,8 @@ test("payment return opens reservation details above the page and preserves unre
   await modalClose(dialog).click();
   await expect(page).toHaveURL(/\/parking-lots\/nearby\?tab=lookup$/);
   await expect(page.getByRole("textbox", { name: "Biển số xe", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem("parking.guest-reservation-current"))).toBeNull();
+  // Guest access is cleared after the popup unmounts, through the StrictMode-safe cleanup microtask.
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("parking.guest-reservation-current"))).toBeNull();
 });
 
 test("an expired guest access code shows an error within the reservation popup", async ({ page }) => {

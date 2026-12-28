@@ -99,8 +99,8 @@ export function discardLegacyGuestReservationHistory() {
   clearLegacyGuestReservations(localStorage);
 }
 
-export function lookupParkingByPlate(licensePlate: string) {
-  const query = new URLSearchParams({ licensePlate });
+export function lookupParkingByPlate(licensePlate: string, parkingLotId: string) {
+  const query = new URLSearchParams({ licensePlate, parkingLotId });
   return apiClient<ApiResponse<ParkingPlateLookup>>(`${publicReservationPath}/lookup?${query}`, {
     skipAuth: true,
   });
