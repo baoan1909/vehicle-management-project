@@ -113,6 +113,14 @@ public class ParkingCheckInPolicy {
         }
     }
 
+    public void ensureLicensePlateHasNoOpenSession(boolean hasOpenSession, String normalizedLicensePlate) {
+        if (hasOpenSession) {
+            throw new ConflictException(
+                    "Biển số " + normalizedLicensePlate + " đang có phiên gửi xe chưa kết thúc tại bãi này.",
+                    "PARKING_LICENSE_PLATE_ALREADY_IN_LOT", "licensePlate");
+        }
+    }
+
     public void ensureSubscriptionHasNoOpenSession(boolean hasOpenSession) {
         if (hasOpenSession) {
             throw new ConflictException("Vé đăng ký đang có một phiên gửi xe chưa kết thúc");

@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface CustomerReservationPortOut {
+    List<CustomerReservation> findHeldByPlateAndLot(UUID parkingLotId, String licensePlate, Instant now);
     CustomerReservation save(CustomerReservation reservation);
     Optional<CustomerReservation> findById(UUID id);
     Optional<CustomerReservation> findByIdForUpdate(UUID id);

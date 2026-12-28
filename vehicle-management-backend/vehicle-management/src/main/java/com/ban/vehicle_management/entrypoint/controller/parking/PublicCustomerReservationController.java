@@ -71,10 +71,10 @@ public class PublicCustomerReservationController {
 
     @GetMapping("/lookup")
     public ResponseEntity<ApiResponse<ParkingPlateLookupResponse>> lookup(
-            @RequestParam String licensePlate) {
+            @RequestParam UUID parkingLotId, @RequestParam String licensePlate) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(
                 "Active parking records fetched", reservationMapper.toResponse(
-                        plateLookup.lookup(licensePlate))));
+                        plateLookup.lookup(parkingLotId, licensePlate))));
     }
 
     @GetMapping("/options")

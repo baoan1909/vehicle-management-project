@@ -41,6 +41,7 @@ import com.ban.vehicle_management.application.storage.model.StoredFile;
 import com.ban.vehicle_management.application.storage.port.out.FileStoragePort;
 import com.ban.vehicle_management.domain.accesscontrol.card.model.Card;
 import com.ban.vehicle_management.domain.accesscontrol.subscription.model.Subscription;
+import com.ban.vehicle_management.domain.parking.checkinspacehold.model.CheckInSpaceHold;
 import com.ban.vehicle_management.domain.catalog.cardtype.model.CardType;
 import com.ban.vehicle_management.domain.parking.customerreservation.model.CustomerReservation;
 import com.ban.vehicle_management.domain.parking.gate.model.Gate;
@@ -64,6 +65,8 @@ import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceAllocat
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatus;
 import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceStatusSource;
 import com.ban.vehicle_management.shared.enumeration.parking.TrackingMode;
+import com.ban.vehicle_management.shared.enumeration.parking.CheckInSpaceHoldStatus;
+import com.ban.vehicle_management.shared.enumeration.parking.ParkingEventType;
 import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import com.ban.vehicle_management.shared.enumeration.people.CustomerApprovalStatus;
 import com.ban.vehicle_management.shared.enumeration.people.CustomerStatus;
@@ -78,6 +81,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
@@ -149,6 +154,112 @@ class ParkingCheckInSpaceAssignmentTest {
         assertFalse(preview.selectionRequired());
         verify(parkingSessionPortOut, never()).save(any());
         verifyNoInteractions(fileStoragePort);
+    }
+
+    @ParameterizedTest
+    @EnumSource(TrackingMode.class)
+    void shouldRejectPreviewForAPlateAlreadyInsideTheLot(TrackingMode trackingMode) {
+        mockSpaceTopology(trackingMode);
+        mockVisitorCardForPreview();
+        when(parkingSessionPortOut.existsOpenByParkingLotIdAndLicensePlate(lotId, "51A12345"))
+                .thenReturn(true);
+
+        ConflictException error = assertThrows(ConflictException.class,
+                () -> useCase.preview(visitorPreviewCommand()));
+
+        assertEquals("PARKING_LICENSE_PLATE_ALREADY_IN_LOT", error.code());
+        assertEquals("licensePlate", error.field());
+        assertEquals("Biển số 51A12345 đang có phiên gửi xe chưa kết thúc tại bãi này.", error.getMessage());
+        verify(parkingSessionPortOut, never()).lockCheckInPlate(any(), any());
+        verify(parkingSessionPortOut, never()).save(any());
+        verifyNoInteractions(fileStoragePort, parkingSpacePortOut);
+    }
+
+    @ParameterizedTest
+    @EnumSource(TrackingMode.class)
+    void shouldLockAndRejectCheckInForAPlateAlreadyInsideTheLot(TrackingMode trackingMode) {
+        mockSpaceTopology(trackingMode);
+        mockVisitorCard();
+        when(parkingSessionPortOut.existsOpenByParkingLotIdAndLicensePlate(lotId, "51A12345"))
+                .thenReturn(true);
+
+        ConflictException error = assertThrows(ConflictException.class,
+                () -> useCase.checkIn(commandWithSpace(null)));
+
+        assertEquals("PARKING_LICENSE_PLATE_ALREADY_IN_LOT", error.code());
+        var order = org.mockito.Mockito.inOrder(parkingSessionPortOut);
+        order.verify(parkingSessionPortOut).lockCheckInPlate(lotId, "51A12345");
+        order.verify(parkingSessionPortOut).existsOpenByParkingLotIdAndLicensePlate(lotId, "51A12345");
+        verify(parkingSessionPortOut, never()).save(any());
+        verify(cardPortOut, never()).save(any());
+        verifyNoInteractions(fileStoragePort, parkingEventPortOut, parkingSpacePortOut);
+    }
+
+    @ParameterizedTest
+    @EnumSource(TrackingMode.class)
+    void shouldRecheckPlateEvenAfterPreviewSucceeded(TrackingMode trackingMode) {
+        mockSpaceTopology(trackingMode);
+        mockVisitorCardForPreview();
+        mockVisitorCard();
+        if (trackingMode == TrackingMode.SPACE) {
+            when(parkingSpacePortOut.findByZoneIdAndLifecycleStatus(zoneId, "ACTIVE"))
+                    .thenReturn(List.of(availableSpace(spaceId, zoneId)));
+        }
+        when(parkingSessionPortOut.existsOpenByParkingLotIdAndLicensePlate(lotId, "51A12345"))
+                .thenReturn(false, true);
+
+        assertEquals(lotId, useCase.preview(visitorPreviewCommand()).parkingLotId());
+        ConflictException error = assertThrows(ConflictException.class,
+                () -> useCase.checkIn(commandWithSpace(null)));
+
+        assertEquals("PARKING_LICENSE_PLATE_ALREADY_IN_LOT", error.code());
+        verify(parkingSessionPortOut, org.mockito.Mockito.times(2))
+                .existsOpenByParkingLotIdAndLicensePlate(lotId, "51A12345");
+        verify(parkingSessionPortOut, never()).save(any());
+        verifyNoInteractions(fileStoragePort, parkingEventPortOut);
+    }
+
+    @Test
+    void shouldReturnTheOriginalCheckInWhenAConsumedHoldIsRetried() throws Exception {
+        mockSpaceTopology();
+        useCase.setCheckInSpaceHoldPortOut(spaceHolds);
+        UUID operatorId = UUID.randomUUID();
+        UUID holdId = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        CheckInSpaceHold hold = new CheckInSpaceHold();
+        hold.setHoldId(holdId);
+        hold.setParkingLotId(lotId);
+        hold.setZoneId(zoneId);
+        hold.setLaneId(laneId);
+        hold.setParkingSpaceId(spaceId);
+        hold.setOperatorAccountId(operatorId);
+        hold.setLicensePlateNormalized("51A12345");
+        hold.setCustomerType("VISITOR");
+        hold.setStatus(CheckInSpaceHoldStatus.CONSUMED);
+        hold.setConsumedSessionId(sessionId);
+        hold.setCredentialHash(java.util.HexFormat.of().formatHex(
+                java.security.MessageDigest.getInstance("SHA-256").digest(
+                        "UID-001||".getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+        ParkingSession session = new ParkingSession();
+        session.setParkingSessionId(sessionId);
+        ParkingEvent event = new ParkingEvent();
+        when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(operatorId);
+        when(spaceHolds.findByIdForUpdate(holdId)).thenReturn(Optional.of(hold));
+        when(parkingSessionPortOut.findById(sessionId)).thenReturn(Optional.of(session));
+        when(parkingEventPortOut.findLatestBySessionIdAndEventType(sessionId, ParkingEventType.CHECK_IN))
+                .thenReturn(Optional.of(event));
+        when(parkingSpacePortOut.findById(spaceId)).thenReturn(Optional.of(availableSpace(spaceId, zoneId)));
+
+        CheckInResult result = useCase.checkIn(new CheckInCommand(
+                "UID-001", laneId, vehicleTypeId, "51A-12345",
+                image("plate.jpg"), image("vehicle.jpg"), image("person.jpg"), null,
+                false, false, null, holdId, null, null));
+
+        assertEquals(sessionId, result.parkingSession().getParkingSessionId());
+        verify(parkingSessionPortOut, never()).lockCheckInPlate(any(), any());
+        verify(parkingSessionPortOut, never()).existsOpenByParkingLotIdAndLicensePlate(any(), any());
+        verify(parkingSessionPortOut, never()).save(any());
+        verifyNoInteractions(fileStoragePort, cardPortOut);
     }
 
     @Test

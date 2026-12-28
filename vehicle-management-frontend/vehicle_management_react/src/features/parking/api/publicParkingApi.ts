@@ -30,6 +30,14 @@ export type NearbyParkingLot = {
   distanceKm: number;
 };
 
+export type PublicParkingLotOption = Pick<NearbyParkingLot, "parkingLotId" | "name" | "addressDisplay" | "status">;
+
+export function getPublicParkingLots(options: { signal?: AbortSignal; timeoutMs?: number } = {}) {
+  return apiClient<ApiResponse<PublicParkingLotOption[]>>(apiEndpoints.public.parkingLots, {
+    timeoutMs: 15_000, ...options, skipAuth: true,
+  });
+}
+
 export type PublicParkingLotVehicleAvailability = {
   vehicleTypeId: string;
   code: string;

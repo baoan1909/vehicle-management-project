@@ -4,11 +4,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   getNearbyParkingLots,
   getParkingMapFeatures,
+  getPublicParkingLots,
   reversePublicParkingLocation,
   recordGeolocationOutcome,
   searchPublicParkingLocations,
   type NearbyParkingLot,
   type ParkingMapFeatureStatus,
+  type PublicParkingLotOption,
 } from "@/features/parking/api/publicParkingApi";
 import {
   NearbyParkingMap,
@@ -160,6 +162,11 @@ export function NearbyParkingLotsPage() {
     () => requestedTab === "lookup" ? "lookup" : "nearby",
   );
   const [lookupPlate, setLookupPlate] = useState("");
+  const [lookupParkingLotId, setLookupParkingLotId] = useState("");
+  const [lookupLots, setLookupLots] = useState<PublicParkingLotOption[]>([]);
+  const [lookupLotsBusy, setLookupLotsBusy] = useState(false);
+  const [lookupLotsError, setLookupLotsError] = useState("");
+  const [lookupLotsRetry, setLookupLotsRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<ParkingPlateLookup | null>(null);
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupError, setLookupError] = useState("");
@@ -219,14 +226,58 @@ export function NearbyParkingLotsPage() {
     return () => window.clearInterval(timer);
   }, [resultsTab, lookupResult]);
 
+  const clearPlateLookup = useCallback(() => {
+    lookupSequence.current += 1;
+    setLookupResult(null);
+    setLookupError("");
+    setLookupBusy(false);
+    setFocusedLot(null);
+  }, []);
+
+  useEffect(() => {
+    if (resultsTab !== "lookup") return;
+    let active = true;
+    const controller = new AbortController();
+    setLookupLotsBusy(true);
+    setLookupLotsError("");
+    void getPublicParkingLots({ signal: controller.signal })
+      .then((response) => {
+        if (!active) return;
+        setLookupLots(response.data);
+      })
+      .catch(() => {
+        if (active && !controller.signal.aborted) {
+          setLookupLotsError("Không tải được danh sách bãi xe. Vui lòng thử lại.");
+        }
+      })
+      .finally(() => { if (active) setLookupLotsBusy(false); });
+    return () => { active = false; controller.abort(); };
+  }, [resultsTab, lookupLotsRetry]);
+
+  useEffect(() => {
+    if (!lookupLotsBusy && !lookupLotsError && lookupParkingLotId
+      && !lookupLots.some((lot) => lot.parkingLotId === lookupParkingLotId)) {
+      clearPlateLookup();
+      setLookupParkingLotId("");
+    }
+  }, [clearPlateLookup, lookupLots, lookupLotsBusy, lookupLotsError, lookupParkingLotId]);
+
+  const lookupLotOptions = useMemo(() => [
+    { value: "", label: lookupLotsBusy ? "Đang tải bãi xe..." : "Chọn bãi xe" },
+    ...[...lookupLots].sort((a, b) => a.name.localeCompare(b.name, "vi")).map((lot) => ({
+      value: lot.parkingLotId,
+      label: `${lot.name}${lot.addressDisplay ? ` — ${lot.addressDisplay}` : ""}`,
+    })),
+  ], [lookupLots, lookupLotsBusy]);
+
   async function submitPlateLookup() {
-    if (!lookupPlate.trim()) return;
+    if (!lookupParkingLotId || !lookupPlate.trim() || lookupLotsBusy || lookupLotsError) return;
     const sequence = ++lookupSequence.current;
     setLookupBusy(true);
     setLookupError("");
     setLookupResult(null);
     try {
-      const response = await lookupParkingByPlate(lookupPlate.trim());
+      const response = await lookupParkingByPlate(lookupPlate.trim(), lookupParkingLotId);
       if (sequence === lookupSequence.current) {
         setLookupNow(Date.now());
         setLookupResult(response.data);
@@ -651,26 +702,45 @@ export function NearbyParkingLotsPage() {
                 </div>
                 <form onSubmit={(event) => { event.preventDefault(); void submitPlateLookup(); }}
                   className="tw-flex tw-flex-wrap tw-gap-2 tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-3 tw-shadow-sm">
-                  <label htmlFor="parking-plate-lookup" className="tw-w-full tw-text-sm tw-font-bold tw-text-slate-800">Biển số xe</label>
+                  <div className="tw-w-full tw-min-w-0 tw-space-y-2">
+                    <p className="tw-m-0 tw-text-sm tw-font-bold tw-text-slate-800">Bãi xe <span className="tw-text-red-600">*</span></p>
+                    <SelectMenu ariaLabel="Bãi xe tra cứu" name="lookupParkingLotId"
+                      value={lookupParkingLotId} options={lookupLotOptions} clearValue=""
+                      searchable searchPlaceholder="Tìm tên hoặc địa chỉ bãi xe..." truncateTriggerLabel
+                      disabled={lookupLotsBusy || Boolean(lookupLotsError) || lookupLots.length === 0}
+                      className="tw-w-full tw-min-w-0" triggerClassName="!tw-h-11 !tw-min-w-0"
+                      onChange={(value) => { clearPlateLookup(); setLookupParkingLotId(value); }} />
+                    {lookupLotsError ? <div role="alert" className="tw-text-sm tw-text-red-700">
+                      {lookupLotsError}{" "}
+                      <button type="button" onClick={() => setLookupLotsRetry((value) => value + 1)}
+                        className="tw-border-0 tw-bg-transparent tw-font-bold tw-text-blue-700 tw-underline">Thử lại</button>
+                    </div> : !lookupLotsBusy && lookupLots.length === 0 ? (
+                      <p role="status" className="tw-m-0 tw-text-sm tw-text-slate-600">Chưa có bãi xe để tra cứu.</p>
+                    ) : null}
+                  </div>
+                  <label htmlFor="parking-plate-lookup" className="tw-w-full tw-text-sm tw-font-bold tw-text-slate-800">Biển số xe <span className="tw-text-red-600">*</span></label>
                   <input id="parking-plate-lookup" value={lookupPlate} maxLength={20}
+                    aria-label="Biển số xe" required disabled={!lookupParkingLotId}
                     onChange={(event) => {
-                      lookupSequence.current += 1;
+                      clearPlateLookup();
                       setLookupPlate(event.target.value);
-                      setLookupResult(null);
-                      setLookupError("");
-                      setLookupBusy(false);
                     }}
                     placeholder="Ví dụ: 60A-999.99"
                     className="tw-min-h-10 tw-min-w-0 tw-flex-1 tw-rounded-lg tw-border tw-border-solid tw-border-slate-300 tw-px-3" />
-                  <button type="submit" disabled={lookupBusy || !lookupPlate.trim()}
+                  <button type="submit" disabled={lookupBusy || !lookupParkingLotId || !lookupPlate.trim() || lookupLotsBusy || Boolean(lookupLotsError)}
                     className="tw-min-h-10 tw-rounded-lg tw-border-0 tw-bg-blue-700 tw-px-4 tw-font-bold tw-text-white disabled:tw-opacity-50">
                     {lookupBusy ? "Đang tìm..." : "Tra cứu"}
                   </button>
                 </form>
                 {lookupError ? <p role="alert" className="tw-rounded-lg tw-bg-red-50 tw-p-3 tw-text-sm tw-text-red-800">{lookupError}</p> : null}
+                {lookupResult && lookupResult.sessions.length > 1 ? (
+                  <p role="status" className="tw-rounded-lg tw-bg-amber-50 tw-p-3 tw-text-sm tw-text-amber-900">
+                    Có nhiều phiên đang mở cho biển số này tại bãi đã chọn. Vui lòng liên hệ nhân viên để kiểm tra; các phiên cũ vẫn được giữ nguyên.
+                  </p>
+                ) : null}
                 {lookupResult && lookupResult.sessions.length === 0 && activeLookupReservations.length === 0 ? (
                   <p role="status" className="tw-rounded-vm-lg tw-border tw-border-solid tw-border-slate-200 tw-bg-white tw-p-4 tw-text-sm">
-                    Không có phiên gửi xe đang mở hoặc đặt chỗ còn hiệu lực cho biển số này.
+                    Không tìm thấy xe đang gửi hoặc đặt chỗ còn hiệu lực tại bãi đã chọn.
                   </p>
                 ) : null}
                 {lookupResult?.sessions.map((session, index) => (

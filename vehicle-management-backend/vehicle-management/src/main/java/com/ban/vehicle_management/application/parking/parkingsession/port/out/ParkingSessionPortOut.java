@@ -36,6 +36,12 @@ public interface ParkingSessionPortOut {
 
     List<ParkingSession> findOpenByLicensePlateIn(String licensePlateIn);
 
+    List<ParkingSession> findOpenByParkingLotIdAndLicensePlate(UUID parkingLotId, String normalizedLicensePlate);
+
+    void lockCheckInPlate(UUID parkingLotId, String normalizedLicensePlate);
+
+    boolean existsOpenByParkingLotIdAndLicensePlate(UUID parkingLotId, String normalizedLicensePlate);
+
     Optional<ParkingSession> findById(UUID parkingSessionId);
 
     Optional<ParkingSession> findByIdForUpdate(UUID parkingSessionId);

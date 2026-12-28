@@ -324,6 +324,10 @@ public class ParkingCheckInUseCaseImpl {
             customerContext = resolveCustomerContext(
                     card, cardType, licensePlate, now, identityOverride);
         }
+        // Serialize admissions across all lanes/zones in this lot, including when no session exists yet.
+        // The transaction lock is retained until commit/rollback, so the next request rechecks committed state.
+        parkingSessionPortOut.lockCheckInPlate(parkingLot.getParkingLotId(), licensePlate);
+        validateLicensePlateNotInParkingLot(parkingLot.getParkingLotId(), licensePlate);
         UUID resolvedVehicleTypeId = resolveVehicleTypeId(customerContext, requestedVehicleTypeId);
         validateHoldContext(spaceHold, customerContext, resolvedVehicleTypeId, zone);
         UUID lockedZoneId = zone.getZoneId();
@@ -525,6 +529,7 @@ public class ParkingCheckInUseCaseImpl {
                 customerContext = new CheckInCustomerContext(card, null, null, CUSTOMER_TYPE_VISITOR);
             }
         }
+        validateLicensePlateNotInParkingLot(lot.getParkingLotId(), plate);
         UUID vehicleTypeId = resolveVehicleTypeId(customerContext, requestedVehicleTypeId);
         parkingCheckInPolicy.validateVehicleTypeAccepted(vehicleTypeId, zone);
         CustomerReservation reservation = customerContext.subscription() == null
@@ -604,6 +609,12 @@ public class ParkingCheckInUseCaseImpl {
                 reservation == null ? null : reservation.getReservationId(),
                 physicalAvailable, visitorAvailable, eligible.size() > 1,
                 recommended, eligible);
+    }
+
+    private void validateLicensePlateNotInParkingLot(UUID parkingLotId, String normalizedLicensePlate) {
+        parkingCheckInPolicy.ensureLicensePlateHasNoOpenSession(
+                parkingSessionPortOut.existsOpenByParkingLotIdAndLicensePlate(parkingLotId, normalizedLicensePlate),
+                normalizedLicensePlate);
     }
 
     private boolean visitorSpaceEligible(ParkingSpace space, UUID vehicleTypeId) {

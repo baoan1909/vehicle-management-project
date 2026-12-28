@@ -23,6 +23,7 @@ import com.ban.vehicle_management.application.parking.parkinglot.port.out.Parkin
 import com.ban.vehicle_management.application.parking.parkingsession.authorization.ParkingSessionAccessGuard;
 import com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingCheckInMapper;
 import com.ban.vehicle_management.application.parking.parkingsession.model.command.CheckInCommand;
+import com.ban.vehicle_management.application.parking.parkingsession.model.command.CheckInPreviewCommand;
 import com.ban.vehicle_management.application.parking.parkingsession.model.result.CheckInResult;
 import com.ban.vehicle_management.application.parking.parkingsession.port.out.ParkingSessionPortOut;
 import com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut;
@@ -63,6 +64,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -322,6 +325,64 @@ class ParkingCheckInUseCaseImplTest {
         assertEquals(data.customerVehicleId(), result.parkingSession().getCustomerVehicleId());
         assertEquals(data.vehicleTypeId(), result.parkingSession().getVehicleTypeId());
         assertEquals("51A12345", result.parkingSession().getLicensePlateIn());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false, false", "false, true", "true, false", "true, true"})
+    void shouldRejectDuplicatePlateForRegisteredCardAndQr(boolean qr, boolean preview) {
+        TestData data = validTestData();
+        String token = "A".repeat(43);
+        String qrPayload = qr ? SubscriptionQrTokenService.PAYLOAD_PREFIX + token : null;
+        Subscription subscription = activeSubscription(data);
+        subscription.setParkingLotId(data.parkingLotId());
+        subscription.setEffectiveFrom(LocalDate.now().minusDays(1));
+        subscription.setEffectiveTo(LocalDate.now().plusDays(30));
+        mockOperationalTopology(data);
+        if (qr) {
+            subscription.setCardId(null);
+            subscription.setQrAccessToken(token);
+            when(subscriptionPortOut.findByQrAccessToken(token)).thenReturn(Optional.of(subscription));
+            if (!preview) {
+                when(subscriptionPortOut.findByIdForUpdate(data.subscriptionId()))
+                        .thenReturn(Optional.of(subscription));
+            }
+        } else {
+            Card card = card(data.cardId(), data.vehicleTypeId(), CardStatus.ASSIGNED);
+            when(cardTypePortOut.findById(card.getCardTypeId()))
+                    .thenReturn(Optional.of(cardType(card.getCardTypeId(), "REGISTERED")));
+            if (preview) {
+                when(cardPortOut.findByUid("UID-001")).thenReturn(Optional.of(card));
+                when(subscriptionPortOut.findActiveByCardId(any(UUID.class), any(LocalDate.class)))
+                        .thenReturn(Optional.of(subscription));
+            } else {
+                when(cardPortOut.findByUidForUpdate("UID-001")).thenReturn(Optional.of(card));
+                when(subscriptionPortOut.findActiveByCardIdForUpdate(any(UUID.class), any(LocalDate.class)))
+                        .thenReturn(Optional.of(subscription));
+            }
+        }
+        when(customerPortOut.findById(data.customerId()))
+                .thenReturn(Optional.of(activeApprovedCustomer(data.customerId())));
+        when(customerVehiclePortOut.findById(data.customerVehicleId()))
+                .thenReturn(Optional.of(activeCustomerVehicle(data)));
+        when(parkingSessionPortOut.existsOpenByParkingLotIdAndLicensePlate(data.parkingLotId(), "51A12345"))
+                .thenReturn(true);
+
+        ConflictException error = assertThrows(ConflictException.class, () -> {
+            if (preview) {
+                parkingCheckInUseCase.preview(new CheckInPreviewCommand(
+                        qr ? null : "UID-001", data.laneId(), null, " 51a-123.45 ", qrPayload, null));
+            } else {
+                parkingCheckInUseCase.checkIn(new CheckInCommand(
+                        qr ? null : "UID-001", data.laneId(), null, " 51a-123.45 ",
+                        licensePlateImage(), vehicleImage(), personImage(), null,
+                        false, false, null, qrPayload));
+            }
+        });
+
+        assertEquals("PARKING_LICENSE_PLATE_ALREADY_IN_LOT", error.code());
+        verify(parkingSessionPortOut, never()).save(any());
+        verify(parkingEventPortOut, never()).save(any());
+        verify(fileStoragePort, never()).store(any());
     }
 
     @Test

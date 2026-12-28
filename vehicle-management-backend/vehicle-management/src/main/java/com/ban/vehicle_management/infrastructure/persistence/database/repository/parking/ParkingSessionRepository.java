@@ -22,6 +22,19 @@ import jakarta.persistence.LockModeType;
 public interface ParkingSessionRepository extends JpaRepository<ParkingSessionEntity, UUID>, JpaSpecificationExecutor<ParkingSessionEntity> {
 
     @Query(value = """
+            select pg_advisory_xact_lock(hashtextextended(
+                'parking-check-in:plate:' || cast(:parkingLotId as text) || ':' || :normalizedLicensePlate, 0)) is null
+            """, nativeQuery = true)
+    boolean lockCheckInPlate(@Param("parkingLotId") UUID parkingLotId,
+                            @Param("normalizedLicensePlate") String normalizedLicensePlate);
+
+    boolean existsByParkingLotIdAndLicensePlateInNormalizedAndStatus(
+            UUID parkingLotId, String licensePlateInNormalized, ParkingSessionStatus status);
+
+    List<ParkingSessionEntity> findByParkingLotIdAndLicensePlateInNormalizedAndStatus(
+            UUID parkingLotId, String licensePlateInNormalized, ParkingSessionStatus status);
+
+    @Query(value = """
         select count(*) from parking.parking_sessions
         where status='OPEN' and parking_space_id is not null
         """, nativeQuery = true)
