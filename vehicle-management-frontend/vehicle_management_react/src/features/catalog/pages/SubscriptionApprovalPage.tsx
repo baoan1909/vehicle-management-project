@@ -55,6 +55,7 @@ type SubscriptionView = {
   cardReceiptDate: string | null;
   plate: string;
   spaceSelectionRequired: boolean;
+  parkingLocation: SubscriptionApiResponse["parkingLocation"];
   spaceSelectionConfirmedAt: string | null;
   status: SubscriptionStatus;
   statusLabel: string;
@@ -188,6 +189,7 @@ function toSubscriptionView(
     packageTone: isVip ? "success" : "primary",
     plate: vehicle?.licensePlate ?? shortCode("XE", subscription.customerVehicleId),
     spaceSelectionRequired: subscription.spaceSelectionRequired === true,
+    parkingLocation: subscription.parkingLocation,
     spaceSelectionConfirmedAt: subscription.spaceSelectionConfirmedAt ?? null,
     status: subscription.status,
     statusLabel: subscription.accessBlocked ? "Tạm khóa" : statusLabels[subscription.status],
@@ -498,10 +500,17 @@ function ReviewDrawer({
                 : request.statusLabel} />
         </section>
 
-        {request.spaceSelectionRequired ? (
+        {request.spaceSelectionRequired || request.parkingLocation?.parkingSpaceCode ? (
           <section className="tw-grid tw-gap-3 tw-border-0 tw-border-b tw-border-solid tw-border-vm-slate-100 tw-pb-4">
             <h3 className="tw-m-0 tw-text-[0.9rem] tw-font-black tw-text-vm-slate-900"><i aria-hidden="true" className="fas fa-map-marker-alt tw-mr-2 tw-text-vm-slate-500" />Vị trí đỗ</h3>
             <DetailLine label="Trạng thái" value={request.spaceSelectionConfirmedAt ? "Đã xác nhận vị trí" : "Chưa xác nhận vị trí"} />
+            {request.parkingLocation?.parkingSpaceCode ? (
+              <>
+                {request.parkingLocation.parkingLevelName ? <DetailLine label="Tầng" value={request.parkingLocation.parkingLevelName} /> : null}
+                {request.parkingLocation.zoneName ? <DetailLine label="Khu vực" value={request.parkingLocation.zoneName} /> : null}
+                <DetailLine label="Ô đã đặt" value={request.parkingLocation.parkingSpaceCode} />
+              </>
+            ) : null}
             {!request.spaceSelectionConfirmedAt ? <p className="tw-m-0 tw-rounded-vm-md tw-bg-brand-50 tw-p-3 tw-text-[0.8rem] tw-font-semibold tw-text-vm-slate-700">
               {request.status === "PENDING_SPACE"
                 ? "Vé chưa được kích hoạt. Cần hoàn tất chọn vị trí trước khi gán thẻ vật lý. Khách hàng có thể mở Vé của tôi → Thao tác → Chọn vị trí."

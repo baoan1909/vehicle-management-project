@@ -41,6 +41,7 @@ import {
 
 import { PortalTicketArtwork } from "../components/PortalTicketArtwork";
 import { SubscriptionTicketFrame } from "../components/SubscriptionTicketFrame";
+import { SubscriptionParkingLocation } from "../components/SubscriptionParkingLocation";
 import { VoucherPromotionBanner } from "../components/VoucherPromotionBanner";
 import { SubscriptionSpaceSelectionModal } from "../components/SubscriptionSpaceSelectionModal";
 import { CreateVehicleDialog } from "../components/CreateVehicleDialog";
@@ -1038,6 +1039,7 @@ export function SubscriptionPage() {
                 <strong className="tw-whitespace-nowrap tw-rounded-[4px] tw-border tw-border-solid tw-border-[#b5c6da] tw-px-2.5 tw-py-1 tw-text-[1.1rem] tw-font-semibold tw-leading-tight">{currentVehicle?.licensePlate ?? "--"}</strong>
                 <span className="tw-min-w-0 tw-text-[0.76rem] tw-font-normal tw-text-[#e0e7f2]">{[currentVehicle?.brand, currentVehicle?.vehicleTypeId ? vehicleTypeById.get(currentVehicle.vehicleTypeId)?.name : undefined].filter(Boolean).join(" · ") || "Chưa gán phương tiện"}</span>
               </div>
+              <SubscriptionParkingLocation location={detailSubscription?.parkingLocation} className="tw-mt-3 tw-text-[0.74rem] tw-text-[#e0e7f2]" />
               <div className="tw-mt-4 tw-grid tw-grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)] tw-gap-2">
                 <span className="tw-min-w-0"><small className="tw-block tw-text-[0.72rem] tw-font-normal tw-text-[#b8c6db]">Mã vé</small><span title={detailSubscription?.subscriptionId} className="tw-mt-1 tw-block tw-break-words tw-text-[0.8rem] tw-font-normal">{compactCode(detailSubscription?.subscriptionId)}</span></span>
                 <span><small className="tw-block tw-text-[0.72rem] tw-font-normal tw-text-[#b8c6db]">{isDetailSubscriptionActive || detailSubscription?.effectiveFrom ? "Hiệu lực" : "Thời gian dự kiến"}</small><span className="tw-mt-1 tw-block tw-text-[0.77rem] tw-font-normal tw-leading-5">{detailSubscription ? formatDateRange(currentEffectiveFromValue, detailSubscription.effectiveTo) : "--"}</span></span>
@@ -1095,6 +1097,7 @@ export function SubscriptionPage() {
                   <span className="tw-min-w-0 tw-border-0 tw-border-l tw-border-solid tw-border-[#edf0f3] tw-pl-3 max-[640px]:tw-col-start-2">
                     <span className="tw-flex tw-flex-wrap tw-gap-x-1 tw-text-[0.7rem] tw-font-semibold tw-leading-5 tw-text-[#17233e]"><span className="tw-whitespace-nowrap">{formatDate(toDateInputValue(getDisplayEffectiveFrom(subscription)) ?? subscription.requestedEffectiveFrom)}</span><span className="tw-whitespace-nowrap">— {subscription.effectiveTo ? formatDate(subscription.effectiveTo) : "Chưa xác định"}</span></span>
                     <small className="tw-mt-1 tw-block tw-text-[0.72rem] tw-font-normal tw-text-[#4b5668]">{getSubscriptionTotal(subscription) != null ? formatCurrency(getSubscriptionTotal(subscription)) : "Chưa xác định phí"}</small>
+                    <SubscriptionParkingLocation location={subscription.parkingLocation} className="tw-mt-1 tw-text-[0.68rem] tw-text-[#64748b]" />
                   </span>
                   <span className="tw-flex tw-min-w-0 tw-justify-center tw-border-0 tw-border-l tw-border-solid tw-border-[#edf0f3] tw-pl-3 max-[760px]:tw-col-start-2 max-[760px]:tw-justify-start">
                     <SubscriptionStatusPill accessBlocked={subscription.accessBlocked === true} status={subscription.status} />

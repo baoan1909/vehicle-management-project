@@ -336,6 +336,43 @@ test("a customer without vehicle creation permission keeps registration without 
   await expect(dialog.getByRole("button", { name: "Thêm mới", exact: true })).toHaveCount(0);
 });
 
+for (const width of [1440, 390]) {
+  test(`allocated parking location appears on the ticket and history at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    const common = { parkingLotId: "lot-1", customerVehicleId: "vehicle-1", ticketTypeId: "monthly",
+      physicalCardStatus: "NOT_REQUESTED", price: 80000, effectiveFrom: "2000-01-01", effectiveTo: "2099-12-31" };
+    await setup(page, true, [], async () => {
+      await page.route(`${api}/access-control/subscriptions/me`, (route) => route.fulfill({ json: envelope([
+        { ...common, subscriptionId: "space-ticket", status: "ACTIVE", parkingLocation: {
+          parkingSpaceId: "space-1", parkingSpaceCode: "A-01", parkingLevelName: "Tầng trệt", zoneName: "Khu A",
+        } },
+        { ...common, subscriptionId: "capacity-ticket", status: "ACTIVE", parkingLocation: null },
+        { ...common, subscriptionId: "old-space-ticket", status: "CANCELLED", parkingLocation: {
+          parkingSpaceId: "space-3", parkingSpaceCode: "A-03", parkingLevelName: null, zoneName: "Khu A",
+        } },
+      ]) }));
+    });
+    await page.goto("/customer/subscriptions");
+    const ticket = page.locator(".vm-subscription-ticket-main");
+    const spaceRow = page.locator('article[title="Xem vé space-ticket"]');
+    await spaceRow.click();
+    await expect(spaceRow).toContainText("Tầng trệt → Khu A → Ô A-01");
+    await expect(ticket).toContainText("Chỗ đã đặt: Tầng trệt → Khu A → Ô A-01");
+    await ticket.scrollIntoViewIfNeeded();
+    await expect(ticket.getByText("Tầng trệt → Khu A → Ô A-01", { exact: true })).toBeInViewport();
+    expect(await ticket.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await ticket.screenshot({ path: testInfo.outputPath("subscription-parking-location.png"), animations: "disabled" });
+    const capacityRow = page.locator('article[title="Xem vé capacity-ticket"]');
+    await capacityRow.click();
+    await expect(capacityRow).not.toContainText("Chỗ đã đặt");
+    await expect(ticket).not.toContainText("Chỗ đã đặt");
+    const historicalRow = page.locator('article[title="Xem vé old-space-ticket"]');
+    await historicalRow.click();
+    await expect(historicalRow).toContainText("Khu A → Ô A-03");
+    await expect(ticket).toContainText("Khu A → Ô A-03");
+    await expect(ticket).not.toContainText("null");
+  });
+}
 test("an open history action menu stays above later row actions and closes when another opens", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1564, height: 1000 });
   await setup(page);
