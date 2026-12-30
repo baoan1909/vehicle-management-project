@@ -7,13 +7,11 @@ import com.ban.vehicle_management.domain.iam.account.model.CurrentAccountAccess;
 import com.ban.vehicle_management.infrastructure.persistence.adapter.iam.AccountAuthorizationPersistenceAdapter;
 import com.ban.vehicle_management.shared.enumeration.iam.AccountStatus;
 import com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport;
+import com.ban.vehicle_management.testsupport.ThreadBoundSqlStatementCounter;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityManager;
 import java.util.Set;
 import java.util.UUID;
-import org.hibernate.SessionFactory;
-import org.hibernate.stat.Statistics;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,7 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+@SpringBootTest(properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector=com.ban.vehicle_management.testsupport.ThreadBoundSqlStatementCounter")
 @ActiveProfiles("test")
 @Transactional
 class AuthorizationActorMatrixSqlStatementCountIT extends PostgresIntegrationTestSupport {
@@ -36,14 +34,6 @@ class AuthorizationActorMatrixSqlStatementCountIT extends PostgresIntegrationTes
     @Autowired EntityManager entityManager;
     @Autowired AccountAuthorizationPersistenceAdapter authorizationAdapter;
 
-    private Statistics statistics;
-
-    @BeforeEach
-    void prepareStatistics() {
-        statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
-        statistics.setStatisticsEnabled(true);
-        statistics.clear();
-    }
 
     @Test
     void activeSystemAdminUsesOneFiveStatementAggregateLoad() {
@@ -138,12 +128,40 @@ class AuthorizationActorMatrixSqlStatementCountIT extends PostgresIntegrationTes
         assertTrue(assertLoad(inactiveRoleAccount, 5L).getEffectivePermissionCodes().isEmpty());
     }
 
+    @Test
+    void statementsFromAnotherSessionMustNotInflateTheActorAggregate() {
+        UUID accountId = createAccount(SYSTEM_ADMIN_ROLE_ID, AccountStatus.ACTIVE, createProfile());
+        assertLoad(accountId, 5L, () -> java.util.concurrent.CompletableFuture
+                .runAsync(this::executeIndependentStatement).join());
+    }
+
+    @Test
+    void anExtraStatementOnTheActorThreadStillConsumesItsBudget() {
+        UUID accountId = createAccount(SYSTEM_ADMIN_ROLE_ID, AccountStatus.ACTIVE, createProfile());
+        assertLoad(accountId, 6L, this::executeIndependentStatement);
+    }
+
+    private void executeIndependentStatement() {
+        EntityManager separateSession = entityManagerFactory.createEntityManager();
+        try {
+            separateSession.createNativeQuery("select 1", Integer.class).getSingleResult();
+        } finally {
+            separateSession.close();
+        }
+    }
+
     private CurrentAccountAccess assertLoad(UUID accountId, long expectedStatements) {
+        return assertLoad(accountId, expectedStatements, () -> {});
+    }
+
+    private CurrentAccountAccess assertLoad(UUID accountId, long expectedStatements, Runnable unrelatedWork) {
         entityManager.clear();
-        statistics.clear();
-        CurrentAccountAccess access = authorizationAdapter.findByAccountId(accountId).orElseThrow();
-        assertEquals(expectedStatements, statistics.getPrepareStatementCount());
-        return access;
+        try (var measurement = ThreadBoundSqlStatementCounter.measure()) {
+            unrelatedWork.run();
+            CurrentAccountAccess access = authorizationAdapter.findByAccountId(accountId).orElseThrow();
+            assertEquals(expectedStatements, measurement.count());
+            return access;
+        }
     }
 
     private UUID createRole(String code, boolean active, Set<String> permissionCodes) {

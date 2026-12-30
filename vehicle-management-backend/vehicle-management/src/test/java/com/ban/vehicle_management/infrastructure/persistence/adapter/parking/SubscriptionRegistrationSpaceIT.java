@@ -33,6 +33,8 @@ class SubscriptionRegistrationSpaceIT extends PostgresIntegrationTestSupport {
     @Autowired PartnerCatalogSeedPersistenceAdapter catalogSeed;
     @Autowired SubscriptionParkingAllocationService allocationService;
     @Autowired SubscriptionRegistrationHoldService holdService;
+    @Autowired com.ban.vehicle_management.infrastructure.persistence.database.repository.accesscontrol.SubscriptionRepository subscriptions;
+    @Autowired com.ban.vehicle_management.infrastructure.mapper.accesscontrol.SubscriptionPersistenceMapper subscriptionMapper;
     @Autowired PlatformTransactionManager transactionManager;
     @Autowired com.ban.vehicle_management.application.catalog.availability.port.out.ParkingLotCatalogAvailabilityPortOut catalogAvailability;
     private UUID lotId;
@@ -286,6 +288,45 @@ class SubscriptionRegistrationSpaceIT extends PostgresIntegrationTestSupport {
         return jdbc.queryForObject("select count(*) from parking.parking_space_allocations a join parking.parking_spaces s using(parking_space_id) where s.zone_id=? and a.allocation_status='HELD'", Integer.class, zoneId);
     }
 
+    @Test
+    void ticketLocationUsesItsCurrentAllocationAndKeepsCustomerScope() {
+        UUID firstSpace = space("A-01"), futureSpace = space("B-02"), level = UUID.randomUUID();
+        jdbc.update("insert into parking.parking_levels(parking_level_id,parking_lot_id,code,name,status) values (?,?,'GROUND','Tầng trệt','ACTIVE')", level, lotId);
+        jdbc.update("update parking.zones set parking_level_id=? where zone_id=?", level, zoneId);
+        Subscription subscription = subscription(LocalDate.now());
+        assertTrue(hold(subscription, firstSpace));
+        jdbc.update("update parking.parking_space_allocations set allocation_status='ACTIVE' where subscription_id=?", subscription.getSubscriptionId());
+        jdbc.update("insert into parking.parking_space_allocations(parking_space_id,subscription_id,effective_from,effective_to,hold_expires_at,allocation_status) values (?,?,current_date+30,current_date+59,now()+interval '10 minutes','RELEASED')", futureSpace, subscription.getSubscriptionId());
+        UUID customer = jdbc.queryForObject("select customer_id from access_control.subscriptions where subscription_id=?", UUID.class, subscription.getSubscriptionId());
+        var locations = subscriptions.findParkingLocations(customer, List.of(subscription.getSubscriptionId()), LocalDate.now(), Instant.now());
+        assertEquals(1, locations.size());
+        assertEquals(1, subscriptions.findParkingLocations(null, List.of(subscription.getSubscriptionId()), LocalDate.now(), Instant.now()).size());
+        subscriptionMapper.enrichParkingLocation(locations.getFirst(), subscription);
+        assertEquals(firstSpace, subscription.getParkingLocation().parkingSpaceId());
+        assertEquals("A-01", subscription.getParkingLocation().parkingSpaceCode());
+        assertEquals("Tầng trệt", subscription.getParkingLocation().parkingLevelName());
+        assertEquals("Registration zone", subscription.getParkingLocation().zoneName());
+        assertTrue(subscriptions.findParkingLocations(UUID.randomUUID(), List.of(subscription.getSubscriptionId()), LocalDate.now(), Instant.now()).isEmpty());
+    }
+    @Test
+    void historicalTicketKeepsTheReleasedParkingLocation() {
+        UUID parkedSpace = space("A-03");
+        Subscription subscription = subscription(LocalDate.now().minusDays(60));
+        jdbc.update("insert into parking.parking_space_allocations(parking_space_id,subscription_id,effective_from,effective_to,allocation_status) values (?,?,current_date-60,current_date-31,'RELEASED')", parkedSpace, subscription.getSubscriptionId());
+        UUID customer = jdbc.queryForObject("select customer_id from access_control.subscriptions where subscription_id=?", UUID.class, subscription.getSubscriptionId());
+        var location = subscriptions.findParkingLocations(customer, List.of(subscription.getSubscriptionId()), LocalDate.now(), Instant.now()).getFirst();
+        assertEquals("A-03", location.getParkingSpaceCode());
+        assertNull(location.getParkingLevelName());
+        jdbc.update("update parking.zones set tracking_mode='CAPACITY' where zone_id=?", zoneId);
+        assertTrue(subscriptions.findParkingLocations(customer, List.of(subscription.getSubscriptionId()), LocalDate.now(), Instant.now()).isEmpty());
+    }
+    @Test
+    void capacityTicketWithoutAnAllocatedSpaceHasNoInventedLocation() {
+        jdbc.update("update parking.zones set tracking_mode='CAPACITY' where zone_id=?", zoneId);
+        Subscription subscription = subscription(LocalDate.now());
+        UUID customer = jdbc.queryForObject("select customer_id from access_control.subscriptions where subscription_id=?", UUID.class, subscription.getSubscriptionId());
+        assertTrue(subscriptions.findParkingLocations(customer, List.of(subscription.getSubscriptionId()), LocalDate.now(), Instant.now()).isEmpty());
+    }
     private UUID space(String code) {
         UUID id = UUID.randomUUID();
         int x = jdbc.queryForObject("select count(*)*80 from parking.parking_spaces where zone_id=?", Integer.class, zoneId);

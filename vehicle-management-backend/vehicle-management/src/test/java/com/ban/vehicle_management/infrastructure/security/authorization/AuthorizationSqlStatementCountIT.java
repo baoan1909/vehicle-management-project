@@ -11,13 +11,11 @@ import com.ban.vehicle_management.infrastructure.security.adapter.CurrentAccount
 import com.ban.vehicle_management.infrastructure.security.jwt.JwtAuthenticationConverter;
 import com.ban.vehicle_management.infrastructure.security.principal.AuthenticatedAccountPrincipal;
 import com.ban.vehicle_management.testsupport.PostgresIntegrationTestSupport;
-import jakarta.persistence.EntityManagerFactory;
+import com.ban.vehicle_management.testsupport.ThreadBoundSqlStatementCounter;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.hibernate.SessionFactory;
-import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+@SpringBootTest(properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector=com.ban.vehicle_management.testsupport.ThreadBoundSqlStatementCounter")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(AuthorizationSqlStatementCountIT.SnapshotProbeController.class)
@@ -49,8 +47,6 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    private EntityManagerFactory entityManagerFactory;
 
     @Autowired
     private JwtAuthenticationConverter jwtAuthenticationConverter;
@@ -69,7 +65,7 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
 
     private UUID accountId;
     private UUID profileId;
-    private Statistics statistics;
+    private ThreadBoundSqlStatementCounter.Measurement measurement;
 
     @BeforeEach
     void setUp() {
@@ -95,13 +91,12 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
                 "subject-" + accountId,
                 SYSTEM_ADMIN_ROLE_ID
         );
-        statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
-        statistics.setStatisticsEnabled(true);
-        statistics.clear();
+        measurement = ThreadBoundSqlStatementCounter.measure();
     }
 
     @AfterEach
     void tearDown() {
+        if (measurement != null) measurement.close();
         SecurityContextHolder.clearContext();
         jdbcTemplate.update("delete from iam.accounts where account_id = ?", accountId);
         jdbcTemplate.update("delete from people.user_profiles where user_profile_id = ?", profileId);
@@ -115,7 +110,7 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
 
         currentAccountSecurityAdapter.getCurrentAccountOrThrow();
 
-        assertEquals(5L, statistics.getPrepareStatementCount());
+        assertEquals(5L, measurement.count());
     }
 
     @Test
@@ -126,7 +121,7 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
         currentAccountSecurityAdapter.getCurrentAccountOrThrow();
         currentAccountSecurityAdapter.getCurrentAccountOrThrow();
 
-        assertEquals(5L, statistics.getPrepareStatementCount());
+        assertEquals(5L, measurement.count());
     }
 
     @Test
@@ -135,7 +130,7 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
 
         permissionAuthorizer.hasAnyPermission("MISSING_A", "MISSING_B", "ACCOUNT_READ_ALL");
 
-        assertEquals(5L, statistics.getPrepareStatementCount());
+        assertEquals(5L, measurement.count());
     }
 
     @Test
@@ -147,7 +142,7 @@ class AuthorizationSqlStatementCountIT extends PostgresIntegrationTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accountId").value(accountId.toString()));
 
-        assertEquals(8L, statistics.getPrepareStatementCount(),
+        assertEquals(8L, measurement.count(),
                 "profile-complete authorization aggregate is reused; request lifecycle guards add three statements");
     }
 

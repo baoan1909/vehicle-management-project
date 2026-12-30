@@ -3,6 +3,7 @@ package com.ban.vehicle_management.application.accesscontrol.subscription.mapper
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.ban.vehicle_management.domain.accesscontrol.subscription.model.Subscription;
+import com.ban.vehicle_management.domain.accesscontrol.subscription.model.SubscriptionParkingLocation;
 import com.ban.vehicle_management.entrypoint.dto.accesscontrol.subscription.response.SubscriptionUserResponse;
 import com.ban.vehicle_management.shared.enumeration.accesscontrol.SubscriptionStatus;
 import java.math.BigDecimal;
@@ -15,6 +16,19 @@ import org.mapstruct.factory.Mappers;
 class SubscriptionApiMapperUserResponseTest {
 
     private final SubscriptionApiMapper mapper = Mappers.getMapper(SubscriptionApiMapper.class);
+    @Test
+    void shouldExposeAllocatedSpaceAndItsFloorAndZone() {
+        Subscription subscription = new Subscription();
+        UUID spaceId = UUID.randomUUID();
+        subscription.setParkingLocation(new SubscriptionParkingLocation(spaceId, "A-01", "Tầng trệt", "Khu A"));
+        var response = mapper.toUserResponse(subscription);
+        assertEquals(spaceId, response.getParkingLocation().parkingSpaceId());
+        assertEquals("A-01", response.getParkingLocation().parkingSpaceCode());
+        assertEquals("Tầng trệt", response.getParkingLocation().parkingLevelName());
+        assertEquals("Khu A", response.getParkingLocation().zoneName());
+        assertEquals("A-01", mapper.toAdminResponse(subscription).getParkingLocation().parkingSpaceCode());
+        org.junit.jupiter.api.Assertions.assertNull(mapper.toUserResponse(new Subscription()).getParkingLocation());
+    }
 
     @Test
     void shouldMapUserResponseWithoutWorkflowActors() {

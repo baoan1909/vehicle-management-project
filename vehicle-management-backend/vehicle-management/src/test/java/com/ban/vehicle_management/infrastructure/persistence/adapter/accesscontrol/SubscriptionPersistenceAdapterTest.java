@@ -37,6 +37,33 @@ class SubscriptionPersistenceAdapterTest {
 
     @InjectMocks
     private SubscriptionPersistenceAdapter subscriptionPersistenceAdapter;
+    @Mock
+    private com.ban.vehicle_management.infrastructure.persistence.database.projection.accesscontrol.SubscriptionParkingLocationProjection parkingLocation;
+    @Test
+    void ownTicketsLoadLocationsInOneCustomerScopedBatch() {
+        UUID customer = UUID.randomUUID();
+        Subscription first = new Subscription(), second = new Subscription();
+        first.setSubscriptionId(UUID.randomUUID()); second.setSubscriptionId(UUID.randomUUID());
+        SubscriptionEntity firstEntity = new SubscriptionEntity(), secondEntity = new SubscriptionEntity();
+        when(subscriptionRepository.findAll(any(Specification.class), any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(firstEntity, secondEntity)));
+        when(subscriptionPersistenceMapper.toDomain(firstEntity)).thenReturn(first);
+        when(subscriptionPersistenceMapper.toDomain(secondEntity)).thenReturn(second);
+        when(parkingLocation.getSubscriptionId()).thenReturn(first.getSubscriptionId());
+        when(subscriptionRepository.findParkingLocations(eq(customer), eq(List.of(first.getSubscriptionId(), second.getSubscriptionId())), any(), any()))
+                .thenReturn(List.of(parkingLocation));
+        assertEquals(List.of(first, second), subscriptionPersistenceAdapter.findOwnSubscriptions(customer, 10));
+        verify(subscriptionRepository).findParkingLocations(eq(customer), eq(List.of(first.getSubscriptionId(), second.getSubscriptionId())), any(), any());
+        verify(subscriptionPersistenceMapper).enrichParkingLocation(parkingLocation, first);
+        verify(subscriptionPersistenceMapper).enrichParkingLocation(null, second);
+    }
+    @Test
+    void emptyOwnTicketsDoNotRunAnEmptyLocationQuery() {
+        when(subscriptionRepository.findAll(any(Specification.class), any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+        assertTrue(subscriptionPersistenceAdapter.findOwnSubscriptions(UUID.randomUUID(), 10).isEmpty());
+        verify(subscriptionRepository, never()).findParkingLocations(any(), any(), any(), any());
+    }
 
 
 

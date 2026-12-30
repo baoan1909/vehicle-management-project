@@ -47,6 +47,7 @@ public class SubscriptionAdminResponse {
     private Boolean spaceSelectionRequired;
     private Instant spaceSelectionConfirmedAt;
     private Instant spaceSelectionExpiresAt;
+    private SubscriptionParkingLocationResponse parkingLocation;
     private Instant createdAt;
     private UUID createdBy;
     private Instant updatedAt;

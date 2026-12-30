@@ -19,6 +19,41 @@ import com.ban.vehicle_management.infrastructure.persistence.database.projection
 import com.ban.vehicle_management.infrastructure.persistence.database.projection.accesscontrol.SubscriptionChatOrderProjection;
 
 public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity, UUID>, JpaSpecificationExecutor<SubscriptionEntity> {
+    @Query(value = """
+        select subscription.subscription_id as "subscriptionId",
+               location.parking_space_id as "parkingSpaceId",
+               location.space_code as "parkingSpaceCode",
+               location.level_name as "parkingLevelName",
+               location.zone_name as "zoneName"
+          from access_control.subscriptions subscription
+          join lateral (
+              select space.parking_space_id, space.code as space_code,
+                     level.name as level_name, zone.name as zone_name
+                from parking.parking_space_allocations allocation
+                join parking.parking_spaces space on space.parking_space_id = allocation.parking_space_id
+                join parking.zones zone on zone.zone_id = space.zone_id
+                left join parking.parking_levels level on level.parking_level_id = zone.parking_level_id
+               where allocation.subscription_id = subscription.subscription_id
+                 and zone.parking_lot_id = subscription.parking_lot_id
+                 and zone.tracking_mode = 'SPACE'
+               order by case
+                   when allocation.allocation_status = 'ACTIVE'
+                        and :businessDate between allocation.effective_from and allocation.effective_to then 0
+                   when allocation.allocation_status = 'ACTIVE' and allocation.effective_from > :businessDate then 1
+                   when allocation.allocation_status = 'HELD' and allocation.hold_expires_at > :at then 2
+                   when allocation.allocation_status = 'ACTIVE' then 3
+                   else 4 end,
+                   allocation.effective_from desc, allocation.created_at desc, allocation.allocation_id
+               limit 1
+          ) location on true
+         where (cast(:customerId as uuid) is null or subscription.customer_id = :customerId)
+           and subscription.subscription_id in (:subscriptionIds)
+        """, nativeQuery = true)
+    List<com.ban.vehicle_management.infrastructure.persistence.database.projection.accesscontrol.SubscriptionParkingLocationProjection>
+            findParkingLocations(@Param("customerId") UUID customerId,
+                    @Param("subscriptionIds") Collection<UUID> subscriptionIds,
+                    @Param("businessDate") LocalDate businessDate, @Param("at") Instant at);
+
 
     @Query(value = """
         select subscription.subscription_id as "subscriptionId",

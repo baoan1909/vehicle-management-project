@@ -61,6 +61,7 @@ public interface SubscriptionApiMapper {
     @Mapping(target = "spaceSelectionRequired", ignore = true)
     @Mapping(target = "spaceSelectionConfirmedAt", ignore = true)
     @Mapping(target = "spaceSelectionExpiresAt", ignore = true)
+    @Mapping(target = "parkingLocation", ignore = true)
     Subscription toDomain(CreateSubscriptionRequest request);
 
     @Mapping(target = "subscriptionId", ignore = true)
@@ -95,6 +96,7 @@ public interface SubscriptionApiMapper {
     @Mapping(target = "spaceSelectionRequired", ignore = true)
     @Mapping(target = "spaceSelectionConfirmedAt", ignore = true)
     @Mapping(target = "spaceSelectionExpiresAt", ignore = true)
+    @Mapping(target = "parkingLocation", ignore = true)
     Subscription toDomain(CreateSubscriptionAdminRequest request);
 
     @Mapping(target = "subscriptionId", ignore = true)
@@ -130,6 +132,7 @@ public interface SubscriptionApiMapper {
     @Mapping(target = "spaceSelectionRequired", ignore = true)
     @Mapping(target = "spaceSelectionConfirmedAt", ignore = true)
     @Mapping(target = "spaceSelectionExpiresAt", ignore = true)
+    @Mapping(target = "parkingLocation", ignore = true)
     Subscription toDomain(UpdateSubscriptionRequest request);
 
     SubscriptionAdminResponse toAdminResponse(Subscription subscription);

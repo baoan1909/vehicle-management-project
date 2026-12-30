@@ -184,7 +184,7 @@ public class SubscriptionPersistenceAdapter implements SubscriptionPortOut {
     public List<Subscription> findAll(UUID customerId, UUID customerVehicleId, UUID cardId,
             UUID ticketTypeId, SubscriptionStatus status, LocalDate effectiveFrom,
             LocalDate effectiveTo, String keyword, Set<UUID> parkingLotIds) {
-        return subscriptionRepository.findAll(
+        List<Subscription> subscriptions = subscriptionRepository.findAll(
                         SubscriptionSpecifications.withFilters(
                                 customerId,
                                 customerVehicleId,
@@ -200,11 +200,12 @@ public class SubscriptionPersistenceAdapter implements SubscriptionPortOut {
                 .stream()
                 .map(subscriptionPersistenceMapper::toDomain)
                 .toList();
+        return enrichParkingLocations(subscriptions, customerId);
     }
 
     @Override
     public List<Subscription> findOwnSubscriptions(UUID customerId, int limit) {
-        return subscriptionRepository.findAll(
+        List<Subscription> subscriptions = subscriptionRepository.findAll(
                         SubscriptionSpecifications.withFilters(
                                 customerId,
                                 null,
@@ -221,6 +222,24 @@ public class SubscriptionPersistenceAdapter implements SubscriptionPortOut {
                 .stream()
                 .map(subscriptionPersistenceMapper::toDomain)
                 .toList();
+        return enrichParkingLocations(subscriptions, customerId);
+    }
+
+    private List<Subscription> enrichParkingLocations(List<Subscription> subscriptions, UUID customerId) {
+        var subscriptionIds = subscriptions.stream().map(Subscription::getSubscriptionId)
+                .filter(java.util.Objects::nonNull).toList();
+        if (!subscriptionIds.isEmpty()) {
+            Instant at = Instant.now();
+            var locations = subscriptionRepository.findParkingLocations(customerId,
+                            subscriptionIds,
+                            com.ban.vehicle_management.shared.utils.DateTimeUtils.toVietnamLocalDate(at), at)
+                    .stream().collect(java.util.stream.Collectors.toMap(
+                            com.ban.vehicle_management.infrastructure.persistence.database.projection.accesscontrol.SubscriptionParkingLocationProjection::getSubscriptionId,
+                            java.util.function.Function.identity()));
+            subscriptions.forEach(subscription -> subscriptionPersistenceMapper.enrichParkingLocation(
+                    locations.get(subscription.getSubscriptionId()), subscription));
+        }
+        return subscriptions;
     }
 
     @Override
