@@ -143,23 +143,20 @@ class ParkingLotCatalogAvailabilityUseCaseImplTest {
     }
 
     @Test
-    void partnerStoppingVehicleAtEveryLotAlsoDeactivatesSharedPriceRules() {
+    void partnerStoppingVehicleKeepsPriceRulesForPreExistingRights() {
         UUID anotherLotId = UUID.randomUUID();
         ParkingLot firstLot = lot();
         ParkingLot secondLot = lot();
         secondLot.setParkingLotId(anotherLotId);
         VehicleType vehicleType = new VehicleType();
         vehicleType.setOrganizationId(ORGANIZATION_ID);
-        when(currentAccountPortIn.hasPermission(OrganizationAccessGuard.PARKING_SCOPE_PARTNER)).thenReturn(true);
         when(parkingLotPortOut.findById(LOT_ID)).thenReturn(Optional.of(firstLot));
         when(parkingLotPortOut.findById(anotherLotId)).thenReturn(Optional.of(secondLot));
-        when(parkingLotPortOut.findAll(null, null, Set.of(ORGANIZATION_ID), null))
-                .thenReturn(List.of(firstLot, secondLot));
         when(vehicleTypePortOut.findById(VEHICLE_TYPE_ID)).thenReturn(Optional.of(vehicleType));
 
         useCase.setVehicleTypeEnabled(Set.of(LOT_ID, anotherLotId), VEHICLE_TYPE_ID, false);
 
-        verify(vehicleTypePortOut).deactivateActivePriceRules(VEHICLE_TYPE_ID);
+        verify(vehicleTypePortOut, never()).deactivateActivePriceRules(VEHICLE_TYPE_ID);
     }
 
     @Test

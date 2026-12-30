@@ -174,6 +174,16 @@ class ParkingLayoutVersionPersistenceIT extends com.ban.vehicle_management.tests
 
     @Test
     void shouldSaveTwiceThenPublishTheDraftAtomically() {
+        UUID vehicleTypeId = UUID.randomUUID();
+        jdbcTemplate.update(
+                "INSERT INTO catalog.vehicle_types(vehicle_type_id, organization_id, code, name, is_active) VALUES (?, ?, ?, 'Draft test car', true)",
+                vehicleTypeId, DEFAULT_ORGANIZATION_ID, "DRAFT-" + vehicleTypeId);
+        jdbcTemplate.update(
+                "UPDATE parking.zones SET tracking_mode = 'SPACE', vehicle_type_id = ? WHERE zone_id = ?",
+                vehicleTypeId, zoneId);
+        jdbcTemplate.update(
+                "INSERT INTO parking.zone_vehicle_types(zone_id, vehicle_type_id, configured_capacity, accepting_new) VALUES (?, ?, 2, true)",
+                zoneId, vehicleTypeId);
         OrganizationAccessGuard accessGuard = mock(OrganizationAccessGuard.class);
         AuditLogPortOut auditLogPortOut = mock(AuditLogPortOut.class);
         CurrentAccountPortIn currentAccountPortIn = mock(CurrentAccountPortIn.class);
@@ -193,8 +203,8 @@ class ParkingLayoutVersionPersistenceIT extends com.ban.vehicle_management.tests
                 realtimePublisher
         );
         List<SaveLayoutItemCommand> commands = List.of(
-                layoutCommand("A-01", 50),
-                layoutCommand("A-02", 120)
+                layoutCommand("A-01", 50, vehicleTypeId),
+                layoutCommand("A-02", 120, vehicleTypeId)
         );
 
         ParkingLayoutVersion draft = useCase.createDraftLayout(zoneId).version();
@@ -208,6 +218,7 @@ class ParkingLayoutVersionPersistenceIT extends com.ban.vehicle_management.tests
         assertEquals(2, preview.capacityAfterPublish());
         assertEquals(LayoutVersionStatus.PUBLISHED, published.version().getStatus());
         assertTrue(published.items().stream().allMatch(item -> item.parkingSpaceId() != null));
+        assertTrue(published.items().stream().allMatch(item -> vehicleTypeId.equals(item.vehicleTypeId())));
         assertEquals(LayoutVersionStatus.DRAFT, editableDraft.version().getStatus());
         assertEquals(2L, editableDraft.version().getVersion());
         assertEquals(2, editableDraft.items().size());
@@ -257,10 +268,10 @@ class ParkingLayoutVersionPersistenceIT extends com.ban.vehicle_management.tests
         return element;
     }
 
-    private SaveLayoutItemCommand layoutCommand(String code, long x) {
+    private SaveLayoutItemCommand layoutCommand(String code, long x, UUID vehicleTypeId) {
         return new SaveLayoutItemCommand(
                 code,
-                null,
+                vehicleTypeId,
                 BigDecimal.valueOf(x),
                 BigDecimal.valueOf(70),
                 BigDecimal.valueOf(50),

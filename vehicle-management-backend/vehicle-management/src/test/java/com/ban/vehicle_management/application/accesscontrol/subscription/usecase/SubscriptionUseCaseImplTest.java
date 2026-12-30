@@ -430,8 +430,6 @@ class SubscriptionUseCaseImplTest {
                 data.priceRuleId(), partnerVehicleTypeId, data.ticketTypeId())));
         when(subscriptionPortOut.existsOverlappingSubscriptionInParkingLot(data.customerVehicleId(), LOT_ID, pendingSubscription.getEffectiveFrom(), pendingSubscription.getEffectiveTo(), data.subscriptionId()))
                 .thenReturn(false);
-        when(zonePortOut.sumActiveCapacityByVehicleTypeIdAndParkingLotId(partnerVehicleTypeId, LOT_ID)).thenReturn(100L);
-        when(subscriptionPortOut.countReservedOrActiveByVehicleTypeIdInParkingLot(data.vehicleTypeId(), LOT_ID)).thenReturn(10L);
         when(invoicePortOut.existsBySubscriptionIdAndStatusIn(eq(data.subscriptionId()), any(List.class))).thenReturn(false);
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(managerAccountId);
         when(subscriptionPortOut.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -470,10 +468,6 @@ class SubscriptionUseCaseImplTest {
         when(subscriptionPortOut.existsOverlappingSubscriptionInParkingLot(
                 data.customerVehicleId(), LOT_ID, pendingSubscription.getEffectiveFrom(),
                 pendingSubscription.getEffectiveTo(), data.subscriptionId())).thenReturn(false);
-        when(zonePortOut.sumActiveCapacityByVehicleTypeIdAndParkingLotId(data.vehicleTypeId(), LOT_ID))
-                .thenReturn(100L);
-        when(subscriptionPortOut.countReservedOrActiveByVehicleTypeIdInParkingLot(data.vehicleTypeId(), LOT_ID))
-                .thenReturn(10L);
         when(invoicePortOut.existsBySubscriptionIdAndStatusIn(eq(data.subscriptionId()), any(List.class)))
                 .thenReturn(false);
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(managerAccountId);

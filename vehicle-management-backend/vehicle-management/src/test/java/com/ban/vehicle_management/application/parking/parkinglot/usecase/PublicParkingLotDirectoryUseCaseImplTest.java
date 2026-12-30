@@ -3,6 +3,7 @@ package com.ban.vehicle_management.application.parking.parkinglot.usecase;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -86,7 +87,7 @@ class PublicParkingLotDirectoryUseCaseImplTest {
                                 new BigDecimal("5.0"),
                                 1L,
                                 Map.of(1, 0L, 2, 0L, 3, 0L, 4, 0L, 5, 1L))));
-        when(parkingAvailabilityQuery.get(any(Zone.class), any()))
+        when(parkingAvailabilityQuery.get(any(Zone.class), eq(VEHICLE_TYPE_ID), any()))
                 .thenReturn(new ParkingAvailabilitySnapshot(
                         activeZone.getZoneId(), 10, 0, 10, 2, 1, 2,
                         7, 5, 7, 2, 1, 0));

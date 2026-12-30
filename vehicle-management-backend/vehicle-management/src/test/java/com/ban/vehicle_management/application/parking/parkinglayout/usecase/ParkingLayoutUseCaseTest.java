@@ -54,6 +54,7 @@ import org.springframework.security.access.AccessDeniedException;
 @ExtendWith(MockitoExtension.class)
 class ParkingLayoutUseCaseTest {
 
+    private static final UUID VEHICLE_TYPE = UUID.fromString("40000000-0000-0000-0000-000000000001");
     @Mock private ParkingLayoutPortOut layoutPortOut;
     @Mock private ParkingSpacePortOut parkingSpacePortOut;
     @Mock private ZonePortOut zonePortOut;
@@ -233,6 +234,7 @@ class ParkingLayoutUseCaseTest {
         zone.setParkingLotId(lotId);
         zone.setTrackingMode(TrackingMode.CAPACITY);
         zone.setCapacity(1000);
+        zone.setVehicleTypeConfigurations(java.util.Map.of(VEHICLE_TYPE, new com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleConfiguration(1000, 0, true, null)));
         ParkingSpace first = space(zoneId, "A-01");
         ParkingSpace second = space(zoneId, "A-02");
         ParkingLayoutVersion draft = draft(zoneId, 1L, 1L);
@@ -259,6 +261,7 @@ class ParkingLayoutUseCaseTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
         when(currentAccountPortIn.getCurrentAccountIdOrThrow()).thenReturn(UUID.randomUUID());
 
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenReturn(Optional.of(zone));
         ZoneLayoutResult result = useCase.publishLayout(zoneId, 1L);
 
         assertEquals(LayoutVersionStatus.PUBLISHED, result.version().getStatus());
@@ -279,7 +282,30 @@ class ParkingLayoutUseCaseTest {
         when(layoutPortOut.findLayoutItemsByVersionId(draft.getLayoutVersionId()))
                 .thenReturn(List.of());
 
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenReturn(Optional.of(zone(zoneId)));
         assertThrows(BadRequestException.class, () -> useCase.publishLayout(zoneId, 1L));
+    }
+
+    @Test
+    void explicitReferenceAndLegacyCodeCannotPublishTheSamePhysicalSpaceTwice() {
+        UUID zoneId = UUID.randomUUID(); Zone zone = zone(zoneId);
+        zone.setVehicleTypeConfigurations(java.util.Map.of(VEHICLE_TYPE,
+                new com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleConfiguration(10, 0, true, null)));
+        ParkingSpace physical = space(zoneId, "A-01");
+        ParkingLayoutVersion draft = draft(zoneId, 1L, 1L);
+        ParkingSpaceLayoutItem renamed = layoutItem(draft.getLayoutVersionId(), "B-01", 0, 0);
+        renamed.setParkingSpaceId(physical.getParkingSpaceId());
+        ParkingSpaceLayoutItem byOldCode = layoutItem(draft.getLayoutVersionId(), "A-01", 20, 0);
+        when(zonePortOut.findById(zoneId)).thenReturn(Optional.of(zone));
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenReturn(Optional.of(zone));
+        when(layoutPortOut.findDraftByZoneId(zoneId)).thenReturn(Optional.of(draft));
+        when(layoutPortOut.findLayoutItemsByVersionId(draft.getLayoutVersionId())).thenReturn(List.of(renamed, byOldCode));
+        when(parkingLevelPortOut.findById(zone.getParkingLevelId())).thenReturn(Optional.of(level(zone.getParkingLotId())));
+        when(parkingSpacePortOut.findByZoneIdAndLifecycleStatus(zoneId, "ACTIVE")).thenReturn(List.of(physical));
+        when(parkingSpacePortOut.findById(physical.getParkingSpaceId())).thenReturn(Optional.of(physical));
+        var error = assertThrows(ConflictException.class, () -> useCase.publishLayout(zoneId, 1L));
+        org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("ô vật lý"));
+        verify(parkingSpacePortOut, never()).saveAll(any());
     }
 
     @Test
@@ -333,6 +359,7 @@ class ParkingLayoutUseCaseTest {
         space.setParkingSpaceId(UUID.randomUUID());
         space.setZoneId(zoneId);
         space.setCode(code);
+        space.setVehicleTypeId(VEHICLE_TYPE);
         space.setStatus(ParkingSpaceStatus.AVAILABLE);
         space.setLifecycleStatus("ACTIVE");
         space.setStatusSource(ParkingSpaceStatusSource.MANUAL);
@@ -359,6 +386,7 @@ class ParkingLayoutUseCaseTest {
 
     private ParkingSpaceLayoutItem layoutItem(UUID versionId, String code, int x, int y) {
         ParkingSpaceLayoutItem item = new ParkingSpaceLayoutItem();
+        item.setVehicleTypeId(VEHICLE_TYPE);
         item.setLayoutItemId(UUID.randomUUID());
         item.setLayoutVersionId(versionId);
         item.setCode(code);

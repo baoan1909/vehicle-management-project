@@ -34,10 +34,12 @@ class SubscriptionRegistrationSpaceIT extends PostgresIntegrationTestSupport {
     @Autowired SubscriptionParkingAllocationService allocationService;
     @Autowired SubscriptionRegistrationHoldService holdService;
     @Autowired PlatformTransactionManager transactionManager;
+    @Autowired com.ban.vehicle_management.application.catalog.availability.port.out.ParkingLotCatalogAvailabilityPortOut catalogAvailability;
     private UUID lotId;
     private UUID zoneId;
     private UUID typeId;
     private UUID ticketId;
+    private UUID layoutVersionId;
 
     @BeforeEach
     void fixture() {
@@ -47,13 +49,21 @@ class SubscriptionRegistrationSpaceIT extends PostgresIntegrationTestSupport {
         catalogSeed.copySharedCatalog(organizationId);
         typeId = jdbc.queryForObject("select vehicle_type_id from catalog.vehicle_types where organization_id=? and code='MOTORBIKE'", UUID.class, organizationId);
         ticketId = jdbc.queryForObject("select ticket_type_id from catalog.ticket_types where organization_id=? and code='MONTHLY'", UUID.class, organizationId);
+        jdbc.update("update catalog.vehicle_types set is_active=true,lifecycle_status='ACTIVE' where vehicle_type_id=?", typeId);
+        jdbc.update("update catalog.ticket_types set status='ACTIVE' where ticket_type_id=?", ticketId);
         lotId = UUID.randomUUID();
         jdbc.update("insert into parking.parking_lots(parking_lot_id,organization_id,code,name,total_capacity,status) values (?,?,?,'Registration lot',20,'SETUP')",
                 lotId, organizationId, "RS_" + lotId);
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            catalogAvailability.setVehicleTypeEnabled(organizationId, lotId, typeId, true);
+            catalogAvailability.setTicketTypeEnabled(organizationId, lotId, ticketId, true);
+        });
         zoneId = UUID.randomUUID();
-        jdbc.update("insert into parking.zones(zone_id,parking_lot_id,vehicle_type_id,code,name,capacity,tracking_mode,status) values (?,?,?,?,'Registration zone',20,'SPACE','ACTIVE')",
+        jdbc.update("insert into parking.zones(zone_id,parking_lot_id,vehicle_type_id,code,name,capacity,tracking_mode,status) values (?,?,?,?,'Registration zone',0,'SPACE','ACTIVE')",
                 zoneId, lotId, typeId, "RS_" + zoneId);
-        jdbc.update("insert into parking.zone_vehicle_types(zone_id,vehicle_type_id) values (?,?)", zoneId, typeId);
+        jdbc.update("insert into parking.zone_vehicle_types(zone_id,vehicle_type_id,configured_capacity,accepting_new) values (?,?,20,true)", zoneId, typeId);
+        layoutVersionId = UUID.randomUUID();
+        jdbc.update("insert into parking.parking_layout_versions(layout_version_id,zone_id,version,status) values (?,?,1,'DRAFT')", layoutVersionId, zoneId);
     }
 
     @Test
@@ -278,8 +288,13 @@ class SubscriptionRegistrationSpaceIT extends PostgresIntegrationTestSupport {
 
     private UUID space(String code) {
         UUID id = UUID.randomUUID();
-        jdbc.update("insert into parking.parking_spaces(parking_space_id,zone_id,code,status,vehicle_type_id,lifecycle_status,x,y,width,height,rotation) values (?,?,?,'AVAILABLE',?,'ACTIVE',0,0,60,35,0)",
-                id, zoneId, code, typeId);
+        int x = jdbc.queryForObject("select count(*)*80 from parking.parking_spaces where zone_id=?", Integer.class, zoneId);
+        jdbc.update("insert into parking.parking_spaces(parking_space_id,zone_id,code,status,vehicle_type_id,lifecycle_status,x,y,width,height,rotation) values (?,?,?,'AVAILABLE',?,'ACTIVE',?,0,60,35,0)",
+                id, zoneId, code, typeId, x);
+        jdbc.update("insert into parking.parking_space_layout_items(layout_item_id,layout_version_id,parking_space_id,code,vehicle_type_id,x,y,width,height,rotation) values (?,?,?,?,?,?,0,60,35,0)",
+                UUID.randomUUID(), layoutVersionId, id, code, typeId, x);
+        jdbc.update("update parking.parking_layout_versions set status='PUBLISHED' where layout_version_id=?", layoutVersionId);
+        jdbc.update("update parking.zones set layout_status='PUBLISHED',layout_version=1,capacity=(select count(*) from parking.parking_space_layout_items where layout_version_id=?) where zone_id=?", layoutVersionId, zoneId);
         return id;
     }
 

@@ -81,12 +81,12 @@ class ZonePersistenceAdapterTest {
     void shouldCheckOpenSessions() {
         UUID zoneId = UUID.randomUUID();
 
-        when(parkingSessionRepository.existsByZoneIdAndStatus(zoneId, ParkingSessionStatus.OPEN)).thenReturn(true);
+        when(parkingSessionRepository.existsByZoneIdAndStatusIn(zoneId, java.util.List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD))).thenReturn(true);
 
         boolean hasOpenSessions = zonePersistenceAdapter.hasOpenSessions(zoneId);
 
         assertTrue(hasOpenSessions);
-        verify(parkingSessionRepository).existsByZoneIdAndStatus(zoneId, ParkingSessionStatus.OPEN);
+        verify(parkingSessionRepository).existsByZoneIdAndStatusIn(zoneId, java.util.List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD));
     }
 
     @Test
