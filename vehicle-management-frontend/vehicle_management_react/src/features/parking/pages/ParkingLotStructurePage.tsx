@@ -65,6 +65,8 @@ type LevelNode = {
   totalCapacity: number;
 };
 type ZoneNode = {
+  vehicleTypeImpact?: ZoneApiResponse["vehicleTypeImpact"];
+  vehicleTypeConfigurations?: ZoneApiResponse["vehicleTypeConfigurations"];
   id: string;
   code: string;
   name: string;
@@ -417,6 +419,7 @@ function fieldInputClass(hasError: boolean) {
 /* ------------------------------------------------------------------ */
 
 export type ZoneFormPayload = {
+  vehicleTypeConfigurations: NonNullable<ZoneApiResponse["vehicleTypeConfigurations"]>;
   parkingLevelId: string;
   name: string;
   vehicleTypeIds: string[];
@@ -428,7 +431,7 @@ function ZoneFormModal({ open, title, levels, vehicleTypes, initial, defaultLeve
   open: boolean;
   title: string;
   levels: LevelNode[];
-  vehicleTypes: Array<{ id: string; name: string }>;
+  vehicleTypes: Array<{ id: string; name: string; active?: boolean }>;
   initial: ZoneNode | null;
   defaultLevelId: string;
   submitting: boolean;
@@ -440,18 +443,20 @@ function ZoneFormModal({ open, title, levels, vehicleTypes, initial, defaultLeve
   const [name, setName] = useState("");
   const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
   const [trackingMode, setTrackingMode] = useState<TrackingMode>("CAPACITY");
-  const [capacity, setCapacity] = useState("0");
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!open) return;
     setLevelId(initial?.levelId ?? defaultLevelId ?? levels[0]?.id ?? "");
     setName(initial?.name ?? "");
-    setSelectedVehicleTypes(initial?.vehicleTypeIds ?? []);
+    setSelectedVehicleTypes((initial?.vehicleTypeIds ?? []).filter((id) => initial?.vehicleTypeConfigurations?.[id]?.acceptingNew !== false && vehicleTypes.find((type) => type.id === id)?.active !== false));
+    setQuantities(Object.fromEntries((initial?.vehicleTypeIds ?? []).map((id) => [id,
+      String(initial?.vehicleTypeConfigurations?.[id]?.configuredCapacity ??
+        ((initial?.vehicleTypeIds.length ?? 0) === 1 && initial?.trackingMode === "CAPACITY" ? initial.capacity : ""))])));
     setTrackingMode(initial?.trackingMode ?? "CAPACITY");
-    setCapacity(String(initial?.capacity ?? 0));
     setErrors({});
-  }, [open, initial, defaultLevelId, levels]);
+  }, [open, initial, defaultLevelId, levels, vehicleTypes]);
 
   function toggleVehicleType(vehicleTypeId: string) {
     setSelectedVehicleTypes((current) =>
@@ -464,12 +469,17 @@ function ZoneFormModal({ open, title, levels, vehicleTypes, initial, defaultLeve
     if (!levelId) nextErrors.levelId = "Vui lòng chọn tầng.";
     if (!name.trim()) nextErrors.name = "Vui lòng nhập tên khu.";
     else if (name.trim().length > 150) nextErrors.name = "Tên khu tối đa 150 ký tự.";
-    if (selectedVehicleTypes.length === 0) nextErrors.vehicleTypeIds = "Vui lòng chọn ít nhất một loại phương tiện.";
-    const parsedCapacity = Number(capacity);
-    if (trackingMode === "CAPACITY") {
-      if (capacity.trim() === "" || !Number.isInteger(parsedCapacity) || parsedCapacity < 0) {
-        nextErrors.capacity = "Sức chứa phải là số nguyên không âm.";
-      }
+    if (selectedVehicleTypes.length === 0 && !initial) nextErrors.vehicleTypeIds = "Vui lòng chọn ít nhất một loại phương tiện.";
+    if (selectedVehicleTypes.some((id) => !quantities[id]?.trim() || !Number.isInteger(Number(quantities[id])) || Number(quantities[id]) <= 0))
+      nextErrors.vehicleTypeIds = "Nhập số lượng nguyên dương cho từng loại xe được chọn.";
+    const configurations = { ...initial?.vehicleTypeConfigurations };
+    for (const id of new Set([...(initial?.vehicleTypeIds ?? []), ...selectedVehicleTypes])) {
+      const acceptingNew = selectedVehicleTypes.includes(id);
+      configurations[id] = {
+        configuredCapacity: acceptingNew ? Number(quantities[id]) : initial?.vehicleTypeConfigurations?.[id]?.configuredCapacity ?? null,
+        unavailableCapacity: initial?.vehicleTypeConfigurations?.[id]?.unavailableCapacity ?? 0,
+        acceptingNew,
+      };
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -477,7 +487,9 @@ function ZoneFormModal({ open, title, levels, vehicleTypes, initial, defaultLeve
       parkingLevelId: levelId,
       name: name.trim(),
       vehicleTypeIds: selectedVehicleTypes,
-      capacity: trackingMode === "SPACE" ? (initial ? initial.capacity : 0) : Number(capacity),
+      vehicleTypeConfigurations: configurations,
+      capacity: trackingMode === "SPACE" ? (initial ? initial.capacity : 0)
+        : Object.values(configurations).reduce((sum, config) => sum + (config.configuredCapacity ?? 0), 0),
       trackingMode,
     });
   }
@@ -519,16 +531,26 @@ function ZoneFormModal({ open, title, levels, vehicleTypes, initial, defaultLeve
           <div className="tw-grid tw-max-h-40 tw-gap-1.5 tw-overflow-y-auto tw-rounded-[8px] tw-border tw-border-solid tw-border-[#dbe3f0] tw-p-2">
             {vehicleTypes.length === 0 ? (
               <span className="tw-px-1 tw-py-2 tw-text-[0.84rem] tw-font-medium tw-text-[#94a3b8]">Chưa có loại phương tiện nào.</span>
-            ) : vehicleTypes.map((vehicleType) => (
-              <label key={vehicleType.id} className="tw-flex tw-cursor-pointer tw-items-center tw-gap-2.5 tw-rounded-[6px] tw-px-2 tw-py-1.5 hover:tw-bg-[#f8fafc]">
+            ) : vehicleTypes.filter((type) => type.active !== false || initial?.vehicleTypeIds.includes(type.id)).map((vehicleType) => (
+              <div key={vehicleType.id} className="tw-flex tw-cursor-pointer tw-items-center tw-gap-2.5 tw-rounded-[6px] tw-px-2 tw-py-1.5 hover:tw-bg-[#f8fafc]">
                 <input
                   type="checkbox"
+                  disabled={vehicleType.active === false}
+                  aria-label={`Phục vụ ${vehicleType.name}`}
                   checked={selectedVehicleTypes.includes(vehicleType.id)}
                   onChange={() => toggleVehicleType(vehicleType.id)}
                   className="tw-h-4 tw-w-4 tw-accent-[#2563eb]"
                 />
-                <span className="tw-text-[0.86rem] tw-font-semibold tw-text-[#334155]">{vehicleType.name}</span>
-              </label>
+                <span className="tw-flex-1 tw-text-[0.86rem] tw-font-semibold tw-text-[#334155]">{vehicleType.name}
+                  {!selectedVehicleTypes.includes(vehicleType.id) && initial?.vehicleTypeIds.includes(vehicleType.id) ? <small className="tw-block tw-text-amber-700">Ngừng nhận mới · giữ quyền cũ</small> : null}
+                  {initial?.vehicleTypeImpact?.[vehicleType.id] ? <small className="tw-block tw-font-normal tw-text-slate-500">
+                    {initial.vehicleTypeImpact[vehicleType.id].openSessions} xe trong bãi · {initial.vehicleTypeImpact[vehicleType.id].subscriptionRights} quyền chỗ · {initial.vehicleTypeImpact[vehicleType.id].reservations} đặt trước · {initial.vehicleTypeImpact[vehicleType.id].renewalHolds} gia hạn chờ
+                  </small> : null}
+                </span>
+                <input type="number" min={1} step={1} aria-label={`Số lượng ${vehicleType.name}`} disabled={!selectedVehicleTypes.includes(vehicleType.id)}
+                  value={quantities[vehicleType.id] ?? ""} placeholder="Số lượng" className="tw-w-24 tw-rounded tw-border tw-p-2 disabled:tw-opacity-40"
+                  onChange={(event) => setQuantities((current) => ({ ...current, [vehicleType.id]: event.target.value }))} />
+              </div>
             ))}
           </div>
         </FormField>
@@ -540,22 +562,10 @@ function ZoneFormModal({ open, title, levels, vehicleTypes, initial, defaultLeve
             options={TRACKING_MODE_OPTIONS}
           />
         </FormField>
-        <FormField label="Sức chứa" required={trackingMode === "CAPACITY"} error={errors.capacity}>
-          <input
-            type="number"
-            min={0}
-            step={1}
-            className={fieldInputClass(Boolean(errors.capacity))}
-            value={capacity}
-            disabled={trackingMode === "SPACE"}
-            onChange={(event) => setCapacity(event.target.value)}
-          />
-          {trackingMode === "SPACE" ? (
-            <span className="tw-mt-1 tw-block tw-text-[0.78rem] tw-font-medium tw-text-[#64748b]">
-              Khu quản lý theo từng ô: sức chứa tự động theo sơ đồ đã xuất bản (khu mới chưa có sơ đồ giữ sức chứa bằng 0).
-            </span>
-          ) : null}
-        </FormField>
+        <p className="tw-text-xs tw-text-slate-600">{trackingMode === "SPACE"
+          ? "Số lượng là hạn mức tối đa. Sức chứa phục vụ tính theo ô đúng loại xe trên sơ đồ đã xuất bản."
+          : "Sức chứa tính độc lập theo từng loại xe; loại xe hết chỗ sẽ ngừng nhận thêm."}
+          {initial ? " Bỏ chọn sẽ ngừng cấp quyền mới, vẫn giữ dữ liệu và quyền sử dụng còn hiệu lực." : ""}</p>
       </div>
     </Modal>
   );
@@ -799,7 +809,7 @@ export function ParkingLotStructurePage() {
   const [zones, setZones] = useState<ZoneNode[]>([]);
   const [gates, setGates] = useState<GateNode[]>([]);
   const [lanes, setLanes] = useState<LaneNode[]>([]);
-  const [vehicleTypes, setVehicleTypes] = useState<Array<{ id: string; name: string }>>([]);
+  const [vehicleTypes, setVehicleTypes] = useState<Array<{ id: string; name: string; active?: boolean }>>([]);
 
   const [bootLoading, setBootLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -881,6 +891,8 @@ export function ParkingLotStructurePage() {
     code: zone.code,
     name: zone.name,
     levelId: zone.parkingLevelId ?? "",
+    vehicleTypeImpact: zone.vehicleTypeImpact,
+    vehicleTypeConfigurations: zone.vehicleTypeConfigurations,
     vehicleTypeIds: zone.vehicleTypeIds ?? (zone.vehicleTypeId ? [zone.vehicleTypeId] : []),
     trackingMode: zone.trackingMode === "SPACE" ? "SPACE" : "CAPACITY",
     capacity: Number(zone.capacity ?? 0),
@@ -966,7 +978,7 @@ export function ParkingLotStructurePage() {
       const [levelRes, zoneRes, vehicleTypeRes] = await Promise.all([
         getLevelsByLot(lotId),
         getZones({ parkingLotId: lotId }),
-        getVehicleTypes({ isActive: true }),
+        getVehicleTypes({}),
       ]);
       const apiLevels: ParkingLevelApi[] = levelRes.data ?? [];
       const apiZones: ZoneApiResponse[] = zoneRes.data ?? [];
@@ -1026,7 +1038,7 @@ export function ParkingLotStructurePage() {
       setZones(nextZones);
       setGates(nextGates);
       setLanes(nextLanes);
-      setVehicleTypes((vehicleTypeRes.data ?? []).map((vehicleType) => ({ id: vehicleType.vehicleTypeId, name: vehicleType.name })));
+      setVehicleTypes((vehicleTypeRes.data ?? []).map((vehicleType) => ({ id: vehicleType.vehicleTypeId, name: vehicleType.name, active: vehicleType.isActive !== false })));
 
       const nextSelection = resolveSelection(selectedRef.current, focus, withCounts, nextZones, nextGates, nextLanes);
       setSelected(nextSelection);
@@ -1288,6 +1300,8 @@ export function ParkingLotStructurePage() {
           code: fresh.code,
           name: fresh.name,
           levelId: fresh.parkingLevelId ?? zone.levelId,
+          vehicleTypeImpact: fresh.vehicleTypeImpact,
+          vehicleTypeConfigurations: fresh.vehicleTypeConfigurations,
           vehicleTypeIds: fresh.vehicleTypeIds ?? (fresh.vehicleTypeId ? [fresh.vehicleTypeId] : []),
           trackingMode: fresh.trackingMode === "SPACE" ? "SPACE" : "CAPACITY",
           capacity: Number(fresh.capacity ?? 0),
@@ -1355,6 +1369,7 @@ export function ParkingLotStructurePage() {
           name: payload.name,
           vehicleTypeId: payload.vehicleTypeIds[0] ?? null,
           vehicleTypeIds: payload.vehicleTypeIds,
+          vehicleTypeConfigurations: payload.vehicleTypeConfigurations,
           capacity: payload.capacity,
           trackingMode: payload.trackingMode,
         });
@@ -1368,6 +1383,7 @@ export function ParkingLotStructurePage() {
           name: payload.name,
           vehicleTypeId: payload.vehicleTypeIds[0] ?? null,
           vehicleTypeIds: payload.vehicleTypeIds,
+          vehicleTypeConfigurations: payload.vehicleTypeConfigurations,
           capacity: payload.capacity,
           trackingMode: payload.trackingMode,
         });
@@ -2174,7 +2190,10 @@ export function ParkingLotStructurePage() {
                     <dt className="tw-text-[0.86rem] tw-text-[#64748b]">Loại phương tiện:</dt>
                     <dd className="tw-m-0 tw-text-[0.9rem] tw-font-bold tw-text-[#0f172a]">
                       {selectedZone.vehicleTypeIds.length > 0
-                        ? selectedZone.vehicleTypeIds.map(vehicleTypeNameOf).join(", ")
+                        ? selectedZone.vehicleTypeIds.map((id) => {
+                            const config = selectedZone.vehicleTypeConfigurations?.[id];
+                            return `${vehicleTypeNameOf(id)}: ${config?.configuredCapacity ?? "chưa đối soát"}${config?.acceptingNew === false ? " · ngừng nhận mới" : ""}`;
+                          }).join("; ")
                         : "—"}
                     </dd>
                   </div>

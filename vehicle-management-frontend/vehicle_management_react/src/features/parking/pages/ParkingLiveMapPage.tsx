@@ -158,7 +158,7 @@ export function ParkingLiveMapPage() {
         if (!lotId && list.length > 0) setLotId(list[0].parkingLotId);
       })
       .catch(() => { setLots([]); setTopologyError("Không tải được danh sách bãi xe."); setTopologyLoading(false); });
-    getVehicleTypes({ isActive: true })
+    getVehicleTypes({})
       .then((response) => setVehicleTypes(response.data ?? []))
       .catch(() => setVehicleTypes([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps

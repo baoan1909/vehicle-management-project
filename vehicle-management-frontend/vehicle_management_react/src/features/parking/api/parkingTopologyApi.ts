@@ -13,7 +13,18 @@ export type GateStatusApi = "ACTIVE" | "MAINTENANCE" | "CLOSED";
 export type LaneStatusApi = "ACTIVE" | "MAINTENANCE" | "CLOSED";
 export type LaneDirectionApi = "IN" | "OUT";
 
+export type ZoneVehicleConfiguration = {
+  configuredCapacity: number | null;
+  unavailableCapacity?: number;
+  acceptingNew: boolean;
+  stoppedAt?: string | null;
+};
+
+export type ZoneVehicleImpact = { openSessions: number; subscriptionRights: number; reservations: number; checkInHolds: number; renewalHolds: number };
+
 export type ZoneApiResponse = {
+  vehicleTypeImpact?: Record<string, ZoneVehicleImpact>;
+  vehicleTypeConfigurations?: Record<string, ZoneVehicleConfiguration>;
   capacity: number | null;
   code: string;
   createdAt?: string | null;
@@ -78,6 +89,7 @@ export type LaneFilter = {
 };
 
 export type UpdateZoneRequest = {
+  vehicleTypeConfigurations?: Record<string, ZoneVehicleConfiguration>;
   capacity: number;
   name: string;
   parkingLevelId?: string | null;

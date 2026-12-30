@@ -32,6 +32,7 @@ import { ParkingLotWorkspaceHeader } from "@/features/parking/components/Parking
 import { PublishDialog } from "@/features/parking/components/PublishDialog";
 import {
   createDefaultParkingLayout,
+  reuseExistingParkingSpaces,
 } from "@/features/parking/utils/defaultParkingLayout";
 import {
   normalizeSpaceCode,
@@ -86,8 +87,7 @@ export function ParkingLayoutEditorPage() {
   const [selection, setSelection] = useState<CanvasSelection[]>([]);
   const [propertyDrawerOpen, setPropertyDrawerOpen] = useState(false);
   const [toolbarTarget, setToolbarTarget] = useState<HTMLDivElement | null>(null);
-  const [defaultSpaceCount, setDefaultSpaceCount] = useState(28);
-  const [defaultVehicleTypeId, setDefaultVehicleTypeId] = useState("");
+  const [defaultQuantities, setDefaultQuantities] = useState<Record<string, number>>({});
   const [defaultTemplateOpen, setDefaultTemplateOpen] = useState(false);
   const undoStackRef = useRef<LayoutHistorySnapshot[]>([]);
   const redoStackRef = useRef<LayoutHistorySnapshot[]>([]);
@@ -111,6 +111,13 @@ export function ParkingLayoutEditorPage() {
 
   const selectedZone = useMemo(() => zones.find((zone) => zone.zoneId === zoneId) ?? null, [zones, zoneId]);
   const selectedLevel = useMemo(() => levels.find((level) => level.parkingLevelId === levelId) ?? null, [levels, levelId]);
+
+  const configuredTypes = useMemo(() => Object.entries(selectedZone?.vehicleTypeConfigurations ?? {})
+    .filter(([, config]) => config.acceptingNew && (config.configuredCapacity ?? 0) > 0), [selectedZone]);
+  const servingVehicleTypes = useMemo(() => vehicleTypes.filter((type) => configuredTypes.some(([id]) => id === type.vehicleTypeId)), [vehicleTypes, configuredTypes]);
+  useEffect(() => {
+    setDefaultQuantities(Object.fromEntries(configuredTypes.map(([id, config]) => [id, config.configuredCapacity ?? 0])));
+  }, [configuredTypes]);
   const selectedLot = useMemo(() => lots.find((lot) => lot.parkingLotId === lotId) ?? null, [lots, lotId]);
   const layoutGuideEnabled = Boolean(selectedLot && !levelsLoadFailed && canPublish);
   useUserGuideActivation("PARKING_LAYOUT_PUBLISH", layoutGuideEnabled);
@@ -118,8 +125,12 @@ export function ParkingLayoutEditorPage() {
     () => (levelId ? zones.filter((zone) => !zone.parkingLevelId || zone.parkingLevelId === levelId) : zones),
     [levelId, zones],
   );
-  const canvasWidth = Number(selectedLevel?.canvasWidth ?? DEFAULT_CANVAS.width) || DEFAULT_CANVAS.width;
-  const canvasHeight = Number(selectedLevel?.canvasHeight ?? DEFAULT_CANVAS.height) || DEFAULT_CANVAS.height;
+  const canvasWidth = Math.max(Number(selectedLevel?.canvasWidth ?? DEFAULT_CANVAS.width) || DEFAULT_CANVAS.width,
+    ...items.map((item) => Number(item.x) + Number(item.width) + 40),
+    ...elements.map((item) => Number(item.geometry.x ?? 0) + Number(item.geometry.width ?? 0) + 40));
+  const canvasHeight = Math.max(Number(selectedLevel?.canvasHeight ?? DEFAULT_CANVAS.height) || DEFAULT_CANVAS.height,
+    ...items.map((item) => Number(item.y) + Number(item.height) + 40),
+    ...elements.map((item) => Number(item.geometry.y ?? 0) + Number(item.geometry.height ?? 0) + 40));
 
   const dirty = useMemo(() => {
     if (!draft) return false;
@@ -392,8 +403,8 @@ export function ParkingLayoutEditorPage() {
   }
 
   function applyLayout(layout: ZoneLayoutApi, seedDefault = false) {
-    const defaults = seedDefault && layout.items.length === 0 && layout.elements.length === 0
-      ? createDefaultParkingLayout(layout.layoutVersionId)
+    const defaults = seedDefault && configuredTypes.length > 0 && layout.items.length === 0 && layout.elements.length === 0
+      ? createDefaultParkingLayout(layout.layoutVersionId, { quantities: configuredTypes.map(([vehicleTypeId, config]) => ({ vehicleTypeId, count: config.configuredCapacity ?? 0 })) })
       : null;
     setDraft(layout);
     setItems(defaults?.items ?? toEditorItems(layout));
@@ -442,6 +453,10 @@ export function ParkingLayoutEditorPage() {
     setError("");
     setConflict("");
     try {
+      if (selectedLevel && (canvasWidth > Number(selectedLevel.canvasWidth) || canvasHeight > Number(selectedLevel.canvasHeight))) {
+        const resized = await updateParkingLevel(selectedLevel.parkingLevelId, { ...selectedLevel, canvasWidth, canvasHeight });
+        setLevels((current) => current.map((level) => level.parkingLevelId === resized.data.parkingLevelId ? resized.data : level));
+      }
       const response = await saveDraftLayout(zoneId, {
         expectedDraftRevision: draft.draftRevision,
         items: items.map((item) => ({
@@ -555,6 +570,8 @@ export function ParkingLayoutEditorPage() {
   }
 
   function addSpace(position: { x: number; y: number } = { x: 70, y: 100 }) {
+    const typeId = configuredTypes.find(([id, config]) => items.filter((item) => item.vehicleTypeId === id).length < (config.configuredCapacity ?? 0))?.[0];
+    if (!typeId) { toast.error("Đã đạt hạn mức ô của các loại xe đang phục vụ. Hãy tăng hạn mức trong khu vực trước."); return; }
     createHistoryCheckpoint();
     const nextIndex = items.length + 1;
     const code = `A-${String(nextIndex).padStart(2, "0")}`;
@@ -572,11 +589,11 @@ export function ParkingLayoutEditorPage() {
         layoutVersionId: draft?.layoutVersionId ?? null,
         parkingSpaceId: null,
         spaceCode: candidate,
-        vehicleTypeId: null,
-        x: Math.max(0, Math.min(canvasWidth - 60, position.x - 30)),
-        y: Math.max(0, Math.min(canvasHeight - 120, position.y - 60)),
-        width: 60,
-        height: 120,
+        vehicleTypeId: typeId,
+        x: Math.max(0, Math.min(canvasWidth - 50, position.x - 25)),
+        y: Math.max(0, Math.min(canvasHeight - 100, position.y - 50)),
+        width: 50,
+        height: 100,
         rotation: 0,
       },
     ]);
@@ -610,12 +627,17 @@ export function ParkingLayoutEditorPage() {
 
   function applyDefaultTemplate() {
     if (!draft) return;
+    if (!configuredTypes.length || configuredTypes.every(([id]) => !defaultQuantities[id])) {
+      toast.error("Cấu hình hạn mức và nhập ít nhất một ô trước khi tạo sơ đồ."); return;
+    }
+    if (configuredTypes.some(([id, config]) => !Number.isInteger(defaultQuantities[id]) || defaultQuantities[id] < 0 || defaultQuantities[id] > (config.configuredCapacity ?? 0))) {
+      toast.error("Số ô phải là số nguyên, không vượt hạn mức của từng loại xe."); return;
+    }
     createHistoryCheckpoint();
     const template = createDefaultParkingLayout(draft.layoutVersionId, {
-      spaceCount: defaultSpaceCount,
-      vehicleTypeId: defaultVehicleTypeId || null,
+      quantities: configuredTypes.map(([vehicleTypeId]) => ({ vehicleTypeId, count: defaultQuantities[vehicleTypeId] ?? 0 })),
     });
-    setItems(template.items);
+    setItems(reuseExistingParkingSpaces(template.items, items));
     setElements(template.elements);
     setElementsTouched(true);
     setSelection([]);
@@ -753,7 +775,7 @@ export function ParkingLayoutEditorPage() {
                     visibility: propertyDrawerOpen && selection.length > 0 ? "visible" : "hidden",
                   }}
                 >
-                  <LayoutPropertyPanel elements={elements} items={items} onElementsChange={(v) => { createHistoryCheckpoint(); setElements(v); setElementsTouched(true); }} onItemsChange={(v) => { createHistoryCheckpoint(); setItems(v); }} selection={selection} vehicleTypes={vehicleTypes} onClose={() => setPropertyDrawerOpen(false)} />
+                  <LayoutPropertyPanel elements={elements} items={items} onElementsChange={(v) => { createHistoryCheckpoint(); setElements(v); setElementsTouched(true); }} onItemsChange={(v) => { createHistoryCheckpoint(); setItems(v); }} selection={selection} vehicleTypes={servingVehicleTypes} onClose={() => setPropertyDrawerOpen(false)} />
                 </aside>
               </div>
               <div className="tw-flex tw-min-h-[62px] tw-items-center tw-justify-between tw-border-0 tw-border-t tw-border-solid tw-border-slate-200 tw-px-4" {...userGuideAnchorProps("PARKING_SETUP.LAYOUT.PREVIEW")}><span className={cn("tw-text-xs tw-font-bold", issues.length ? "tw-text-amber-700" : "tw-text-emerald-700")}><i className={cn("fas tw-mr-2", issues.length ? "fa-exclamation-circle" : "fa-check-circle")} />{issues.length ? `Còn ${issues.length} lỗi bố cục` : "Không có lỗi bố cục"}</span><div className="tw-flex tw-items-center tw-gap-3"><span className="tw-text-xs tw-font-semibold tw-text-slate-500">Draft revision {draft.draftRevision} · {dirty ? "Chưa lưu" : "Đã lưu"}</span>{canConfigure ? <Button variant="danger" onClick={() => setDiscardConfirmOpen(true)} loading={discarding} disabled={saving || publishing}>Hủy chỉnh sửa</Button> : null}{canConfigure ? <Button {...userGuideAnchorProps("PARKING_SETUP.LAYOUT.SAVE_DRAFT")} variant="secondary" onClick={() => void handleSave()} loading={saving} disabled={!!issues.length || discarding}>Lưu draft</Button> : <Button {...userGuideAnchorProps("PARKING_SETUP.LAYOUT.SAVE_DRAFT")} variant="secondary" disabled>Lưu draft</Button>}{canPublish ? <Button {...userGuideAnchorProps("PARKING_SETUP.LAYOUT.PUBLISH")} onClick={() => void openPublishDialog()} disabled={!!issues.length || saving || publishing || discarding}>Xuất bản</Button> : <Button {...userGuideAnchorProps("PARKING_SETUP.LAYOUT.PUBLISH")} disabled>Xuất bản</Button>}</div></div>
@@ -781,31 +803,15 @@ export function ParkingLayoutEditorPage() {
         actions={<div className="tw-flex tw-justify-end tw-gap-2"><Button variant="secondary" onClick={() => setDefaultTemplateOpen(false)}>Hủy</Button><Button onClick={requestDefaultTemplate}><i className="fas fa-clone tw-mr-2" />Tạo sơ đồ</Button></div>}
       >
         <div className="tw-grid tw-gap-4">
-          <label className="tw-grid tw-gap-1.5">
-            <span className="tw-text-xs tw-font-bold tw-text-slate-700">Số lượng chỗ</span>
-            <input
-              type="number"
-              min={1}
-              max={28}
-              value={defaultSpaceCount}
-              aria-label="Số lượng chỗ của sơ đồ mặc định"
-              onChange={(event) => setDefaultSpaceCount(Math.max(1, Math.min(28, Number(event.target.value) || 1)))}
-              className="tw-h-10 tw-w-full tw-rounded-md tw-border tw-border-solid tw-border-slate-300 tw-bg-white tw-px-3 tw-text-sm tw-font-semibold"
-            />
-            <span className="tw-text-[0.72rem] tw-font-medium tw-text-slate-500">Mẫu hiện hỗ trợ từ 1 đến 28 chỗ.</span>
-          </label>
-          <label className="tw-grid tw-gap-1.5">
-            <span className="tw-text-xs tw-font-bold tw-text-slate-700">Loại xe</span>
-            <SelectMenu
-              ariaLabel="Chọn loại xe cho sơ đồ mặc định"
-              value={defaultVehicleTypeId}
-              onChange={setDefaultVehicleTypeId}
-              options={[
-                { value: "", label: "Mọi loại xe" },
-                ...vehicleTypes.map((type) => ({ value: type.vehicleTypeId, label: `${type.code} — ${type.name}` })),
-              ]}
-            />
-          </label>
+          {configuredTypes.length === 0 ? <p>Cần cấu hình hạn mức từng loại xe trong Chỉnh sửa khu vực trước.</p> : configuredTypes.map(([id, config]) => (
+            <label key={id} className="tw-grid tw-gap-1.5">
+              <span className="tw-text-xs tw-font-bold tw-text-slate-700">{vehicleTypes.find((type) => type.vehicleTypeId === id)?.name ?? id} · tối đa {config.configuredCapacity}</span>
+              <input type="number" min={0} max={config.configuredCapacity ?? 0} step={1} value={defaultQuantities[id] ?? 0}
+                aria-label={`Số ô ${vehicleTypes.find((type) => type.vehicleTypeId === id)?.name ?? id}`}
+                onChange={(event) => setDefaultQuantities((current) => ({ ...current, [id]: Number(event.target.value) }))}
+                className="tw-h-10 tw-w-full tw-rounded-md tw-border tw-px-3" />
+            </label>
+          ))}
           <p className="tw-m-0 tw-rounded-md tw-bg-blue-50 tw-p-3 tw-text-xs tw-font-medium tw-leading-5 tw-text-blue-800">Hệ thống tạo một bản sao có thể chỉnh sửa. Sơ đồ mẫu gốc luôn được giữ nguyên.</p>
         </div>
       </Modal>
@@ -1016,6 +1022,7 @@ export function ParkingLayoutEditorPage() {
             <LayoutCanvas
               canvasHeight={canvasHeight}
               canvasWidth={canvasWidth}
+              vehicleTypes={vehicleTypes}
               elements={elements}
               items={items}
               onElementsChange={(next) => {
@@ -1072,7 +1079,7 @@ export function ParkingLayoutEditorPage() {
             }}
             onItemsChange={setItems}
             selection={selection}
-            vehicleTypes={vehicleTypes}
+            vehicleTypes={servingVehicleTypes}
           />}
         </div>
       )}
