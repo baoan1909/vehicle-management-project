@@ -54,6 +54,12 @@ export type CustomerPortalPhysicalCardStatus =
   | "ASSIGNED";
 
 export type CustomerPortalSubscription = {
+  parkingLocation?: {
+    parkingSpaceId: string;
+    parkingSpaceCode: string;
+    parkingLevelName: string | null;
+    zoneName: string | null;
+  } | null;
   parkingLotId?: string | null;
   approvedAt?: string | null;
   approvedBy?: string | null;

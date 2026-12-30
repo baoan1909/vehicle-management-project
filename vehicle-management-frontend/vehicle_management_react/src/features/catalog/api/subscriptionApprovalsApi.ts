@@ -29,6 +29,12 @@ export type PhysicalCardFulfillmentStatus =
   | "ASSIGNED";
 
 export type SubscriptionApiResponse = {
+  parkingLocation?: {
+    parkingSpaceId: string;
+    parkingSpaceCode: string;
+    parkingLevelName: string | null;
+    zoneName: string | null;
+  } | null;
   accessBlocked?: boolean | null;
   accessBlockedAt?: string | null;
   accessRestoredAt?: string | null;

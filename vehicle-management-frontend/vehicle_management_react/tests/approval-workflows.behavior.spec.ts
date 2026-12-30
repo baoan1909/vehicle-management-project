@@ -213,6 +213,30 @@ for (const scenario of [
   });
 }
 
+for (const hasSpace of [true, false]) {
+  test(`subscription registration detail ${hasSpace ? "shows its allocated space" : "keeps capacity-only fields unchanged"}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const state = await fixture(page, { status: "ACTIVE", physicalCardStatus: "ASSIGNED", subscription: {
+      spaceSelectionRequired: hasSpace, spaceSelectionConfirmedAt: hasSpace ? "2026-12-19T01:00:00Z" : null,
+      parkingLocation: hasSpace ? { parkingSpaceId: "space-1", parkingSpaceCode: "A-01", parkingLevelName: "Tầng trệt", zoneName: "Khu A" } : null,
+    } });
+    await page.goto(url("subscriptions", ["SUBSCRIPTION_READ_ALL"]), { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Xem bảng", exact: true }).click();
+    await page.getByRole("button", { name: "Xem", exact: true }).click();
+    await expect(page.getByText("Ô đã đặt", { exact: true })).toHaveCount(hasSpace ? 1 : 0);
+    await expect(page.getByRole("heading", { name: "Vị trí đỗ", exact: true })).toHaveCount(hasSpace ? 1 : 0);
+    if (hasSpace) {
+      await expect(page.getByText("A-01", { exact: true })).toBeVisible();
+      await expect(page.getByText("Tầng trệt", { exact: true })).toBeVisible();
+      await expect(page.getByText("Khu A", { exact: true })).toBeVisible();
+      await page.getByText("A-01", { exact: true }).scrollIntoViewIfNeeded();
+      await expect(page.getByText("A-01", { exact: true })).toBeInViewport();
+      await page.screenshot({ path: testInfo.outputPath("registration-detail-parking-location.png"), fullPage: true });
+    }
+    expect(state.writes).toEqual([]);
+    expect(state.unexpected).toEqual([]);
+  });
+}
 function subscriptionInvoice(
   purpose: InvoiceSummaryResponse["purpose"], amount: number,
   status: InvoiceSummaryResponse["status"] = "UNPAID",
