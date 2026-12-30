@@ -13,6 +13,10 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface ZoneApiMapper {
 
+    @Mapping(target = "stoppedAt", ignore = true)
+    com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleConfiguration toConfiguration(
+            com.ban.vehicle_management.entrypoint.dto.parking.zone.request.ZoneVehicleConfigurationRequest request);
+
     @Mapping(target = "zoneId", ignore = true)
     @Mapping(target = "code", ignore = true)
     @Mapping(target = "status", ignore = true)

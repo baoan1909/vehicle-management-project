@@ -90,6 +90,7 @@ class ParkingSpaceAllocationUseCaseTest {
 
     @Test
     void shouldCreateHeldAllocationAndAudit() {
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenAnswer(invocation -> zonePortOut.findById(zoneId));
         Subscription subscription = subscription(lotId, vehicleTypeId);
         when(subscriptionPortOut.findById(subscriptionId)).thenReturn(Optional.of(subscription));
         when(customerVehiclePortOut.findById(customerVehicleId))
@@ -122,6 +123,7 @@ class ParkingSpaceAllocationUseCaseTest {
 
     @Test
     void shouldRejectVehicleTypeMismatch() {
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenAnswer(invocation -> zonePortOut.findById(zoneId));
         Subscription subscription = subscription(lotId, UUID.randomUUID());
         when(subscriptionPortOut.findById(subscriptionId)).thenReturn(Optional.of(subscription));
         when(customerVehiclePortOut.findById(customerVehicleId))

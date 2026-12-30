@@ -19,7 +19,9 @@ public interface CustomerReservationPortOut {
     List<CustomerReservation> findHeldByPlate(String licensePlate, Instant now);
     List<CustomerReservation> findByCustomerId(UUID customerId);
     List<CustomerReservation> findExpired(Instant now);
+    List<CustomerReservation> findActiveByZone(UUID zoneId, Instant now);
     long countActiveByZone(UUID zoneId, Instant now);
+    long countActiveByZoneAndVehicleType(UUID zoneId, UUID vehicleTypeId, Instant now);
     boolean existsActiveBySpace(UUID parkingSpaceId, Instant now);
     boolean existsActiveByPlateAndZone(UUID zoneId, String licensePlate, Instant now);
 }

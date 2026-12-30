@@ -303,7 +303,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
   const availableSpaces = useMemo(() => selectedZone?.spaces ?? [], [selectedZone]);
   const availableIds = useMemo(() => new Set(availableSpaces.map((space) => space.parkingSpaceId)), [availableSpaces]);
   const visibleItems = useMemo(() => (layout?.items ?? []).filter((item) =>
-    !item.vehicleTypeId || item.vehicleTypeId === vehicleTypeId), [layout, vehicleTypeId]);
+    item.vehicleTypeId === vehicleTypeId), [layout, vehicleTypeId]);
   const spaceVisuals = useMemo(() => new Map<string, LayoutSpaceVisualState>(visibleItems.flatMap((item) =>
     item.parkingSpaceId ? [[item.parkingSpaceId, {
       status: availableIds.has(item.parkingSpaceId) ? "AVAILABLE" as const : "UNAVAILABLE" as const,
@@ -524,7 +524,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
                   value={vehicleTypeId}
                   onChange={(selectedValue) => setVehicleTypeId(selectedValue)}
                   triggerClassName={"tw-mt-1 tw-block tw-w-full tw-rounded-lg tw-border tw-border-solid tw-border-slate-300 tw-p-2"}
-                  options={[{ label: "Chọn loại xe", value: "" }, ...(lot?.vehicleTypes ?? []).map((type) => ({ label: type.name, value: type.vehicleTypeId }))]} portal clearValue="" />
+                  options={[{ label: "Chọn loại xe", value: "" }, ...(lot?.vehicleTypes ?? []).map((type) => ({ label: `${type.name}${type.acceptingNew === false ? " · Ngừng nhận mới" : type.visitorAvailable <= 0 ? " · Hết chỗ" : ""}`, value: type.vehicleTypeId, disabled: type.acceptingNew === false || type.visitorAvailable <= 0 }))]} portal clearValue="" />
           </label>
           {vehicleTypeId && optionsLoading ? <DataState kind="loading" title="Đang kiểm tra chỗ trống" /> : null}
           {vehicleTypeId ? <ApiErrorState error={optionsError} fallback="Không tải được chỗ trống. Hãy kiểm tra lại trước khi xác nhận đặt chỗ." onRetry={() => setOptionsVersion((value) => value + 1)} /> : null}
@@ -541,6 +541,7 @@ export function CustomerReservationPage({ modalParkingLotId, modalReservationId,
             <p className="tw-text-sm tw-text-slate-600">Ô xanh có thể đặt; ô xám hiện không thể đặt. Trạng thái tự cập nhật mỗi 5 giây.</p>
             {layout && visibleItems.length > 0 ? <div className="tw-h-[640px] tw-overflow-hidden">
               <LayoutCanvas
+                vehicleTypes={lot?.vehicleTypes ?? []}
                 canvasWidth={Math.max(1200, ...visibleItems.map((item) => item.x + item.width + 50))}
                 canvasHeight={Math.max(800, ...visibleItems.map((item) => item.y + item.height + 50))}
                 elements={layout.elements}

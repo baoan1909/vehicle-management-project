@@ -31,7 +31,12 @@ public record PublicParkingLotDirectoryResult(
             String name,
             long totalCapacity,
             long visitorAvailable,
-            long subscriptionAvailable
+            long subscriptionAvailable,
+            boolean acceptingNew,
+            String serviceStatus
     ) {
+        public VehicleTypeAvailability(UUID id, String code, String name, long total, long visitor, long subscription) {
+            this(id, code, name, total, visitor, subscription, true, visitor > 0 ? "AVAILABLE" : "FULL");
+        }
     }
 }

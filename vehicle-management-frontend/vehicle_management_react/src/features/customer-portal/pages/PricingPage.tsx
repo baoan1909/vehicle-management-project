@@ -419,7 +419,9 @@ function ParkingLotCard({
         <span className="tw-mt-3 tw-flex tw-flex-wrap tw-gap-1.5">
           {lot.vehicleTypes.length ? lot.vehicleTypes.map((vehicleType) => (
             <span className="tw-rounded-full tw-bg-vm-slate-50 tw-px-2.5 tw-py-1 tw-text-[0.66rem] tw-font-bold tw-text-vm-slate-600" key={vehicleType.vehicleTypeId}>
-              <i className={`${vehicleIconClass(vehicleType.code, vehicleType.name)} tw-mr-1.5 tw-text-vm-primary`} />{vehicleType.name}
+              <i className={`${vehicleIconClass(vehicleType.code, vehicleType.name)} tw-mr-1.5 tw-text-vm-primary`} />{vehicleType.name} · {vehicleType.acceptingNew === false
+                ? vehicleType.serviceStatus === "REVIEW_REQUIRED" ? "Đang đối soát" : "Ngừng nhận mới"
+                : vehicleType.visitorAvailable > 0 ? `Còn ${vehicleType.visitorAvailable}/${vehicleType.totalCapacity}` : "Hết chỗ"}
             </span>
           )) : <span className="tw-text-[0.68rem] tw-font-semibold tw-text-vm-slate-400">Chưa công bố loại phương tiện</span>}
         </span>

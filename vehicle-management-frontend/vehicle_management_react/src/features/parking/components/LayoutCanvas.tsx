@@ -959,6 +959,10 @@ export function LayoutCanvas({
                 : null;
               const vehicleIdentity = `${vehicleType?.code ?? ""} ${vehicleType?.name ?? ""}`.toLocaleUpperCase("vi");
               const isMotorcycle = /MOTOR|MOTO|XE MÁY|XE MAY/.test(vehicleIdentity);
+              const isBicycle = /BICYCLE|XE ĐẠP|XE DAP/.test(vehicleIdentity);
+              const isTruck = /TRUCK|TẢI|TAI/.test(vehicleIdentity);
+              const isBus = /BUS|BUÝT|OTHER|KHÁC|KHAC/.test(vehicleIdentity);
+              const isCar = /CAR|Ô TÔ|O TO/.test(vehicleIdentity);
               const carWidth = Math.max(12, Math.min(34, item.width * 0.44));
               const carHeight = Math.max(24, Math.min(item.height * 0.54, item.height - 28));
               const carX = centerX - carWidth / 2;
@@ -1011,7 +1015,31 @@ export function LayoutCanvas({
                           <circle cx={centerX} cy={carY + carHeight * 0.2} r={bikeWidth * 0.16} fill={isSelected ? "#dceaff" : "#eef1f4"} stroke={isSelected ? "#5b8fe1" : "#aab2bb"} strokeWidth={1} />
                         </>
                       );
-                    })() : (
+                    })() : isBicycle ? (
+                      <g transform={`translate(${centerX - 13}, ${carY})`} fill="none" stroke="#64748b" strokeWidth={2}>
+                        <title>{vehicleType?.name}</title>
+                        <ellipse cx={13} cy={8} rx={4} ry={8} /><ellipse cx={13} cy={carHeight - 8} rx={4} ry={8} />
+                        <path d={`M 13 12 L 5 ${carHeight * .45} L 13 ${carHeight - 10} L 21 ${carHeight * .45} Z M 1 16 H 25 M 7 ${carHeight * .56} H 19`} />
+                      </g>
+                    ) : isBus ? (
+                      <g>
+                        <title>{vehicleType?.name}</title>
+                        <rect x={carX} y={carY} width={carWidth} height={carHeight} rx={4} fill="#cbd5e1" stroke="#64748b" />
+                        <rect x={carX + 3} y={carY + 4} width={carWidth - 6} height={carHeight * .12} rx={2} fill="#eef2f6" />
+                        {[.25, .42, .59, .76].map((offset) => <g key={offset} fill="#94a3b8">
+                          <rect x={carX + 1} y={carY + carHeight * offset} width={3} height={carHeight * .12} />
+                          <rect x={carX + carWidth - 4} y={carY + carHeight * offset} width={3} height={carHeight * .12} />
+                        </g>)}
+                      </g>
+                    ) : isTruck ? (
+                      <g>
+                        <title>{vehicleType?.name}</title>
+                        <rect x={carX} y={carY} width={carWidth} height={carHeight * .26} rx={3} fill="#94a3b8" stroke="#64748b" />
+                        <rect x={carX + 2} y={carY + 3} width={carWidth - 4} height={carHeight * .12} rx={2} fill="#e2e8f0" />
+                        <rect x={carX} y={carY + carHeight * .3} width={carWidth} height={carHeight * .7} rx={2} fill="#cbd5e1" stroke="#64748b" />
+                        <path d={`M ${carX + 4} ${carY + carHeight * .35} V ${carY + carHeight * .94} M ${carX + carWidth - 4} ${carY + carHeight * .35} V ${carY + carHeight * .94}`} stroke="#94a3b8" />
+                      </g>
+                    ) : isCar ? (
                       <>
                         <rect x={carX} y={carY} width={carWidth} height={carHeight} rx={carWidth * 0.3} fill={isSelected ? "#79a7ef" : "#c8cdd3"} stroke={isSelected ? "#2d72df" : "#9aa3ad"} strokeWidth={1.5} />
                         <rect x={carX + carWidth * 0.13} y={carY + carHeight * 0.12} width={carWidth * 0.74} height={carHeight * 0.18} rx={carWidth * 0.16} fill={isSelected ? "#dceaff" : "#eef1f4"} stroke={isSelected ? "#5b8fe1" : "#b5bdc5"} strokeWidth={1} />
@@ -1022,6 +1050,11 @@ export function LayoutCanvas({
                         <rect x={carX - carWidth * 0.07} y={carY + carHeight * 0.31} width={carWidth * 0.09} height={carHeight * 0.12} rx={1} fill={isSelected ? "#5e91e4" : "#aab2bb"} />
                         <rect x={carX + carWidth * 0.98} y={carY + carHeight * 0.31} width={carWidth * 0.09} height={carHeight * 0.12} rx={1} fill={isSelected ? "#5e91e4" : "#aab2bb"} />
                       </>
+                    ) : (
+                      <g><title>{vehicleType?.name ?? "Chưa xác định loại xe"}</title>
+                        <rect x={carX} y={carY} width={carWidth} height={carHeight} rx={4} fill="#e2e8f0" stroke="#94a3b8" strokeDasharray="3 2" />
+                        <text x={centerX} y={carY + carHeight / 2} textAnchor="middle" dominantBaseline="central" fill="#64748b" fontSize={14}>{vehicleType ? "P" : "?"}</text>
+                      </g>
                     )}
                   </g>
                   {liveMeta ? (

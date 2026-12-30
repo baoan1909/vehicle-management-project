@@ -35,6 +35,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ZoneUseCaseImpl implements ZonePortIn {
+    private com.ban.vehicle_management.application.audit.auditlog.port.out.AuditLogPortOut configAudit;
+    @Autowired
+    public void setConfigAudit(com.ban.vehicle_management.application.audit.auditlog.port.out.AuditLogPortOut value) { configAudit = value; }
+    private com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut vehicleTypes;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleTypes(com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut value) {
+        vehicleTypes = value;
+    }
 
     private final ZonePortOut zonePortOut;
     private final ParkingLotPortOut parkingLotPortOut;
@@ -88,6 +97,8 @@ public class ZoneUseCaseImpl implements ZonePortIn {
         zone.setZoneId(zoneId);
         zone.setCode(IdentifierGenerationUtils.generateZoneCode(zoneId));
         zonePolicy.initialize(zone);
+        new com.ban.vehicle_management.domain.parking.zone.policy.ZoneVehicleCapacityPolicy()
+                .configure(zone, zone, java.time.Instant.now());
         validateConfigurableParkingLot(zone.getParkingLotId());
         ensureLevelBelongsToParkingLot(zone.getParkingLotId(), zone.getParkingLevelId());
         normalizeAndValidateVehicleTypes(zone);
@@ -97,13 +108,21 @@ public class ZoneUseCaseImpl implements ZonePortIn {
             throw new ConflictException("Zone code already exists in this parking lot");
         }
 
-        return zonePortOut.save(zone);
+        Zone saved = zonePortOut.save(zone);
+        configurationChanged(saved, "CREATE_ZONE_VEHICLE_CAPACITY");
+        return saved;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Zone getZoneById(UUID zoneId) {
-        return findExistingZone(zoneId);
+        Zone zone = findExistingZone(zoneId);
+        if (zone.getVehicleTypeConfigurations() != null) {
+            var impacts = new java.util.LinkedHashMap<UUID, com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleImpact>();
+            zone.getVehicleTypeConfigurations().keySet().forEach(id -> impacts.put(id, zonePortOut.getVehicleImpact(zoneId, id)));
+            zone.setVehicleTypeImpact(impacts);
+        }
+        return zone;
     }
 
     @Override
@@ -116,7 +135,7 @@ public class ZoneUseCaseImpl implements ZonePortIn {
     @Override
     @Transactional
     public Zone updateZone(UUID zoneId, Zone zone) {
-        Zone existingZone = getZoneById(zoneId);
+        Zone existingZone = zonePortOut.findByIdForUpdate(zoneId).orElseGet(() -> getZoneById(zoneId));
         ensureCanConfigureParkingLot(existingZone.getParkingLotId());
 
         TrackingMode previousTrackingMode = existingZone.getTrackingMode();
@@ -124,22 +143,43 @@ public class ZoneUseCaseImpl implements ZonePortIn {
         if (zone.getParkingLevelId() != null) {
             existingZone.setParkingLevelId(zone.getParkingLevelId());
         }
-        existingZone.setVehicleTypeId(zone.getVehicleTypeId());
-        existingZone.setVehicleTypeIds(zone.getVehicleTypeIds());
-        if (zone.getCapacity() != null) {
-            existingZone.setCapacity(zone.getCapacity());
-        }
         if (zone.getTrackingMode() != null) {
             existingZone.setTrackingMode(zone.getTrackingMode());
         }
+        if (existingZone.getTrackingMode() == TrackingMode.SPACE && zone.getCapacity() != null)
+            existingZone.setCapacity(zone.getCapacity());
 
         zonePolicy.initialize(existingZone);
+        new com.ban.vehicle_management.domain.parking.zone.policy.ZoneVehicleCapacityPolicy()
+                .configure(existingZone, zone, java.time.Instant.now());
         ensureLevelBelongsToParkingLot(existingZone.getParkingLotId(), existingZone.getParkingLevelId());
         normalizeAndValidateVehicleTypes(existingZone);
+        validateTrackingModeChange(existingZone, previousTrackingMode);
         validateCapacity(existingZone);
         validateTrackingModeCapacity(existingZone, previousTrackingMode);
+        validateVehicleQuotas(existingZone);
 
-        return zonePortOut.save(existingZone);
+        Zone saved = zonePortOut.save(existingZone);
+        configurationChanged(saved, "UPDATE_ZONE_VEHICLE_CAPACITY");
+        return saved;
+    }
+
+    private void configurationChanged(Zone zone, String action) {
+        if (configAudit != null && currentAccountPortIn != null) {
+            var audit = new com.ban.vehicle_management.domain.audit.auditlog.model.AuditLog();
+            audit.setAuditLogId(UUID.randomUUID()); audit.setActorAccountId(currentAccountPortIn.getCurrentAccountIdOrThrow());
+            audit.setAction(action); audit.setTargetSchema("parking"); audit.setTargetTable("zones"); audit.setTargetId(zone.getZoneId());
+            audit.setNewData(Map.of("vehicleTypeConfigurations", zone.getVehicleTypeConfigurations(), "capacity", zone.getCapacity()));
+            configAudit.save(audit);
+        }
+        if (parkingLotPortOut != null) parkingLotPortOut.findById(zone.getParkingLotId()).ifPresent(lot -> {
+            int capacity = zonePortOut.findAll(zone.getParkingLotId(), null, null, null).stream()
+                    .mapToInt(value -> value.getCapacity() == null ? 0 : value.getCapacity()).sum();
+            lot.setTotalCapacity(capacity); parkingLotPortOut.save(lot);
+        });
+        if (parkingRealtimePublisher != null) ParkingRealtimeAfterCommit.publishAfterCommit(parkingRealtimePublisher,
+                new ParkingRealtimeEvent("PARKING_AVAILABILITY_CHANGED", zone.getParkingLotId(), zone.getParkingLevelId(),
+                        zone.getZoneId(), null, null, zone.getLayoutVersion(), Map.of("reason", "VEHICLE_CAPACITY_CONFIGURATION_CHANGED")));
     }
 
     @Override
@@ -197,6 +237,12 @@ public class ZoneUseCaseImpl implements ZonePortIn {
     @Override
     @Transactional
     public Zone updateUnavailableCapacity(UUID zoneId, Integer unavailableCapacity) {
+        return updateUnavailableCapacity(zoneId, unavailableCapacity, null);
+    }
+
+    @Override
+    @Transactional
+    public Zone updateUnavailableCapacity(UUID zoneId, Integer unavailableCapacity, UUID vehicleTypeId) {
         if (currentAccountPortIn != null) {
             currentAccountPortIn.requirePermission("PARKING_SPACE_STATUS_UPDATE_ALL");
         }
@@ -208,6 +254,19 @@ public class ZoneUseCaseImpl implements ZonePortIn {
         ensureCanOperateParkingLot(zone.getParkingLotId());
         if (zone.getTrackingMode() != TrackingMode.CAPACITY) {
             throw new BadRequestException("unavailableCapacity applies only to CAPACITY zones");
+        }
+        if (zone.getVehicleTypeConfigurations() != null && !zone.getVehicleTypeConfigurations().isEmpty()) {
+            UUID selectedType = vehicleTypeId;
+            if (selectedType == null && zone.getVehicleTypeConfigurations().size() == 1)
+                selectedType = zone.getVehicleTypeConfigurations().keySet().iterator().next();
+            var configuration = selectedType == null ? null : zone.getVehicleTypeConfigurations().get(selectedType);
+            if (configuration == null) throw new BadRequestException("Vui lòng chọn loại xe cần điều chỉnh số lượng không sử dụng được.");
+            if (configuration.getConfiguredCapacity() == null || unavailableCapacity < 0 || unavailableCapacity > configuration.getConfiguredCapacity())
+                throw new BadRequestException("Số lượng không sử dụng được vượt hạn mức của loại xe.");
+            configuration.setUnavailableCapacity(unavailableCapacity);
+            validateVehicleQuotas(zone);
+            zone.setUnavailableCapacity(zone.getVehicleTypeConfigurations().values().stream().mapToInt(c -> c.getUnavailableCapacity()).sum());
+            return zonePortOut.save(zone);
         }
         if (availabilityQuery != null) {
             var current = availabilityQuery.get(zone, DateTimeUtils.toAppLocalDate(Instant.now()));
@@ -286,7 +345,8 @@ public class ZoneUseCaseImpl implements ZonePortIn {
         if (zone.getTrackingMode() != TrackingMode.SPACE) {
             return;
         }
-        long activeSpaces = countActiveSpaces(zone.getZoneId());
+        long activeSpaces = availabilityQuery == null ? countActiveSpaces(zone.getZoneId())
+                : availabilityQuery.publishedSpaces(zone, null).size();
         int capacity = zone.getCapacity() == null ? 0 : zone.getCapacity();
         if (activeSpaces == 0) {
             if (capacity != 0 && !isNewZone(zone.getZoneId())) {
@@ -355,10 +415,46 @@ public class ZoneUseCaseImpl implements ZonePortIn {
             throw new BadRequestException("Khu vực phải chọn ít nhất một loại xe được phép đỗ");
         }
         for (UUID vehicleTypeId : vehicleTypeIds) {
-            validateVehicleType(vehicleTypeId);
+            var configuration = zone.getVehicleTypeConfigurations() == null ? null : zone.getVehicleTypeConfigurations().get(vehicleTypeId);
+            if (configuration == null || Boolean.TRUE.equals(configuration.getAcceptingNew())) validateVehicleType(vehicleTypeId);
+            if (vehicleTypes != null && parkingLotPortOut != null) {
+                var type = vehicleTypes.findById(vehicleTypeId).orElseThrow(() -> new NotFoundException("Vehicle type not found"));
+                var lot = parkingLotPortOut.findById(zone.getParkingLotId()).orElseThrow(() -> new NotFoundException("Parking lot not found"));
+                if (!lot.getOrganizationId().equals(type.getOrganizationId()))
+                    throw new BadRequestException("Loại xe không thuộc đơn vị quản lý bãi.");
+            }
         }
         zone.setVehicleTypeIds(vehicleTypeIds);
-        zone.setVehicleTypeId(vehicleTypeIds.iterator().next());
+        if (zone.getVehicleTypeId() == null || !vehicleTypeIds.contains(zone.getVehicleTypeId()))
+            zone.setVehicleTypeId(vehicleTypeIds.iterator().next());
+    }
+
+    private void validateVehicleQuotas(Zone zone) {
+        if (availabilityQuery == null || zone.getVehicleTypeConfigurations() == null) return;
+        var date = com.ban.vehicle_management.shared.utils.DateTimeUtils.toAppLocalDate(java.time.Instant.now());
+        for (var entry : zone.getVehicleTypeConfigurations().entrySet()) {
+            Integer quota = entry.getValue().getConfiguredCapacity();
+            if (quota == null) continue;
+            if (zone.getTrackingMode() == TrackingMode.SPACE) {
+                long published = availabilityQuery.publishedSpaces(zone, entry.getKey()).size();
+                if (quota < published) throw new ConflictException("Hạn mức không được thấp hơn số ô đã xuất bản của loại xe " + entry.getKey());
+            } else {
+                long currentCommitments = availabilityQuery.currentCapacityCommitments(zone, entry.getKey(), date);
+                long minimum = Math.max(currentCommitments, availabilityQuery.maxCommittedCapacity(zone.getZoneId(), entry.getKey()));
+                if ((long) quota - entry.getValue().getUnavailableCapacity() < minimum)
+                    throw new ConflictException("Hạn mức không đủ bảo toàn xe đang gửi, vé và lượt giữ chỗ của loại xe " + entry.getKey());
+            }
+        }
+    }
+
+    private void validateTrackingModeChange(Zone zone, TrackingMode previous) {
+        if (previous == null || previous == zone.getTrackingMode()) return;
+        for (UUID typeId : zone.getVehicleTypeIds()) {
+            var impact = zonePortOut.getVehicleImpact(zone.getZoneId(), typeId);
+            if (impact != null && impact.getOpenSessions() + impact.getSubscriptionRights() + impact.getReservations()
+                    + impact.getCheckInHolds() + impact.getRenewalHolds() > 0)
+                throw new ConflictException("Không thể đổi chế độ quản lý khi khu vực còn xe, quyền chỗ hoặc đặt chỗ chưa kết thúc.");
+        }
     }
 
     private Zone findExistingZone(UUID zoneId) {

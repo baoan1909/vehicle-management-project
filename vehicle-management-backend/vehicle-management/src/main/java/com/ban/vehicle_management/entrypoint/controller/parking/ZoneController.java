@@ -127,7 +127,7 @@ public class ZoneController {
             @PathVariable UUID zoneId,
             @RequestBody UpdateUnavailableCapacityRequest request
     ) {
-        Zone zone = zonePortIn.updateUnavailableCapacity(zoneId, request.unavailableCapacity());
+        Zone zone = zonePortIn.updateUnavailableCapacity(zoneId, request.unavailableCapacity(), request.vehicleTypeId());
         return ResponseEntity.ok(ApiResponse.ok("Zone unavailable capacity updated successfully",
                 zoneApiMapper.toAdminResponse(zone)));
     }

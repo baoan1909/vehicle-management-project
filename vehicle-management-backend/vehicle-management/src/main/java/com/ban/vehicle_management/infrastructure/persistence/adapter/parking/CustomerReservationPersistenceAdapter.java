@@ -57,8 +57,14 @@ public class CustomerReservationPersistenceAdapter implements CustomerReservatio
     @Override public List<CustomerReservation> findExpired(Instant now) {
         return repository.findExpired(now).stream().map(mapper::toDomain).toList();
     }
+    @Override public List<CustomerReservation> findActiveByZone(UUID zoneId, Instant now) {
+        return repository.findActiveByZone(zoneId, now).stream().map(mapper::toDomain).toList();
+    }
     @Override public long countActiveByZone(UUID zoneId, Instant now) {
         return repository.countActiveByZone(zoneId, now);
+    }
+    @Override public long countActiveByZoneAndVehicleType(UUID zoneId, UUID vehicleTypeId, Instant now) {
+        return repository.countActiveByZoneAndVehicleType(zoneId, vehicleTypeId, now);
     }
     @Override public boolean existsActiveBySpace(UUID spaceId, Instant now) {
         return repository.countActiveBySpace(spaceId, now) > 0;

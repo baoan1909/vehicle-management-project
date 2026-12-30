@@ -35,12 +35,18 @@ public interface ParkingSpaceRepository extends JpaRepository<ParkingSpaceEntity
             WHERE space.zone_id = :zoneId
               AND space.lifecycle_status = 'ACTIVE'
               AND space.status = 'AVAILABLE'
-              AND (space.vehicle_type_id IS NULL OR space.vehicle_type_id = :vehicleTypeId)
+              AND space.vehicle_type_id = :vehicleTypeId
+              AND EXISTS (
+                  SELECT 1 FROM parking.parking_layout_versions version
+                  JOIN parking.parking_space_layout_items item ON item.layout_version_id = version.layout_version_id
+                  WHERE version.zone_id = space.zone_id AND version.status = 'PUBLISHED'
+                    AND item.parking_space_id = space.parking_space_id AND item.vehicle_type_id = :vehicleTypeId
+              )
               AND NOT EXISTS (
                   SELECT 1
                   FROM parking.parking_sessions session
                   WHERE session.parking_space_id = space.parking_space_id
-                    AND session.status = 'OPEN'
+                    AND session.status IN ('OPEN', 'LOST_CARD')
               )
               AND NOT EXISTS (
                   SELECT 1
@@ -67,6 +73,10 @@ public interface ParkingSpaceRepository extends JpaRepository<ParkingSpaceEntity
                   WHERE hold.parking_space_id = space.parking_space_id
                     AND hold.status = 'HELD'
                     AND hold.expires_at > :now
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM parking.subscription_renewal_holds renewal
+                  WHERE renewal.parking_space_id = space.parking_space_id AND renewal.status = 'HELD' AND renewal.expires_at > :now
               )
             ORDER BY space.code, space.parking_space_id
             LIMIT 1

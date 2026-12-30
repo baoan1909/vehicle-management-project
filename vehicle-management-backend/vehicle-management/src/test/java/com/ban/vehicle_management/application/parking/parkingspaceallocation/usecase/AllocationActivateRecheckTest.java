@@ -100,6 +100,7 @@ class AllocationActivateRecheckTest {
 
     @Test
     void shouldRejectActivateWhenOverlappingAllocationAppeared() {
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenAnswer(invocation -> zonePortOut.findById(zoneId));
         ParkingSpaceAllocation held = heldAllocation();
         when(allocationPortOut.findById(allocationId)).thenReturn(Optional.of(held));
         when(subscriptionPortOut.findById(subscriptionId))
@@ -117,6 +118,7 @@ class AllocationActivateRecheckTest {
 
     @Test
     void shouldActivateWhenRecheckPassesAndExcludeSelf() {
+        when(zonePortOut.findByIdForUpdate(zoneId)).thenAnswer(invocation -> zonePortOut.findById(zoneId));
         ParkingSpaceAllocation held = heldAllocation();
         when(allocationPortOut.findById(allocationId)).thenReturn(Optional.of(held));
         when(subscriptionPortOut.findById(subscriptionId))
@@ -144,6 +146,7 @@ class AllocationActivateRecheckTest {
         allocation.setSubscriptionId(subscriptionId);
         allocation.setEffectiveFrom(LocalDate.now().minusDays(1));
         allocation.setEffectiveTo(LocalDate.now().plusDays(30));
+        allocation.setHoldExpiresAt(java.time.Instant.now().plusSeconds(300));
         allocation.setAllocationStatus(ParkingSpaceAllocationStatus.HELD);
         return allocation;
     }

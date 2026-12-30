@@ -38,6 +38,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ParkingSpaceUseCaseImpl implements ParkingSpacePortIn {
+    private com.ban.vehicle_management.application.parking.availability.ParkingAvailabilityQuery vehicleAvailability;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleAvailability(com.ban.vehicle_management.application.parking.availability.ParkingAvailabilityQuery value) {
+        vehicleAvailability = value;
+    }
+
+    private void requireLayoutEdit(Zone zone) {
+        if (vehicleAvailability != null && zone.getLayoutStatus() == com.ban.vehicle_management.shared.enumeration.parking.LayoutStatus.PUBLISHED)
+            throw new ConflictException("Vui lòng chỉnh sửa và xuất bản phiên bản sơ đồ để thay đổi ô đỗ.");
+    }
+
+    private void requireConfiguredType(Zone zone, UUID typeId) {
+        if (vehicleAvailability != null) new com.ban.vehicle_management.domain.parking.zone.policy.ZoneVehicleCapacityPolicy().requireNewAdmission(zone, typeId);
+    }
 
     private final ParkingSpacePortOut parkingSpacePortOut;
     private final ZonePortOut zonePortOut;
@@ -77,6 +91,8 @@ public class ParkingSpaceUseCaseImpl implements ParkingSpacePortIn {
     @Transactional
     public ParkingSpace createParkingSpace(ParkingSpace parkingSpace) {
         Zone zone = findConfigurableZone(parkingSpace.getZoneId());
+        requireLayoutEdit(zone);
+        requireConfiguredType(zone, parkingSpace.getVehicleTypeId());
         if (zone.getTrackingMode() != TrackingMode.SPACE) {
             throw new BadRequestException("Zone is not in SPACE tracking mode");
         }
@@ -116,6 +132,8 @@ public class ParkingSpaceUseCaseImpl implements ParkingSpacePortIn {
     public ParkingSpace updateParkingSpace(UUID parkingSpaceId, ParkingSpace parkingSpace) {
         ParkingSpace existing = getParkingSpaceOrThrow(parkingSpaceId);
         Zone zone = findConfigurableZone(existing.getZoneId());
+        requireLayoutEdit(zone);
+        requireConfiguredType(zone, parkingSpace.getVehicleTypeId());
         if (parkingSpace.getZoneId() != null && !parkingSpace.getZoneId().equals(existing.getZoneId())) {
             throw new BadRequestException("Parking space cannot be moved to another zone");
         }
@@ -150,10 +168,12 @@ public class ParkingSpaceUseCaseImpl implements ParkingSpacePortIn {
             throw new BadRequestException("No parking spaces to create");
         }
         Zone zone = findConfigurableZone(parkingSpaces.get(0).getZoneId());
+        requireLayoutEdit(zone);
         if (zone.getTrackingMode() != TrackingMode.SPACE) {
             throw new BadRequestException("Zone is not in SPACE tracking mode");
         }
         for (ParkingSpace space : parkingSpaces) {
+            requireConfiguredType(zone, space.getVehicleTypeId());
             if (space.getZoneId() == null || !space.getZoneId().equals(zone.getZoneId())) {
                 throw new BadRequestException("All spaces must belong to the same zone");
             }
@@ -259,7 +279,11 @@ public class ParkingSpaceUseCaseImpl implements ParkingSpacePortIn {
     @Override
     @Transactional
     public ParkingSpace archiveParkingSpace(UUID parkingSpaceId) {        ParkingSpace parkingSpace = getParkingSpaceOrThrow(parkingSpaceId);
-        findConfigurableZone(parkingSpace.getZoneId());
+        Zone zone = findConfigurableZone(parkingSpace.getZoneId());
+        requireLayoutEdit(zone);
+        if (vehicleAvailability != null && (vehicleAvailability.hasRenewalCommitment(zone.getZoneId(), parkingSpaceId) || vehicleAvailability.hasActiveReservation(parkingSpaceId)
+                || vehicleAvailability.hasActiveCheckInHold(zone.getZoneId(), parkingSpaceId)))
+            throw new ConflictException("Ô đang có lượt giữ hoặc đặt chỗ còn hiệu lực.");
         ensureNoOpenSession(parkingSpace.getParkingSpaceId());
         ensureNoHeldOrActiveAllocation(parkingSpace.getParkingSpaceId());
         Map<String, Object> oldData = snapshot(parkingSpace);

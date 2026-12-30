@@ -35,6 +35,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PublicParkingLotDirectoryUseCaseImpl implements PublicParkingLotDirectoryPortIn {
+    private com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut vehicleCatalog;
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn vehicleAdmission;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleCatalog(com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut value) { vehicleCatalog = value; }
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) { vehicleAdmission = value; }
+
 
     private final ParkingLotPortOut parkingLotPortOut;
     private final ZonePortOut zonePortOut;
@@ -95,19 +103,26 @@ public class PublicParkingLotDirectoryUseCaseImpl implements PublicParkingLotDir
         List<Zone> zones = zonePortOut.findAll(lot.getParkingLotId(), null, ZoneStatus.ACTIVE, null);
         Map<UUID, AvailabilityCounters> countersByVehicleType = new LinkedHashMap<>();
         for (Zone zone : zones) {
-            if (zone.getVehicleTypeId() == null) {
-                continue;
+            Set<UUID> ids = zone.getVehicleTypeConfigurations() != null ? zone.getVehicleTypeConfigurations().keySet()
+                    : zone.getVehicleTypeIds() != null && !zone.getVehicleTypeIds().isEmpty() ? zone.getVehicleTypeIds()
+                    : zone.getVehicleTypeId() == null ? Set.of() : Set.of(zone.getVehicleTypeId());
+            for (UUID id : ids) {
+                var snapshot = parkingAvailabilityQuery.get(zone, id, businessDate);
+                var counters = countersByVehicleType.computeIfAbsent(id, ignored -> new AvailabilityCounters());
+                boolean accepts = vehicleAdmission == null || vehicleAdmission.acceptsNew(zone, id);
+                counters.add(snapshot, accepts);
+                counters.acceptingNew |= accepts;
+                if (zone.getVehicleTypeConfigurations() != null && zone.getVehicleTypeConfigurations().get(id) != null
+                        && (zone.getVehicleTypeConfigurations().get(id).getConfiguredCapacity() == null
+                            || zone.getTrackingMode() == com.ban.vehicle_management.shared.enumeration.parking.TrackingMode.CAPACITY
+                                && zone.getVehicleTypeConfigurations().values().stream().anyMatch(config -> config.getConfiguredCapacity() == null))) counters.reviewNeeded = true;
             }
-            ParkingAvailabilitySnapshot snapshot = parkingAvailabilityQuery.get(zone, businessDate);
-            countersByVehicleType
-                    .computeIfAbsent(zone.getVehicleTypeId(), ignored -> new AvailabilityCounters())
-                    .add(snapshot);
         }
-
         Map<UUID, VehicleType> availableTypes = new LinkedHashMap<>();
-        for (VehicleType vehicleType : publicParkingLotCatalogPortIn.getVehicleTypes(lot.getParkingLotId())) {
-            availableTypes.put(vehicleType.getVehicleTypeId(), vehicleType);
-        }
+        List<VehicleType> catalogTypes = vehicleCatalog == null ? publicParkingLotCatalogPortIn.getVehicleTypes(lot.getParkingLotId())
+                : vehicleCatalog.findAll(null, Set.of(lot.getOrganizationId()));
+        for (VehicleType type : catalogTypes)
+            if (countersByVehicleType.containsKey(type.getVehicleTypeId())) availableTypes.put(type.getVehicleTypeId(), type);
 
         boolean operational = lot.getStatus() == ParkingLotStatus.ACTIVE;
         List<PublicParkingLotDirectoryResult.VehicleTypeAvailability> vehicleTypes = new ArrayList<>();
@@ -120,7 +135,10 @@ public class PublicParkingLotDirectoryUseCaseImpl implements PublicParkingLotDir
                     vehicleType.getName(),
                     counters.totalCapacity,
                     operational ? counters.visitorAvailable : 0,
-                    operational ? counters.subscriptionAvailable : 0
+                    operational ? counters.subscriptionAvailable : 0,
+                    operational && counters.acceptingNew,
+                    !operational ? "UNAVAILABLE" : counters.acceptingNew ? (counters.visitorAvailable > 0 ? "AVAILABLE" : "FULL")
+                        : counters.reviewNeeded ? "REVIEW_REQUIRED" : "STOPPED"
             ));
         }
         vehicleTypes.sort(Comparator.comparing(
@@ -187,10 +205,14 @@ public class PublicParkingLotDirectoryUseCaseImpl implements PublicParkingLotDir
         private long visitorAvailable;
         private long subscriptionAvailable;
 
-        private void add(ParkingAvailabilitySnapshot snapshot) {
+        private boolean acceptingNew;
+        private boolean reviewNeeded;
+        private void add(ParkingAvailabilitySnapshot snapshot, boolean acceptsNew) {
             totalCapacity += snapshot.configuredCapacity();
-            visitorAvailable += snapshot.visitorAvailable();
-            subscriptionAvailable += snapshot.physicalAvailable();
+            if (acceptsNew) {
+                visitorAvailable += snapshot.visitorAvailable();
+                subscriptionAvailable += snapshot.visitorAvailable();
+            }
         }
     }
 }

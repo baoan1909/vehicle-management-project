@@ -16,6 +16,9 @@ public interface SubscriptionCapacityAllocationPortOut {
     long maxConcurrentReservations(UUID zoneId, LocalDate effectiveFrom, LocalDate effectiveTo,
             UUID excludedAllocationId);
     long maxConcurrentReservations(UUID zoneId);
+    long maxConcurrentReservations(UUID zoneId, UUID vehicleTypeId, LocalDate effectiveFrom, LocalDate effectiveTo,
+            UUID excludedAllocationId);
+    long maxConcurrentReservations(UUID zoneId, UUID vehicleTypeId);
     List<SubscriptionCapacityAllocation> findExpiredHolds(Instant now);
 }
 

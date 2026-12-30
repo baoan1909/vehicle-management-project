@@ -7,6 +7,7 @@ import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,8 @@ public class Zone extends AuditableDomainModel {
     private String name;
     private UUID vehicleTypeId;
     private Set<UUID> vehicleTypeIds = new HashSet<>();
+    private Map<UUID, ZoneVehicleConfiguration> vehicleTypeConfigurations;
+    private Map<UUID, ZoneVehicleImpact> vehicleTypeImpact;
     private Integer capacity;
     private Integer unavailableCapacity;
     private TrackingMode trackingMode;

@@ -69,6 +69,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
+    private com.ban.vehicle_management.application.parking.allocation.SubscriptionRenewalCapacityService renewalCapacity;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setRenewalCapacity(com.ban.vehicle_management.application.parking.allocation.SubscriptionRenewalCapacityService value) { renewalCapacity = value; }
+
 
     private static final Set<String> ALLOWED_SUBSCRIPTION_TICKET_CODES =
             Set.of("MONTHLY", "QUARTERLY", "YEARLY", "FREE");
@@ -215,7 +219,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         subscriptionAccessGuard.ensureCanCreateOwn();
         subscription.setCustomerId(subscriptionAccessGuard.resolveCurrentApprovedCustomerId());
         subscription.setSubscriptionId(UUID.randomUUID());
-        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription);
+        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription, registrationHoldService.hasValidRequestHold(subscription, requestId));
         subscription.setPriceRuleId(preparedData.priceRule().getPriceRuleId());
         preparePeriodPricing(subscription, preparedData);
         subscriptionPolicy.initializeNewSubscription(subscription,
@@ -362,9 +366,10 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             return rejectedSubscription;
         }
 
-        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription);
+        boolean existingHeldRight = parkingAllocationService != null && parkingAllocationService.hasValidHeldRight(subscription);
+        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription, existingHeldRight);
         ensureNoOverlappingSubscription(subscription, subscriptionId);
-        ensureCapacityAvailable(subscription.getParkingLotId(),
+        if (parkingAllocationService == null) ensureCapacityAvailable(subscription.getParkingLotId(),
                 preparedData.priceRule().getVehicleTypeId(),
                 preparedData.customerVehicle().getVehicleTypeId());
 
@@ -533,6 +538,8 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             throw new ConflictException("Subscription renewal is not awaiting payment");
         }
 
+        if (renewalCapacity != null) renewalCapacity.consume(subscription, renewal.getRenewalId(),
+                renewal.getEffectiveFrom(), renewal.getEffectiveTo());
         Instant now = Instant.now();
         voucherPortIn.redeemSubscriptionVoucherByInvoice(
                 invoice.getInvoiceId(), subscription.getParkingLotId(), now);
@@ -700,6 +707,8 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         renewal.setStatus(SubscriptionRenewalStatus.PENDING_PAYMENT);
         renewal.setIdempotencyKey(normalizedKey);
         SubscriptionRenewal savedRenewal = subscriptionRenewalPortOut.save(renewal);
+        if (renewalCapacity != null) renewalCapacity.reserve(currentSubscription, savedRenewal.getRenewalId(),
+                savedRenewal.getEffectiveFrom(), savedRenewal.getEffectiveTo(), now.plus(allocationHoldDuration));
 
         if (invoice.getStatus() == InvoiceStatus.PAID) {
             completeRenewalPayment(currentSubscription, invoice);
@@ -718,6 +727,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             Boolean physicalCardRequested
     ) {
 
+        if (renewalCapacity != null) renewalCapacity.requireOffered(currentSubscription);
         LocalDate businessDate = currentDate();
         if (currentSubscription.getStatus()
                 != com.ban.vehicle_management.shared.enumeration.accesscontrol.SubscriptionStatus.ACTIVE) {
@@ -938,7 +948,8 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
     private Subscription createPendingSubscription(Subscription subscription, UUID parkingSpaceId, UUID holdId) {
         subscription.setSubscriptionId(UUID.randomUUID());
 
-        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription);
+        boolean existingHeldRight = registrationHoldService != null && registrationHoldService.hasValidHold(subscription, holdId);
+        SubscriptionPreparedData preparedData = prepareSubscriptionData(subscription, existingHeldRight);
         subscription.setPriceRuleId(preparedData.priceRule().getPriceRuleId());
         preparePeriodPricing(subscription, preparedData);
         applyVoucherQuote(subscription, preparedData, Instant.now());
@@ -971,10 +982,17 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             subscriptionPolicy.confirmRegistrationSpaceSelection(subscription, Instant.now());
             return subscriptionPortOut.save(subscription);
         }
+        if (parkingAllocationService != null)
+            parkingAllocationService.holdForApproval(subscription, preparedData.priceRule().getVehicleTypeId(),
+                    DateTimeUtils.startOfNextDayInVietnam(subscription.getRequestedEffectiveFrom()));
         return subscription;
     }
 
     private SubscriptionPreparedData prepareSubscriptionData(Subscription subscription) {
+        return prepareSubscriptionData(subscription, false);
+    }
+
+    private SubscriptionPreparedData prepareSubscriptionData(Subscription subscription, boolean existingHeldRight) {
         ParkingLot parkingLot = requireActiveParkingLot(subscription.getParkingLotId());
         Customer customer = findActiveApprovedCustomer(subscription.getCustomerId());
 
@@ -996,7 +1014,7 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
         if (!catalogAvailabilityPortOut.isTicketTypeEnabled(parkingLot.getParkingLotId(), ticketType.getTicketTypeId())) {
             throw new ConflictException("Ticket type is not offered at this parking lot");
         }
-        if (!catalogAvailabilityPortOut.isVehicleTypeEnabled(parkingLot.getParkingLotId(), customerVehicle.getVehicleTypeId())) {
+        if (!existingHeldRight && !catalogAvailabilityPortOut.isVehicleTypeEnabled(parkingLot.getParkingLotId(), customerVehicle.getVehicleTypeId())) {
             throw new ConflictException("Vehicle type is not accepted at this parking lot");
         }
 
@@ -1013,6 +1031,8 @@ public class SubscriptionUseCaseImpl implements SubscriptionPortIn {
             throw new BadRequestException("Subscription price rule price is invalid");
         }
 
+        if (!existingHeldRight && parkingAllocationService != null)
+            parkingAllocationService.requireNewRegistration(subscription, priceRule.getVehicleTypeId());
         return new SubscriptionPreparedData(customer, customerVehicle, ticketType, priceRule);
     }
 

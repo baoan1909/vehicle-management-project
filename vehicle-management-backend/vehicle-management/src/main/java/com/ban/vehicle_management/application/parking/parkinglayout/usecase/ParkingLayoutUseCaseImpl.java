@@ -55,6 +55,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
+    private com.ban.vehicle_management.application.parking.availability.ParkingAvailabilityQuery availability;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setAvailability(com.ban.vehicle_management.application.parking.availability.ParkingAvailabilityQuery value) {
+        availability = value;
+    }
     private static final com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutTransferMapper.class);
 
     private static final com.ban.vehicle_management.application.parking.parkinglayout.mapper.ParkingLayoutResultMapper GENERATED_VALUES =
@@ -205,7 +211,8 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
     @Override
     @Transactional
     public ZoneLayoutResult publishLayout(UUID zoneId, Long expectedDraftRevision) {
-        Zone zone = findConfigurableZone(zoneId);
+        findConfigurableZone(zoneId);
+        Zone zone = zonePortOut.findByIdForUpdate(zoneId).orElseThrow(() -> new NotFoundException("Zone not found"));
         ParkingLayoutVersion draft = layoutPortOut.findDraftByZoneId(zoneId)
                 .orElseThrow(() -> new NotFoundException("Draft layout not found"));
         requireRevision(draft, expectedDraftRevision);
@@ -215,6 +222,12 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
                 layoutPortOut.findLayoutItemsByVersionId(draft.getLayoutVersionId());
         if (items.isEmpty()) {
             throw new BadRequestException("Draft layout has no parking spaces");
+        }
+        new com.ban.vehicle_management.domain.parking.zone.policy.ZoneLayoutVehiclePolicy().validate(zone, items);
+        Set<UUID> referencedIds = new java.util.HashSet<>();
+        for (ParkingSpaceLayoutItem item : items) {
+            if (item.getParkingSpaceId() != null && !referencedIds.add(item.getParkingSpaceId()))
+                throw new ConflictException("Một ô vật lý không được xuất hiện hai lần trong sơ đồ.");
         }
         ParkingLevel level = findLevel(zone);
         layoutPolicy.validateUniqueCodes(items);
@@ -226,6 +239,7 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
 
         Map<String, ParkingSpace> activeByCode = activeSpacesByCode(zoneId);
         List<ParkingSpace> desiredSpaces = new ArrayList<>();
+        Set<UUID> materializedIds = new java.util.HashSet<>();
         for (ParkingSpaceLayoutItem item : items) {
             ParkingSpace space = activeByCode.get(item.getCode());
             if (item.getParkingSpaceId() != null) {
@@ -237,21 +251,35 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
                 space = referenced;
             }
             if (space == null) {
+                if (!Boolean.TRUE.equals(zone.getVehicleTypeConfigurations().get(item.getVehicleTypeId()).getAcceptingNew()))
+                    throw new ConflictException("Không được tạo ô mới cho loại xe đang ngừng nhận mới.");
                 space = newSpace(zoneId, item);
             } else {
+                if (!java.util.Objects.equals(space.getVehicleTypeId(), item.getVehicleTypeId())) {
+                    ensureNoOpenSession(space.getParkingSpaceId());
+                    ensureNoHeldOrActiveAllocation(space.getParkingSpaceId());
+                    ensureNoTemporaryCommitments(zoneId, space.getParkingSpaceId());
+                }
+                var configuration = zone.getVehicleTypeConfigurations().get(item.getVehicleTypeId());
+                if (!Boolean.TRUE.equals(configuration.getAcceptingNew())
+                        && !java.util.Objects.equals(space.getVehicleTypeId(), item.getVehicleTypeId()))
+                    throw new ConflictException("Không được chuyển ô sang loại xe đang ngừng nhận mới.");
                 space.setCode(item.getCode());
                 GENERATED_TRANSFERS.applyParkingSpaceTransfer1(java.util.Objects.requireNonNull(item), space);
                 applyGeometry(space, item);
                 spacePolicy.validateState(space);
             }
+            if (!materializedIds.add(space.getParkingSpaceId()))
+                throw new ConflictException("Hai item sơ đồ không được cùng đại diện cho một ô vật lý.");
             desiredSpaces.add(space);
         }
 
-        Set<String> desiredCodes = items.stream().map(ParkingSpaceLayoutItem::getCode).collect(Collectors.toSet());
+        Set<UUID> desiredIds = desiredSpaces.stream().map(ParkingSpace::getParkingSpaceId).collect(Collectors.toSet());
         for (ParkingSpace existing : activeByCode.values()) {
-            if (!desiredCodes.contains(existing.getCode())) {
+            if (!desiredIds.contains(existing.getParkingSpaceId())) {
                 ensureNoOpenSession(existing.getParkingSpaceId());
                 ensureNoHeldOrActiveAllocation(existing.getParkingSpaceId());
+                ensureNoTemporaryCommitments(zoneId, existing.getParkingSpaceId());
                 spacePolicy.archive(existing);
                 parkingSpacePortOut.save(existing);
             }
@@ -336,6 +364,7 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
         if (items.isEmpty()) {
             throw new BadRequestException("Draft layout has no parking spaces");
         }
+        new com.ban.vehicle_management.domain.parking.zone.policy.ZoneLayoutVehiclePolicy().validate(zone, items);
         List<ParkingLayoutElement> elements =
                 layoutPortOut.findLayoutElementsByVersionId(draft.getLayoutVersionId());
         Map<String, ParkingSpace> activeByCode = activeSpacesByCode(zone.getZoneId());
@@ -564,7 +593,19 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
         }
     }
 
+    private void ensureNoTemporaryCommitments(UUID zoneId, UUID spaceId) {
+        if (availability != null && (availability.hasActiveReservation(spaceId) || availability.hasActiveCheckInHold(zoneId, spaceId) || availability.hasRenewalCommitment(zoneId, spaceId)))
+            throw new ConflictException("Ô đang có đặt chỗ trước hoặc lượt giữ check-in còn hiệu lực.");
+    }
+
     private void ensureCanSwitchToSpaceTracking(Zone zone) {
+        if (zone.getTrackingMode() != TrackingMode.SPACE && zone.getVehicleTypeConfigurations() != null) {
+            for (UUID typeId : zone.getVehicleTypeConfigurations().keySet()) {
+                var impact = zonePortOut.getVehicleImpact(zone.getZoneId(), typeId);
+                if (impact != null && impact.getSubscriptionRights() + impact.getReservations() + impact.getRenewalHolds() > 0)
+                    throw new ConflictException("Không thể chuyển sang sơ đồ khi khu vực còn quyền sức chứa hoặc đặt chỗ cần bảo toàn.");
+            }
+        }
         if (zone.getTrackingMode() != TrackingMode.SPACE
                 && parkingSessionPortOut.countOpenByZoneId(zone.getZoneId()) > 0) {
             throw new ConflictException(
@@ -574,7 +615,9 @@ public class ParkingLayoutUseCaseImpl implements ParkingLayoutPortIn {
 
     private void ensureNoHeldOrActiveAllocation(UUID parkingSpaceId) {
         Instant now = Instant.now();
+        var today = com.ban.vehicle_management.shared.utils.DateTimeUtils.toAppLocalDate(now);
         boolean blocked = allocationPortOut.findByParkingSpaceId(parkingSpaceId).stream()
+                .filter(allocation -> allocation.getEffectiveTo() == null || !allocation.getEffectiveTo().isBefore(today))
                 .anyMatch(allocation -> allocation.getAllocationStatus() == ParkingSpaceAllocationStatus.ACTIVE
                         || allocation.getAllocationStatus() == ParkingSpaceAllocationStatus.HELD
                         && (allocation.getHoldExpiresAt() == null

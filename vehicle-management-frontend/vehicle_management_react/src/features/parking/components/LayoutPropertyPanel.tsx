@@ -117,7 +117,7 @@ export function LayoutPropertyPanel({
             triggerClassName="!tw-h-9 !tw-text-[0.85rem] !tw-shadow-none"
             value={item.vehicleTypeId ?? ""}
             onChange={(value) => update({ vehicleTypeId: value || null })}
-            options={[{ value: "", label: "Chung (mọi loại xe)" }, ...vehicleTypes.map((type) => ({ value: type.vehicleTypeId, label: `${type.code} — ${type.name}` }))]}
+            options={[{ value: "", label: "Chọn một loại xe", disabled: true }, ...vehicleTypes.map((type) => ({ value: type.vehicleTypeId, label: `${type.code} — ${type.name}` }))]}
             clearValue=""
             portal
           />

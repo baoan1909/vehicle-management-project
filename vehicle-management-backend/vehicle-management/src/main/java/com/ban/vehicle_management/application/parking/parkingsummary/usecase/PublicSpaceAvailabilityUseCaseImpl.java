@@ -31,6 +31,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PublicSpaceAvailabilityUseCaseImpl implements PublicSpaceAvailabilityPortIn {
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn admission;
+    @Autowired
+    public void setAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) { admission = value; }
+
 
     private final ParkingLotPortOut parkingLotPortOut;
     private final ZonePortOut zonePortOut;
@@ -131,6 +135,24 @@ public class PublicSpaceAvailabilityUseCaseImpl implements PublicSpaceAvailabili
             occupiedVisitor = snapshots.stream().mapToLong(item -> item.occupiedVisitor()).sum();
             physicalAvailable = snapshots.stream().mapToLong(item -> item.physicalAvailable()).sum();
             visitorAvailable = snapshots.stream().mapToLong(item -> item.visitorAvailable()).sum();
+            breakdown.clear();
+            Map<UUID, long[]> typed = new LinkedHashMap<>();
+            for (Zone zone : zones) {
+                if (zone.getStatus() != com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus.ACTIVE) continue;
+                Set<UUID> ids = zone.getVehicleTypeConfigurations() != null ? zone.getVehicleTypeConfigurations().keySet()
+                        : zone.getVehicleTypeIds() == null ? Set.of() : zone.getVehicleTypeIds();
+                for (UUID typeId : ids) {
+                    var snapshot = availabilityQuery.get(zone, typeId, today);
+                    long[] values = typed.computeIfAbsent(typeId, ignored -> new long[3]);
+                    values[0] += snapshot.configuredCapacity();
+                    if (admission == null || admission.acceptsNew(zone, typeId)) {
+                        values[1] += snapshot.visitorAvailable(); values[2] += snapshot.visitorAvailable();
+                    }
+                }
+            }
+            typed.forEach((id, values) -> breakdown.add(new PublicAvailabilityResult.VehicleTypeAvailability(id, values[0], values[1], values[2])));
+            visitorAvailable = typed.values().stream().mapToLong(value -> value[1]).sum();
+
         }
         return new PublicAvailabilityResult(
                 lot.getParkingLotId(),

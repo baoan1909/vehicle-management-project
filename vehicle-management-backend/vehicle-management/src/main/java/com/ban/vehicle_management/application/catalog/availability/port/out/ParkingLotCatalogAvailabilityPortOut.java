@@ -11,6 +11,7 @@ public interface ParkingLotCatalogAvailabilityPortOut {
     Set<UUID> findExcludedTicketTypeIds(UUID parkingLotId);
 
     boolean isVehicleTypeEnabled(UUID parkingLotId, UUID vehicleTypeId);
+    java.util.Optional<java.time.Instant> findVehicleTypeStoppedAt(UUID parkingLotId, UUID vehicleTypeId);
 
     boolean isTicketTypeEnabled(UUID parkingLotId, UUID ticketTypeId);
 

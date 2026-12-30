@@ -40,6 +40,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
+    private com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut zones;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setZones(com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut value) {
+        zones = value;
+    }
     private static final com.ban.vehicle_management.application.parking.checkinspacehold.mapper.CheckInSpaceHoldTransferMapper GENERATED_TRANSFERS = org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.checkinspacehold.mapper.CheckInSpaceHoldTransferMapper.class);
 
     private static final int MAX_QR_PAYLOAD_LENGTH = 512;
@@ -96,6 +102,12 @@ public class CheckInSpaceHoldUseCaseImpl implements CheckInSpaceHoldPortIn {
         CheckInPreviewResult preview = parkingSessionPortIn.previewCheckIn(new CheckInPreviewCommand(
                 command.cardUid(), command.laneId(), command.vehicleTypeId(), command.licensePlate(),
                 command.subscriptionQrPayload(), command.reservationQrPayload()));
+        if (zones != null) {
+            zones.findByIdForUpdate(preview.zoneId()).orElseThrow(() -> new NotFoundException("Zone not found"));
+            preview = parkingSessionPortIn.previewCheckIn(new CheckInPreviewCommand(
+                    command.cardUid(), command.laneId(), command.vehicleTypeId(), command.licensePlate(),
+                    command.subscriptionQrPayload(), command.reservationQrPayload()));
+        }
         if (preview.trackingMode() != TrackingMode.SPACE) {
             throw new BadRequestException("Parking-space hold is only available for SPACE zones");
         }

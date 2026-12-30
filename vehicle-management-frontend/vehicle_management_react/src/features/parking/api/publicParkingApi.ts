@@ -39,6 +39,8 @@ export function getPublicParkingLots(options: { signal?: AbortSignal; timeoutMs?
 }
 
 export type PublicParkingLotVehicleAvailability = {
+  acceptingNew?: boolean;
+  serviceStatus?: "AVAILABLE" | "FULL" | "STOPPED" | "REVIEW_REQUIRED" | "UNAVAILABLE";
   vehicleTypeId: string;
   code: string;
   name: string;

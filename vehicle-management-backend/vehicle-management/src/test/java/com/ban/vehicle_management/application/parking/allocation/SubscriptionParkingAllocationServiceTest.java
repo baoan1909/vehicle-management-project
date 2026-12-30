@@ -75,7 +75,10 @@ class SubscriptionParkingAllocationServiceTest {
         allocation.setEffectiveFrom(subscription.getEffectiveFrom().minusDays(2));
         allocation.setEffectiveTo(subscription.getEffectiveTo().minusDays(2));
         allocation.setAllocationStatus(SubscriptionCapacityAllocationStatus.HELD);
+        allocation.setHoldExpiresAt(Instant.now().plusSeconds(300));
+        UUID vehicleTypeId = UUID.randomUUID(); allocation.setVehicleTypeId(vehicleTypeId);
         Zone zone = new Zone();
+        zone.setVehicleTypeIds(Set.of(vehicleTypeId));
         zone.setZoneId(zoneId);
         zone.setCapacity(2);
         zone.setUnavailableCapacity(0);
@@ -84,7 +87,7 @@ class SubscriptionParkingAllocationServiceTest {
         when(spaceAllocationPortOut.findActiveAllocationsBySubscription(subscription.getSubscriptionId()))
                 .thenReturn(List.of());
         when(zonePortOut.findByIdForUpdate(zoneId)).thenReturn(Optional.of(zone));
-        when(capacityAllocationPortOut.maxConcurrentReservations(zoneId,
+        when(capacityAllocationPortOut.maxConcurrentReservations(zoneId, vehicleTypeId,
                 subscription.getEffectiveFrom(), subscription.getEffectiveTo(), allocation.getAllocationId()))
                 .thenReturn(1L);
 
@@ -161,7 +164,7 @@ class SubscriptionParkingAllocationServiceTest {
         when(zonePortOut.findByIdForUpdate(specializedZone.getZoneId()))
                 .thenReturn(Optional.of(specializedZone));
         when(capacityAllocationPortOut.maxConcurrentReservations(
-                specializedZone.getZoneId(), subscription.getEffectiveFrom(),
+                specializedZone.getZoneId(), vehicleTypeId, subscription.getEffectiveFrom(),
                 subscription.getEffectiveTo(), null))
                 .thenReturn(0L);
 

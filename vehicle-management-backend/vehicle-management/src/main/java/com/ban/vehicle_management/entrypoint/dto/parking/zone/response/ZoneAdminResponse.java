@@ -7,6 +7,7 @@ import com.ban.vehicle_management.shared.enumeration.parking.TrackingMode;
 import com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus;
 import java.util.UUID;
 import java.util.Set;
+import java.util.Map;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,6 +23,8 @@ public class ZoneAdminResponse {
     private String name;
     private UUID vehicleTypeId;
     private Set<UUID> vehicleTypeIds;
+    private Map<UUID, ZoneVehicleImpactResponse> vehicleTypeImpact;
+    private Map<UUID, ZoneVehicleConfigurationResponse> vehicleTypeConfigurations;
     private Integer capacity;
     private Integer unavailableCapacity;
     private TrackingMode trackingMode;

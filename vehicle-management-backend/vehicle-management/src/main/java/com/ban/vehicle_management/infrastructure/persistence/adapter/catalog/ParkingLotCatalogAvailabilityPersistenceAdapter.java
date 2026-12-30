@@ -40,6 +40,11 @@ public class ParkingLotCatalogAvailabilityPersistenceAdapter implements ParkingL
     }
 
     @Override
+    public java.util.Optional<java.time.Instant> findVehicleTypeStoppedAt(UUID parkingLotId, UUID vehicleTypeId) {
+        return vehicleTypeRepository.findParkingLotVehicleTypeStoppedAt(parkingLotId, vehicleTypeId);
+    }
+
+    @Override
     public boolean isTicketTypeEnabled(UUID parkingLotId, UUID ticketTypeId) {
         return !ticketTypeRepository.existsParkingLotExclusion(parkingLotId, ticketTypeId);
     }
@@ -50,7 +55,6 @@ public class ParkingLotCatalogAvailabilityPersistenceAdapter implements ParkingL
             vehicleTypeRepository.enrollAtParkingLot(organizationId, parkingLotId, vehicleTypeId);
             vehicleTypeRepository.deleteParkingLotExclusion(parkingLotId, vehicleTypeId);
         } else {
-            vehicleTypeRepository.unenrollAtParkingLot(parkingLotId, vehicleTypeId);
             vehicleTypeRepository.insertParkingLotExclusion(organizationId, parkingLotId, vehicleTypeId);
         }
     }

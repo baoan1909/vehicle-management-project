@@ -54,6 +54,7 @@ class PublishPreviewUseCaseTest {
     @Mock private CurrentAccountPortIn currentAccountPortIn;
 
     @InjectMocks private ParkingLayoutUseCaseImpl useCase;
+    private static final UUID VEHICLE_TYPE = UUID.randomUUID();
 
     @Test
     void shouldPreviewNewUpdatedAndArchivedCountsWithoutMutating() {
@@ -145,6 +146,7 @@ class PublishPreviewUseCaseTest {
         zone.setParkingLotId(lotId);
         zone.setParkingLevelId(levelId);
         zone.setTrackingMode(TrackingMode.SPACE);
+        zone.setVehicleTypeConfigurations(java.util.Map.of(VEHICLE_TYPE, new com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleConfiguration(1000, 0, true, null)));
         zone.setLayoutVersion(2L);
         return zone;
     }
@@ -163,6 +165,7 @@ class PublishPreviewUseCaseTest {
         ParkingSpaceLayoutItem item = new ParkingSpaceLayoutItem();
         item.setLayoutItemId(UUID.randomUUID());
         item.setCode(code);
+        item.setVehicleTypeId(VEHICLE_TYPE);
         item.setX(BigDecimal.ZERO);
         item.setY(BigDecimal.ZERO);
         item.setWidth(BigDecimal.valueOf(5));

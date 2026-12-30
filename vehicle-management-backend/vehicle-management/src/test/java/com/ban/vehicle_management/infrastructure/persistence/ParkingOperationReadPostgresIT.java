@@ -83,8 +83,26 @@ class ParkingOperationReadPostgresIT extends PostgresIntegrationTestSupport {
         assertEquals("IN",controller.lanes(lotId,LaneDirection.IN).getData().getFirst().getCode());
         assertEquals("OUT",controller.lanes(lotId,LaneDirection.OUT).getData().getFirst().getCode());
         assertEquals(spaceId,controller.map(levelId).getData().spaces().getFirst().getParkingSpaceId());
-        assertEquals(1,controller.summary(lotId).getData().getTotal());
+        assertEquals(0,controller.summary(lotId).getData().getTotal(),
+                "An unpublished physical space is readable but does not contribute operational capacity");
         assertTrue(controller.allocatedSpaces(zoneId).getData().isEmpty());
+        assertThrows(AccessDeniedException.class,()->adminController.activateLevel(levelId));
+    }
+    @ParameterizedTest
+    @ValueSource(strings={"EMPLOYEE","PARKING_MANAGER","PARTNER_ADMIN"})
+    void publishedTypedSpaceIsCountedWithoutAdministrativePermission(String role) {
+        UUID vehicleTypeId = UUID.randomUUID(), layoutVersionId = UUID.randomUUID();
+        jdbc.update("insert into catalog.vehicle_types(vehicle_type_id,organization_id,code,name,is_active) values (?,?,?,'Operation test car',true)",
+                vehicleTypeId,organizationId,"READ-"+vehicleTypeId);
+        jdbc.update("insert into parking.zone_vehicle_types(zone_id,vehicle_type_id,configured_capacity,accepting_new) values (?,?,1,true)",zoneId,vehicleTypeId);
+        jdbc.update("update parking.zones set vehicle_type_id=?,layout_status='PUBLISHED',layout_version=1 where zone_id=?",vehicleTypeId,zoneId);
+        jdbc.update("update parking.parking_spaces set vehicle_type_id=?,x=0,y=0,width=50,height=100,rotation=0 where parking_space_id=?",vehicleTypeId,spaceId);
+        jdbc.update("insert into parking.parking_layout_versions(layout_version_id,zone_id,version,status) values (?,?,1,'PUBLISHED')",layoutVersionId,zoneId);
+        jdbc.update("insert into parking.parking_space_layout_items(layout_item_id,layout_version_id,parking_space_id,code,vehicle_type_id,x,y,width,height,rotation) values (?,?,?,'NEW-01',?,0,0,50,100,0)",
+                UUID.randomUUID(),layoutVersionId,spaceId,vehicleTypeId);
+        actor(role,true);
+        assertEquals(1,controller.summary(lotId).getData().getTotal());
+        assertEquals(spaceId,controller.map(levelId).getData().spaces().getFirst().getParkingSpaceId());
         assertThrows(AccessDeniedException.class,()->adminController.activateLevel(levelId));
     }
     @ParameterizedTest

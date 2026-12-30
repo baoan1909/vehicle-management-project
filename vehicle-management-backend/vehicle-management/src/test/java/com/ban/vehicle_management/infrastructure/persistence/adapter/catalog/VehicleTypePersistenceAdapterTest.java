@@ -55,56 +55,32 @@ class VehicleTypePersistenceAdapterTest {
 
 
     @Test
-    void shouldRemoveDeactivatedTypeAndKeepMultiTypeZoneActive() {
-        UUID deactivatedTypeId = UUID.randomUUID();
-        UUID remainingTypeId = UUID.randomUUID();
-        ZoneEntity zone = new ZoneEntity();
-        zone.setVehicleTypeId(deactivatedTypeId);
-        zone.setVehicleTypeIds(Set.of(deactivatedTypeId, remainingTypeId));
-        zone.setStatus(ZoneStatus.ACTIVE);
-        when(zoneRepository.findByVehicleTypeIdsContains(deactivatedTypeId)).thenReturn(List.of(zone));
-
-        int affectedZoneCount = vehicleTypePersistenceAdapter.detachVehicleTypeFromZones(deactivatedTypeId);
-
-        assertEquals(1, affectedZoneCount);
-        assertEquals(Set.of(remainingTypeId), zone.getVehicleTypeIds());
-        assertEquals(remainingTypeId, zone.getVehicleTypeId());
-        assertEquals(ZoneStatus.ACTIVE, zone.getStatus());
-        verify(zoneRepository).saveAll(List.of(zone));
+    void shouldStopDeactivatedTypeAndRetainHistoricalMembership() {
+        UUID typeId = UUID.randomUUID(), zoneId = UUID.randomUUID();
+        when(zoneRepository.lockVehicleTypeZones(typeId, null)).thenReturn(List.of(zoneId));
+        when(zoneRepository.stopVehicleTypeForZones(org.mockito.ArgumentMatchers.eq(List.of(zoneId)), org.mockito.ArgumentMatchers.eq(typeId), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(1);
+        assertEquals(1, vehicleTypePersistenceAdapter.detachVehicleTypeFromZones(typeId));
+        verify(zoneRepository).stopVehicleTypeForZones(org.mockito.ArgumentMatchers.eq(List.of(zoneId)), org.mockito.ArgumentMatchers.eq(typeId), org.mockito.ArgumentMatchers.any());
+        verify(zoneRepository, org.mockito.Mockito.never()).saveAll(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
-    void shouldMoveSingleTypeZoneToMaintenanceWhenTypeIsRemoved() {
-        UUID deactivatedTypeId = UUID.randomUUID();
-        ZoneEntity zone = new ZoneEntity();
-        zone.setVehicleTypeId(deactivatedTypeId);
-        zone.setVehicleTypeIds(Set.of(deactivatedTypeId));
-        zone.setStatus(ZoneStatus.ACTIVE);
-        when(zoneRepository.findByVehicleTypeIdsContains(deactivatedTypeId)).thenReturn(List.of(zone));
-
-        vehicleTypePersistenceAdapter.detachVehicleTypeFromZones(deactivatedTypeId);
-
-        assertEquals(Set.of(), zone.getVehicleTypeIds());
-        assertNull(zone.getVehicleTypeId());
-        assertEquals(ZoneStatus.MAINTENANCE, zone.getStatus());
-        verify(zoneRepository).saveAll(List.of(zone));
+    void typeWithNoZonesDoesNotWriteOrDeleteConfiguration() {
+        UUID typeId = UUID.randomUUID();
+        when(zoneRepository.lockVehicleTypeZones(typeId, null)).thenReturn(List.of());
+        assertEquals(0, vehicleTypePersistenceAdapter.detachVehicleTypeFromZones(typeId));
+        verify(zoneRepository, org.mockito.Mockito.never()).stopVehicleTypeForZones(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
     @Test
-    void shouldDetachVehicleTypeOnlyFromSelectedParkingLot() {
-        UUID parkingLotId = UUID.randomUUID();
-        UUID vehicleTypeId = UUID.randomUUID();
-        ZoneEntity zone = new ZoneEntity();
-        zone.setVehicleTypeId(vehicleTypeId);
-        zone.setVehicleTypeIds(Set.of(vehicleTypeId));
-        zone.setStatus(ZoneStatus.ACTIVE);
-        when(zoneRepository.findByParkingLotIdAndVehicleTypeIdsContains(parkingLotId, vehicleTypeId))
-                .thenReturn(List.of(zone));
-
-        vehicleTypePersistenceAdapter.detachVehicleTypeFromZones(parkingLotId, vehicleTypeId);
-
-        assertEquals(ZoneStatus.MAINTENANCE, zone.getStatus());
-        verify(zoneRepository).findByParkingLotIdAndVehicleTypeIdsContains(parkingLotId, vehicleTypeId);
-        verify(zoneRepository).saveAll(List.of(zone));
+    void shouldStopVehicleTypeOnlyInsideSelectedParkingLot() {
+        UUID lotId = UUID.randomUUID(), typeId = UUID.randomUUID(), zoneId = UUID.randomUUID();
+        when(zoneRepository.lockVehicleTypeZones(typeId, lotId)).thenReturn(List.of(zoneId));
+        when(zoneRepository.stopVehicleTypeForZones(org.mockito.ArgumentMatchers.eq(List.of(zoneId)), org.mockito.ArgumentMatchers.eq(typeId), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(1);
+        assertEquals(1, vehicleTypePersistenceAdapter.detachVehicleTypeFromZones(lotId, typeId));
+        verify(zoneRepository).lockVehicleTypeZones(typeId, lotId);
+        verify(zoneRepository, org.mockito.Mockito.never()).saveAll(org.mockito.ArgumentMatchers.any());
     }
 }

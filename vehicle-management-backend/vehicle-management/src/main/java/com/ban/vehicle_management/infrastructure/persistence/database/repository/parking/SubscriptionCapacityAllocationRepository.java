@@ -81,6 +81,40 @@ public interface SubscriptionCapacityAllocationRepository
         """, nativeQuery = true)
     long maxConcurrentReservations(@Param("zoneId") UUID zoneId);
 
+    @Query(value = """
+        with commitments as (
+          select allocation_id, effective_from, effective_to from parking.subscription_capacity_allocations
+          where zone_id=:zoneId and vehicle_type_id=:vehicleTypeId and allocation_status in ('HELD','ACTIVE')
+            and (allocation_status<>'HELD' or hold_expires_at>now())
+          union all
+          select hold_id, effective_from, effective_to from parking.subscription_renewal_holds
+          where zone_id=:zoneId and vehicle_type_id=:vehicleTypeId and parking_space_id is null and status='HELD' and expires_at>now()
+        )
+        select coalesce(max(quantity),0) from (
+          select d.day, count(c.allocation_id) quantity
+          from generate_series(cast(:effectiveFrom as date),cast(:effectiveTo as date),interval '1 day') d(day)
+          left join commitments c on c.effective_from<=d.day::date and c.effective_to>=d.day::date
+            and (cast(:excludedAllocationId as uuid) is null or c.allocation_id<>cast(:excludedAllocationId as uuid))
+          group by d.day
+        ) counts
+        """, nativeQuery = true)
+    long maxConcurrentReservations(@Param("zoneId") UUID zoneId, @Param("vehicleTypeId") UUID vehicleTypeId,
+            @Param("effectiveFrom") LocalDate effectiveFrom, @Param("effectiveTo") LocalDate effectiveTo,
+            @Param("excludedAllocationId") UUID excludedAllocationId);
+
+    @Query(value = """
+        with commitments as (
+          select effective_from,effective_to from parking.subscription_capacity_allocations
+          where zone_id=:zoneId and vehicle_type_id=:vehicleTypeId and allocation_status in ('HELD','ACTIVE')
+            and (allocation_status<>'HELD' or hold_expires_at>now()) and effective_to >= (now() at time zone 'Asia/Ho_Chi_Minh')::date
+          union all
+          select effective_from,effective_to from parking.subscription_renewal_holds
+          where zone_id=:zoneId and vehicle_type_id=:vehicleTypeId and parking_space_id is null and status='HELD' and expires_at>now()
+        ), boundaries as (select distinct greatest(effective_from,(now() at time zone 'Asia/Ho_Chi_Minh')::date) as reservation_boundary from commitments)
+        select coalesce(max((select count(*) from commitments c where c.effective_from<=b.reservation_boundary and c.effective_to>=b.reservation_boundary)),0) from boundaries b
+        """, nativeQuery = true)
+    long maxConcurrentReservations(@Param("zoneId") UUID zoneId, @Param("vehicleTypeId") UUID vehicleTypeId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         select a from SubscriptionCapacityAllocationEntity a

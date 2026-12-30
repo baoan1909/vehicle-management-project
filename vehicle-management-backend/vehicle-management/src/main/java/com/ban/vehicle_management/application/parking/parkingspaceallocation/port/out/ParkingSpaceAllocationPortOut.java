@@ -13,6 +13,7 @@ public interface ParkingSpaceAllocationPortOut {
 
     Optional<ParkingSpaceAllocation> findById(UUID allocationId);
     Optional<ParkingSpaceAllocation> findByIdForUpdate(UUID allocationId);
+    Optional<ParkingSpaceAllocation> findByRegistrationRequestId(UUID requestId);
     Optional<ParkingSpaceAllocation> findByRegistrationRequestIdForUpdate(UUID requestId);
 
     List<ParkingSpaceAllocation> findByParkingSpaceId(UUID parkingSpaceId);
