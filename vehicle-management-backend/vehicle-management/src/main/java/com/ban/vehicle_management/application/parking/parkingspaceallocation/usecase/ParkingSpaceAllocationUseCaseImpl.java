@@ -25,6 +25,7 @@ import com.ban.vehicle_management.shared.exception.BadRequestException;
 import com.ban.vehicle_management.shared.exception.ConflictException;
 import com.ban.vehicle_management.shared.exception.NotFoundException;
 import java.time.Instant;
+import com.ban.vehicle_management.shared.enumeration.parking.ParkingSpaceAllocationStatus;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,6 +40,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocationPortIn {
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn admission;
+    private com.ban.vehicle_management.application.parking.availability.ParkingAvailabilityQuery availability;
+    private com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut vehicleTypes;
+    @Autowired
+    public void setAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) { admission = value; }
+    @Autowired
+    public void setAvailability(com.ban.vehicle_management.application.parking.availability.ParkingAvailabilityQuery value) { availability = value; }
+    @Autowired
+    public void setVehicleTypes(com.ban.vehicle_management.application.catalog.vehicletype.port.out.VehicleTypePortOut value) { vehicleTypes = value; }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ParkingSpaceAllocationUseCaseImpl.class);
     private static final String PARKING_SPACE_READ_ALL = "PARKING_SPACE_READ_ALL";
@@ -92,6 +102,13 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
     public ParkingSpaceAllocation createAllocation(ParkingSpaceAllocation allocation) {
         currentAccountPortIn.requirePermission(PARKING_SPACE_ASSIGN_ALL);
         ParkingSpace space = ensureCanOperateSpace(allocation.getParkingSpaceId());
+        var zone = zonePortOut.findByIdForUpdate(space.getZoneId()).orElseThrow(() -> new NotFoundException("Zone not found"));
+        if (admission != null) admission.requireNew(zone, space.getVehicleTypeId());
+        if (availability != null && (availability.publishedSpaces(zone, space.getVehicleTypeId()).stream()
+                .noneMatch(item -> item.getParkingSpaceId().equals(allocation.getParkingSpaceId()))
+                || availability.hasActiveReservation(space.getParkingSpaceId())
+                || availability.hasActiveCheckInHold(zone.getZoneId(), space.getParkingSpaceId())))
+            throw new ConflictException("Ô không thuộc sơ đồ đã xuất bản hoặc đang có lượt giữ chỗ.");
         space = parkingSpacePortOut.findByIdForUpdate(space.getParkingSpaceId())
                 .or(() -> parkingSpacePortOut.findById(allocation.getParkingSpaceId()))
                 .orElseThrow(() -> new NotFoundException("Parking space not found"));
@@ -158,6 +175,12 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
         if (allocation.getSubscriptionId() == null) {
             throw new ConflictException("Registration holds must be submitted as a ticket before activation");
         }
+        var initialSpace = parkingSpacePortOut.findById(allocation.getParkingSpaceId()).orElseThrow();
+        var zone = zonePortOut.findByIdForUpdate(initialSpace.getZoneId()).orElseThrow();
+        if (admission != null) admission.requireExistingRight(zone, initialSpace.getVehicleTypeId(), allocation.getCreatedAt());
+        if (allocation.getAllocationStatus() == ParkingSpaceAllocationStatus.HELD
+                && (allocation.getHoldExpiresAt() == null || !allocation.getHoldExpiresAt().isAfter(Instant.now())))
+            throw new ConflictException("Chỗ tạm giữ đã hết hạn.");
         ParkingSpace space = parkingSpacePortOut.findByIdForUpdate(allocation.getParkingSpaceId())
                 .or(() -> parkingSpacePortOut.findById(allocation.getParkingSpaceId()))
                 .orElseThrow(() -> new NotFoundException("Parking space not found"));
@@ -215,6 +238,14 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
     public ParkingSpaceAllocation setHoldExpiration(UUID allocationId, Instant holdExpiresAt) {
         currentAccountPortIn.requirePermission(PARKING_SPACE_ASSIGN_ALL);
         ParkingSpaceAllocation allocation = findAllocationForWrite(allocationId);
+        var space = parkingSpacePortOut.findById(allocation.getParkingSpaceId()).orElseThrow();
+        var zone = zonePortOut.findByIdForUpdate(space.getZoneId()).orElseThrow();
+        if (admission != null && admission.stopped(zone, space.getVehicleTypeId())) {
+            admission.requireExistingRight(zone, space.getVehicleTypeId(), allocation.getCreatedAt());
+            if (allocation.getHoldExpiresAt() == null || !allocation.getHoldExpiresAt().isAfter(Instant.now())
+                    || holdExpiresAt == null || holdExpiresAt.isAfter(allocation.getHoldExpiresAt()))
+                throw new ConflictException("Không được gia hạn thời gian giữ chỗ của loại xe đang ngừng nhận mới.");
+        }
         Map<String, Object> oldData = snapshot(allocation);
         policy.setHoldExpiration(allocation, holdExpiresAt);
         ParkingSpaceAllocation saved = allocationPortOut.save(allocation);
@@ -420,8 +451,12 @@ public class ParkingSpaceAllocationUseCaseImpl implements ParkingSpaceAllocation
         }
         var vehicle = customerVehiclePortOut.findById(subscription.getCustomerVehicleId())
                 .orElseThrow(() -> new NotFoundException("Subscription vehicle not found"));
-        if (space.getVehicleTypeId() != null
-                && !space.getVehicleTypeId().equals(vehicle.getVehicleTypeId())) {
+        UUID canonicalType = space.getVehicleTypeId();
+        if (canonicalType != null && vehicleTypes != null) {
+            var type = vehicleTypes.findById(canonicalType).orElseThrow(() -> new NotFoundException("Vehicle type not found"));
+            canonicalType = type.getCanonicalVehicleTypeId() == null ? type.getVehicleTypeId() : type.getCanonicalVehicleTypeId();
+        }
+        if (canonicalType != null && !canonicalType.equals(vehicle.getVehicleTypeId())) {
             throw new ConflictException("Parking space does not support the subscription vehicle type");
         }
     }

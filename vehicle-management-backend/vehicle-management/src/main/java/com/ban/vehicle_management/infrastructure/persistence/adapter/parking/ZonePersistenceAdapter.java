@@ -46,8 +46,16 @@ public class ZonePersistenceAdapter implements ZonePortOut {
     }
 
     @Override
+    public com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleImpact getVehicleImpact(UUID zoneId, UUID vehicleTypeId) {
+        return zonePersistenceMapper.toImpact(zoneRepository.getVehicleImpact(zoneId, vehicleTypeId));
+    }
+
+    @Override
     public Zone save(Zone zone) {
-        ZoneEntity savedEntity = zoneRepository.saveAndFlush(zonePersistenceMapper.toEntity(zone));
+        new com.ban.vehicle_management.domain.parking.zone.policy.ZoneVehicleCapacityPolicy().initializeLegacy(zone);
+        ZoneEntity entity = zoneRepository.findById(zone.getZoneId()).orElseGet(ZoneEntity::new);
+        zonePersistenceMapper.updateEntity(zone, entity);
+        ZoneEntity savedEntity = zoneRepository.saveAndFlush(entity);
         return zonePersistenceMapper.toDomain(savedEntity);
     }
 
@@ -59,7 +67,13 @@ public class ZonePersistenceAdapter implements ZonePortOut {
 
     @Override
     public Optional<Zone> findByIdForUpdate(UUID zoneId) {
-        return zoneRepository.findByIdForUpdate(zoneId).map(zonePersistenceMapper::toDomain);
+        return zoneRepository.findLockedSnapshot(zoneId).map(row -> {
+            // Projections bypass a candidate entity already present in the first-level cache.
+            var configurations = zoneRepository.findVehicleConfigurationSnapshots(zoneId).stream()
+                    .collect(java.util.stream.Collectors.toMap(ZoneRepository.LockedVehicleConfiguration::getVehicleTypeId,
+                            zonePersistenceMapper::toVehicleConfiguration, (first, second) -> second, java.util.LinkedHashMap::new));
+            return zonePersistenceMapper.toLockedDomain(row, configurations, configurations.keySet());
+        });
     }
 
     @Override
@@ -105,12 +119,12 @@ public class ZonePersistenceAdapter implements ZonePortOut {
 
     @Override
     public long countOpenSessions(UUID zoneId) {
-        return parkingSessionRepository.countByZoneIdAndStatus(zoneId, ParkingSessionStatus.OPEN);
+        return parkingSessionRepository.countByZoneIdAndStatusIn(zoneId, List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD));
     }
 
     @Override
     public boolean hasOpenSessions(UUID zoneId) {
-        return parkingSessionRepository.existsByZoneIdAndStatus(zoneId, ParkingSessionStatus.OPEN);
+        return parkingSessionRepository.existsByZoneIdAndStatusIn(zoneId, List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD));
     }
 
     @Override

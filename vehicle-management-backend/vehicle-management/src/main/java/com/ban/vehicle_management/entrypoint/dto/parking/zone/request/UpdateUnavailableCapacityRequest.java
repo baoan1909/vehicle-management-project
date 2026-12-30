@@ -1,4 +1,7 @@
 package com.ban.vehicle_management.entrypoint.dto.parking.zone.request;
 
-public record UpdateUnavailableCapacityRequest(Integer unavailableCapacity) {
+import java.util.UUID;
+
+public record UpdateUnavailableCapacityRequest(Integer unavailableCapacity, UUID vehicleTypeId) {
+    public UpdateUnavailableCapacityRequest(Integer unavailableCapacity) { this(unavailableCapacity, null); }
 }

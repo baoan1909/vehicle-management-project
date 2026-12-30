@@ -85,7 +85,7 @@ public class ParkingSessionPersistenceAdapter implements ParkingSessionPortOut {
 
     @Override
     public long countOpenByZoneId(UUID zoneId) {
-        return parkingSessionRepository.countByZoneIdAndStatus(zoneId, ParkingSessionStatus.OPEN);
+        return parkingSessionRepository.countByZoneIdAndStatusIn(zoneId, List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD));
     }
 
     @Override
@@ -149,8 +149,8 @@ public class ParkingSessionPersistenceAdapter implements ParkingSessionPortOut {
 
     @Override
     public boolean existsOpenByParkingSpaceId(UUID parkingSpaceId) {
-        return parkingSessionRepository.existsByParkingSpaceIdAndStatus(
-                parkingSpaceId, ParkingSessionStatus.OPEN);
+        return parkingSessionRepository.existsByParkingSpaceIdAndStatusIn(
+                parkingSpaceId, List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD));
     }
 
     @Override
@@ -165,8 +165,8 @@ public class ParkingSessionPersistenceAdapter implements ParkingSessionPortOut {
         if (parkingSpaceIds == null || parkingSpaceIds.isEmpty()) {
             return List.of();
         }
-        return parkingSessionRepository.findByParkingSpaceIdInAndStatus(
-                        parkingSpaceIds, ParkingSessionStatus.OPEN)
+        return parkingSessionRepository.findByParkingSpaceIdInAndStatusIn(
+                        parkingSpaceIds, List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD))
                 .stream()
                 .map(parkingSessionPersistenceMapper::toDomain)
                 .toList();
@@ -174,7 +174,7 @@ public class ParkingSessionPersistenceAdapter implements ParkingSessionPortOut {
 
     @Override
     public List<ParkingSession> findOpenByZoneId(UUID zoneId) {
-        return parkingSessionRepository.findByZoneIdAndStatus(zoneId, ParkingSessionStatus.OPEN)
+        return parkingSessionRepository.findByZoneIdAndStatusIn(zoneId, List.of(ParkingSessionStatus.OPEN, ParkingSessionStatus.LOST_CARD))
                 .stream().map(parkingSessionPersistenceMapper::toDomain).toList();
     }
 

@@ -32,7 +32,7 @@ public interface VehicleTypeRepository extends JpaRepository<VehicleTypeEntity, 
     @Query(value = """
             select excluded.vehicle_type_id
             from catalog.parking_lot_vehicle_type_exclusions excluded
-            where excluded.parking_lot_id = :parkingLotId
+            where excluded.parking_lot_id = :parkingLotId and excluded.is_disabled = true
             union
             select item.vehicle_type_id from catalog.vehicle_types item
             join parking.parking_lots lot on lot.organization_id = item.organization_id
@@ -42,7 +42,7 @@ public interface VehicleTypeRepository extends JpaRepository<VehicleTypeEntity, 
             """, nativeQuery = true)
     Set<UUID> findExcludedIdsByParkingLotId(@Param("parkingLotId") UUID parkingLotId);
 
-    @Query(value = "select vehicle_type_id from catalog.parking_lot_vehicle_type_exclusions where parking_lot_id = :parkingLotId", nativeQuery = true)
+    @Query(value = "select vehicle_type_id from catalog.parking_lot_vehicle_type_exclusions where parking_lot_id = :parkingLotId and is_disabled = true", nativeQuery = true)
     Set<UUID> findExplicitlyDisabledIdsByParkingLotId(@Param("parkingLotId") UUID parkingLotId);
 
     @Query(value = """
@@ -51,7 +51,7 @@ public interface VehicleTypeRepository extends JpaRepository<VehicleTypeEntity, 
                 join catalog.vehicle_types item on item.organization_id = lot.organization_id
                 where lot.parking_lot_id = :parkingLotId and (item.vehicle_type_id = :vehicleTypeId or item.canonical_vehicle_type_id = :vehicleTypeId)
                   and not exists (select 1 from catalog.parking_lot_vehicle_type_exclusions excluded
-                      where excluded.parking_lot_id = lot.parking_lot_id and excluded.vehicle_type_id = item.vehicle_type_id)
+                      where excluded.parking_lot_id = lot.parking_lot_id and excluded.vehicle_type_id = item.vehicle_type_id and excluded.is_disabled = true)
                   and (lot.catalog_explicit_services = false or exists (
                       select 1 from catalog.parking_lot_vehicle_type_enrollments enabled
                       where enabled.parking_lot_id = lot.parking_lot_id and enabled.vehicle_type_id = item.vehicle_type_id))
@@ -61,9 +61,17 @@ public interface VehicleTypeRepository extends JpaRepository<VehicleTypeEntity, 
             @Param("parkingLotId") UUID parkingLotId,
             @Param("vehicleTypeId") UUID vehicleTypeId);
 
+    @Query(value = """
+        select min(excluded.stopped_at) from catalog.parking_lot_vehicle_type_exclusions excluded
+        join catalog.vehicle_types type on type.vehicle_type_id = excluded.vehicle_type_id
+        where excluded.parking_lot_id = :parkingLotId and excluded.is_disabled = true
+          and (type.vehicle_type_id = :vehicleTypeId or type.canonical_vehicle_type_id = :vehicleTypeId)
+        """, nativeQuery = true)
+    java.util.Optional<java.time.Instant> findParkingLotVehicleTypeStoppedAt(UUID parkingLotId, UUID vehicleTypeId);
+
     @Modifying
     @Query(value = """
-            delete from catalog.parking_lot_vehicle_type_exclusions
+            update catalog.parking_lot_vehicle_type_exclusions set is_disabled = false
             where parking_lot_id = :parkingLotId and vehicle_type_id = :vehicleTypeId
             """, nativeQuery = true)
     int deleteParkingLotExclusion(
@@ -73,9 +81,11 @@ public interface VehicleTypeRepository extends JpaRepository<VehicleTypeEntity, 
     @Modifying
     @Query(value = """
             insert into catalog.parking_lot_vehicle_type_exclusions
-                (organization_id, parking_lot_id, vehicle_type_id)
-            values (:organizationId, :parkingLotId, :vehicleTypeId)
-            on conflict do nothing
+                (organization_id, parking_lot_id, vehicle_type_id, is_disabled, stopped_at)
+            values (:organizationId, :parkingLotId, :vehicleTypeId, true, now())
+            on conflict (parking_lot_id, vehicle_type_id) do update
+              set is_disabled = true, stopped_at = case when parking_lot_vehicle_type_exclusions.is_disabled
+                    then parking_lot_vehicle_type_exclusions.stopped_at else now() end
             """, nativeQuery = true)
     int insertParkingLotExclusion(
             @Param("organizationId") UUID organizationId,

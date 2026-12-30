@@ -72,7 +72,10 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, UU
             and (not lot.catalog_explicit_services or (
                 exists (select 1 from catalog.parking_lot_vehicle_type_enrollments enrollment
                     join catalog.vehicle_types item using (vehicle_type_id)
-                    where enrollment.parking_lot_id = lot.parking_lot_id and item.is_active)
+                    where enrollment.parking_lot_id = lot.parking_lot_id and item.is_active
+                      and not exists (select 1 from catalog.parking_lot_vehicle_type_exclusions stopped
+                          where stopped.parking_lot_id=lot.parking_lot_id and stopped.vehicle_type_id=item.vehicle_type_id
+                            and stopped.is_disabled=true))
                 and exists (select 1 from catalog.parking_lot_ticket_type_enrollments enrollment
                     join catalog.ticket_types item using (ticket_type_id)
                     where enrollment.parking_lot_id = lot.parking_lot_id and item.status = 'ACTIVE')
@@ -84,6 +87,9 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, UU
                     join catalog.ticket_types ticket using (ticket_type_id)
                     where vehicles.parking_lot_id = lot.parking_lot_id
                       and vehicle.is_active and ticket.status = 'ACTIVE'
+                      and not exists (select 1 from catalog.parking_lot_vehicle_type_exclusions stopped
+                          where stopped.parking_lot_id=lot.parking_lot_id and stopped.vehicle_type_id=vehicle.vehicle_type_id
+                            and stopped.is_disabled=true)
                       and not exists (
                           select 1 from catalog.price_rules rule
                           join catalog.price_plans plan using (price_plan_id)
@@ -117,7 +123,8 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, UU
             join catalog.vehicle_types item on item.organization_id = lot.organization_id
             where lot.parking_lot_id = :parkingLotId and item.is_active
               and not exists (select 1 from catalog.parking_lot_vehicle_type_exclusions excluded
-                  where excluded.parking_lot_id = lot.parking_lot_id and excluded.vehicle_type_id = item.vehicle_type_id)
+                  where excluded.parking_lot_id = lot.parking_lot_id and excluded.vehicle_type_id = item.vehicle_type_id
+                    and excluded.is_disabled = true)
               and (not lot.catalog_explicit_services or exists (
                   select 1 from catalog.parking_lot_vehicle_type_enrollments enabled
                   where enabled.parking_lot_id = lot.parking_lot_id and enabled.vehicle_type_id = item.vehicle_type_id))

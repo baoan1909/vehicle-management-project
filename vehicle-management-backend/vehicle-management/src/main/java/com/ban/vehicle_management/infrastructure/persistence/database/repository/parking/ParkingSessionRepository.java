@@ -193,6 +193,8 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSessionEn
             List<UUID> parkingSpaceIds, ParkingSessionStatus status);
 
     List<ParkingSessionEntity> findByZoneIdAndStatus(UUID zoneId, ParkingSessionStatus status);
+    List<ParkingSessionEntity> findByZoneIdAndStatusIn(UUID zoneId, List<ParkingSessionStatus> statuses);
+    List<ParkingSessionEntity> findByParkingSpaceIdInAndStatusIn(List<UUID> ids, List<ParkingSessionStatus> statuses);
 
     long countByZoneIdAndStatus(UUID zoneId, ParkingSessionStatus status);
 
@@ -212,6 +214,9 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSessionEn
     long countOpenVisitorByZoneId(@Param("zoneId") UUID zoneId);
 
     boolean existsByZoneIdAndStatus(UUID zoneId, ParkingSessionStatus status);
+    boolean existsByZoneIdAndStatusIn(UUID zoneId, List<ParkingSessionStatus> statuses);
+    long countByZoneIdAndStatusIn(UUID zoneId, List<ParkingSessionStatus> statuses);
+    boolean existsByParkingSpaceIdAndStatusIn(UUID parkingSpaceId, List<ParkingSessionStatus> statuses);
 
     @Query("""
             SELECT parkingSession

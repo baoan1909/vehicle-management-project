@@ -23,4 +23,6 @@ public interface ZonePortIn {
     Zone closeZone(UUID zoneId);
 
     Zone updateUnavailableCapacity(UUID zoneId, Integer unavailableCapacity);
+
+    Zone updateUnavailableCapacity(UUID zoneId, Integer unavailableCapacity, UUID vehicleTypeId);
 }

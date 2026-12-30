@@ -140,8 +140,7 @@ public class VehicleTypePersistenceAdapter implements VehicleTypePortOut {
 
     @Override
     public int detachVehicleTypeFromZones(UUID vehicleTypeId) {
-        List<ZoneEntity> affectedZones = zoneRepository.findByVehicleTypeIdsContains(vehicleTypeId);
-        return detachVehicleTypeFromZones(affectedZones, vehicleTypeId);
+        return stopVehicleTypeInZones(null, vehicleTypeId);
     }
 
     @Override
@@ -176,28 +175,13 @@ public class VehicleTypePersistenceAdapter implements VehicleTypePortOut {
 
     @Override
     public int detachVehicleTypeFromZones(UUID parkingLotId, UUID vehicleTypeId) {
-        List<ZoneEntity> affectedZones = zoneRepository
-                .findByParkingLotIdAndVehicleTypeIdsContains(parkingLotId, vehicleTypeId);
-        return detachVehicleTypeFromZones(affectedZones, vehicleTypeId);
+        return stopVehicleTypeInZones(parkingLotId, vehicleTypeId);
     }
 
-    private int detachVehicleTypeFromZones(List<ZoneEntity> affectedZones, UUID vehicleTypeId) {
-        for (ZoneEntity zone : affectedZones) {
-            Set<UUID> remainingVehicleTypeIds = zone.getVehicleTypeIds() == null
-                    ? new LinkedHashSet<>()
-                    : new LinkedHashSet<>(zone.getVehicleTypeIds());
-            remainingVehicleTypeIds.remove(vehicleTypeId);
-            zone.setVehicleTypeIds(remainingVehicleTypeIds);
-
-            if (vehicleTypeId.equals(zone.getVehicleTypeId())) {
-                zone.setVehicleTypeId(remainingVehicleTypeIds.stream().findFirst().orElse(null));
-            }
-            if (remainingVehicleTypeIds.isEmpty() && zone.getStatus() != ZoneStatus.CLOSED) {
-                zone.setStatus(ZoneStatus.MAINTENANCE);
-            }
-        }
-        zoneRepository.saveAll(affectedZones);
-        return affectedZones.size();
+    private int stopVehicleTypeInZones(UUID parkingLotId, UUID vehicleTypeId) {
+        List<UUID> zoneIds = zoneRepository.lockVehicleTypeZones(vehicleTypeId, parkingLotId);
+        if (zoneIds.isEmpty()) return 0;
+        return zoneRepository.stopVehicleTypeForZones(zoneIds, vehicleTypeId, java.time.Instant.now());
     }
 
     @Override

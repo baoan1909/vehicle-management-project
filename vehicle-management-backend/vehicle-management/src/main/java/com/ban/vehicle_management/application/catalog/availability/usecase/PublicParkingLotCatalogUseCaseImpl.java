@@ -26,6 +26,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PublicParkingLotCatalogUseCaseImpl implements PublicParkingLotCatalogPortIn {
+    private com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut zones;
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn admission;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setZones(com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut value) { zones = value; }
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) { admission = value; }
+
     private final VehicleTypePortOut vehicleTypePortOut;
     private final TicketTypePortOut ticketTypePortOut;
     private final OrganizationPortOut organizationPortOut;
@@ -103,7 +110,10 @@ public class PublicParkingLotCatalogUseCaseImpl implements PublicParkingLotCatal
     public List<VehicleType> getVehicleTypes(UUID parkingLotId) {
         UUID organizationId = resolveOrganizationId(parkingLotId);
         Set<UUID> excluded = parkingLotId == null ? Set.of() : availabilityPortOut.findExcludedVehicleTypeIds(parkingLotId);
+        var lotZones = parkingLotId == null || zones == null ? java.util.List.<com.ban.vehicle_management.domain.parking.zone.model.Zone>of()
+                : zones.findAll(parkingLotId, null, com.ban.vehicle_management.shared.enumeration.parking.ZoneStatus.ACTIVE, null);
         return vehicleTypePortOut.findAll(true, Set.of(organizationId)).stream()
+                .filter(type -> parkingLotId == null || admission == null || lotZones.stream().anyMatch(zone -> admission.acceptsNew(zone, type.getVehicleTypeId())))
                 .filter(type -> !excluded.contains(type.getVehicleTypeId()))
                 .toList();
     }
@@ -126,7 +136,9 @@ public class PublicParkingLotCatalogUseCaseImpl implements PublicParkingLotCatal
         resolveOrganizationId(parkingLotId);
         Set<UUID> excludedVehicles = availabilityPortOut.findExcludedVehicleTypeIds(parkingLotId);
         Set<UUID> excludedTickets = availabilityPortOut.findExcludedTicketTypeIds(parkingLotId);
+        Set<UUID> serving = getVehicleTypes(parkingLotId).stream().map(VehicleType::getVehicleTypeId).collect(java.util.stream.Collectors.toSet());
         return rules.stream()
+                .filter(rule -> serving.contains(rule.getVehicleTypeId()))
                 .filter(rule -> !excludedVehicles.contains(rule.getVehicleTypeId()))
                 .filter(rule -> !excludedTickets.contains(rule.getTicketTypeId()))
                 .toList();

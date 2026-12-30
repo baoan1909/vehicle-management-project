@@ -60,6 +60,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn,
         CustomerReservationPaymentPortIn, CustomerReservationAdmissionPortIn,
         CustomerReservationExpiryPortIn {
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn vehicleAdmission;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) {
+        vehicleAdmission = value;
+    }
+
     private static final com.ban.vehicle_management.application.parking.customerreservation.mapper.ReservationOptionMapper GENERATED_VALUES =
             org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.customerreservation.mapper.ReservationOptionMapper.class);
 
@@ -152,6 +159,7 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
         String plate = platePolicy.normalizeRequired(licensePlate, "licensePlate");
         Zone zone = zones.findByIdForUpdate(zoneId)
                 .orElseThrow(() -> new NotFoundException("Parking zone not found"));
+        if (vehicleAdmission != null) vehicleAdmission.requireNew(zone, vehicleTypeId);
         if (!parkingLotId.equals(zone.getParkingLotId()) || zone.getStatus() != ZoneStatus.ACTIVE
                 || !serves(zone, vehicleTypeId)) {
             throw new ConflictException("Selected zone does not serve this vehicle type");
@@ -170,7 +178,7 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
             if (parkingSpaceId != null) {
                 throw new BadRequestException("CAPACITY reservation cannot select a parking space");
             }
-            long available = availability.get(zone, DateTimeUtils.toVietnamLocalDate(now)).visitorAvailable();
+            long available = availability.get(zone, vehicleTypeId, DateTimeUtils.toVietnamLocalDate(now)).visitorAvailable();
             if (available <= 0) {
                 throw new ConflictException("No reservation capacity is available");
             }
@@ -296,6 +304,12 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
     @Override
     @Transactional
     public void onPaymentConfirmed(UUID invoiceId, Instant paidAt) {
+        Zone lockedZone = null;
+        if (vehicleAdmission != null) {
+            CustomerReservation snapshot = reservations.findByInvoiceId(invoiceId).orElseThrow(
+                    () -> new NotFoundException("Reservation for paid invoice not found"));
+            lockedZone = zones.findByIdForUpdate(snapshot.getZoneId()).orElseThrow();
+        }
         CustomerReservation reservation = reservations.findByInvoiceIdForUpdate(invoiceId)
                 .orElseThrow(() -> new NotFoundException("Reservation for paid invoice not found"));
         if (reservation.getStatus() == CustomerReservationStatus.EXPIRED) {
@@ -318,7 +332,12 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
             return;
         }
         reservation.setStatus(CustomerReservationStatus.HELD);
-        reservation.setCheckInDeadline(paidAt.plus(CHECK_IN_WINDOW));
+        Instant deadline = paidAt.plus(CHECK_IN_WINDOW);
+        if (vehicleAdmission != null && vehicleAdmission.stopped(lockedZone, reservation.getVehicleTypeId())) {
+            vehicleAdmission.requireExistingRight(lockedZone, reservation.getVehicleTypeId(), reservation.getCreatedAt());
+            if (deadline.isAfter(reservation.getPaymentHoldExpiresAt())) deadline = reservation.getPaymentHoldExpiresAt();
+        }
+        reservation.setCheckInDeadline(deadline);
         reservations.save(reservation);
     }
 
@@ -418,17 +437,18 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
     }
 
     private ReservationOption option(Zone zone, UUID vehicleTypeId, BigDecimal prepaid, Instant now) {
+        if (vehicleAdmission != null && !vehicleAdmission.acceptsNew(zone, vehicleTypeId))
+            return new ReservationOption(zone.getZoneId(), zone.getName(), zone.getTrackingMode(), 0, List.of(), prepaid);
         if (zone.getTrackingMode() == TrackingMode.CAPACITY) {
-            long available = availability.get(zone, DateTimeUtils.toVietnamLocalDate(now)).visitorAvailable();
+            long available = availability.get(zone, vehicleTypeId, DateTimeUtils.toVietnamLocalDate(now)).visitorAvailable();
             return new ReservationOption(zone.getZoneId(), zone.getName(), zone.getTrackingMode(),
                     Math.max(0, available), List.of(), prepaid);
         }
         LocalDate date = DateTimeUtils.toVietnamLocalDate(now);
-        List<ReservationOption.SpaceOption> eligible = spaces.findByZoneIdAndLifecycleStatus(
-                        zone.getZoneId(), "ACTIVE").stream()
+        List<ReservationOption.SpaceOption> eligible = availability.publishedSpaces(zone, vehicleTypeId).stream()
                 .filter(space -> space.getStatus() == ParkingSpaceStatus.AVAILABLE)
-                .filter(space -> space.getVehicleTypeId() == null
-                        || space.getVehicleTypeId().equals(vehicleTypeId))
+                .filter(space -> vehicleTypeId.equals(space.getVehicleTypeId()))
+                .filter(space -> !availability.hasActiveCheckInHold(zone.getZoneId(), space.getParkingSpaceId()))
                 .filter(space -> !sessions.existsOpenByParkingSpaceId(space.getParkingSpaceId()))
                 .filter(space -> allocations.findActiveAllocationsForSpaceOnDate(
                         space.getParkingSpaceId(), date).isEmpty())
@@ -445,6 +465,10 @@ public class CustomerReservationUseCaseImpl implements CustomerReservationPortIn
         }
         ParkingSpace space = spaces.findByIdForUpdate(parkingSpaceId)
                 .orElseThrow(() -> new NotFoundException("Parking space not found"));
+        if (availability.publishedSpaces(zone, vehicleTypeId).stream()
+                .noneMatch(item -> parkingSpaceId.equals(item.getParkingSpaceId()))
+                || availability.hasActiveCheckInHold(zone.getZoneId(), parkingSpaceId))
+            throw new ConflictException("Ô đỗ không thuộc sơ đồ đang xuất bản hoặc đang được giữ.");
         if (!zone.getZoneId().equals(space.getZoneId())
                 || !"ACTIVE".equals(space.getLifecycleStatus())
                 || space.getStatus() != ParkingSpaceStatus.AVAILABLE

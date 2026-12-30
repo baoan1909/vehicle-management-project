@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ZonePortOut {
+    com.ban.vehicle_management.domain.parking.zone.model.ZoneVehicleImpact getVehicleImpact(UUID zoneId, UUID vehicleTypeId);
+
     Zone save(Zone zone);
 
     Optional<Zone> findById(UUID zoneId);

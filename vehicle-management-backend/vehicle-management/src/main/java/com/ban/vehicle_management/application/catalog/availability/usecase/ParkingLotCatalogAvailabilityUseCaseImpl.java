@@ -22,6 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ParkingLotCatalogAvailabilityUseCaseImpl implements ParkingLotCatalogAvailabilityPortIn {
+    private com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut zones;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setZones(com.ban.vehicle_management.application.parking.zone.port.out.ZonePortOut value) { zones = value; }
+
     private static final String VEHICLE_SERVICE_UPDATE_PERMISSION = "VEHICLE_TYPE_UPDATE_ALL";
     private final CurrentAccountPortIn currentAccountPortIn;
     private final CatalogAccessGuard catalogAccessGuard;
@@ -89,13 +94,14 @@ public class ParkingLotCatalogAvailabilityUseCaseImpl implements ParkingLotCatal
                 throw new BadRequestException("Vehicle type does not belong to the selected parking lot Partner");
             }
         }
+        if (zones != null) lots.stream().flatMap(lot -> zones.findAll(lot.getParkingLotId(), vehicleTypeId, null, null).stream())
+                .sorted(java.util.Comparator.comparing(com.ban.vehicle_management.domain.parking.zone.model.Zone::getZoneId))
+                .forEach(zone -> zones.findByIdForUpdate(zone.getZoneId()).orElseThrow());
         for (ParkingLot lot : lots) {
             availabilityPortOut.setVehicleTypeEnabled(
                     lot.getOrganizationId(), lot.getParkingLotId(), vehicleTypeId, enabled);
         }
-        if (!enabled && coversEveryPartnerLot(lots)) {
-            vehicleTypePortOut.deactivateActivePriceRules(vehicleTypeId);
-        }
+        // Price rules remain available to finish pre-stop held orders and to bill existing rights.
         return lots.stream().map(this::snapshot).toList();
     }
 

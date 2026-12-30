@@ -55,12 +55,25 @@ public interface CustomerReservationRepository extends JpaRepository<CustomerRes
             + "and r.checkInDeadline <= :now)")
     List<CustomerReservationEntity> findExpired(@Param("now") Instant now);
 
+    @Query("select r from CustomerReservationEntity r where r.zoneId = :zoneId and "
+            + "((r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.PENDING_PAYMENT "
+            + "and r.paymentHoldExpiresAt > :now) or "
+            + " (r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.HELD "
+            + "and r.checkInDeadline > :now))")
+    List<CustomerReservationEntity> findActiveByZone(@Param("zoneId") UUID zoneId, @Param("now") Instant now);
+
     @Query("select count(r) from CustomerReservationEntity r where r.zoneId = :zoneId and "
             + "((r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.PENDING_PAYMENT "
             + "and r.paymentHoldExpiresAt > :now) or "
             + " (r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.HELD "
             + "and r.checkInDeadline > :now))")
     long countActiveByZone(@Param("zoneId") UUID zoneId, @Param("now") Instant now);
+
+    @Query("select count(r) from CustomerReservationEntity r where r.zoneId = :zoneId and r.vehicleTypeId = :vehicleTypeId and "
+            + "((r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.PENDING_PAYMENT "
+            + "and r.paymentHoldExpiresAt > :now) or "
+            + "(r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.HELD and r.checkInDeadline > :now))")
+    long countActiveByZoneAndVehicleType(UUID zoneId, UUID vehicleTypeId, Instant now);
 
     @Query("select count(r) from CustomerReservationEntity r where r.parkingSpaceId = :spaceId and "
             + "((r.status = com.ban.vehicle_management.shared.enumeration.parking.CustomerReservationStatus.PENDING_PAYMENT "

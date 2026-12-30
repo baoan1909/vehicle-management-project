@@ -14,6 +14,8 @@ public interface ParkingSpaceAllocationRepository extends JpaRepository<ParkingS
     @Query("select a from ParkingSpaceAllocationEntity a where a.allocationId=:id")
     Optional<ParkingSpaceAllocationEntity> findByIdForUpdate(@Param("id") UUID id);
 
+    Optional<ParkingSpaceAllocationEntity> findByRegistrationRequestId(UUID requestId);
+
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from ParkingSpaceAllocationEntity a where a.registrationRequestId=:requestId")
     Optional<ParkingSpaceAllocationEntity> findByRegistrationRequestIdForUpdate(@Param("requestId") UUID requestId);

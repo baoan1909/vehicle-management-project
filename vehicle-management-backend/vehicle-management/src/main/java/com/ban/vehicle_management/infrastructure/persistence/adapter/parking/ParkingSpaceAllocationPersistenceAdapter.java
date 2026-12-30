@@ -16,6 +16,9 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 public class ParkingSpaceAllocationPersistenceAdapter implements ParkingSpaceAllocationPortOut {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.ban.vehicle_management.application.parking.capacityallocation.port.out.SubscriptionRenewalHoldPortOut renewalHolds;
+
 
     private final ParkingSpaceAllocationRepository repository;
     private final ParkingSpaceAllocationPersistenceMapper mapper;
@@ -36,6 +39,10 @@ public class ParkingSpaceAllocationPersistenceAdapter implements ParkingSpaceAll
     @Override
     public Optional<ParkingSpaceAllocation> findByIdForUpdate(UUID allocationId) {
         return repository.findByIdForUpdate(allocationId).map(mapper::toDomain);
+    }
+    @Override
+    public Optional<ParkingSpaceAllocation> findByRegistrationRequestId(UUID requestId) {
+        return repository.findByRegistrationRequestId(requestId).map(mapper::toDomain);
     }
     @Override
     public Optional<ParkingSpaceAllocation> findByRegistrationRequestIdForUpdate(UUID requestId) {
@@ -96,8 +103,8 @@ public class ParkingSpaceAllocationPersistenceAdapter implements ParkingSpaceAll
     @Override
     @Transactional(readOnly = true)
     public boolean existsOverlappingAllocation(UUID parkingSpaceId, LocalDate effectiveFrom, LocalDate effectiveTo, UUID excludeAllocationId) {
-        return repository.existsOverlappingActiveAllocation(
-                parkingSpaceId, effectiveFrom, effectiveTo, excludeAllocationId);
+        return repository.existsOverlappingActiveAllocation(parkingSpaceId, effectiveFrom, effectiveTo, excludeAllocationId)
+                || renewalHolds != null && renewalHolds.overlapsSpace(parkingSpaceId, effectiveFrom, effectiveTo, Instant.now());
     }
 
     @Override

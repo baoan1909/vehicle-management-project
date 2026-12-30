@@ -34,6 +34,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class SubscriptionRegistrationHoldService {
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn vehicleAdmission;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) {
+        vehicleAdmission = value;
+    }
+
     private final SubscriptionParkingAllocationService allocationService;
     private final ZonePortOut zonePortOut;
     private final ParkingSpacePortOut spacePortOut;
@@ -63,6 +70,18 @@ public class SubscriptionRegistrationHoldService {
         // Initial requests and renewals acquire locks in the same order, including concurrent retries.
         ParkingSpaceAllocation existing = allocationPortOut.findByRegistrationRequestIdForUpdate(requestId).orElse(null);
         if (existing != null) requireMatchingContext(existing, request);
+        if (existing != null && vehicleAdmission != null) {
+            ParkingSpace heldSpace = spacePortOut.findById(existing.getParkingSpaceId()).orElseThrow();
+            Zone heldZone = zonePortOut.findByIdForUpdate(heldSpace.getZoneId()).orElseThrow();
+            if (vehicleAdmission.stopped(heldZone, vehicleTypeId)) {
+                requireLive(existing);
+                vehicleAdmission.requireExistingRight(heldZone, vehicleTypeId, existing.getCreatedAt());
+                if (requestedSpaceId != null && !requestedSpaceId.equals(heldSpace.getParkingSpaceId()))
+                    throw new ConflictException("Loại xe đã ngừng nhận mới. Chỉ có thể hoàn tất ô đã giữ trong thời hạn gốc.");
+                return mapper.withHold(allocationService.previewRegistrationSpaces(request, vehicleTypeId,
+                        existing.getAllocationId(), heldSpace.getParkingSpaceId()), existing, heldSpace);
+            }
+        }
         UUID excludedId = existing == null ? null : existing.getAllocationId();
         List<ParkingSpace> spaces = new ArrayList<>();
         for (Zone zone : zones) spaces.addAll(spacePortOut.findByZoneIdAndLifecycleStatus(zone.getZoneId(), "ACTIVE"));
@@ -78,6 +97,9 @@ public class SubscriptionRegistrationHoldService {
             if (requestedSpaceId != null && !requestedSpaceId.equals(candidate.getParkingSpaceId())) continue;
             ParkingSpace space = spacePortOut.findByIdForUpdate(candidate.getParkingSpaceId()).orElse(null);
             if (!compatible(space, vehicleTypeId)) continue;
+            Zone candidateZone = zones.stream().filter(zone -> zone.getZoneId().equals(space.getZoneId())).findFirst().orElseThrow();
+            if (vehicleAdmission != null && !vehicleAdmission.acceptsNew(candidateZone, vehicleTypeId)) continue;
+            if (!allocationService.isPublishedAvailable(candidateZone, space, vehicleTypeId)) continue;
             for (ParkingSpaceAllocation expired : allocationPortOut.findExpiredHolds(space.getParkingSpaceId(), now)) {
                 if (!expired.getAllocationId().equals(excludedId)) {
                     allocationPolicy.cancel(expired);
@@ -116,7 +138,7 @@ public class SubscriptionRegistrationHoldService {
 
     @Transactional
     public void claim(Subscription subscription, UUID holdId, UUID requestedSpaceId, Instant expiresAt) {
-        ParkingSpaceAllocation allocation = allocationPortOut.findByIdForUpdate(holdId)
+        ParkingSpaceAllocation allocation = lockHoldAfterZone(holdId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy chỗ tạm giữ"));
         requireMatchingContext(allocation, subscription);
         if (allocation.getAllocationStatus() != ParkingSpaceAllocationStatus.HELD
@@ -125,6 +147,13 @@ public class SubscriptionRegistrationHoldService {
         }
         if (requestedSpaceId != null && !requestedSpaceId.equals(allocation.getParkingSpaceId())) {
             throw new BadRequestException("Vị trí đăng ký không khớp với chỗ đang tạm giữ");
+        }
+        ParkingSpace space = spacePortOut.findById(allocation.getParkingSpaceId()).orElseThrow();
+        Zone zone = zonePortOut.findByIdForUpdate(space.getZoneId()).orElseThrow();
+        if (vehicleAdmission != null) {
+            vehicleAdmission.requireExistingRight(zone, space.getVehicleTypeId(), allocation.getCreatedAt());
+            if (vehicleAdmission.stopped(zone, space.getVehicleTypeId()) && expiresAt.isAfter(allocation.getHoldExpiresAt()))
+                expiresAt = allocation.getHoldExpiresAt();
         }
         allocation.setSubscriptionId(subscription.getSubscriptionId());
         allocation.setRegistrationRequestId(null);
@@ -137,7 +166,7 @@ public class SubscriptionRegistrationHoldService {
 
     @Transactional
     public void release(UUID customerId, UUID holdId) {
-        ParkingSpaceAllocation allocation = allocationPortOut.findByIdForUpdate(holdId).orElse(null);
+        ParkingSpaceAllocation allocation = lockHoldAfterZone(holdId).orElse(null);
         if (allocation == null || allocation.getSubscriptionId() != null) return;
         requireOwner(allocation, customerId);
         if (allocation.getAllocationStatus() != ParkingSpaceAllocationStatus.HELD) return;
@@ -149,7 +178,59 @@ public class SubscriptionRegistrationHoldService {
     private boolean compatible(ParkingSpace space, UUID vehicleTypeId) {
         return space != null && "ACTIVE".equals(space.getLifecycleStatus())
                 && space.getStatus() != ParkingSpaceStatus.MAINTENANCE && space.getStatus() != ParkingSpaceStatus.OCCUPIED
-                && (space.getVehicleTypeId() == null || space.getVehicleTypeId().equals(vehicleTypeId));
+                && vehicleTypeId.equals(space.getVehicleTypeId());
+    }
+
+    @Transactional
+    public boolean hasValidHold(Subscription request, UUID holdId) {
+        if (holdId == null) return false;
+        ParkingSpaceAllocation allocation = lockHoldAfterZone(holdId).orElseThrow(
+                () -> new NotFoundException("Không tìm thấy chỗ tạm giữ"));
+        requirePartialContext(allocation, request);
+        requireLive(allocation);
+        ParkingSpace space = spacePortOut.findById(allocation.getParkingSpaceId()).orElseThrow();
+        Zone zone = zonePortOut.findByIdForUpdate(space.getZoneId()).orElseThrow();
+        if (vehicleAdmission != null) vehicleAdmission.requireExistingRight(zone, space.getVehicleTypeId(), allocation.getCreatedAt());
+        return true;
+    }
+
+    public boolean hasValidRequestHold(Subscription request, UUID requestId) {
+        if (requestId == null) return false;
+        var existing = allocationPortOut.findByRegistrationRequestId(requestId);
+        if (existing.isEmpty()) return false;
+        var allocation = existing.get();
+        requirePartialContext(allocation, request);
+        if (allocation.getAllocationStatus() != ParkingSpaceAllocationStatus.HELD || allocation.getHoldExpiresAt() == null
+                || !allocation.getHoldExpiresAt().isAfter(Instant.now())) return false;
+        var space = spacePortOut.findById(allocation.getParkingSpaceId()).orElseThrow();
+        var zone = zonePortOut.findById(space.getZoneId()).orElseThrow();
+        if (vehicleAdmission != null) vehicleAdmission.requireExistingRight(zone, space.getVehicleTypeId(), allocation.getCreatedAt());
+        // The hold command takes every candidate zone lock in sorted order and rechecks this row.
+        return true;
+    }
+
+    private java.util.Optional<ParkingSpaceAllocation> lockHoldAfterZone(UUID holdId) {
+        var snapshot = allocationPortOut.findById(holdId);
+        if (snapshot.isEmpty()) return snapshot;
+        ParkingSpace space = spacePortOut.findById(snapshot.get().getParkingSpaceId()).orElseThrow();
+        zonePortOut.findByIdForUpdate(space.getZoneId()).orElseThrow();
+        return allocationPortOut.findByIdForUpdate(holdId);
+    }
+
+    private void requirePartialContext(ParkingSpaceAllocation allocation, Subscription request) {
+        requireOwner(allocation, request.getCustomerId());
+        boolean sameLot = spacePortOut.findById(allocation.getParkingSpaceId()).flatMap(space -> zonePortOut.findById(space.getZoneId()))
+                .map(zone -> request.getParkingLotId().equals(zone.getParkingLotId())).orElse(false);
+        if (!sameLot || !Objects.equals(allocation.getRegistrationCustomerVehicleId(), request.getCustomerVehicleId())
+                || !Objects.equals(allocation.getRegistrationTicketTypeId(), request.getTicketTypeId())
+                || !Objects.equals(allocation.getEffectiveFrom(), request.getRequestedEffectiveFrom()))
+            throw new ConflictException("Thông tin đăng ký không khớp với chỗ đã giữ.");
+    }
+
+    private void requireLive(ParkingSpaceAllocation allocation) {
+        if (allocation.getAllocationStatus() != ParkingSpaceAllocationStatus.HELD || allocation.getHoldExpiresAt() == null
+                || !allocation.getHoldExpiresAt().isAfter(Instant.now()))
+            throw new ConflictException("Chỗ tạm giữ đã hết hạn. Vui lòng chọn lại vị trí.");
     }
 
     private void requireMatchingContext(ParkingSpaceAllocation allocation, Subscription request) {

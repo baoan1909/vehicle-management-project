@@ -94,6 +94,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ParkingCheckInUseCaseImpl {
+    private com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn vehicleAdmission;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setVehicleAdmission(com.ban.vehicle_management.application.parking.availability.ParkingVehicleAdmissionPortIn value) {
+        vehicleAdmission = value;
+    }
+
     private static final com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingPreviewMapper GENERATED_VALUES =
             org.mapstruct.factory.Mappers.getMapper(com.ban.vehicle_management.application.parking.parkingsession.mapper.ParkingPreviewMapper.class);
 
@@ -334,11 +341,6 @@ public class ParkingCheckInUseCaseImpl {
         zone = zonePortOut.findByIdForUpdate(lockedZoneId)
                 .or(() -> zonePortOut.findById(lockedZoneId))
                 .orElseThrow(() -> new NotFoundException("Zone not found"));
-        // Honor already-active subscriptions; disabling a type stops new admissions, not existing contracts.
-        if (customerContext.subscription() == null
-                && !catalogAvailabilityPortOut.isVehicleTypeEnabled(parkingLot.getParkingLotId(), resolvedVehicleTypeId)) {
-            throw new ConflictException("Vehicle type is not accepted at this parking lot");
-        }
         parkingCheckInPolicy.validateVehicleTypeAccepted(resolvedVehicleTypeId, zone);
         if (reservationQrPayload != null && customerContext.subscription() != null) {
             throw new ConflictException("Reservation QR cannot be combined with a subscription");
@@ -348,9 +350,10 @@ public class ParkingCheckInUseCaseImpl {
                 ? reservationAdmissionPortIn.resolveForCheckIn(parkingLot.getParkingLotId(),
                         zone.getZoneId(), resolvedVehicleTypeId, licensePlate,
                         reservationQrPayload, now) : null;
+        validateVehicleAdmission(zone, resolvedVehicleTypeId, customerContext.subscription(), reservation);
         validateHoldReservation(spaceHold, reservation);
         if (spaceHold == null) {
-            validateAdmissionAvailability(zone, customerContext.subscription(), now, reservation);
+            validateAdmissionAvailability(zone, resolvedVehicleTypeId, customerContext.subscription(), now, reservation);
         }
         ParkingSpace assignedSpace = resolveCheckInSpace(
                 zone, command.parkingSpaceId(), customerContext.subscription(),
@@ -539,7 +542,9 @@ public class ParkingCheckInUseCaseImpl {
         if (reservationQrPayload != null && reservation == null) {
             throw new ConflictException("Reservation QR does not match this check-in");
         }
-        var availability = availabilityQuery == null ? null : availabilityQuery.get(zone, businessDate);
+        validateVehicleAdmission(zone, vehicleTypeId, customerContext.subscription(), reservation);
+        var availability = availabilityQuery == null ? null : customerContext.subscription() != null || reservation != null
+                ? availabilityQuery.getForExistingRight(zone, vehicleTypeId, businessDate) : availabilityQuery.get(zone, vehicleTypeId, businessDate);
         long physicalAvailable = availability == null
                 ? Math.max(0, value(zone.getCapacity()) - parkingSessionPortOut.countOpenByZoneId(zone.getZoneId()))
                 : availability.physicalAvailable();
@@ -1139,15 +1144,38 @@ public class ParkingCheckInUseCaseImpl {
         return space;
     }
 
-    private void validateAdmissionAvailability(Zone zone, Subscription subscription, Instant now,
+    private void validateVehicleAdmission(Zone zone, UUID vehicleTypeId, Subscription subscription,
+            CustomerReservation reservation) {
+        if (vehicleAdmission == null) {
+            if (subscription == null && reservation == null && !catalogAvailabilityPortOut.isVehicleTypeEnabled(zone.getParkingLotId(), vehicleTypeId))
+                throw new ConflictException("Vehicle type is not accepted at this parking lot");
+            return;
+        }
+        if (reservation != null) {
+            vehicleAdmission.requireExistingRight(zone, vehicleTypeId, reservation.getCreatedAt());
+        } else if (subscription != null) {
+            Instant established = allocationPortOut.findActiveAllocationsBySubscription(subscription.getSubscriptionId()).stream()
+                    .map(item -> item.getCreatedAt()).filter(java.util.Objects::nonNull).min(Instant::compareTo).orElse(null);
+            if (established == null && capacityAllocationPortOut != null) established = capacityAllocationPortOut
+                    .findLiveBySubscriptionId(subscription.getSubscriptionId()).map(item -> item.getCreatedAt()).orElse(null);
+            vehicleAdmission.requireExistingRight(zone, vehicleTypeId, established == null ? subscription.getCreatedAt() : established);
+        } else {
+            vehicleAdmission.requireNew(zone, vehicleTypeId);
+        }
+    }
+
+    private void validateAdmissionAvailability(Zone zone, UUID vehicleTypeId, Subscription subscription, Instant now,
             CustomerReservation reservation) {
         if (availabilityQuery == null) {
             parkingCheckInPolicy.validateZoneCapacity(zone,
                     parkingSessionPortOut.countOpenByZoneId(zone.getZoneId()));
             return;
         }
+        if (zone.getTrackingMode() == TrackingMode.SPACE && (subscription != null || reservation != null)) return;
         LocalDate businessDate = DateTimeUtils.toVietnamLocalDate(now);
-        var availability = availabilityQuery.get(zone, businessDate);
+        var availability = subscription != null || reservation != null
+                ? availabilityQuery.getForExistingRight(zone, vehicleTypeId, businessDate)
+                : availabilityQuery.get(zone, vehicleTypeId, businessDate);
         if (reservation != null) {
             if (zone.getTrackingMode() == TrackingMode.CAPACITY
                     && availability.physicalAvailable() <= 0) {

@@ -54,6 +54,16 @@ public class SubscriptionCapacityAllocationPersistenceAdapter implements Subscri
     }
 
     @Override
+    public long maxConcurrentReservations(UUID zoneId, UUID vehicleTypeId, LocalDate from, LocalDate to, UUID excluded) {
+        return repository.maxConcurrentReservations(zoneId, vehicleTypeId, from, to, excluded);
+    }
+
+    @Override
+    public long maxConcurrentReservations(UUID zoneId, UUID vehicleTypeId) {
+        return repository.maxConcurrentReservations(zoneId, vehicleTypeId);
+    }
+
+    @Override
     public List<SubscriptionCapacityAllocation> findExpiredHolds(Instant now) {
         return repository.findExpiredHolds(now).stream().map(mapper::toDomain).toList();
     }

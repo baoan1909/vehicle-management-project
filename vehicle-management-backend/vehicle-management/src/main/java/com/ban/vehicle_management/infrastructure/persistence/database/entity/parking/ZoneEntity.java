@@ -15,10 +15,14 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Transient;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -65,8 +69,25 @@ public class ZoneEntity extends AuditableEntity {
             schema = "parking",
             joinColumns = @JoinColumn(name = "zone_id")
     )
-    @Column(name = "vehicle_type_id", nullable = false)
+    @MapKeyColumn(name = "vehicle_type_id")
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
+    private Map<UUID, ZoneVehicleConfigurationEmbeddable> vehicleTypeConfigurations = new LinkedHashMap<>();
+
+    @Transient
     private Set<UUID> vehicleTypeIds = new HashSet<>();
+
+    public Set<UUID> getVehicleTypeIds() {
+        return vehicleTypeConfigurations == null || vehicleTypeConfigurations.isEmpty()
+                ? vehicleTypeIds : vehicleTypeConfigurations.keySet();
+    }
+
+    /** Legacy callers may add membership; removing admission is a state transition, not deletion. */
+    public void setVehicleTypeIds(Set<UUID> ids) {
+        vehicleTypeIds = ids == null ? new HashSet<>() : new HashSet<>(ids);
+        if (vehicleTypeConfigurations == null) vehicleTypeConfigurations = new LinkedHashMap<>();
+        vehicleTypeIds.forEach(id -> vehicleTypeConfigurations.computeIfAbsent(id,
+                ignored -> new ZoneVehicleConfigurationEmbeddable()));
+    }
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_type_id", referencedColumnName = "vehicle_type_id", insertable = false, updatable = false)
